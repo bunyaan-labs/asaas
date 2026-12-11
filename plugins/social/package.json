@@ -1,0 +1,246 @@
+{
+  "name": "@bunyaan/payload-social",
+  "version": "1.0.0",
+  "description": "Social, Community, Discussions, Likes, Ratings & Reviews plugin for Payload CMS 3.x",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./client": {
+        "types": "./dist/exports/client.d.ts",
+        "import": "./dist/exports/client.js",
+        "default": "./dist/exports/client.js"
+      },
+      "./rsc": {
+        "types": "./dist/exports/rsc.d.ts",
+        "import": "./dist/exports/rsc.js",
+        "default": "./dist/exports/rsc.js"
+      },
+      "./admin": {
+        "types": "./dist/exports/admin.d.ts",
+        "import": "./dist/exports/admin.js",
+        "default": "./dist/exports/admin.js"
+      },
+      "./components/ComposeReply": {
+        "types": "./dist/components/ComposeReply.d.ts",
+        "import": "./dist/components/ComposeReply.js",
+        "default": "./dist/components/ComposeReply.js"
+      },
+      "./components/ComposeReview": {
+        "types": "./dist/components/ComposeReview.d.ts",
+        "import": "./dist/components/ComposeReview.js",
+        "default": "./dist/components/ComposeReview.js"
+      },
+      "./components/Favourite": {
+        "types": "./dist/components/Favourite.d.ts",
+        "import": "./dist/components/Favourite.js",
+        "default": "./dist/components/Favourite.js"
+      },
+      "./components/LikeDislike": {
+        "types": "./dist/components/LikeDislike.d.ts",
+        "import": "./dist/components/LikeDislike.js",
+        "default": "./dist/components/LikeDislike.js"
+      },
+      "./components/Rating": {
+        "types": "./dist/components/Rating.d.ts",
+        "import": "./dist/components/Rating.js",
+        "default": "./dist/components/Rating.js"
+      },
+      "./components/RatingSummary": {
+        "types": "./dist/components/RatingSummary.d.ts",
+        "import": "./dist/components/RatingSummary.js",
+        "default": "./dist/components/RatingSummary.js"
+      },
+      "./components/ReplyCard": {
+        "types": "./dist/components/ReplyCard.d.ts",
+        "import": "./dist/components/ReplyCard.js",
+        "default": "./dist/components/ReplyCard.js"
+      },
+      "./components/ReviewCard": {
+        "types": "./dist/components/ReviewCard.d.ts",
+        "import": "./dist/components/ReviewCard.js",
+        "default": "./dist/components/ReviewCard.js"
+      },
+      "./components/ReviewsSection": {
+        "types": "./dist/components/ReviewsSection.d.ts",
+        "import": "./dist/components/ReviewsSection.js",
+        "default": "./dist/components/ReviewsSection.js"
+      },
+      "./components/Share": {
+        "types": "./dist/components/Share.d.ts",
+        "import": "./dist/components/Share.js",
+        "default": "./dist/components/Share.js"
+      },
+      "./components/TestimonialForm": {
+        "types": "./dist/components/TestimonialForm.d.ts",
+        "import": "./dist/components/TestimonialForm.js",
+        "default": "./dist/components/TestimonialForm.js"
+      },
+      "./components/Testimonials": {
+        "types": "./dist/components/Testimonials.d.ts",
+        "import": "./dist/components/Testimonials.js",
+        "default": "./dist/components/Testimonials.js"
+      },
+      "./admin/SocialStatusWidget": {
+        "types": "./dist/admin/SocialStatusWidget.d.ts",
+        "import": "./dist/admin/SocialStatusWidget.js",
+        "default": "./dist/admin/SocialStatusWidget.js"
+      },
+      "./admin/ReviewModerationView": {
+        "types": "./dist/admin/ReviewModerationView.d.ts",
+        "import": "./dist/admin/ReviewModerationView.js",
+        "default": "./dist/admin/ReviewModerationView.js"
+      }
+    }
+  },
+  "type": "module",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./client": {
+      "types": "./src/exports/client.ts",
+      "import": "./src/exports/client.ts",
+      "default": "./src/exports/client.ts"
+    },
+    "./rsc": {
+      "types": "./src/exports/rsc.ts",
+      "import": "./src/exports/rsc.ts",
+      "default": "./src/exports/rsc.ts"
+    },
+    "./admin": {
+      "types": "./src/exports/admin.ts",
+      "import": "./src/exports/admin.ts",
+      "default": "./src/exports/admin.ts"
+    },
+    "./components/ComposeReply": {
+      "types": "./src/components/ComposeReply.tsx",
+      "import": "./src/components/ComposeReply.tsx",
+      "default": "./src/components/ComposeReply.tsx"
+    },
+    "./components/ComposeReview": {
+      "types": "./src/components/ComposeReview.tsx",
+      "import": "./src/components/ComposeReview.tsx",
+      "default": "./src/components/ComposeReview.tsx"
+    },
+    "./components/Favourite": {
+      "types": "./src/components/Favourite.tsx",
+      "import": "./src/components/Favourite.tsx",
+      "default": "./src/components/Favourite.tsx"
+    },
+    "./components/LikeDislike": {
+      "types": "./src/components/LikeDislike.tsx",
+      "import": "./src/components/LikeDislike.tsx",
+      "default": "./src/components/LikeDislike.tsx"
+    },
+    "./components/Rating": {
+      "types": "./src/components/Rating.tsx",
+      "import": "./src/components/Rating.tsx",
+      "default": "./src/components/Rating.tsx"
+    },
+    "./components/RatingSummary": {
+      "types": "./src/components/RatingSummary.tsx",
+      "import": "./src/components/RatingSummary.tsx",
+      "default": "./src/components/RatingSummary.tsx"
+    },
+    "./components/ReplyCard": {
+      "types": "./src/components/ReplyCard.tsx",
+      "import": "./src/components/ReplyCard.tsx",
+      "default": "./src/components/ReplyCard.tsx"
+    },
+    "./components/ReviewCard": {
+      "types": "./src/components/ReviewCard.tsx",
+      "import": "./src/components/ReviewCard.tsx",
+      "default": "./src/components/ReviewCard.tsx"
+    },
+    "./components/ReviewsSection": {
+      "types": "./src/components/ReviewsSection.tsx",
+      "import": "./src/components/ReviewsSection.tsx",
+      "default": "./src/components/ReviewsSection.tsx"
+    },
+    "./components/Share": {
+      "types": "./src/components/Share.tsx",
+      "import": "./src/components/Share.tsx",
+      "default": "./src/components/Share.tsx"
+    },
+    "./components/TestimonialForm": {
+      "types": "./src/components/TestimonialForm.tsx",
+      "import": "./src/components/TestimonialForm.tsx",
+      "default": "./src/components/TestimonialForm.tsx"
+    },
+    "./components/Testimonials": {
+      "types": "./src/components/Testimonials.tsx",
+      "import": "./src/components/Testimonials.tsx",
+      "default": "./src/components/Testimonials.tsx"
+    },
+    "./admin/SocialStatusWidget": {
+      "types": "./src/admin/SocialStatusWidget.tsx",
+      "import": "./src/admin/SocialStatusWidget.tsx",
+      "default": "./src/admin/SocialStatusWidget.tsx"
+    },
+    "./admin/ReviewModerationView": {
+      "types": "./src/admin/ReviewModerationView.tsx",
+      "import": "./src/admin/ReviewModerationView.tsx",
+      "default": "./src/admin/ReviewModerationView.tsx"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "build:watch": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf dist",
+    "prepublishOnly": "pnpm clean && pnpm build"
+  },
+  "dependencies": {
+    "@bunyaan/payload-ai": "workspace:*",
+    "zod": "^4.6.7",
+    "qs-esm": "^7.0.2",
+    "react-rating": "^2.0.5"
+  },
+  "peerDependencies": {
+    "@payloadcms/ui": "^3.94.1",
+    "payload": "^3.94.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@payloadcms/ui": "3.96.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "payload": "3.96.0",
+    "rimraf": "^5.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "5.9.3"
+  },
+  "keywords": [
+    "payload",
+    "payload-cms",
+    "payload-plugin",
+    "social",
+    "likes",
+    "reviews",
+    "ratings",
+    "comments",
+    "favourites",
+    "community"
+  ]
+}

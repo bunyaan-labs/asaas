@@ -1,0 +1,986 @@
+/* ==========================================================================
+   NotificationDashboard — CSS Module
+   Scoped styles for the embedded SaaS dashboard.
+   Follows Payload's admin design language (neutral palette, clean spacing).
+   ========================================================================== */
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+
+.dashboard {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  font-family: var(--font-body, system-ui, -apple-system, sans-serif);
+}
+
+.loadingContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  color: var(--theme-elevation-500, #999);
+  font-size: 0.875rem;
+}
+
+/* ── Disconnected View ──────────────────────────────────────────────────── */
+
+.disconnected {
+  text-align: center;
+}
+
+.disconnectedHeader {
+  margin-bottom: 2rem;
+}
+
+.disconnectedTitle {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--theme-elevation-1000, #1a1a1a);
+}
+
+.disconnectedDescription {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--theme-elevation-600, #666);
+  line-height: 1.5;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ── Pricing Grid ───────────────────────────────────────────────────────── */
+
+.pricingGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.pricingCard {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--theme-elevation-50, #fafafa);
+  border: 1px solid var(--theme-elevation-150, #e0e0e0);
+  border-radius: 8px;
+  padding: 1.25rem;
+  text-align: left;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (max-width: 1024px) {
+  .pricingGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .pricingGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pricingCard:hover {
+  border-color: var(--theme-elevation-300, #ccc);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.pricingCard--recommended {
+  border-color: var(--theme-success-500, #28a745);
+  background: var(--theme-success-50, #f0fdf4);
+}
+
+.pricingBadge {
+  position: absolute;
+  top: -0.625rem;
+  right: 1rem;
+  background: var(--theme-success-500, #28a745);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.pricingName {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--theme-elevation-1000, #1a1a1a);
+}
+
+.pricingPrice {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--theme-elevation-800, #333);
+}
+
+.pricingFeatures {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pricingFeature {
+  position: relative;
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--theme-elevation-700, #555);
+  line-height: 1.4;
+}
+
+.pricingFeature::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--theme-success-500, #28a745);
+  font-weight: 600;
+}
+
+/* ── Connect Button ─────────────────────────────────────────────────────── */
+
+.connectButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 2rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  background: var(--theme-success-500, #28a745);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.connectButton:hover,
+.connectButton:visited,
+.connectButton:focus-visible {
+  color: #fff;
+  text-decoration: none;
+}
+
+.connectButton:hover {
+  background: var(--theme-success-600, #218838);
+  transform: translateY(-1px);
+}
+
+.connectButton:active {
+  transform: translateY(0);
+}
+
+.disconnectedFooter {
+  margin-top: 1.5rem;
+  font-size: 0.8125rem;
+  color: var(--theme-elevation-500, #999);
+}
+
+/* ── Connected View ─────────────────────────────────────────────────────── */
+
+.connected {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.connectedHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.connectedTitle {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--theme-elevation-1000, #1a1a1a);
+}
+
+.connectedMeta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--theme-elevation-500, #999);
+}
+
+.connectedMeta code {
+  background: var(--theme-elevation-100, #f0f0f0);
+  padding: 0.125rem 0.375rem;
+  border-radius: 3px;
+  font-size: 0.75rem;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--theme-success-500, #28a745);
+  background: var(--theme-success-50, #f0fdf4);
+  border: 1px solid var(--theme-success-200, #a3e0b0);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ── Usage Section ──────────────────────────────────────────────────────── */
+
+.usageSection {
+  background: var(--theme-elevation-50, #fafafa);
+  border: 1px solid var(--theme-elevation-150, #e0e0e0);
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+
+.usageSectionTitle {
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--theme-elevation-800, #333);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.planBadge {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  background: var(--theme-elevation-200, #e0e0e0);
+  color: var(--theme-elevation-700, #555);
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.usageBars {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.loadingText {
+  font-size: 0.8125rem;
+  color: var(--theme-elevation-500, #999);
+  margin: 0;
+}
+
+/* ── Usage Bar ──────────────────────────────────────────────────────────── */
+
+.usageBarContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.usageBarHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.usageBarLabel {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--theme-elevation-700, #555);
+}
+
+.usageBarCount {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--theme-elevation-600, #666);
+  font-variant-numeric: tabular-nums;
+}
+
+.usageBarTrack {
+  height: 8px;
+  background: var(--theme-elevation-150, #e0e0e0);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.usageBarFill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+.usageBarFill--green {
+  background: var(--theme-success-500, #28a745);
+}
+
+.usageBarFill--amber {
+  background: var(--theme-warning-500, #f0ad4e);
+}
+
+.usageBarFill--red {
+  background: var(--theme-error-500, #dc3545);
+}
+
+.usageBarPercentage {
+  font-size: 0.6875rem;
+  color: var(--theme-elevation-500, #999);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Error Banner ───────────────────────────────────────────────────────── */
+
+.errorBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--theme-error-50, #fef2f2);
+  border: 1px solid var(--theme-error-200, #fca5a5);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--theme-error-700, #b91c1c);
+}
+
+.errorBanner p {
+  margin: 0;
+}
+
+.retryButton {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--theme-error-700, #b91c1c);
+  background: transparent;
+  border: 1px solid var(--theme-error-300, #f87171);
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.retryButton:hover {
+  background: var(--theme-error-100, #fee2e2);
+}
+
+/* ── Handshake Banner ───────────────────────────────────────────────────── */
+
+.handshakeBanner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--theme-elevation-100, #f0f0f0);
+  border: 1px solid var(--theme-elevation-200, #e0e0e0);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--theme-elevation-700, #555);
+}
+
+/* ── Action Buttons ─────────────────────────────────────────────────────── */
+
+.connectedActions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.billingButton {
+  padding: 0.625rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--theme-elevation-800, #333);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.billingButton:hover:not(:disabled) {
+  background: var(--theme-elevation-900, #1a1a1a);
+}
+
+.billingButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.disconnectButton {
+  padding: 0.625rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--theme-error-600, #dc2626);
+  background: transparent;
+  border: 1px solid var(--theme-error-300, #f87171);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.disconnectButton:hover {
+  background: var(--theme-error-50, #fef2f2);
+}
+
+/* ── Coming Soon Banner & Badges ────────────────────────────────────────── */
+
+.comingSoonBanner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: var(--theme-elevation-100, #f3f4f6);
+  border: 1px solid var(--theme-elevation-200, #e5e7eb);
+  border-radius: 9999px;
+  padding: 0.375rem 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--theme-elevation-800, #374151);
+}
+
+.comingSoonPill {
+  display: inline-block;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+}
+
+.cardStatusPill {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background: var(--theme-elevation-200, #e5e7eb);
+  color: var(--theme-elevation-700, #4b5563);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.buttonWrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.buttonComingSoonBadge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+/* ── Modal Dialog ───────────────────────────────────────────────────────── */
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  padding: 1rem;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.modalContent {
+  background: var(--theme-elevation-0, #ffffff);
+  border: 1px solid var(--theme-elevation-200, #e5e7eb);
+  border-radius: 12px;
+  max-width: 540px;
+  width: 100%;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  text-align: left;
+  animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--theme-elevation-150, #e5e7eb);
+}
+
+.modalTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.modalRocketIcon {
+  font-size: 1.35rem;
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--theme-elevation-900, #111827);
+}
+
+.modalCloseButton {
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  color: var(--theme-elevation-500, #9ca3af);
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.modalCloseButton:hover {
+  color: var(--theme-elevation-800, #1f2937);
+  background: var(--theme-elevation-100, #f3f4f6);
+}
+
+.modalBody {
+  padding: 1.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--theme-elevation-700, #374151);
+}
+
+.modalHighlight {
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+  color: var(--theme-elevation-800, #1f2937);
+}
+
+.comparisonBox {
+  background: var(--theme-elevation-50, #f9fafb);
+  border: 1px solid var(--theme-elevation-150, #e5e7eb);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.comparisonTitle {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--theme-elevation-900, #111827);
+}
+
+.comparisonList {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--theme-elevation-700, #4b5563);
+}
+
+.comparisonList li {
+  margin-bottom: 0.375rem;
+}
+
+.selfHostNotice {
+  background: rgba(37, 99, 235, 0.08);
+  border-left: 3px solid #2563eb;
+  padding: 0.75rem 1rem;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--theme-elevation-800, #1f2937);
+}
+
+.selfHostNotice p {
+  margin: 0;
+}
+
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1rem 1.5rem;
+  background: var(--theme-elevation-50, #f9fafb);
+  border-top: 1px solid var(--theme-elevation-150, #e5e7eb);
+}
+
+.modalPrimaryButton {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.modalPrimaryButton:hover {
+  background: #1d4ed8;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── Managed Cloud Billing Portal & History Extensions ──────────────────── */
+
+.portalLink {
+  color: #2563eb;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.selectedPill {
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  background: #2563eb;
+  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  z-index: 2;
+}
+
+.secondaryButton {
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--theme-elevation-800, #333);
+  background: var(--theme-elevation-100, #f3f4f6);
+  border: 1px solid var(--theme-elevation-200, #d1d5db);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.secondaryButton:hover {
+  background: var(--theme-elevation-200, #e5e7eb);
+}
+
+.buttonWrapper {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.keyForm {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: var(--theme-elevation-50, #fafafa);
+  border: 1px solid var(--theme-elevation-150, #e0e0e0);
+  border-radius: 8px;
+  text-align: left;
+}
+
+.keyFormTitle {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--theme-elevation-900, #111);
+}
+
+.keyFormSubtitle {
+  margin: 0 0 1rem;
+  font-size: 0.8125rem;
+  color: var(--theme-elevation-600, #666);
+}
+
+.keyFormGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.875rem;
+}
+
+.keyLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--theme-elevation-700, #444);
+}
+
+.keyInput {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--theme-elevation-200, #d1d5db);
+  border-radius: 6px;
+  font-size: 0.875rem;
+  background: var(--theme-elevation-0, #fff);
+  color: var(--theme-elevation-900, #111);
+}
+
+.keyFormActions {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.statusPillsRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.statusBadge--danger {
+  color: var(--theme-error-700, #b91c1c);
+  background: var(--theme-error-50, #fef2f2);
+  border-color: var(--theme-error-200, #fca5a5);
+}
+
+.warningsStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.warningAlert {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.warningAlert--critical {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #f87171;
+}
+
+.warningCta {
+  padding: 0.35rem 0.75rem;
+  border: none;
+  border-radius: 4px;
+  background: #1f2937;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.usageSectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.usageSectionHeader .usageSectionTitle {
+  margin: 0;
+}
+
+.rateLimitBadges {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.metaChip {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--theme-elevation-100, #f3f4f6);
+  border: 1px solid var(--theme-elevation-200, #e5e7eb);
+  color: var(--theme-elevation-700, #4b5563);
+}
+
+.refreshLink {
+  background: transparent;
+  border: none;
+  color: #2563eb;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+}
+
+.channelHint {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  color: var(--theme-elevation-600, #6b7280);
+}
+
+.tabGroup {
+  display: inline-flex;
+  border: 1px solid var(--theme-elevation-200, #e5e7eb);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.tabButton {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: var(--theme-elevation-600, #6b7280);
+  cursor: pointer;
+}
+
+.tabButton--active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.historyTableWrapper {
+  overflow-x: auto;
+}
+
+.historyTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.historyTable th,
+.historyTable td {
+  text-align: left;
+  padding: 0.5rem 0.625rem;
+  border-bottom: 1px solid var(--theme-elevation-150, #e5e7eb);
+  font-variant-numeric: tabular-nums;
+}
+
+.historyTable th {
+  color: var(--theme-elevation-600, #6b7280);
+  font-weight: 600;
+}
+
+.miniBarTrack {
+  width: 80px;
+  height: 6px;
+  background: var(--theme-elevation-150, #e5e7eb);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.miniBarFill {
+  height: 100%;
+  background: #2563eb;
+  border-radius: 3px;
+}
+
+.compactTierGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 900px) {
+  .compactTierGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .compactTierGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.compactTierCard {
+  background: var(--theme-elevation-0, #ffffff);
+  border: 1px solid var(--theme-elevation-150, #e5e7eb);
+  border-radius: 6px;
+  padding: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.compactTierCard--current {
+  border-color: #16a34a;
+  background: var(--theme-success-50, #f0fdf4);
+}
+
+.compactTierTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.875rem;
+}
+
+.compactTierSummary {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--theme-elevation-600, #6b7280);
+  flex: 1;
+}
+
+.currentTierPill {
+  display: inline-block;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #15803d;
+  padding: 0.35rem 0.5rem;
+  border-radius: 4px;
+  background: rgba(22, 163, 74, 0.12);
+}
+
+.tierUpgradeBtn {
+  padding: 0.45rem 0.75rem;
+  border: none;
+  border-radius: 5px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tierDowngradeBtn {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--theme-elevation-200, #d1d5db);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--theme-elevation-700, #374151);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}

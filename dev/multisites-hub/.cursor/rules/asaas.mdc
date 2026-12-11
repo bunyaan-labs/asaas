@@ -1,0 +1,13 @@
+---
+description: Asaas Foundation & Payload CMS v3 Engineering Rules
+globs: **/*.{ts,tsx,js,jsx}
+---
+# Asaas Foundation — Engineering Rules
+
+- Built on Next.js 16 (App Router) + Payload CMS v3 + Tailwind CSS v4 + Shadcn/UI.
+- Always use semantic subpath exports from '@bunyaan/asaas' (e.g. '@bunyaan/asaas/ui', '@bunyaan/asaas/fields', '@bunyaan/asaas/utils', '@bunyaan/asaas/auth').
+- Strict tier separation:
+  - Server Actions in 'src/actions/' or '*.action.ts' with 'use server' at the top.
+  - Server Services in 'src/services/' or '*.service.ts' with "import 'only-server'". Never add 'use server' to services.
+- Never hardcode colors or hex strings. Use semantic Tailwind tokens ('bg-background', 'text-foreground', 'border-border', 'bg-card') or useTheme().
+- Always read .agents/AGENTS.md, .agents/skills/asaas-template/SKILL.md, and (for multi-site Hub/Spoke work) .agents/skills/multisites/SKILL.md for comprehensive guidance.

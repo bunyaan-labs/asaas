@@ -1,0 +1,221 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { generateCryptoSecrets } from './utils/secrets.js'
+
+export type MultisitesMode = 'disabled' | 'agent' | 'hub'
+
+export interface ScaffoldOptions {
+  projectName: string
+  targetDir: string
+  templateDir: string
+  databaseChoice?: 'mongodb' | 'postgres'
+  multisitesMode?: MultisitesMode
+}
+
+export interface UpdateDocsOptions {
+  targetDir: string
+  templateDir: string
+}
+
+export interface UpdateDocsResult {
+  updatedCount: number
+  targetDocsDir: string
+}
+
+const IGNORE_PATTERNS = new Set([
+  'node_modules',
+  '.next',
+  '.turbo',
+  '.git',
+  'dist',
+  'test-results',
+  'playwright-report',
+  '.payload',
+])
+
+export function copyDirectoryRecursive(src: string, dest: string): number {
+  if (!fs.existsSync(dest)) {
+    fs.mkdirSync(dest, { recursive: true })
+  }
+
+  let count = 0
+  const entries = fs.readdirSync(src, { withFileTypes: true })
+
+  for (const entry of entries) {
+    if (IGNORE_PATTERNS.has(entry.name)) {
+      continue
+    }
+
+    const srcPath = path.join(src, entry.name)
+    // Handle npm's renaming quirks (_gitignore -> .gitignore)
+    let destName = entry.name
+    if (destName === '_gitignore') destName = '.gitignore'
+    if (destName === '_env.example') destName = '.env.example'
+
+    const destPath = path.join(dest, destName)
+
+    if (entry.isDirectory()) {
+      count += copyDirectoryRecursive(srcPath, destPath)
+    } else {
+      fs.copyFileSync(srcPath, destPath)
+      count++
+    }
+  }
+
+  return count
+}
+
+/**
+ * Replaces existing documentation files in the target project with the latest versions from template/docs.
+ * Does not touch or overwrite any code, configuration, or user files.
+ */
+export function updateDocsFiles(options: UpdateDocsOptions): UpdateDocsResult {
+  const { targetDir, templateDir } = options
+  const templateDocsDir = path.join(templateDir, 'docs')
+  const targetDocsDir = path.join(targetDir, 'docs')
+
+  if (!fs.existsSync(templateDocsDir)) {
+    throw new Error(`Template docs directory not found at: ${templateDocsDir}`)
+  }
+
+  const updatedCount = copyDirectoryRecursive(templateDocsDir, targetDocsDir)
+
+  return {
+    updatedCount,
+    targetDocsDir,
+  }
+}
+
+export function scaffoldProject(options: ScaffoldOptions): void {
+  const {
+    projectName,
+    targetDir,
+    templateDir,
+    databaseChoice = 'mongodb',
+    multisitesMode = 'disabled',
+  } = options
+
+  // 1. Copy template files recursively
+  copyDirectoryRecursive(templateDir, targetDir)
+
+  // 2. Generate cryptographically strong secrets
+  const secrets = generateCryptoSecrets()
+
+  // 3. Configure .env from .env.example
+  const envExamplePath = path.join(targetDir, '.env.example')
+  const envDestPath = path.join(targetDir, '.env')
+
+  let envContent = ''
+  if (fs.existsSync(envExamplePath)) {
+    envContent = fs.readFileSync(envExamplePath, 'utf8')
+  } else {
+    envContent = [
+      '# Database connection string',
+      databaseChoice === 'postgres'
+        ? 'DATABASE_URL=postgresql://postgres:password@127.0.0.1:5432/asaas'
+        : 'DATABASE_URL=mongodb://127.0.0.1:27017/asaas',
+      '',
+      'PAYLOAD_SECRET=__PAYLOAD_SECRET__',
+      'BETTER_AUTH_SECRET=__BETTER_AUTH_SECRET__',
+      'NEXT_PUBLIC_SERVER_URL=http://localhost:3000',
+      'CRON_SECRET=__CRON_SECRET__',
+      'PREVIEW_SECRET=__PREVIEW_SECRET__',
+      'ASAAS_DEFAULT_CURRENCY=USD',
+      '',
+    ].join('\n')
+  }
+
+  // Replace secret placeholders with real crypto keys
+  envContent = envContent
+    .replace(/PAYLOAD_SECRET=[^\r\n]*/, `PAYLOAD_SECRET=${secrets.payloadSecret}`)
+    .replace(/BETTER_AUTH_SECRET=[^\r\n]*/, `BETTER_AUTH_SECRET=${secrets.betterAuthSecret}`)
+    .replace(/CRON_SECRET=[^\r\n]*/, `CRON_SECRET=${secrets.cronSecret}`)
+    .replace(/PREVIEW_SECRET=[^\r\n]*/, `PREVIEW_SECRET=${secrets.previewSecret}`)
+
+  if (!envContent.includes('PAYLOAD_SECRET=')) {
+    envContent += `\nPAYLOAD_SECRET=${secrets.payloadSecret}\n`
+  }
+  if (!envContent.includes('BETTER_AUTH_SECRET=')) {
+    envContent += `BETTER_AUTH_SECRET=${secrets.betterAuthSecret}\n`
+  }
+  if (!envContent.includes('CRON_SECRET=')) {
+    envContent += `CRON_SECRET=${secrets.cronSecret}\n`
+  }
+  if (!envContent.includes('PREVIEW_SECRET=')) {
+    envContent += `PREVIEW_SECRET=${secrets.previewSecret}\n`
+  }
+
+  fs.writeFileSync(envDestPath, envContent, 'utf8')
+
+  // 4. Update package.json name and dependencies
+  const pkgJsonPath = path.join(targetDir, 'package.json')
+  if (fs.existsSync(pkgJsonPath)) {
+    const raw = fs.readFileSync(pkgJsonPath, 'utf8')
+    const pkg = JSON.parse(raw)
+
+    pkg.name = projectName
+    pkg.version = '0.1.0'
+    delete pkg.publishConfig
+
+    // Normalize workspace dependencies for published standalone consumer
+    if (pkg.dependencies) {
+      for (const [dep, ver] of Object.entries(pkg.dependencies)) {
+        if (typeof ver === 'string' && ver.startsWith('workspace:')) {
+          pkg.dependencies[dep] = '^1.0.0'
+        }
+      }
+    }
+
+    fs.writeFileSync(pkgJsonPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8')
+  }
+
+  // 5. Configure Multisites mode when explicitly requested (disabled by default)
+  if (multisitesMode === 'agent' || multisitesMode === 'hub') {
+    const payloadConfigPath = path.join(targetDir, 'src', 'payload.config.ts')
+    if (fs.existsSync(payloadConfigPath)) {
+      const payloadConfigContent = fs.readFileSync(payloadConfigPath, 'utf8')
+      const agentBlock = [
+        '          multisites: {',
+        "            role: 'agent',",
+        '            useDbConfig: true,',
+        '            heartbeatIntervalMinutes: 5,',
+        '            sso: {',
+        '              enabled: true,',
+        '            },',
+        '          },',
+      ].join('\n')
+
+      const hubBlock = [
+        '          realtime: true,',
+        '          multisites: {',
+        "            role: 'hub',",
+        '            pollIntervalMinutes: 5,',
+        "            allowPrivateNetworks: process.env.NODE_ENV !== 'production',",
+        '            realtime: {',
+        '              coalesceWindowMs: 1000,',
+        '              enablePresence: true,',
+        '            },',
+        '          },',
+      ].join('\n')
+
+      const nextPayloadConfig = payloadConfigContent.replace(
+        /^[ \t]*multisites:\s*false,/m,
+        multisitesMode === 'hub' ? hubBlock : agentBlock,
+      )
+      fs.writeFileSync(payloadConfigPath, nextPayloadConfig, 'utf8')
+    }
+
+    if (multisitesMode === 'hub') {
+      const customScssPath = path.join(targetDir, 'src', 'app', '(payload)', 'custom.scss')
+      if (fs.existsSync(customScssPath)) {
+        const scssContent = fs.readFileSync(customScssPath, 'utf8')
+        const nextScss = scssContent.replace(
+          /^\/\/\s*(@use\s+['"]@bunyaan\/asaas\/multisites\.scss['"];)/m,
+          '$1',
+        )
+        fs.writeFileSync(customScssPath, nextScss, 'utf8')
+      }
+    }
+  }
+}
+

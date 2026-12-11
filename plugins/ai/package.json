@@ -1,0 +1,170 @@
+{
+  "name": "@bunyaan/payload-ai",
+  "version": "1.0.0",
+  "description": "AI-First plugin for Payload CMS — agent runtime, Trust Layer, BYOM providers, voice & channels",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./src/export/index.ts",
+  "types": "./src/export/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/export/index.ts",
+      "default": "./src/export/index.ts"
+    },
+    "./client": {
+      "types": "./src/export/client.ts",
+      "default": "./src/export/client.ts"
+    },
+    "./server": {
+      "types": "./src/export/server.ts",
+      "default": "./src/export/server.ts"
+    },
+    "./admin/views/AIReviewQueueView": {
+      "types": "./src/admin/views/AIReviewQueueView.tsx",
+      "default": "./src/admin/views/AIReviewQueueView.tsx"
+    },
+    "./admin/views/AIDataAccessView": {
+      "types": "./src/admin/views/AIDataAccessView.tsx",
+      "default": "./src/admin/views/AIDataAccessView.tsx"
+    },
+    "./admin/components/CopilotProvider": {
+      "types": "./src/admin/components/CopilotProvider.tsx",
+      "default": "./src/admin/components/CopilotProvider.tsx"
+    },
+    "./admin/components/CopilotLauncher": {
+      "types": "./src/admin/components/CopilotLauncher.tsx",
+      "default": "./src/admin/components/CopilotLauncher.tsx"
+    },
+    "./admin/components/CopilotPanel": {
+      "types": "./src/admin/components/CopilotPanel.tsx",
+      "default": "./src/admin/components/CopilotPanel.tsx"
+    },
+    "./admin/components/ProposalCard": {
+      "types": "./src/admin/components/ProposalCard.tsx",
+      "default": "./src/admin/components/ProposalCard.tsx"
+    },
+    "./admin/components/DiffTable": {
+      "types": "./src/admin/components/DiffTable.tsx",
+      "default": "./src/admin/components/DiffTable.tsx"
+    },
+    "./admin/components/RiskBadge": {
+      "types": "./src/admin/components/RiskBadge.tsx",
+      "default": "./src/admin/components/RiskBadge.tsx"
+    },
+    "./admin/components/ApprovalBar": {
+      "types": "./src/admin/components/ApprovalBar.tsx",
+      "default": "./src/admin/components/ApprovalBar.tsx"
+    },
+    "./admin/components/ProviderTestButton": {
+      "types": "./src/admin/components/ProviderTestButton.tsx",
+      "default": "./src/admin/components/ProviderTestButton.tsx"
+    },
+    "./admin/components/ProposalTimeline": {
+      "types": "./src/admin/components/ProposalTimeline.tsx",
+      "default": "./src/admin/components/ProposalTimeline.tsx"
+    },
+    "./admin/components/InlineProposalActions": {
+      "types": "./src/admin/components/InlineProposalActions.tsx",
+      "default": "./src/admin/components/InlineProposalActions.tsx"
+    },
+    "./admin/components/ProposalReviewBanner": {
+      "types": "./src/admin/components/ProposalReviewBanner.tsx",
+      "default": "./src/admin/components/ProposalReviewBanner.tsx"
+    },
+    "./admin/components/page/PageContextCollector": {
+      "types": "./src/admin/components/page/PageContextCollector.tsx",
+      "default": "./src/admin/components/page/PageContextCollector.tsx"
+    },
+    "./admin/components/page/ExplainModeOverlay": {
+      "types": "./src/admin/components/page/ExplainModeOverlay.tsx",
+      "default": "./src/admin/components/page/ExplainModeOverlay.tsx"
+    },
+    "./admin/components/page/FieldHighlighter": {
+      "types": "./src/admin/components/page/FieldHighlighter.tsx",
+      "default": "./src/admin/components/page/FieldHighlighter.tsx"
+    },
+    "./admin/components/page/PageContextChip": {
+      "types": "./src/admin/components/page/PageContextChip.tsx",
+      "default": "./src/admin/components/page/PageContextChip.tsx"
+    },
+    "./admin/hooks/useCopilotPageContext": {
+      "types": "./src/admin/hooks/useCopilotPageContext.ts",
+      "default": "./src/admin/hooks/useCopilotPageContext.ts"
+    },
+    "./pageContext": {
+      "types": "./src/pageContext/index.ts",
+      "default": "./src/pageContext/index.ts"
+    },
+    "./admin": {
+      "types": "./src/export/admin.ts",
+      "default": "./src/export/admin.ts"
+    },
+    "./testing": {
+      "types": "./src/export/testing.ts",
+      "default": "./src/export/testing.ts"
+    },
+    "./insights": {
+      "types": "./src/insights/index.ts",
+      "default": "./src/insights/index.ts"
+    },
+    "./admin/components/insights/ChartCard": {
+      "types": "./src/admin/components/insights/ChartCard.tsx",
+      "default": "./src/admin/components/insights/ChartCard.tsx"
+    },
+    "./admin/components/insights/ChartDataTable": {
+      "types": "./src/admin/components/insights/ChartDataTable.tsx",
+      "default": "./src/admin/components/insights/ChartDataTable.tsx"
+    },
+    "./admin/components/insights/ChartModal": {
+      "types": "./src/admin/components/insights/ChartModal.tsx",
+      "default": "./src/admin/components/insights/ChartModal.tsx"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "ai": "^5",
+    "@ai-sdk/react": "^2",
+    "@ai-sdk/openai": "^2",
+    "@ai-sdk/anthropic": "^2",
+    "@ai-sdk/google": "^2",
+    "@ai-sdk/groq": "^2",
+    "@ai-sdk/deepseek": "^1",
+    "@ai-sdk/openai-compatible": "^1",
+    "@date-fns/tz": "^1",
+    "date-fns": "^4.1.0",
+    "minisearch": "^7",
+    "only-server": "^0.0.1",
+    "recharts": "^3.10.1",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@payloadcms/ui": "^3.94.1",
+    "next": "^16.4.6",
+    "payload": "^3.94.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "optionalDependencies": {
+    "ioredis": "^6.0.0"
+  },
+  "devDependencies": {
+    "@payloadcms/ui": "3.96.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "payload": "3.96.0",
+    "typescript": "5.9.3",
+    "vitest": "4.0.18"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ]
+}

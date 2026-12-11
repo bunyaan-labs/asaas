@@ -1,0 +1,28 @@
+# Source files (dist is included via package.json "files")
+src/
+
+# Config files
+tsconfig.json
+tsup.config.ts
+TODO.md
+
+# Development
+node_modules/
+.git/
+.gitignore
+
+# Test files
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+__tests__/
+tests/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

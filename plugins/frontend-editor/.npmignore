@@ -1,0 +1,14 @@
+# Source files — consumers get the compiled dist/ only
+src/
+tsconfig.json
+tsup.config.ts
+TODO.md
+
+# Dev tooling
+node_modules/
+.turbo/
+.cache/
+
+# Editor / OS
+.DS_Store
+*.local

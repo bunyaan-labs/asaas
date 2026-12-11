@@ -1,0 +1,53 @@
+{
+  "npm.packageManager": "pnpm",
+
+  // ── Prettier ────────────────────────────────────────────────────────────────
+  // Point directly at the real pnpm store entry (bypasses the broken symlink
+  // node_modules/prettier → .pnpm/prettier@3.8.1 which doesn't exist on disk).
+  "prettier.prettierPath": "./node_modules/.pnpm/prettier@3.8.2/node_modules/prettier",
+
+  // ── Formatter defaults ───────────────────────────────────────────────────────
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+
+  // Per-language overrides (TypeScript / TSX are the most commonly missing)
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[scss]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  // ── TypeScript ───────────────────────────────────────────────────────────────
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "snyk.advanced.organization": "e622df14-893a-4008-b9bd-ab425c82baae",
+  "snyk.advanced.autoSelectOrganization": true
+}

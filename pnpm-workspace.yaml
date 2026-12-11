@@ -1,0 +1,29 @@
+packages:
+  - 'dev/*'
+  - 'packages/*'
+  - 'plugins/*'
+
+# Packages requiring approved installation build scripts
+onlyBuiltDependencies:
+  - esbuild
+  - mongodb-memory-server
+  - msw
+  - protobufjs
+  - sharp
+  - unrs-resolver
+
+# Dependency overrides across the workspace
+overrides:
+  next: '16.4.6'
+  kysely: '0.28.17'
+  '@types/react': '19.3.0'
+  '@types/react-dom': '19.3.0'
+  zod: '^4.6.7'
+
+# Peer dependency compatibility exceptions
+peerDependencyRules:
+  allowedVersions:
+    date-fns: '4'
+    react: '19.3.1'
+    react-dom: '19.3.1'
+    d3-selection: '3'

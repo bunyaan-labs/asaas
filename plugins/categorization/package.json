@@ -1,0 +1,138 @@
+{
+  "name": "@bunyaan/payload-categorization",
+  "version": "1.0.0",
+  "description": "Hierarchical category management and tree relationship field plugin for Payload CMS",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./client": {
+        "types": "./dist/client.d.ts",
+        "import": "./dist/client.js",
+        "default": "./dist/client.js"
+      },
+      "./admin/CategoriesHierarchyView": {
+        "types": "./dist/admin/CategoriesHierarchyView.d.ts",
+        "import": "./dist/admin/CategoriesHierarchyView.js",
+        "default": "./dist/admin/CategoriesHierarchyView.js"
+      },
+      "./admin/CategorySelectField": {
+        "types": "./dist/admin/CategorySelectField.d.ts",
+        "import": "./dist/admin/CategorySelectField.js",
+        "default": "./dist/admin/CategorySelectField.js"
+      },
+      "./admin/TagField": {
+        "types": "./dist/admin/TagField.d.ts",
+        "import": "./dist/admin/TagField.js",
+        "default": "./dist/admin/TagField.js"
+      },
+      "./admin/*": {
+        "types": "./dist/admin/*.d.ts",
+        "import": "./dist/admin/*.js",
+        "default": "./dist/admin/*.js"
+      }
+    }
+  },
+  "type": "module",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./client": {
+      "types": "./src/client.ts",
+      "import": "./src/client.ts",
+      "default": "./src/client.ts"
+    },
+    "./admin/CategoriesHierarchyView": {
+      "types": "./src/admin/CategoriesHierarchyView.tsx",
+      "import": "./src/admin/CategoriesHierarchyView.tsx",
+      "default": "./src/admin/CategoriesHierarchyView.tsx"
+    },
+    "./admin/CategorySelectField": {
+      "types": "./src/admin/CategorySelectField.tsx",
+      "import": "./src/admin/CategorySelectField.tsx",
+      "default": "./src/admin/CategorySelectField.tsx"
+    },
+    "./admin/TagField": {
+      "types": "./src/admin/TagField.tsx",
+      "import": "./src/admin/TagField.tsx",
+      "default": "./src/admin/TagField.tsx"
+    },
+    "./admin/*": {
+      "types": "./src/admin/*.tsx",
+      "import": "./src/admin/*.tsx",
+      "default": "./src/admin/*.tsx"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "build:watch": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf dist",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "dependencies": {
+    "@bunyaan/payload-ai": "workspace:*",
+    "zod": "^4.6.7",
+    "react-icons": "^5.5.0",
+    "lucide-react": "^1.16.0"
+  },
+  "peerDependencies": {
+    "@payloadcms/ui": "^3.94.1",
+    "next": "^16.4.6",
+    "payload": "^3.94.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@payloadcms/ui": "3.96.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "payload": "3.96.0",
+    "rimraf": "^5.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "5.9.3"
+  },
+  "keywords": [
+    "payload",
+    "payload-cms",
+    "payload-plugin",
+    "categories",
+    "taxonomy",
+    "hierarchical",
+    "tree",
+    "nested-categories"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bunyaan-labs/payload-categorization"
+  },
+  "bugs": {
+    "url": "https://github.com/bunyaan-labs/payload-categorization/issues"
+  },
+  "homepage": "https://github.com/bunyaan-labs/payload-categorization#readme"
+}

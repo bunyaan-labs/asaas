@@ -1,0 +1,231 @@
+{
+  "name": "@bunyaan/payload-marketing",
+  "version": "1.0.0",
+  "description": "Newsletter, subscribers, announcements, countdown timer, and marketing blocks for Payload CMS",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./client": {
+        "types": "./dist/client.d.ts",
+        "import": "./dist/client.js",
+        "default": "./dist/client.js"
+      },
+      "./actions": {
+        "types": "./dist/actions/index.d.ts",
+        "import": "./dist/actions/index.js",
+        "default": "./dist/actions/index.js"
+      },
+      "./options": {
+        "types": "./dist/options.d.ts",
+        "import": "./dist/options.js",
+        "default": "./dist/options.js"
+      },
+      "./components/AnnouncementBar": {
+        "types": "./dist/components/AnnouncementBar.d.ts",
+        "import": "./dist/components/AnnouncementBar.js",
+        "default": "./dist/components/AnnouncementBar.js"
+      },
+      "./components/CountdownTimer": {
+        "types": "./dist/components/CountdownTimer.d.ts",
+        "import": "./dist/components/CountdownTimer.js",
+        "default": "./dist/components/CountdownTimer.js"
+      },
+      "./admin/send-newsletter/NewsletterSender": {
+        "types": "./dist/admin/send-newsletter/NewsletterSender.d.ts",
+        "import": "./dist/admin/send-newsletter/NewsletterSender.js",
+        "default": "./dist/admin/send-newsletter/NewsletterSender.js"
+      },
+      "./blocks/subscription-block/config": {
+        "types": "./dist/blocks/subscription-block/config.d.ts",
+        "import": "./dist/blocks/subscription-block/config.js",
+        "default": "./dist/blocks/subscription-block/config.js"
+      },
+      "./blocks/subscription-block/SubscriptionBlock": {
+        "types": "./dist/blocks/subscription-block/SubscriptionBlock.d.ts",
+        "import": "./dist/blocks/subscription-block/SubscriptionBlock.js",
+        "default": "./dist/blocks/subscription-block/SubscriptionBlock.js"
+      },
+      "./blocks/subscription-block/SubscriptionForm": {
+        "types": "./dist/blocks/subscription-block/SubscriptionForm.d.ts",
+        "import": "./dist/blocks/subscription-block/SubscriptionForm.js",
+        "default": "./dist/blocks/subscription-block/SubscriptionForm.js"
+      },
+      "./blocks/adsense-block/config": {
+        "types": "./dist/blocks/adsense-block/config.d.ts",
+        "import": "./dist/blocks/adsense-block/config.js",
+        "default": "./dist/blocks/adsense-block/config.js"
+      },
+      "./blocks/adsense-block/AdsenseBlock": {
+        "types": "./dist/blocks/adsense-block/AdsenseBlock.d.ts",
+        "import": "./dist/blocks/adsense-block/AdsenseBlock.js",
+        "default": "./dist/blocks/adsense-block/AdsenseBlock.js"
+      },
+      "./admin/vouchers/VoucherCodeField": {
+        "types": "./dist/admin/vouchers/VoucherCodeField.d.ts",
+        "import": "./dist/admin/vouchers/VoucherCodeField.js",
+        "default": "./dist/admin/vouchers/VoucherCodeField.js"
+      },
+      "./admin/vouchers/VoucherCurrencyGuidance": {
+        "types": "./dist/admin/vouchers/VoucherCurrencyGuidance.d.ts",
+        "import": "./dist/admin/vouchers/VoucherCurrencyGuidance.js",
+        "default": "./dist/admin/vouchers/VoucherCurrencyGuidance.js"
+      }
+    }
+  },
+  "type": "module",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./client": {
+      "types": "./src/client.ts",
+      "import": "./src/client.ts",
+      "default": "./src/client.ts"
+    },
+    "./actions": {
+      "types": "./src/actions/index.ts",
+      "import": "./src/actions/index.ts",
+      "default": "./src/actions/index.ts"
+    },
+    "./options": {
+      "types": "./src/options.ts",
+      "import": "./src/options.ts",
+      "default": "./src/options.ts"
+    },
+    "./components/AnnouncementBar": {
+      "types": "./src/components/AnnouncementBar.tsx",
+      "import": "./src/components/AnnouncementBar.tsx",
+      "default": "./src/components/AnnouncementBar.tsx"
+    },
+    "./components/CountdownTimer": {
+      "types": "./src/components/CountdownTimer.tsx",
+      "import": "./src/components/CountdownTimer.tsx",
+      "default": "./src/components/CountdownTimer.tsx"
+    },
+    "./admin/send-newsletter/NewsletterSender": {
+      "types": "./src/admin/send-newsletter/NewsletterSender.tsx",
+      "import": "./src/admin/send-newsletter/NewsletterSender.tsx",
+      "default": "./src/admin/send-newsletter/NewsletterSender.tsx"
+    },
+    "./blocks/subscription-block/config": {
+      "types": "./src/blocks/subscription-block/config.ts",
+      "import": "./src/blocks/subscription-block/config.ts",
+      "default": "./src/blocks/subscription-block/config.ts"
+    },
+    "./blocks/subscription-block/SubscriptionBlock": {
+      "types": "./src/blocks/subscription-block/SubscriptionBlock.tsx",
+      "import": "./src/blocks/subscription-block/SubscriptionBlock.tsx",
+      "default": "./src/blocks/subscription-block/SubscriptionBlock.tsx"
+    },
+    "./blocks/subscription-block/SubscriptionForm": {
+      "types": "./src/blocks/subscription-block/SubscriptionForm.tsx",
+      "import": "./src/blocks/subscription-block/SubscriptionForm.tsx",
+      "default": "./src/blocks/subscription-block/SubscriptionForm.tsx"
+    },
+    "./blocks/adsense-block/config": {
+      "types": "./src/blocks/adsense-block/config.ts",
+      "import": "./src/blocks/adsense-block/config.ts",
+      "default": "./src/blocks/adsense-block/config.ts"
+    },
+    "./blocks/adsense-block/AdsenseBlock": {
+      "types": "./src/blocks/adsense-block/AdsenseBlock.tsx",
+      "import": "./src/blocks/adsense-block/AdsenseBlock.tsx",
+      "default": "./src/blocks/adsense-block/AdsenseBlock.tsx"
+    },
+    "./admin/vouchers/VoucherCodeField": {
+      "types": "./src/admin/vouchers/VoucherCodeField.tsx",
+      "import": "./src/admin/vouchers/VoucherCodeField.tsx",
+      "default": "./src/admin/vouchers/VoucherCodeField.tsx"
+    },
+    "./admin/vouchers/VoucherCurrencyGuidance": {
+      "types": "./src/admin/vouchers/VoucherCurrencyGuidance.tsx",
+      "import": "./src/admin/vouchers/VoucherCurrencyGuidance.tsx",
+      "default": "./src/admin/vouchers/VoucherCurrencyGuidance.tsx"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "build:watch": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf dist",
+    "prepublishOnly": "pnpm clean && pnpm build"
+  },
+  "dependencies": {
+    "@bunyaan/payload-ai": "workspace:*",
+    "@hookform/resolvers": "^5.9.2",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.16.0",
+    "react-hook-form": "7.90.0",
+    "react-icons": "^5.5.0",
+    "sonner": "^2.0.1",
+    "tailwind-merge": "^3.7.0",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@payloadcms/richtext-lexical": "^3.94.1",
+    "@payloadcms/ui": "^3.94.1",
+    "next": "^16.4.6",
+    "payload": "^3.94.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@bunyaan/payload-categorization": "^1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    },
+    "@bunyaan/payload-categorization": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@payloadcms/richtext-lexical": "3.96.0",
+    "@payloadcms/ui": "3.96.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@bunyaan/payload-categorization": "workspace:*",
+    "payload": "3.96.0",
+    "rimraf": "^5.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "5.9.3"
+  },
+  "keywords": [
+    "payload",
+    "payload-cms",
+    "payload-plugin",
+    "marketing",
+    "newsletter",
+    "announcements",
+    "countdown",
+    "adsense",
+    "subscription"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bunyaan-labs/payload-marketing"
+  },
+  "bugs": {
+    "url": "https://github.com/bunyaan-labs/payload-marketing/issues"
+  },
+  "homepage": "https://github.com/bunyaan-labs/payload-marketing#readme"
+}

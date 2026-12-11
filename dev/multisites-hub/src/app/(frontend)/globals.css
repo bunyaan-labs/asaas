@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@plugin '@tailwindcss/typography';
+
+@source '../../../../plugins';
+
+@import '@bunyaan/asaas/globals.css';
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Your custom styles go below.
+
+   Common things to add here:
+   ─────────────────────────────────────────────────────────────────────────────
+
+   1. Override Shadcn/UI CSS variable defaults for your brand:
+      :root {
+        --radius: 0.375rem;
+        --primary: oklch(0.55 0.22 250);
+        --primary-foreground: oklch(0.98 0 0);
+      }
+      [data-theme='dark'] {
+        --primary: oklch(0.7 0.18 250);
+      }
+
+   2. Add custom global utility classes:
+      @layer utilities {
+        .my-section {
+          background-color: var(--primary);
+          color: var(--primary-foreground);
+        }
+      }
+
+   3. Import a custom font:
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700');
+
+   4. Add project-specific @source inline() safelist entries for dynamic classes.
+───────────────────────────────────────────────────────────────────────────── */

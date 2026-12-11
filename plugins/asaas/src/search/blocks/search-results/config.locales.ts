@@ -1,0 +1,20 @@
+export const searchResultsLocales = {
+  singular: { en: 'Search Results', ar: 'نتائج البحث' },
+  plural: { en: 'Search Results Pages', ar: 'صفحات نتائج البحث' },
+  title: { en: 'Page Title', ar: 'عنوان الصفحة' },
+  placeholder: { en: 'Search Placeholder', ar: 'نص حقل البحث' },
+  placeholderDefault: { en: 'Search for anything...', ar: 'ابحث عن أي شيء...' },
+  heroImage: { en: 'Search Page Banner', ar: 'صورة صفحة البحث' },
+  searchIn: { en: 'Search In', ar: 'البحث في' },
+  posts: { en: 'Posts', ar: 'المقالات' },
+  products: { en: 'Products', ar: 'المنتجات' },
+  services: { en: 'Services', ar: 'الخدمات' },
+  pages: { en: 'Pages', ar: 'الصفحات' },
+  resultsPerPage: { en: 'Results per Page', ar: 'نتائج لكل صفحة' },
+  showFilters: { en: 'Show Type Filters', ar: 'إظهار فلاتر النوع' },
+  emptyStateText: { en: 'No Results Message', ar: 'رسالة عدم وجود نتائج' },
+  emptyStateDefault: {
+    en: 'No results found. Try a different search term.',
+    ar: 'لا توجد نتائج. جرّب كلمة بحث أخرى.',
+  },
+}
