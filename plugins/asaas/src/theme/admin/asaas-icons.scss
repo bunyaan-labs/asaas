@@ -1,0 +1,978 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Sidebar Collection & Global Icons
+// ─────────────────────────────────────────────────────────────────────────────
+// Payload CMS currently relies on CSS or custom components for sidebar icons.
+// Use this SCSS mixin to easily add and manage SVG icons for any collection slug.
+
+@mixin collection-icon($icon-url, $size: 1.5rem) {
+  // 1. Default: Apply icon to the element's ::before (This handles Dashboard Cards)
+  &::before {
+    content: '';
+    display: inline-block;
+    width: $size;
+    height: $size;
+    flex-shrink: 0;
+    margin-inline-end: 0.625rem;
+    background-color: currentColor;
+    -webkit-mask-image: url($icon-url);
+    mask-image: url($icon-url);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    opacity: 0.75;
+    transition: opacity 0.2s ease-in-out;
+  }
+
+  // Hover state for default ::before
+  &:hover::before,
+  &.active::before {
+    opacity: 1;
+  }
+
+  // 2. Sidebar override: Hide the default ::before on the wrapper if it's a sidebar link
+  &.nav__link::before {
+    display: none !important;
+  }
+
+  // 3. Sidebar override: Apply the icon to the inner label instead (Fixes active indicator alignment)
+  & .nav__link-label {
+    display: inline-flex;
+    align-items: center;
+    &::before {
+      content: '';
+      display: inline-block;
+      width: $size;
+      height: $size;
+      flex-shrink: 0;
+      margin-inline-end: 0.625rem;
+      background-color: currentColor;
+      -webkit-mask-image: url($icon-url);
+      mask-image: url($icon-url);
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      opacity: 0.75;
+      transition: opacity 0.2s ease-in-out;
+    }
+  }
+
+  // Hover state for sidebar inner label
+  &:hover .nav__link-label::before,
+  &.active .nav__link-label::before {
+    opacity: 1;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Dashboard Card View Alignment Rules
+// ─────────────────────────────────────────────────────────────────────────────
+ul.collections__card-list {
+  // Hide the icon from the invisible click-area to prevent double icons
+  a.card__click-area::before,
+  a.full-click-area::before,
+  a:empty::before {
+    display: none !important;
+  }
+
+  // The icon is now directly on h3.card__title::before
+  // Use Flexbox to align the icon and title text side-by-side perfectly
+  h3.card__title {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    margin: 0; // Reset any broken margins
+
+    &::before {
+      display: inline-block !important;
+      margin-bottom: 0 !important;
+      margin-inline-end: 0 !important;
+      flex-shrink: 0 !important;
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Asaas Foundation Collection Icons
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Content
+#nav-pages,
+#card-pages h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V7Z%22%2F%3E%3Cpath%20d%3D%22M14%202v4a2%202%200%200%200%202%202h4%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-page-templates,
+#nav-pageTemplates,
+#card-page-templates h3.card__title,
+#card-pageTemplates h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2218%22%20height%3D%227%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%221%22%2F%3E%3Crect%20width%3D%229%22%20height%3D%227%22%20x%3D%223%22%20y%3D%2214%22%20rx%3D%221%22%2F%3E%3Crect%20width%3D%225%22%20height%3D%227%22%20x%3D%2216%22%20y%3D%2214%22%20rx%3D%221%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-posts,
+#card-posts h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V8z%22%3E%3C%2Fpath%3E%3Cpolyline%20points%3D%2214%202%2014%208%2020%208%22%3E%3C%2Fpolyline%3E%3Cline%20x1%3D%2216%22%20y1%3D%2213%22%20x2%3D%228%22%20y2%3D%2213%22%3E%3C%2Fline%3E%3Cline%20x1%3D%2216%22%20y1%3D%2217%22%20x2%3D%228%22%20y2%3D%2217%22%3E%3C%2Fline%3E%3Cpolyline%20points%3D%2210%209%209%209%208%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-categories,
+#card-categories h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2010v6a2%202%200%200%201-2%202H6%22%2F%3E%3Cpath%20d%3D%22M6%2018v-8%22%2F%3E%3Cpath%20d%3D%22M6%2010H4a2%202%200%200%201-2-2V4a2%202%200%200%201%202-2h3.83a2%202%200%200%201%201.42.59l1.5%201.5a2%202%200%200%200%201.41.59H20a2%202%200%200%201%202%202v2a2%202%200%200%201-2%202H6z%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-tags,
+#card-tags h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cline%20x1%3D%224%22%20y1%3D%229%22%20x2%3D%2220%22%20y2%3D%229%22%3E%3C%2Fline%3E%3Cline%20x1%3D%224%22%20y1%3D%2215%22%20x2%3D%2220%22%20y2%3D%2215%22%3E%3C%2Fline%3E%3Cline%20x1%3D%2210%22%20y1%3D%223%22%20x2%3D%228%22%20y2%3D%2221%22%3E%3C%2Fline%3E%3Cline%20x1%3D%2216%22%20y1%3D%223%22%20x2%3D%2214%22%20y2%3D%2221%22%3E%3C%2Fline%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-faqs,
+#card-faqs h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7.9%2020A9%209%200%201%200%204%2016.1L2%2022Z%22%2F%3E%3Cpath%20d%3D%22M9.09%209a3%203%200%200%201%205.83%201c0%202-3%203-3%203%22%2F%3E%3Cpath%20d%3D%22M12%2017h.01%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-announcements,
+#card-announcements h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m3%2011%2018-5v12L3%2014v-3z%22%2F%3E%3Cpath%20d%3D%22M11.6%2016.8a3%203%200%201%201-5.8-1.6%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// Media
+#nav-media-hub,
+#nav-mediaHub,
+#nav-global-media-hub,
+#nav-global-mediaHub,
+#nav-media,
+#card-media-hub h3.card__title,
+#card-media-hub .card__title,
+#card-mediaHub h3.card__title,
+#card-mediaHub .card__title,
+#card-global-media-hub h3.card__title,
+#card-global-media-hub .card__title,
+#card-media h3.card__title,
+#card-media .card__title,
+.nav__link[href*='/globals/media-hub'],
+.nav__link[href*='/globals/mediaHub'],
+.nav__link[href*='/media-hub'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%2022H4a2%202%200%200%201-2-2V6%22%2F%3E%3Cpath%20d%3D%22m22%2013-1.296-1.296a2.41%202.41%200%200%200-3.408%200L11%2018%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228%22%20r%3D%222%22%2F%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20x%3D%226%22%20y%3D%222%22%20rx%3D%222%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// Accounts
+#nav-users,
+#card-users h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22%3E%3C%2Fpath%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227%22%20r%3D%224%22%3E%3C%2Fcircle%3E%3Cpath%20d%3D%22M22%2021v-2a4%204%200%200%200-3-3.87%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M16%203.13a4%204%200%200%201%200%207.75%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-profiles,
+#card-profiles h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22M7%2020.662V19a2%202%200%200%201%202-2h6a2%202%200%200%201%202%202v1.662%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-notification-preferences,
+#card-notification-preferences h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%208a6%206%200%200%201%2012%200c0%207%203%209%203%209H3s3-2%203-9%22%2F%3E%3Cpath%20d%3D%22M10.3%2021a1.94%201.94%200%200%200%203.4%200%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// CRM & Marketing
+#nav-contacts,
+#card-contacts h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M17%2018a2%202%200%200%200-2-2H9a2%202%200%200%200-2%202%22%2F%3E%3Crect%20width%3D%2218%22%20height%3D%2218%22%20x%3D%223%22%20y%3D%224%22%20rx%3D%222%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210%22%20r%3D%222%22%2F%3E%3Cline%20x1%3D%228%22%20x2%3D%228%22%20y1%3D%222%22%20y2%3D%224%22%2F%3E%3Cline%20x1%3D%2216%22%20x2%3D%2216%22%20y1%3D%222%22%20y2%3D%224%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-newsletters,
+#card-newsletters h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2220%22%20height%3D%2216%22%20x%3D%222%22%20y%3D%224%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22m22%207-8.97%205.7a1.94%201.94%200%200%201-2.06%200L2%207%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-subscribers,
+#card-subscribers h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227%22%20r%3D%224%22%2F%3E%3Cpolyline%20points%3D%2216%2011%2018%2013%2022%209%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+// Marketing Coupons (ticket percent icon)
+#nav-coupons,
+#card-coupons h3.card__title,
+#card-coupons .card__title,
+.nav__link[href*='/collections/coupons'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%209a3%203%200%201%201%200%206v2a2%202%200%200%200%202%202h16a2%202%200%200%200%202-2v-2a3%203%200%201%201%200-6V7a2%202%200%200%200-2-2H4a2%202%200%200%200-2%202Z%22%2F%3E%3Cpath%20d%3D%22M9%209h.01%22%2F%3E%3Cpath%20d%3D%22m15%209-6%206%22%2F%3E%3Cpath%20d%3D%22M15%2015h.01%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+// Marketing Vouchers / Gift Cards (gift icon)
+#nav-vouchers,
+#card-vouchers h3.card__title,
+#card-vouchers .card__title,
+.nav__link[href*='/collections/vouchers'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%228%22%20width%3D%2218%22%20height%3D%224%22%20rx%3D%221%22%2F%3E%3Cpath%20d%3D%22M12%208v13%22%2F%3E%3Cpath%20d%3D%22M19%2012v7a2%202%200%200%201-2%202H7a2%202%200%200%201-2-2v-7%22%2F%3E%3Cpath%20d%3D%22M7.5%208a2.5%202.5%200%200%201%200-5A4.8%208%200%200%201%2012%208a4.8%208%200%200%201%204.5-5%202.5%202.5%200%200%201%200%205%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+// Marketing Settings Global (megaphone with cog icon)
+#nav-global-marketing-settings,
+#nav-marketing-settings,
+#card-global-marketing-settings h3.card__title,
+#card-global-marketing-settings .card__title,
+#card-marketing-settings h3.card__title,
+#card-marketing-settings .card__title,
+.nav__link[href*='/globals/marketing-settings'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m3%2011%2018-5v12L3%2013v-2z%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2219%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22M19%2016.5V15%22%2F%3E%3Cpath%20d%3D%22M20.6%2017.8l1-1.7%22%2F%3E%3Cpath%20d%3D%22M21.5%2019.5h1.5%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+// Marketing Cookie Consent (cookie icon)
+#nav-global-cookie-consent,
+#nav-cookie-consent,
+#nav-cookieConsent,
+#card-global-cookie-consent h3.card__title,
+#card-global-cookie-consent .card__title,
+#card-cookie-consent h3.card__title,
+#card-cookie-consent .card__title,
+#card-cookieConsent h3.card__title,
+#card-cookieConsent .card__title,
+.nav__link[href*='/globals/cookie-consent'],
+.nav__link[href*='/globals/cookieConsent'],
+.nav__link[href*='/collections/cookie-consent'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202a10%2010%200%201%200%2010%2010%204%204%200%200%201-5-5%204%204%200%200%201-5-5%22%2F%3E%3Cpath%20d%3D%22M8.5%208.5v.01%22%2F%3E%3Cpath%20d%3D%22M16%2015.5v.01%22%2F%3E%3Cpath%20d%3D%22M12%2012v.01%22%2F%3E%3Cpath%20d%3D%22M11%2017v.01%22%2F%3E%3Cpath%20d%3D%22M7%2014v.01%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-forms,
+#card-forms h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%228%22%20height%3D%224%22%20x%3D%228%22%20y%3D%222%22%20rx%3D%221%22%20ry%3D%221%22%2F%3E%3Cpath%20d%3D%22M16%204h2a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202H6a2%202%200%200%201-2-2V6a2%202%200%200%201%202-2h2%22%2F%3E%3Cpath%20d%3D%22M12%2011h4%22%2F%3E%3Cpath%20d%3D%22M12%2016h4%22%2F%3E%3Cpath%20d%3D%22M8%2011h.01%22%2F%3E%3Cpath%20d%3D%22M8%2016h.01%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-form-submissions,
+#card-form-submissions h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%228%22%20height%3D%224%22%20x%3D%228%22%20y%3D%222%22%20rx%3D%221%22%20ry%3D%221%22%2F%3E%3Cpath%20d%3D%22M16%204h2a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202H6a2%202%200%200%201-2-2V6a2%202%200%200%201%202-2h2%22%2F%3E%3Cpath%20d%3D%22m9%2014%202%202%204-4%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-contacts,
+#card-contacts h3.card__title,
+#card-contacts .card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%202v2%22%2F%3E%3Cpath%20d%3D%22M7%2022v-2a2%202%200%200%201%202-2h6a2%202%200%200%201%202%202v2%22%2F%3E%3Cpath%20d%3D%22M8%202v2%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2211%22%20r%3D%223%22%2F%3E%3Crect%20width%3D%2218%22%20height%3D%2218%22%20x%3D%223%22%20y%3D%224%22%20rx%3D%222%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// Payments
+#nav-transactions,
+#card-transactions h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%202v20l2-1%202%201%202-1%202%201%202-1%202%201%202-1%202%201V2l-2%201-2-1-2%201-2-1-2%201-2-1-2%201Z%22%2F%3E%3Cpath%20d%3D%22M16%208h-6a2%202%200%201%200%200%204h4a2%202%200%201%201%200%204H8%22%2F%3E%3Cpath%20d%3D%22M12%2017.5v-11%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-refunds,
+#card-refunds h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2012a9%209%200%201%200%209-9%209.75%209.75%200%200%200-6.74%202.74L3%208%22%2F%3E%3Cpath%20d%3D%22M3%203v5h5%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-subscriptions,
+#card-subscriptions h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m17%202%204%204-4%204%22%2F%3E%3Cpath%20d%3D%22M3%2011v-1a4%204%200%200%201%204-4h14%22%2F%3E%3Cpath%20d%3D%22m7%2022-4-4%204-4%22%2F%3E%3Cpath%20d%3D%22M21%2013v1a4%204%200%200%201-4%204H3%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-stripe-connected-accounts,
+#card-stripe-connected-accounts h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cline%20x1%3D%223%22%20x2%3D%2221%22%20y1%3D%2222%22%20y2%3D%2222%22%2F%3E%3Cline%20x1%3D%226%22%20x2%3D%226%22%20y1%3D%2218%22%20y2%3D%2211%22%2F%3E%3Cline%20x1%3D%2210%22%20x2%3D%2210%22%20y1%3D%2218%22%20y2%3D%2211%22%2F%3E%3Cline%20x1%3D%2214%22%20x2%3D%2214%22%20y1%3D%2218%22%20y2%3D%2211%22%2F%3E%3Cline%20x1%3D%2218%22%20x2%3D%2218%22%20y1%3D%2218%22%20y2%3D%2211%22%2F%3E%3Cpolygon%20points%3D%2212%202%2020%207%204%207%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-mollie-connected-accounts,
+#card-mollie-connected-accounts h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%207V4a1%201%200%200%200-1-1H5a2%202%200%200%200%200%204h15a1%201%200%200%201%201%201v4h-3a2%202%200%200%200%200%204h3v4a1%201%200%200%201-1%201H5a2%202%200%200%201-2-2V7%22%2F%3E%3Cpath%20d%3D%22M18%2012h.01%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// Gamification
+#nav-badges,
+#card-badges h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228%22%20r%3D%226%22%2F%3E%3Cpath%20d%3D%22M15.477%2012.89%2017%2022l-5-3-5%203%201.523-9.11%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-user-badge-progress,
+#card-user-badge-progress h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%2222%207%2013.5%2015.5%208.5%2010.5%202%2017%22%2F%3E%3Cpolyline%20points%3D%2216%207%2022%207%2022%2013%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-user-activity-logs,
+#card-user-activity-logs h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M22%2012h-4l-3%209L9%203l-3%209H2%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-sms-logs,
+#card-sms-logs h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%2015a2%202%200%200%201-2%202H7l-4%204V5a2%202%200%200%201%202-2h14a2%202%200%200%201%202%202z%22%2F%3E%3Cline%20x1%3D%228%22%20x2%3D%2216%22%20y1%3D%229%22%20y2%3D%229%22%2F%3E%3Cline%20x1%3D%228%22%20x2%3D%2214%22%20y1%3D%2213%22%20y2%3D%2213%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// Media
+#nav-page-media,
+#card-page-media h3.card__title,
+#nav-contact-media,
+#card-contact-media h3.card__title,
+#nav-post-media,
+#card-post-media h3.card__title,
+#nav-profile-media,
+#card-profile-media h3.card__title,
+#nav-richtext-media,
+#card-richtext-media h3.card__title,
+#nav-icon-media,
+#card-icon-media h3.card__title,
+#nav-badge-media,
+#card-badge-media h3.card__title,
+#nav-reviews-media,
+#card-reviews-media h3.card__title,
+#nav-review-media,
+#card-review-media h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2218%22%20height%3D%2218%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%222%22%20ry%3D%222%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%222%22%2F%3E%3Cpath%20d%3D%22m21%2015-3.086-3.086a2%202%200%200%200-2.828%200L6%2021%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// Safeguard: Prevent duplicate icons on action buttons or create buttons inside cards
+ul.collections__card-list a[href$='/create']::before,
+.card__create-new::before,
+.card__actions a::before {
+  display: none !important;
+  content: none !important;
+}
+
+// System
+#nav-redirects,
+#card-redirects h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%2215%2017%2020%2012%2015%207%22%2F%3E%3Cpath%20d%3D%22M4%2018v-2a4%204%200%200%201%204-4h12%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+#nav-search,
+#card-search h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%228%22%2F%3E%3Cpath%20d%3D%22m21%2021-4.3-4.3%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Asaas Foundation Global Icons
+// ─────────────────────────────────────────────────────────────────────────────
+
+#nav-global-theme,
+#nav-theme,
+#card-theme h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m9.06%2011.9%208.07-8.06a2.85%202.85%200%201%201%204.03%204.03l-8.06%208.08%22%2F%3E%3Cpath%20d%3D%22M7.07%2014.94c-1.66%200-3%201.35-3%203.02%200%201.33-2.5%201.52-2%202.02%201.08%201.1%202.49%202.02%204%202.02%202.2%200%204-1.8%204-4.04a3.01%203.01%200%200%200-3-3.02z%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-global-header,
+#nav-header,
+#card-header h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2218%22%20height%3D%2218%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%222%22%20ry%3D%222%22%2F%3E%3Cpath%20d%3D%22M3%209h18%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-global-footer,
+#nav-footer,
+#card-footer h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2218%22%20height%3D%2218%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%222%22%20ry%3D%222%22%2F%3E%3Cpath%20d%3D%22M3%2015h18%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-global-settings,
+#nav-settings,
+#card-settings h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12.22%202h-.44a2%202%200%200%200-2%202v.18a2%202%200%200%201-1%201.73l-.43.25a2%202%200%200%201-2%200l-.15-.08a2%202%200%200%200-2.73.73l-.22.38a2%202%200%200%200%20.73%202.73l.15.1a2%202%200%200%201%201%201.72v.51a2%202%200%200%201-1%201.74l-.15.09a2%202%200%200%200-.73%202.73l.22.38a2%202%200%200%200%202.73.73l.15-.08a2%202%200%200%201%202%200l.43.25a2%202%200%200%201%201%201.73V20a2%202%200%200%200%202%202h.44a2%202%200%200%200%202-2v-.18a2%202%200%201%201-1.73l.43-.25a2%202%200%200%201%202%200l.15.08a2%202%200%200%200%202.73-.73l.22-.39a2%202%200%200%200-.73-2.73l-.15-.08a2%202%200%200%201-1-1.74v-.5a2%202%200%200%201%201-1.74l.15-.09a2%202%200%200%200%20.73-2.73l-.22-.38a2%202%200%200%200-2.73-.73l-.15.08a2%202%200%200%201-2%200l-.43-.25a2%202%200%200%201-1-1.73V4a2%202%200%200%200-2-2z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-global-auth-settings,
+#nav-auth-settings,
+#card-auth-settings h3.card__title,
+#nav-global-auth,
+#nav-auth,
+#card-auth h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2022s8-4%208-10V5l-8-3-8%203v7c0%206%208%2010%208%2010z%22%2F%3E%3Cpath%20d%3D%22m9%2012%202%202%204-4%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-global-payment-settings,
+#nav-payment-settings,
+#card-payment-settings h3.card__title,
+#nav-global-payments,
+#nav-payments,
+#card-payments h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2220%22%20height%3D%2214%22%20x%3D%222%22%20y%3D%225%22%20rx%3D%222%22%2F%3E%3Cline%20x1%3D%222%22%20x2%3D%2222%22%20y1%3D%2210%22%20y2%3D%2210%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// Tax Settings Global (calculator with percent icon)
+#nav-global-tax-settings,
+#nav-tax-settings,
+#card-global-tax-settings h3.card__title,
+#card-global-tax-settings .card__title,
+#card-tax-settings h3.card__title,
+#card-tax-settings .card__title,
+.nav__link[href*='/globals/tax-settings'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2216%22%20height%3D%2220%22%20x%3D%224%22%20y%3D%222%22%20rx%3D%222%22%2F%3E%3Cline%20x1%3D%228%22%20x2%3D%2216%22%20y1%3D%226%22%20y2%3D%226%22%2F%3E%3Cline%20x1%3D%2216%22%20x2%3D%2216%22%20y1%3D%2214%22%20y2%3D%2218%22%2F%3E%3Cpath%20d%3D%22M16%2010h.01%22%2F%3E%3Cpath%20d%3D%22M12%2010h.01%22%2F%3E%3Cpath%20d%3D%22M8%2010h.01%22%2F%3E%3Cpath%20d%3D%22M12%2014h.01%22%2F%3E%3Cpath%20d%3D%22M8%2014h.01%22%2F%3E%3Cpath%20d%3D%22M12%2018h.01%22%2F%3E%3Cpath%20d%3D%22M8%2018h.01%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-global-analytics,
+#nav-analytics,
+#card-analytics h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%203v18h18%22%2F%3E%3Cpath%20d%3D%22m19%209-5%205-4-4-3%203%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Plugin Collections & Globals (Social & PageSpeed)
+// ─────────────────────────────────────────────────────────────────────────────
+
+#nav-global-social-settings,
+#nav-social-settings,
+#card-social-settings h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12.22%202h-.44a2%202%200%200%200-2%202v.18a2%202%200%200%201-1%201.73l-.43.25a2%202%200%200%201-2%200l-.15-.08a2%202%200%200%200-2.73.73l-.22.38a2%202%200%200%200%20.73%202.73l.15.1a2%202%200%200%201%201%201.72v.51a2%202%200%200%201-1%201.74l-.15.09a2%202%200%200%200-.73%202.73l.22.38a2%202%200%200%200%202.73.73l.15-.08a2%202%200%200%201%202%200l.43.25a2%202%200%200%201%201%201.73V20a2%202%200%200%200%202%202h.44a2%202%200%200%200%202-2v-.18a2%202%200%201%201-1.73l.43-.25a2%202%200%200%201%202%200l.15.08a2%202%200%200%200%202.73-.73l.22-.39a2%202%200%200%200-.73-2.73l-.15-.08a2%202%200%200%201-1-1.74v-.5a2%202%200%200%201%201-1.74l.15-.09a2%202%200%200%200%20.73-2.73l-.22-.38a2%202%200%200%200-2.73-.73l-.15.08a2%202%200%200%201-2%200l-.43-.25a2%202%200%200%201-1-1.73V4a2%202%200%200%200-2-2z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-social-likes,
+#card-social-likes h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%2010v12%22%2F%3E%3Cpath%20d%3D%22M15%205.88%2014%2010h5.83a2%202%200%200%201%201.92%202.56l-2.33%208A2%202%200%200%201%2017.5%2022H4a2%202%200%200%201-2-2v-8a2%202%200%200%201%202-2h2.76a2%202%200%200%200%201.79-1.11L12%202a3.13%203.13%200%200%201%203%203.88Z%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-social-dislikes,
+#card-social-dislikes h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M17%2014V2%22%2F%3E%3Cpath%20d%3D%22M9%2018.12%2010%2014H4.17a2%202%200%200%201-1.92-2.56l2.33-8A2%202%200%200%201%206.5%202H20a2%202%200%200%201%202%202v8a2%202%200%200%201-2%202h-2.76a2%202%200%200%200-1.79%201.11L12%2022a3.13%203.13%200%200%201-3-3.88Z%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-social-favourites,
+#card-social-favourites h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolygon%20points%3D%2212%202%2015.09%208.26%2022%209.27%2017%2014.14%2018.18%2021.02%2012%2017.77%205.82%2021.02%207%2014.14%202%209.27%208.91%208.26%2012%202%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-social-reviews,
+#card-social-reviews h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%2015a2%202%200%200%201-2%202H7l-4%204V5a2%202%200%200%201%202-2h14a2%202%200%200%201%202%202z%22%2F%3E%3Cpolygon%20points%3D%2212%207.5%2013.24%2010.01%2016%2010.41%2014%2012.36%2014.47%2015.11%2012%2013.81%209.53%2015.11%2010%2012.36%208%2010.41%2010.76%2010.01%2012%207.5%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-social-replies,
+#card-social-replies h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%2015a2%202%200%200%201-2%202H7l-4%204V5a2%202%200%200%201%202-2h14a2%202%200%200%201%202%202z%22%2F%3E%3Cpolyline%20points%3D%2210%209%207%2012%2010%2015%22%2F%3E%3Cpath%20d%3D%22M7%2012h7a2%202%200%200%200%202-2V9%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-social-shares,
+#card-social-shares h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%225%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2219%22%20r%3D%223%22%2F%3E%3Cline%20x1%3D%228.59%22%20x2%3D%2215.42%22%20y1%3D%2210.51%22%20y2%3D%226.49%22%2F%3E%3Cline%20x1%3D%2215.41%22%20x2%3D%228.59%22%20y1%3D%2217.51%22%20y2%3D%2213.49%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-social-testimonials,
+#card-social-testimonials h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2021c3%200%207-1%207-8V5c0-1.25-.756-2.017-2-2H4c-1.25%200-2%20.75-2%202v6c0%201.25.75%202%202%202h3c0%204-2%206-3%206Zm14%200c3%200%207-1%207-8V5c0-1.25-.756-2.017-2-2h-4c-1.25%200-2%20.75-2%202v6c0%201.25.75%202%202%202h3c0%204-2%206-3%206Z%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-pagespeed-insights,
+#card-pagespeed-insights h3.card__title,
+#nav-pagespeed-reports,
+#card-pagespeed-reports h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12%2014%204-4%22%2F%3E%3Cpath%20d%3D%22M3.34%2019a10%2010%200%201%201%2017.32%200%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// payload-reserve: Services (calendar-check icon)
+#nav-services,
+#card-services h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%202v4%22%2F%3E%3Cpath%20d%3D%22M16%202v4%22%2F%3E%3Crect%20width%3D%2218%22%20height%3D%2218%22%20x%3D%223%22%20y%3D%224%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M3%2010h18%22%2F%3E%3Cpath%20d%3D%22m9%2016%202%202%204-4%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// payload-reserve: Resources (users/staff icon)
+#nav-resources,
+#card-resources h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M22%2021v-2a4%204%200%200%200-3-3.87%22%2F%3E%3Cpath%20d%3D%22M16%203.13a4%204%200%200%201%200%207.75%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// payload-reserve: Schedules (clock/timeline icon)
+#nav-schedules,
+#card-schedules h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%2F%3E%3Cpolyline%20points%3D%2212%206%2012%2012%2016%2014%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// payload-reserve: Reservations (bookmark/check icon)
+#nav-reservations,
+#card-reservations h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%2021l-7-4-7%204V5a2%202%200%200%201%202-2h10a2%202%200%200%201%202%202z%22%2F%3E%3Cpolyline%20points%3D%229%2011%2011%2013%2015%209%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// payload-reserve: Service Media upload collection
+#nav-service-media,
+#card-service-media h3.card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2218%22%20height%3D%2218%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%222%22%20ry%3D%222%22%2F%3E%3Ccircle%20cx%3D%228.5%22%20cy%3D%228.5%22%20r%3D%221.5%22%2F%3E%3Cpolyline%20points%3D%2221%2015%2016%2010%205%2021%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// E-Commerce Collections
+#nav-products,
+#card-products h3.card__title,
+#card-products .card__title,
+.nav__link[href*='/collections/products'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m7.5%204.27%209%205.15%22%2F%3E%3Cpath%20d%3D%22M21%208a2%202%200%200%200-1-1.73l-7-4a2%202%200%200%200-2%200l-7%204A2%202%200%200%200%203%208v8a2%202%200%200%200%201%201.73l7%204a2%202%200%200%200%202%200l7-4A2%202%200%200%200%2021%2016Z%22%2F%3E%3Cpath%20d%3D%22m3.3%207%208.7%205%208.7-5%22%2F%3E%3Cpath%20d%3D%22M12%2022V12%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-variants,
+#card-variants h3.card__title,
+#card-variants .card__title,
+.nav__link[href*='/collections/variants'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12.83%202.18a2%202%200%200%200-1.66%200L2.6%206.08a1%201%200%200%200%200%201.83l8.58%203.9a2%202%200%200%200%201.66%200l8.58-3.9a1%201%200%200%200%200-1.83Z%22%2F%3E%3Cpath%20d%3D%22m22%2012.5-8.58%203.9a2%202%200%200%201-1.66%200L2%2012.5%22%2F%3E%3Cpath%20d%3D%22m22%2017.5-8.58%203.9a2%202%200%200%201-1.66%200L2%2017.5%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-variantTypes,
+#nav-variant-types,
+#card-variantTypes h3.card__title,
+#card-variantTypes .card__title,
+#card-variant-types h3.card__title,
+#card-variant-types .card__title,
+.nav__link[href*='/collections/variantTypes'],
+.nav__link[href*='/collections/variant-types'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cline%20x1%3D%2221%22%20x2%3D%2214%22%20y1%3D%224%22%20y2%3D%224%22%2F%3E%3Cline%20x1%3D%2210%22%20x2%3D%223%22%20y1%3D%224%22%20y2%3D%224%22%2F%3E%3Cline%20x1%3D%2221%22%20x2%3D%2212%22%20y1%3D%2212%22%20y2%3D%2212%22%2F%3E%3Cline%20x1%3D%228%22%20x2%3D%223%22%20y1%3D%2212%22%20y2%3D%2212%22%2F%3E%3Cline%20x1%3D%2221%22%20x2%3D%2216%22%20y1%3D%2220%22%20y2%3D%2220%22%2F%3E%3Cline%20x1%3D%2212%22%20x2%3D%223%22%20y1%3D%2220%22%20y2%3D%2220%22%2F%3E%3Cline%20x1%3D%2214%22%20x2%3D%2214%22%20y1%3D%222%22%20y2%3D%226%22%2F%3E%3Cline%20x1%3D%228%22%20x2%3D%228%22%20y1%3D%2210%22%20y2%3D%2214%22%2F%3E%3Cline%20x1%3D%2216%22%20x2%3D%2216%22%20y1%3D%2218%22%20y2%3D%2222%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-variantOptions,
+#nav-variant-options,
+#card-variantOptions h3.card__title,
+#card-variantOptions .card__title,
+#card-variant-options h3.card__title,
+#card-variant-options .card__title,
+.nav__link[href*='/collections/variantOptions'],
+.nav__link[href*='/collections/variant-options'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12.586%202.586A2%202%200%200%200%2011.172%202H4a2%202%200%200%200-2%202v7.172a2%202%200%200%200%20.586%201.414l8.704%208.704a2.426%202.426%200%200%200%203.42%200l6.58-6.58a2.426%202.426%200%200%200%200-3.42z%22%2F%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%227.5%22%20r%3D%22.5%22%20fill%3D%22currentColor%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-orders,
+#card-orders h3.card__title,
+#card-orders .card__title,
+.nav__link[href*='/collections/orders'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%202%203%206v14a2%202%200%200%200%202%202h14a2%202%200%200%200%202-2V6l-3-4Z%22%2F%3E%3Cpath%20d%3D%22M3%206h18%22%2F%3E%3Cpath%20d%3D%22M16%2010a4%204%200%200%201-8%200%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-carts,
+#card-carts h3.card__title,
+#card-carts .card__title,
+.nav__link[href*='/collections/carts'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2221%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2221%22%20r%3D%221%22%2F%3E%3Cpath%20d%3D%22M2.05%202.05h2l2.66%2012.42a2%202%200%200%200%202%201.58h9.78a2%202%200%200%200%201.95-1.57l1.65-7.43H5.12%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-addresses,
+#card-addresses h3.card__title,
+#card-addresses .card__title,
+.nav__link[href*='/collections/addresses'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2010c0%204.993-5.539%2010.193-7.399%2011.799a1%201%200%200%201-1.202%200C9.539%2020.193%204%2014.993%204%2010a8%208%200%200%201%2016%200%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-shipping-zones,
+#nav-shippingZones,
+#card-shipping-zones h3.card__title,
+#card-shipping-zones .card__title,
+#card-shippingZones h3.card__title,
+#card-shippingZones .card__title,
+.nav__link[href*='/collections/shipping-zones'],
+.nav__link[href*='/collections/shippingZones'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%2018V6a2%202%200%200%200-2-2H4a2%202%200%200%200-2%202v11a1%201%200%200%200%201%201h2%22%2F%3E%3Cpath%20d%3D%22M15%2018H9%22%2F%3E%3Cpath%20d%3D%22M19%2018h2a1%201%200%200%200%201-1v-3.65a1%201%200%200%200-.22-.624l-3.48-4.35A1%201%200%200%200%2017.52%208H14%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2218%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2218%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-product-media,
+#card-product-media h3.card__title,
+#card-product-media .card__title,
+.nav__link[href*='/collections/product-media'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%2012v7a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2V5a2%202%200%200%201%202-2h7%22%2F%3E%3Cline%20x1%3D%2216%22%20x2%3D%2222%22%20y1%3D%225%22%20y2%3D%225%22%2F%3E%3Cline%20x1%3D%2219%22%20x2%3D%2219%22%20y1%3D%222%22%20y2%3D%228%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%222%22%2F%3E%3Cpath%20d%3D%22m21%2015-3.086-3.086a2%202%200%200%200-2.828%200L6%2021%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// Payment Collections
+#nav-transactions,
+#card-transactions h3.card__title,
+#card-transactions .card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2220%22%20height%3D%2214%22%20x%3D%222%22%20y%3D%225%22%20rx%3D%222%22%2F%3E%3Cline%20x1%3D%222%22%20x2%3D%2222%22%20y1%3D%2210%22%20y2%3D%2210%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-subscriptions,
+#card-subscriptions h3.card__title,
+#card-subscriptions .card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%2012a9%209%200%200%200-9-9%209.75%209.75%200%200%200-6.74%202.74L3%208%22%2F%3E%3Cpath%20d%3D%22M3%203v5h5%22%2F%3E%3Cpath%20d%3D%22M3%2012a9%209%200%200%200%209%209%209.75%209.75%200%200%200%206.74-2.74L21%2016%22%2F%3E%3Cpath%20d%3D%22M16%2016h5v5%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-refunds,
+#card-refunds h3.card__title,
+#card-refunds .card__title {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%207v6h6%22%2F%3E%3Cpath%20d%3D%22M21%2017a9%209%200%200%200-9-9%209%209%200%200%200-6%202.3L3%2013%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Payload-AI Plugin Collections
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ai-conversations: speech bubble
+#nav-ai-conversations,
+#card-ai-conversations h3.card__title,
+#card-ai-conversations .card__title,
+.nav__link[href*='/collections/ai-conversations'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%2015a2%202%200%200%201-2%202H7l-4%204V5a2%202%200%200%201%202-2h14a2%202%200%200%201%202%202z%22%2F%3E%3Cpath%20d%3D%22M8%2010h.01%22%2F%3E%3Cpath%20d%3D%22M12%2010h.01%22%2F%3E%3Cpath%20d%3D%22M16%2010h.01%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// ai-messages: envelope/message
+#nav-ai-messages,
+#card-ai-messages h3.card__title,
+#card-ai-messages .card__title,
+.nav__link[href*='/collections/ai-messages'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2220%22%20height%3D%2216%22%20x%3D%222%22%20y%3D%224%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22m22%207-8.97%205.7a1.94%201.94%200%200%201-2.06%200L2%207%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// ai-change-proposals: clipboard with checklist
+#nav-ai-change-proposals,
+#card-ai-change-proposals h3.card__title,
+#card-ai-change-proposals .card__title,
+.nav__link[href*='/collections/ai-change-proposals'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%228%22%20height%3D%224%22%20x%3D%228%22%20y%3D%222%22%20rx%3D%221%22%20ry%3D%221%22%2F%3E%3Cpath%20d%3D%22M16%204h2a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202H6a2%202%200%200%201-2-2V6a2%202%200%200%201%202-2h2%22%2F%3E%3Cpath%20d%3D%22m9%2014%202%202%204-4%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// ai-channel-links: link/chain icon
+#nav-ai-channel-links,
+#card-ai-channel-links h3.card__title,
+#card-ai-channel-links .card__title,
+.nav__link[href*='/collections/ai-channel-links'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%2013a5%205%200%200%200%207.54.54l3-3a5%205%200%200%200-7.07-7.07l-1.72%201.71%22%2F%3E%3Cpath%20d%3D%22M14%2011a5%205%200%200%200-7.54-.54l-3%203a5%205%200%200%200%207.07%207.07l1.71-1.71%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// ai-knowledge-chunks: brain/book icon
+#nav-ai-knowledge-chunks,
+#card-ai-knowledge-chunks h3.card__title,
+#card-ai-knowledge-chunks .card__title,
+.nav__link[href*='/collections/ai-knowledge-chunks'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%203h6a4%204%200%200%201%204%204v14a3%203%200%200%200-3-3H2z%22%2F%3E%3Cpath%20d%3D%22M22%203h-6a4%204%200%200%200-4%204v14a3%203%200%200%201%203-3h7z%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// ai-pairing-codes: QR/key icon
+#nav-ai-pairing-codes,
+#card-ai-pairing-codes h3.card__title,
+#card-ai-pairing-codes .card__title,
+.nav__link[href*='/collections/ai-pairing-codes'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%2215.5%22%20r%3D%225.5%22%2F%3E%3Cpath%20d%3D%22m21%202-9.6%209.6%22%2F%3E%3Cpath%20d%3D%22m15.5%207.5%203%203L22%207l-3-3%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// ai-usage: bar chart / activity icon
+#nav-ai-usage,
+#card-ai-usage h3.card__title,
+#card-ai-usage .card__title,
+.nav__link[href*='/collections/ai-usage'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cline%20x1%3D%2218%22%20x2%3D%2218%22%20y1%3D%2220%22%20y2%3D%2210%22%2F%3E%3Cline%20x1%3D%2212%22%20x2%3D%2212%22%20y1%3D%2220%22%20y2%3D%224%22%2F%3E%3Cline%20x1%3D%226%22%20x2%3D%226%22%20y1%3D%2220%22%20y2%3D%2214%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// ai-settings global: CPU/chip icon
+#nav-global-ai-settings,
+#nav-ai-settings,
+#card-global-ai-settings h3.card__title,
+#card-global-ai-settings .card__title,
+#card-ai-settings h3.card__title,
+#card-ai-settings .card__title,
+.nav__link[href*='/globals/ai-settings'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2216%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%229%22%20width%3D%226%22%20height%3D%226%22%2F%3E%3Cpath%20d%3D%22M15%202v2%22%2F%3E%3Cpath%20d%3D%22M15%2020v2%22%2F%3E%3Cpath%20d%3D%22M2%2015h2%22%2F%3E%3Cpath%20d%3D%22M2%209h2%22%2F%3E%3Cpath%20d%3D%22M20%2015h2%22%2F%3E%3Cpath%20d%3D%22M20%209h2%22%2F%3E%3Cpath%20d%3D%22M9%202v2%22%2F%3E%3Cpath%20d%3D%22M9%2020v2%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// Notification Collections & Globals
+#nav-realtime-logs,
+#nav-realtimeLogs,
+#card-realtime-logs h3.card__title,
+#card-realtime-logs .card__title,
+#card-realtimeLogs h3.card__title,
+#card-realtimeLogs .card__title,
+.nav__link[href*='/collections/realtime-logs'],
+.nav__link[href*='/collections/realtimeLogs'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M22%2012h-2.48a2%202%200%200%200-1.93%201.46l-2.35%208.36a.25.25%200%200%201-.48%200L9.24%202.18a.25.25%200%200%200-.48%200l-2.35%208.36A2%202%200%200%201%204.48%2012H2%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-alerts,
+#card-alerts h3.card__title,
+#card-alerts .card__title,
+.nav__link[href*='/collections/alerts'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M11%205.999%208%209H4a2%202%200%200%200-2%202v2a2%202%200%200%200%202%202h4l3%202.999V5.999z%22%2F%3E%3Cpath%20d%3D%22m22%209-6%206%22%2F%3E%3Cpath%20d%3D%22m16%209%206%206%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-notification-settings,
+#nav-notificationSettings,
+#nav-global-notification-settings,
+#nav-global-notificationSettings,
+#card-notification-settings h3.card__title,
+#card-notification-settings .card__title,
+#card-notificationSettings h3.card__title,
+#card-notificationSettings .card__title,
+#card-global-notification-settings h3.card__title,
+#card-global-notification-settings .card__title,
+.nav__link[href*='/globals/notification-settings'],
+.nav__link[href*='/globals/notificationSettings'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10.268%2021a2%202%200%200%200%203.464%200%22%2F%3E%3Cpath%20d%3D%22M22%208c0-2.3-.8-4.3-2-6%22%2F%3E%3Cpath%20d%3D%22M4%202C2.8%203.7%202%205.7%202%208%22%2F%3E%3Cpath%20d%3D%22M3.262%2015.326A1%201%200%200%200%204%2017h16a1%201%200%200%200%20.74-1.673C19.41%2013.956%2018%2012.499%2018%208A6%206%200%200%200%206%208c0%204.499-1.411%205.956-2.738%207.326%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-notification-preferences,
+#nav-notificationPreferences,
+#card-notification-preferences h3.card__title,
+#card-notification-preferences .card__title,
+#card-notificationPreferences h3.card__title,
+#card-notificationPreferences .card__title,
+.nav__link[href*='/collections/notification-preferences'],
+.nav__link[href*='/collections/notificationPreferences'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cline%20x1%3D%2221%22%20x2%3D%2214%22%20y1%3D%224%22%20y2%3D%224%22%2F%3E%3Cline%20x1%3D%2210%22%20x2%3D%223%22%20y1%3D%224%22%20y2%3D%224%22%2F%3E%3Cline%20x1%3D%2221%22%20x2%3D%2212%22%20y1%3D%2212%22%20y2%3D%2212%22%2F%3E%3Cline%20x1%3D%228%22%20x2%3D%223%22%20y1%3D%2212%22%20y2%3D%2212%22%2F%3E%3Cline%20x1%3D%2221%22%20x2%3D%2216%22%20y1%3D%2220%22%20y2%3D%2220%22%2F%3E%3Cline%20x1%3D%2212%22%20x2%3D%223%22%20y1%3D%2220%22%20y2%3D%2220%22%2F%3E%3Cline%20x1%3D%2214%22%20x2%3D%2214%22%20y1%3D%222%22%20y2%3D%226%22%2F%3E%3Cline%20x1%3D%228%22%20x2%3D%228%22%20y1%3D%2210%22%20y2%3D%2214%22%2F%3E%3Cline%20x1%3D%2216%22%20x2%3D%2216%22%20y1%3D%2218%22%20y2%3D%2222%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-push-subscriptions,
+#nav-pushSubscriptions,
+#card-push-subscriptions h3.card__title,
+#card-push-subscriptions .card__title,
+#card-pushSubscriptions h3.card__title,
+#card-pushSubscriptions .card__title,
+.nav__link[href*='/collections/push-subscriptions'],
+.nav__link[href*='/collections/pushSubscriptions'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19.4%2014.9C20.2%2016.4%2021%2017%2021%2017H3s3-2%203-9c0-3.3%202.7-6%206-6%20.7%200%201.3.1%201.9.3%22%2F%3E%3Cpath%20d%3D%22M10.3%2021a1.94%201.94%200%200%200%203.4%200%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%228%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+#nav-notification-analytics,
+#nav-notificationAnalytics,
+#nav-global-notification-analytics,
+#card-notification-analytics h3.card__title,
+#card-notification-analytics .card__title,
+.nav__link[href*='/globals/notification-analytics'],
+.nav__link[href*='/admin/usage-analytics'] {
+  @include collection-icon(
+    'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>'
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MCP Plugin Collections
+// ─────────────────────────────────────────────────────────────────────────────
+
+// payload-mcp-api-keys: API Keys (key-round icon)
+#nav-payload-mcp-api-keys,
+#nav-payloadMcpApiKeys,
+#card-payload-mcp-api-keys h3.card__title,
+#card-payload-mcp-api-keys .card__title,
+#card-payloadMcpApiKeys h3.card__title,
+#card-payloadMcpApiKeys .card__title,
+.nav__link[href*='/collections/payload-mcp-api-keys'],
+.nav__link[href*='/collections/payloadMcpApiKeys'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2.586%2017.414A2%202%200%200%200%202%2018.828V21a1%201%200%200%200%201%201h3a1%201%200%200%200%201-1v-1a1%201%200%200%201%201-1h1a1%201%200%200%200%201-1v-1a1%201%200%200%201%201-1h.172a2%202%200%200%200%201.414-.586l.814-.814a6.5%206.5%200%201%200-4-4z%22%2F%3E%3Ccircle%20cx%3D%2216.5%22%20cy%3D%227.5%22%20r%3D%22.5%22%20fill%3D%22currentColor%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Multisites Network Plugin Collections & Globals
+// ─────────────────────────────────────────────────────────────────────────────
+
+// multisites-agent-settings global: Plug / uplink icon
+#nav-multisites-agent-settings,
+#nav-multisitesAgentSettings,
+#nav-global-multisites-agent-settings,
+#nav-global-multisitesAgentSettings,
+#card-multisites-agent-settings h3.card__title,
+#card-multisites-agent-settings .card__title,
+#card-multisitesAgentSettings h3.card__title,
+#card-multisitesAgentSettings .card__title,
+#card-global-multisites-agent-settings h3.card__title,
+#card-global-multisites-agent-settings .card__title,
+.nav__link[href*='/globals/multisites-agent-settings'],
+.nav__link[href*='/globals/multisitesAgentSettings'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2022v-5%22%2F%3E%3Cpath%20d%3D%22M9%208V2%22%2F%3E%3Cpath%20d%3D%22M15%208V2%22%2F%3E%3Cpath%20d%3D%22M18%208v5a4%204%200%200%201-4%204h-4a4%204%200%200%201-4-4V8Z%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// multisites-sites: Managed Sites (globe icon)
+#nav-multisites-sites,
+#nav-multisitesSites,
+#card-multisites-sites h3.card__title,
+#card-multisites-sites .card__title,
+#card-multisitesSites h3.card__title,
+#card-multisitesSites .card__title,
+.nav__link[href*='/collections/multisites-sites'],
+.nav__link[href*='/collections/multisitesSites'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%2F%3E%3Cpath%20d%3D%22M12%202a14.5%2014.5%200%200%200%200%2020%2014.5%2014.5%200%200%200%200-20%22%2F%3E%3Cpath%20d%3D%22M2%2012h20%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// multisites-health-checks: Health Checks (heart-pulse icon)
+#nav-multisites-health-checks,
+#nav-multisitesHealthChecks,
+#card-multisites-health-checks h3.card__title,
+#card-multisites-health-checks .card__title,
+#card-multisitesHealthChecks h3.card__title,
+#card-multisitesHealthChecks .card__title,
+.nav__link[href*='/collections/multisites-health-checks'],
+.nav__link[href*='/collections/multisitesHealthChecks'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%2014c1.49-1.46%203-3.21%203-5.5A5.5%205.5%200%200%200%2016.5%203c-1.76%200-3%20.5-4.5%202-1.5-1.5-2.74-2-4.5-2A5.5%205.5%200%200%200%202%208.5c0%202.3%201.5%204.05%203%205.5l7%207Z%22%2F%3E%3Cpath%20d%3D%22M3.22%2012H9.5l.5-1%202%204.5%202-7%201.5%203.5h5.27%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// multisites-events: Network Events (zap / activity lightning icon)
+#nav-multisites-events,
+#nav-multisitesEvents,
+#card-multisites-events h3.card__title,
+#card-multisites-events .card__title,
+#card-multisitesEvents h3.card__title,
+#card-multisitesEvents .card__title,
+.nav__link[href*='/collections/multisites-events'],
+.nav__link[href*='/collections/multisitesEvents'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2014a1%201%200%200%201-.78-1.63l9.9-10.2a.5.5%200%200%201%20.86.46l-1.92%206.02A1%201%200%200%200%2013%2010h7a1%201%200%200%201%20.78%201.63l-9.9%2010.2a.5.5%200%200%201-.86-.46l1.92-6.02A1%201%200%200%200%2011%2014z%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// multisites-security-incidents: Security Incidents (shield-alert icon)
+#nav-multisites-security-incidents,
+#nav-multisitesSecurityIncidents,
+#card-multisites-security-incidents h3.card__title,
+#card-multisites-security-incidents .card__title,
+#card-multisitesSecurityIncidents h3.card__title,
+#card-multisitesSecurityIncidents .card__title,
+.nav__link[href*='/collections/multisites-security-incidents'],
+.nav__link[href*='/collections/multisitesSecurityIncidents'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2013c0%205-3.5%207.5-7.66%208.95a1%201%200%200%201-.67-.01C7.5%2020.5%204%2018%204%2013V6a1%201%200%200%201%201-1c2%200%204.5-1.2%206.24-2.72a1.17%201.17%200%200%201%201.52%200C14.51%203.81%2017%205%2019%205a1%201%200%200%201%201%201z%22%2F%3E%3Cpath%20d%3D%22M12%208v4%22%2F%3E%3Cpath%20d%3D%22M12%2016h.01%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// multisites-audit-logs: Network Audit Logs (clipboard-list icon)
+#nav-multisites-audit-logs,
+#nav-multisitesAuditLogs,
+#card-multisites-audit-logs h3.card__title,
+#card-multisites-audit-logs .card__title,
+#card-multisitesAuditLogs h3.card__title,
+#card-multisitesAuditLogs .card__title,
+.nav__link[href*='/collections/multisites-audit-logs'],
+.nav__link[href*='/collections/multisitesAuditLogs'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%228%22%20height%3D%224%22%20x%3D%228%22%20y%3D%222%22%20rx%3D%221%22%20ry%3D%221%22%2F%3E%3Cpath%20d%3D%22M16%204h2a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202H6a2%202%200%200%201-2-2V6a2%202%200%200%201%202-2h2%22%2F%3E%3Cpath%20d%3D%22M12%2011h4%22%2F%3E%3Cpath%20d%3D%22M12%2016h4%22%2F%3E%3Cpath%20d%3D%22M8%2011h.01%22%2F%3E%3Cpath%20d%3D%22M8%2016h.01%22%2F%3E%3C%2Fsvg%3E'
+  );
+}
+
+// multisites-hub-settings global: Network Settings (network topology icon)
+#nav-multisites-hub-settings,
+#nav-multisitesHubSettings,
+#nav-global-multisites-hub-settings,
+#nav-global-multisitesHubSettings,
+#card-multisites-hub-settings h3.card__title,
+#card-multisites-hub-settings .card__title,
+#card-multisitesHubSettings h3.card__title,
+#card-multisitesHubSettings .card__title,
+#card-global-multisites-hub-settings h3.card__title,
+#card-global-multisites-hub-settings .card__title,
+.nav__link[href*='/globals/multisites-hub-settings'],
+.nav__link[href*='/globals/multisitesHubSettings'] {
+  @include collection-icon(
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%2216%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%222%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221%22%2F%3E%3Cpath%20d%3D%22M5%2016v-3a1%201%200%200%201%201-1h12a1%201%200%200%201%201%201v3%22%2F%3E%3Cpath%20d%3D%22M12%2012V8%22%2F%3E%3C%2Fsvg%3E'
+  );
+}

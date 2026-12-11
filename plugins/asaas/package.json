@@ -1,0 +1,559 @@
+{
+  "name": "@bunyaan/asaas",
+  "version": "1.0.0",
+  "description": "The unified Asaas platform plugin for Payload CMS and Next.js",
+  "author": {
+    "name": "Bunyaan Ltd",
+    "url": "https://bunyaan.io"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./src/export/index.ts",
+  "types": "./src/export/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/export/index.ts",
+      "import": "./src/export/index.ts",
+      "default": "./src/export/index.ts"
+    },
+    "./ai": {
+      "types": "./src/export/ai.ts",
+      "import": "./src/export/ai.ts",
+      "default": "./src/export/ai.ts"
+    },
+    "./ai/client": {
+      "types": "./src/export/ai.client.ts",
+      "import": "./src/export/ai.client.ts",
+      "default": "./src/export/ai.client.ts"
+    },
+    "./ai/admin": {
+      "types": "./src/export/ai.admin.ts",
+      "import": "./src/export/ai.admin.ts",
+      "default": "./src/export/ai.admin.ts"
+    },
+    "./multisites": {
+      "types": "./src/export/multisites.ts",
+      "import": "./src/export/multisites.ts",
+      "default": "./src/export/multisites.ts"
+    },
+    "./multisites/client": {
+      "types": "./src/export/multisites.client.ts",
+      "import": "./src/export/multisites.client.ts",
+      "default": "./src/export/multisites.client.ts"
+    },
+    "./multisites/admin": {
+      "types": "./src/export/multisites.admin.ts",
+      "import": "./src/export/multisites.admin.ts",
+      "default": "./src/export/multisites.admin.ts"
+    },
+    "./core": {
+      "types": "./src/export/core.ts",
+      "import": "./src/export/core.ts",
+      "default": "./src/export/core.ts"
+    },
+    "./ui": {
+      "types": "./src/export/ui.ts",
+      "import": "./src/export/ui.ts",
+      "default": "./src/export/ui.ts"
+    },
+    "./admin": {
+      "types": "./src/export/admin.ts",
+      "import": "./src/export/admin.ts",
+      "default": "./src/export/admin.ts"
+    },
+    "./adminVisibility": {
+      "types": "./src/export/adminVisibility.ts",
+      "import": "./src/export/adminVisibility.ts",
+      "default": "./src/export/adminVisibility.ts"
+    },
+    "./admin/RelationalMediaPreview": {
+      "types": "./src/admin/components/RelationalMediaPreview.tsx",
+      "import": "./src/admin/components/RelationalMediaPreview.tsx",
+      "default": "./src/admin/components/RelationalMediaPreview.tsx"
+    },
+    "./admin/ResetPasswordButton": {
+      "types": "./src/accounts/admin/reset-password-button/ResetPasswordButton.tsx",
+      "import": "./src/accounts/admin/reset-password-button/ResetPasswordButton.tsx",
+      "default": "./src/accounts/admin/reset-password-button/ResetPasswordButton.tsx"
+    },
+    "./admin/RegisterRoleSecurityField": {
+      "types": "./src/accounts/admin/register-role-field/RegisterRoleSecurityField.tsx",
+      "import": "./src/accounts/admin/register-role-field/RegisterRoleSecurityField.tsx",
+      "default": "./src/accounts/admin/register-role-field/RegisterRoleSecurityField.tsx"
+    },
+    "./admin/FaviconUploader": {
+      "types": "./src/essentials/admin/FaviconUploader.tsx",
+      "import": "./src/essentials/admin/FaviconUploader.tsx",
+      "default": "./src/essentials/admin/FaviconUploader.tsx"
+    },
+    "./admin/GenerateSitemapButton.client": {
+      "types": "./src/essentials/admin/GenerateSitemapButton.client.tsx",
+      "import": "./src/essentials/admin/GenerateSitemapButton.client.tsx",
+      "default": "./src/essentials/admin/GenerateSitemapButton.client.tsx"
+    },
+    "./admin/MediaHubView": {
+      "types": "./src/core/media/MediaHubView.tsx",
+      "import": "./src/core/media/MediaHubView.tsx",
+      "default": "./src/core/media/MediaHubView.tsx"
+    },
+    "./admin/StoreCurrencySelectField": {
+      "types": "./src/core/admin/StoreCurrencySelectField.tsx",
+      "import": "./src/core/admin/StoreCurrencySelectField.tsx",
+      "default": "./src/core/admin/StoreCurrencySelectField.tsx"
+    },
+    "./admin/PhoneFieldComponent": {
+      "types": "./src/core/admin/PhoneFieldComponent.tsx",
+      "import": "./src/core/admin/PhoneFieldComponent.tsx",
+      "default": "./src/core/admin/PhoneFieldComponent.tsx"
+    },
+    "./admin/IconNameField": {
+      "types": "./src/core/admin/IconNameField.tsx",
+      "import": "./src/core/admin/IconNameField.tsx",
+      "default": "./src/core/admin/IconNameField.tsx"
+    },
+    "./admin/PasteTextField": {
+      "types": "./src/core/admin/PasteTextField.tsx",
+      "import": "./src/core/admin/PasteTextField.tsx",
+      "default": "./src/core/admin/PasteTextField.tsx"
+    },
+    "./admin/ProductPriceCell": {
+      "types": "./src/ecommerce/admin/ProductPriceCell.tsx",
+      "import": "./src/ecommerce/admin/ProductPriceCell.tsx",
+      "default": "./src/ecommerce/admin/ProductPriceCell.tsx"
+    },
+    "./admin/ProductVariantsField": {
+      "types": "./src/ecommerce/admin/variants/ProductVariantsField.tsx",
+      "import": "./src/ecommerce/admin/variants/ProductVariantsField.tsx",
+      "default": "./src/ecommerce/admin/variants/ProductVariantsField.tsx"
+    },
+    "./admin/VariantTypeOptionsField": {
+      "types": "./src/ecommerce/admin/variants/VariantTypeOptionsField.tsx",
+      "import": "./src/ecommerce/admin/variants/VariantTypeOptionsField.tsx",
+      "default": "./src/ecommerce/admin/variants/VariantTypeOptionsField.tsx"
+    },
+    "./admin/CurrencyPricingNotice": {
+      "types": "./src/ecommerce/admin/CurrencyPricingNotice.tsx",
+      "import": "./src/ecommerce/admin/CurrencyPricingNotice.tsx",
+      "default": "./src/ecommerce/admin/CurrencyPricingNotice.tsx"
+    },
+    "./admin/SellThisProductToggleField": {
+      "types": "./src/ecommerce/admin/SellThisProductToggleField.tsx",
+      "import": "./src/ecommerce/admin/SellThisProductToggleField.tsx",
+      "default": "./src/ecommerce/admin/SellThisProductToggleField.tsx"
+    },
+    "./admin/ServicePricingCell": {
+      "types": "./src/reservations/admin/ServicePricingCell.tsx",
+      "import": "./src/reservations/admin/ServicePricingCell.tsx",
+      "default": "./src/reservations/admin/ServicePricingCell.tsx"
+    },
+    "./admin/DepositAmountField": {
+      "types": "./src/reservations/admin/DepositAmountField.tsx",
+      "import": "./src/reservations/admin/DepositAmountField.tsx",
+      "default": "./src/reservations/admin/DepositAmountField.tsx"
+    },
+    "./admin/MediaPreviewCell": {
+      "types": "./src/admin/components/media-preview/MediaPreviewCell.tsx",
+      "import": "./src/admin/components/media-preview/MediaPreviewCell.tsx",
+      "default": "./src/admin/components/media-preview/MediaPreviewCell.tsx"
+    },
+    "./admin/MediaFileCell": {
+      "types": "./src/admin/components/media-preview/MediaFileCell.tsx",
+      "import": "./src/admin/components/media-preview/MediaFileCell.tsx",
+      "default": "./src/admin/components/media-preview/MediaFileCell.tsx"
+    },
+    "./admin/MediaPreviewField": {
+      "types": "./src/admin/components/media-preview/MediaPreviewField.tsx",
+      "import": "./src/admin/components/media-preview/MediaPreviewField.tsx",
+      "default": "./src/admin/components/media-preview/MediaPreviewField.tsx"
+    },
+    "./admin/MediaPreviewModal": {
+      "types": "./src/admin/components/media-preview/MediaPreviewModal.tsx",
+      "import": "./src/admin/components/media-preview/MediaPreviewModal.tsx",
+      "default": "./src/admin/components/media-preview/MediaPreviewModal.tsx"
+    },
+    "./admin/OfficeDocumentViewer": {
+      "types": "./src/admin/components/media-preview/OfficeDocumentViewer.tsx",
+      "import": "./src/admin/components/media-preview/OfficeDocumentViewer.tsx",
+      "default": "./src/admin/components/media-preview/OfficeDocumentViewer.tsx"
+    },
+    "./admin/TextCodeViewer": {
+      "types": "./src/admin/components/media-preview/TextCodeViewer.tsx",
+      "import": "./src/admin/components/media-preview/TextCodeViewer.tsx",
+      "default": "./src/admin/components/media-preview/TextCodeViewer.tsx"
+    },
+    "./admin/media-preview": {
+      "types": "./src/admin/components/media-preview/index.ts",
+      "import": "./src/admin/components/media-preview/index.ts",
+      "default": "./src/admin/components/media-preview/index.ts"
+    },
+    "./admin/widgets": {
+      "types": "./src/admin/widgets/widgetRegistry.ts",
+      "import": "./src/admin/widgets/widgetRegistry.ts",
+      "default": "./src/admin/widgets/widgetRegistry.ts"
+    },
+    "./admin/TwoFactorUserField": {
+      "types": "./src/auth/admin/TwoFactorUserField.tsx",
+      "import": "./src/auth/admin/TwoFactorUserField.tsx",
+      "default": "./src/auth/admin/TwoFactorUserField.tsx"
+    },
+    "./admin/TwoFactorSettingsField": {
+      "types": "./src/auth/admin/TwoFactorSettingsField.tsx",
+      "import": "./src/auth/admin/TwoFactorSettingsField.tsx",
+      "default": "./src/auth/admin/TwoFactorSettingsField.tsx"
+    },
+    "./licensing": {
+      "types": "./src/export/licensing.ts",
+      "import": "./src/export/licensing.ts",
+      "default": "./src/export/licensing.ts"
+    },
+    "./payments": {
+      "types": "./src/export/payments.ts",
+      "import": "./src/export/payments.ts",
+      "default": "./src/export/payments.ts"
+    },
+    "./analytics": {
+      "types": "./src/export/analytics.ts",
+      "import": "./src/export/analytics.ts",
+      "default": "./src/export/analytics.ts"
+    },
+    "./reservations": {
+      "types": "./src/export/reservations.ts",
+      "import": "./src/export/reservations.ts",
+      "default": "./src/export/reservations.ts"
+    },
+    "./ecommerce": {
+      "types": "./src/export/ecommerce.ts",
+      "import": "./src/export/ecommerce.ts",
+      "default": "./src/export/ecommerce.ts"
+    },
+    "./tax": {
+      "types": "./src/export/tax.ts",
+      "import": "./src/export/tax.ts",
+      "default": "./src/export/tax.ts"
+    },
+    "./tax/admin/TaxRateRowLabel": {
+      "types": "./src/tax/admin/TaxRateRowLabel.tsx",
+      "import": "./src/tax/admin/TaxRateRowLabel.tsx",
+      "default": "./src/tax/admin/TaxRateRowLabel.tsx"
+    },
+    "./tax/admin/TaxClassRowLabel": {
+      "types": "./src/tax/admin/TaxClassRowLabel.tsx",
+      "import": "./src/tax/admin/TaxClassRowLabel.tsx",
+      "default": "./src/tax/admin/TaxClassRowLabel.tsx"
+    },
+    "./tax/admin/TaxItemRowLabel": {
+      "types": "./src/tax/admin/TaxItemRowLabel.tsx",
+      "import": "./src/tax/admin/TaxItemRowLabel.tsx",
+      "default": "./src/tax/admin/TaxItemRowLabel.tsx"
+    },
+    "./accounts": {
+      "types": "./src/export/accounts.ts",
+      "import": "./src/export/accounts.ts",
+      "default": "./src/export/accounts.ts"
+    },
+    "./content": {
+      "types": "./src/export/content.ts",
+      "import": "./src/export/content.ts",
+      "default": "./src/export/content.ts"
+    },
+    "./form-builder": {
+      "types": "./src/form-builder/index.ts",
+      "import": "./src/form-builder/index.ts",
+      "default": "./src/form-builder/index.ts"
+    },
+    "./essentials": {
+      "types": "./src/essentials/index.ts",
+      "import": "./src/essentials/index.ts",
+      "default": "./src/essentials/index.ts"
+    },
+    "./theme": {
+      "types": "./src/export/theme.ts",
+      "import": "./src/export/theme.ts",
+      "default": "./src/export/theme.ts"
+    },
+    "./search": {
+      "types": "./src/search/index.ts",
+      "import": "./src/search/index.ts",
+      "default": "./src/search/index.ts"
+    },
+    "./collections": {
+      "types": "./src/export/collections.ts",
+      "import": "./src/export/collections.ts",
+      "default": "./src/export/collections.ts"
+    },
+    "./globals": {
+      "types": "./src/export/globals.ts",
+      "import": "./src/export/globals.ts",
+      "default": "./src/export/globals.ts"
+    },
+    "./blocks": {
+      "types": "./src/export/blocks.ts",
+      "import": "./src/export/blocks.ts",
+      "default": "./src/export/blocks.ts"
+    },
+    "./blocks/registry": {
+      "types": "./src/export/blocksRegistry.ts",
+      "import": "./src/export/blocksRegistry.ts",
+      "default": "./src/export/blocksRegistry.ts"
+    },
+    "./views": {
+      "types": "./src/export/views.ts",
+      "import": "./src/export/views.ts",
+      "default": "./src/export/views.ts"
+    },
+    "./providers": {
+      "types": "./src/export/providers.ts",
+      "import": "./src/export/providers.ts",
+      "default": "./src/export/providers.ts"
+    },
+    "./client": {
+      "types": "./src/export/providers.ts",
+      "import": "./src/export/providers.ts",
+      "default": "./src/export/providers.ts"
+    },
+    "./seed": {
+      "types": "./src/export/seed.ts",
+      "import": "./src/export/seed.ts",
+      "default": "./src/export/seed.ts"
+    },
+    "./payload-config": {
+      "types": "./src/export/payloadConfig.ts",
+      "import": "./src/export/payloadConfig.ts",
+      "default": "./src/export/payloadConfig.ts"
+    },
+    "./payloadConfig": {
+      "types": "./src/export/payloadConfig.ts",
+      "import": "./src/export/payloadConfig.ts",
+      "default": "./src/export/payloadConfig.ts"
+    },
+    "./fields": {
+      "types": "./src/export/fields/index.ts",
+      "import": "./src/export/fields/index.ts",
+      "default": "./src/export/fields/index.ts"
+    },
+    "./auth": {
+      "types": "./src/export/auth.ts",
+      "import": "./src/export/auth.ts",
+      "default": "./src/export/auth.ts"
+    },
+    "./proxy": {
+      "types": "./src/proxy.ts",
+      "import": "./src/proxy.ts",
+      "default": "./src/proxy.ts"
+    },
+    "./utils": {
+      "types": "./src/export/utils.ts",
+      "import": "./src/export/utils.ts",
+      "default": "./src/export/utils.ts"
+    },
+    "./upload-limits": {
+      "types": "./src/core/utils/uploadLimits.d.mts",
+      "import": "./src/core/utils/uploadLimits.mjs",
+      "default": "./src/core/utils/uploadLimits.mjs"
+    },
+    "./components": {
+      "types": "./src/export/components.ts",
+      "import": "./src/export/components.ts",
+      "default": "./src/export/components.ts"
+    },
+    "./plugins": {
+      "types": "./src/export/plugins/index.ts",
+      "import": "./src/export/plugins/index.ts",
+      "default": "./src/export/plugins/index.ts"
+    },
+    "./categorization": {
+      "types": "./src/export/categorization.ts",
+      "import": "./src/export/categorization.ts",
+      "default": "./src/export/categorization.ts"
+    },
+    "./pagination": {
+      "types": "./src/export/pagination/index.ts",
+      "import": "./src/export/pagination/index.ts",
+      "default": "./src/export/pagination/index.ts"
+    },
+    "./social": {
+      "types": "./src/export/social.ts",
+      "import": "./src/export/social.ts",
+      "default": "./src/export/social.ts"
+    },
+    "./gamification": {
+      "types": "./src/export/gamifications.ts",
+      "import": "./src/export/gamifications.ts",
+      "default": "./src/export/gamifications.ts"
+    },
+    "./gamifications": {
+      "types": "./src/export/gamifications.ts",
+      "import": "./src/export/gamifications.ts",
+      "default": "./src/export/gamifications.ts"
+    },
+    "./frontend-editor": {
+      "types": "./src/export/frontendEditor.ts",
+      "import": "./src/export/frontendEditor.ts",
+      "default": "./src/export/frontendEditor.ts"
+    },
+    "./frontendEditor": {
+      "types": "./src/export/frontendEditor.ts",
+      "import": "./src/export/frontendEditor.ts",
+      "default": "./src/export/frontendEditor.ts"
+    },
+    "./marketing": {
+      "types": "./src/export/marketing.ts",
+      "import": "./src/export/marketing.ts",
+      "default": "./src/export/marketing.ts"
+    },
+    "./notifications": {
+      "types": "./src/export/notifications.ts",
+      "import": "./src/export/notifications.ts",
+      "default": "./src/export/notifications.ts"
+    },
+    "./server": {
+      "types": "./src/export/server.ts",
+      "import": "./src/export/server.ts",
+      "default": "./src/export/server.ts"
+    },
+    "./middleware": {
+      "types": "./src/core/middleware/index.ts",
+      "import": "./src/core/middleware/index.ts",
+      "default": "./src/core/middleware/index.ts"
+    },
+    "./errors": {
+      "types": "./src/core/errors/index.ts",
+      "import": "./src/core/errors/index.ts",
+      "default": "./src/core/errors/index.ts"
+    },
+    "./validation": {
+      "types": "./src/core/validation/optionsSchema.ts",
+      "import": "./src/core/validation/optionsSchema.ts",
+      "default": "./src/core/validation/optionsSchema.ts"
+    },
+    "./security": {
+      "types": "./src/export/security.ts",
+      "import": "./src/export/security.ts",
+      "default": "./src/export/security.ts"
+    },
+    "./sitemap": {
+      "types": "./src/export/sitemap.ts",
+      "import": "./src/export/sitemap.ts",
+      "default": "./src/export/sitemap.ts"
+    },
+    "./globals.css": "./src/theme/asaas-globals.css",
+    "./admin.scss": "./src/theme/admin.scss",
+    "./multisites.scss": "./src/theme/multisites.scss",
+    "./styles/*": "./src/theme/*",
+    "./*": {
+      "types": "./src/*",
+      "import": "./src/*",
+      "default": "./src/*"
+    }
+  },
+  "dependencies": {
+    "@bunyaan/payload-ai": "workspace:*",
+    "@bunyaan/payload-categorization": "workspace:*",
+    "@bunyaan/payload-frontend-editor": "workspace:*",
+    "@bunyaan/payload-gamifications": "workspace:*",
+    "@bunyaan/payload-marketing": "workspace:*",
+    "@bunyaan/payload-multisites": "workspace:*",
+    "@bunyaan/payload-realtime": "workspace:*",
+    "@bunyaan/payload-social": "workspace:*",
+    "@delmaredigital/payload-better-auth": "^0.13.2",
+    "@google-cloud/recaptcha-enterprise": "^6.4.0",
+    "@hookform/resolvers": "^5.9.2",
+    "@mollie/api-client": "^4.5.0",
+    "@payloadcms/admin-bar": "3.96.0",
+    "@payloadcms/live-preview-react": "3.96.0",
+    "@payloadcms/plugin-ecommerce": "^3.94.1",
+    "@payloadcms/plugin-form-builder": "3.96.0",
+    "@payloadcms/plugin-import-export": "3.96.0",
+    "@payloadcms/plugin-mcp": "3.96.0",
+    "@payloadcms/plugin-nested-docs": "3.96.0",
+    "@payloadcms/plugin-redirects": "3.96.0",
+    "@payloadcms/plugin-search": "3.96.0",
+    "@payloadcms/plugin-sentry": "3.96.0",
+    "@payloadcms/plugin-seo": "3.96.0",
+    "@payloadcms/plugin-stripe": "^3.94.1",
+    "@payloadcms/richtext-lexical": "3.96.0",
+    "@payloadcms/storage-s3": "^3.94.1",
+    "@payloadcms/translations": "3.96.0",
+    "@paypal/react-paypal-js": "^8.8.2",
+    "@sentry/nextjs": "9.47.2",
+    "@stripe/react-stripe-js": "^5.3.0",
+    "@stripe/stripe-js": "^8.5.1",
+    "analytics": "^0.8.19",
+    "better-auth": "^1.7.10",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "1.1.1",
+    "d3-geo": "^3.1.1",
+    "d3-scale": "^4.0.2",
+    "date-fns": "^4.1.0",
+    "dompurify": "^3.2.6",
+    "ejs": "^5.0.1",
+    "embla-carousel-react": "^8.6.0",
+    "geist": "^1.3.0",
+    "input-otp": "^1.4.2",
+    "ioredis": "^6.0.0",
+    "ip-location-api": "^4.0.4",
+    "jspreadsheet-ce": "^5.0.4",
+    "jsuites": "^6.4.3",
+    "juice": "^11.1.1",
+    "libphonenumber-js": "^1.13.9",
+    "lucide-react": "^1.16.0",
+    "next-themes": "^0.4.6",
+    "nodemailer": "9.0.1",
+    "only-server": "^0.0.1",
+    "payload-plugin-related-items": "^1.0.5",
+    "payload-reserve": "^4.4.2",
+    "prism-react-renderer": "^2.3.1",
+    "qrcode.react": "^4.2.0",
+    "radix-ui": "^1.4.3",
+    "react-day-picker": "^9.13.0",
+    "react-hook-form": "7.90.0",
+    "react-icons": "^5.6.0",
+    "react-phone-number-input": "^3.4.17",
+    "react-player": "^3.4.0",
+    "react-resizable-panels": "^4.7.1",
+    "react-simple-maps": "^3.0.0",
+    "recharts": "^3.10.1",
+    "sonner": "^2.0.7",
+    "stripe": "^17.5.0",
+    "tailwind-merge": "^3.7.0",
+    "topojson-client": "^3.1.0",
+    "twilio": "^5.10.4",
+    "vaul": "^1.1.2",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@payloadcms/next": "^3.94.1",
+    "@payloadcms/ui": "^3.94.1",
+    "next": "^16.4.6",
+    "payload": "^3.94.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@payloadcms/next": "3.96.0",
+    "@payloadcms/ui": "3.96.0",
+    "payload": "3.96.0",
+    "@types/d3-geo": "^3.1.0",
+    "@types/d3-scale": "^4.0.8",
+    "@types/dompurify": "^3.2.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/topojson-client": "^3.1.4",
+    "typescript": "5.9.3",
+    "vitest": "4.0.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ]
+}

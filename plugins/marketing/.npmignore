@@ -1,0 +1,22 @@
+# Source files (dist is shipped instead)
+src/
+
+# Build config
+tsup.config.ts
+tsconfig.json
+
+# Dev files
+node_modules/
+*.log
+.DS_Store
+
+# Test files
+__tests__/
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+
+# Editor files
+.vscode/
+.idea/

@@ -1,0 +1,303 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Core ASAS-Template admin panel styles.
+// Imported directly from @bunyaan/asaas plugin.
+// ─────────────────────────────────────────────────────────────────────────────
+@use '@bunyaan/asaas/admin.scss';
+@use '@bunyaan/payload-multisites/multisites.scss';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Admin Header Actions Ordering (Language -> Bell -> User -> Logout)
+// ─────────────────────────────────────────────────────────────────────────────
+.template-default__header,
+.admin-bar,
+.app-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  position: relative !important;
+  width: 100% !important;
+  height: var(--app-header-height, 60px) !important;
+  padding: 0 var(--gutter-h, 1.5rem) !important;
+  gap: 0.625rem !important;
+  box-sizing: border-box !important;
+
+  // Unroll intermediate wrappers
+  .app-header__content,
+  .app-header__wrapper,
+  .app-header__controls-wrapper,
+  .app-header__actions-wrapper,
+  .app-header__actions,
+  .app-header__actions > div {
+    display: contents !important;
+  }
+
+  .app-header__gradient-placeholder,
+  .app-header__localizer-spacing {
+    display: none !important;
+  }
+
+  .app-header__mobile-nav-toggler {
+    order: 0 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .app-header__step-nav-wrapper {
+    order: 1 !important;
+    width: auto !important;
+    max-width: fit-content !important;
+    flex: 0 1 auto !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .admin-home-action {
+    order: 2 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    margin-inline-start: 0.75rem !important;
+    margin-inline-end: auto !important;
+    position: static !important;
+    transform: none !important;
+    right: auto !important;
+    left: auto !important;
+    top: auto !important;
+    padding: 0.35rem 0.65rem !important;
+    border-radius: 6px !important;
+    transition:
+      background-color 0.18s ease,
+      opacity 0.18s ease !important;
+
+    &:hover {
+      background-color: color-mix(in srgb, currentColor 14%, transparent) !important;
+    }
+  }
+
+  // 1. Language Dropdown (First in reading order)
+  .app-header__localizer.localizer,
+  .app-header__localizer,
+  .localizer {
+    order: 10 !important;
+    position: static !important;
+    transform: none !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-shrink: 0 !important;
+    z-index: 50 !important;
+    width: auto !important;
+
+    .popup-button {
+      height: 34px !important;
+      padding: 0 0.75rem !important;
+      border-radius: 8px !important;
+      border: 1px solid color-mix(in srgb, currentColor 22%, transparent) !important;
+      background: color-mix(in srgb, currentColor 8%, transparent) !important;
+      color: inherit !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 0.8125rem !important;
+      font-weight: 500 !important;
+      cursor: pointer !important;
+      transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease !important;
+
+      &:hover {
+        background-color: color-mix(in srgb, currentColor 18%, transparent) !important;
+        border-color: color-mix(in srgb, currentColor 35%, transparent) !important;
+      }
+    }
+  }
+
+  // 2. Notification Bell Icon (Second in reading order)
+  .admin-notification-bell-container {
+    order: 20 !important;
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+    z-index: 40 !important;
+
+    .admin-notification-bell-trigger {
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 50% !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      cursor: pointer !important;
+      color: inherit !important;
+      transition: background-color 0.18s ease !important;
+
+      &:hover {
+        background-color: color-mix(in srgb, currentColor 14%, transparent) !important;
+      }
+      &:active {
+        background-color: color-mix(in srgb, currentColor 22%, transparent) !important;
+      }
+    }
+
+    // Dropdown panel styling & scrollbar
+    .admin-notification-bell-dropdown {
+      color-scheme: light !important;
+    }
+
+    .admin-notification-bell-scroll {
+      scrollbar-width: thin !important;
+      scrollbar-color: rgba(148, 163, 184, 0.45) transparent !important;
+
+      &::-webkit-scrollbar {
+        width: 5px !important;
+        height: 5px !important;
+      }
+      &::-webkit-scrollbar-track {
+        background: transparent !important;
+      }
+      &::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.45) !important;
+        border-radius: 9999px !important;
+      }
+      &::-webkit-scrollbar-thumb:hover {
+        background: rgba(100, 116, 139, 0.7) !important;
+      }
+      &::-webkit-scrollbar-button {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+      }
+      &::-webkit-scrollbar-corner {
+        background: transparent !important;
+      }
+    }
+
+    // View all in Alerts Page Button
+    .admin-bell-view-all-btn,
+    a.admin-bell-view-all-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.45rem !important;
+      width: 100% !important;
+      font-size: 0.8125rem !important;
+      font-weight: 600 !important;
+      color: #2563eb !important;
+      background: rgba(37, 99, 235, 0.08) !important;
+      border: 1px solid rgba(37, 99, 235, 0.22) !important;
+      border-radius: 8px !important;
+      padding: 0.5rem 0.85rem !important;
+      text-decoration: none !important;
+      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.05) !important;
+      cursor: pointer !important;
+      transition: all 0.18s ease !important;
+
+      span {
+        color: inherit !important;
+        font-size: 0.8125rem !important;
+        font-weight: 600 !important;
+      }
+
+      svg {
+        color: inherit !important;
+        stroke: currentColor !important;
+        transition: transform 0.18s ease !important;
+      }
+
+      &:hover {
+        color: #ffffff !important;
+        background: #2563eb !important;
+        border-color: #2563eb !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
+
+        span {
+          color: #ffffff !important;
+        }
+
+        svg {
+          color: #ffffff !important;
+          stroke: #ffffff !important;
+        }
+      }
+
+      &:active {
+        background: #1d4ed8 !important;
+        border-color: #1d4ed8 !important;
+        transform: scale(0.99) !important;
+      }
+    }
+  }
+
+  // 3. User Account Avatar / Icon (Third in reading order)
+  .app-header__account,
+  .account,
+  a[href*='/admin/account'] {
+    order: 30 !important;
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 34px !important;
+    height: 34px !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+    color: inherit !important;
+    transform: none !important;
+    transition: background-color 0.18s ease !important;
+
+    &:hover {
+      background-color: color-mix(in srgb, currentColor 14%, transparent) !important;
+    }
+    &:active {
+      background-color: color-mix(in srgb, currentColor 22%, transparent) !important;
+    }
+
+    svg,
+    img {
+      width: 24px !important;
+      height: 24px !important;
+      border-radius: 50% !important;
+    }
+  }
+
+  // 4. Logout Icon (Fourth in reading order, outer edge)
+  .admin-logout-action {
+    order: 40 !important;
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 34px !important;
+    height: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: none !important;
+    background: transparent !important;
+    color: inherit !important;
+    flex-shrink: 0 !important;
+    transform: none !important;
+    cursor: pointer !important;
+    transition: background-color 0.18s ease !important;
+
+    &:hover {
+      background-color: color-mix(in srgb, currentColor 14%, transparent) !important;
+    }
+    &:active {
+      background-color: color-mix(in srgb, currentColor 22%, transparent) !important;
+    }
+
+    svg {
+      width: 19px !important;
+      height: 19px !important;
+    }
+  }
+}

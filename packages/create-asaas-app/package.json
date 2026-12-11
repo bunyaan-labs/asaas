@@ -1,0 +1,53 @@
+{
+  "name": "@bunyaan/create-asaas-app",
+  "version": "1.0.0",
+  "description": "Scaffold modern Next.js 16 + Payload CMS v3 apps powered by Asaas Foundation",
+  "keywords": [
+    "asaas",
+    "payload",
+    "payloadcms",
+    "nextjs",
+    "react",
+    "bunyaan",
+    "scaffold",
+    "cli"
+  ],
+  "author": {
+    "name": "Bunyaan Ltd",
+    "url": "https://bunyaan.io"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "create-asaas-app": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "template"
+  ],
+  "engines": {
+    "node": ">=22.23.5"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "pretest": "node build.mjs",
+    "test": "node --test test/scaffold.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "prepack": "node build.mjs"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "picocolors": "^1.1.1",
+    "prompts": "^2.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/prompts": "^2.4.9",
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.0"
+  }
+}

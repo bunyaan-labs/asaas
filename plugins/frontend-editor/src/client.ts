@@ -1,0 +1,20 @@
+'use client'
+
+export { FrontendEditProvider, useFrontendEdit } from './FrontendEdit.provider'
+export { FrontendEditToolbar } from './components/FrontendEditToolbar'
+export { EditableText } from './components/EditableText'
+export { EditableImage } from './components/EditableImage'
+export { EmptyImagePlaceholder, type EmptyImagePlaceholderProps } from './components/EmptyImagePlaceholder'
+export { EditableBackground } from './components/EditableBackground'
+export { useLocale, detectClientLocale } from './utils/useLocale'
+export {
+  resolveMediaUrl,
+  resolveMediaAlt,
+  resolveMediaDimensions,
+  isSvgMedia,
+  isValidImageUrl,
+  sanitizeImageUrl,
+  EMPTY_IMAGE_SVG_DATA_URI,
+  type MediaValue,
+} from './utils/media'
+export * from './components'

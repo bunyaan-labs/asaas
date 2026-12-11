@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "esModuleInterop": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "outDir": "./dist",
+    "baseUrl": ".",
+    "paths": {
+      "commander": ["../../node_modules/.pnpm/commander@12.1.0/node_modules/commander"],
+      "picocolors": ["../../node_modules/.pnpm/picocolors@1.1.1/node_modules/picocolors"],
+      "prompts": ["../../node_modules/.pnpm/prompts@2.4.2/node_modules/prompts"]
+    },
+    "typeRoots": [
+      "../../node_modules/.pnpm/@types+node@22.19.9/node_modules/@types"
+    ]
+  },
+  "include": ["src/**/*"]
+}

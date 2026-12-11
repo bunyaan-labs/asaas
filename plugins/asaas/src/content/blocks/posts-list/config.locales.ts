@@ -1,0 +1,28 @@
+export const postsListLocales = {
+  singular: { en: 'Posts List', ar: 'قائمة المقالات' },
+  plural: { en: 'Posts Lists', ar: 'قوائم المقالات' },
+  title: { en: 'Section Title', ar: 'عنوان القسم' },
+  subtitle: { en: 'Section Subtitle', ar: 'العنوان الفرعي' },
+  heroImage: { en: 'Hero Banner Image', ar: 'صورة الهيدر' },
+  postsPerPage: { en: 'Posts per Page', ar: 'مقالات لكل صفحة' },
+  layout: { en: 'Layout', ar: 'تخطيط العرض' },
+  defaultSort: { en: 'Default Sort', ar: 'الترتيب الافتراضي' },
+  sortNewest: { en: 'Newest First', ar: 'الأحدث أولاً' },
+  sortOldest: { en: 'Oldest First', ar: 'الأقدم أولاً' },
+  sortPopular: { en: 'Most Popular', ar: 'الأكثر قراءة' },
+  showSearch: { en: 'Show Search Bar', ar: 'إظهار شريط البحث' },
+  showCategories: { en: 'Show Category Filter', ar: 'إظهار فلتر الفئات' },
+  showFeaturedImage: { en: 'Show Featured Image', ar: 'إظهار الصور المميزة' },
+  showAuthor: { en: 'Show Author', ar: 'إظهار المؤلف' },
+  showReadingTime: { en: 'Show Reading Time', ar: 'وقت القراءة' },
+  pinnedPosts: { en: 'Pinned Posts (shown first)', ar: 'مقالات مثبتة (تظهر أولاً)' },
+  pinnedPostsDescription: {
+    en: 'These posts will always appear at the top regardless of sort order',
+    ar: 'ستظهر هذه المقالات دائماً في الأعلى بغض النظر عن الترتيب',
+  },
+  filterByCategory: { en: 'Restrict to Categories', ar: 'تقييد بالفئات' },
+  filterByCategoryDescription: {
+    en: 'Leave empty to show all categories',
+    ar: 'اتركه فارغاً لإظهار جميع الفئات',
+  },
+}

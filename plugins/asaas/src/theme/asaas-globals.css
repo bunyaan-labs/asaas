@@ -1,0 +1,433 @@
+@source '../';
+@source '../../../plugins';
+
+@custom-variant dark (&:is([data-theme='dark'] *));
+@custom-variant sm (@media (width >= theme(--breakpoint-sm)));
+@custom-variant md (@media (width >= theme(--breakpoint-md)));
+@custom-variant lg (@media (width >= theme(--breakpoint-lg)));
+@custom-variant xl (@media (width >= theme(--breakpoint-xl)));
+@custom-variant 2xl (@media (width >= theme(--breakpoint-2xl)));
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: unset;
+    font-size: unset;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@source inline("lg:col-span-4");
+@source inline("lg:col-span-6");
+@source inline("lg:col-span-8");
+@source inline("lg:col-span-12");
+@source inline("border-border");
+@source inline("bg-card");
+@source inline("border-error");
+@source inline("bg-error/30");
+@source inline("border-success");
+@source inline("bg-success/30");
+@source inline("border-warning");
+@source inline("bg-warning/30");
+@source inline("bg-accent/10");
+@source inline("bg-accent/40");
+@source inline("bg-accent/70");
+@source inline("border-accent/30");
+@source inline("text-accent");
+@source inline("bg-surface");
+@source inline("text-surface");
+
+@theme {
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 86rem;
+  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans);
+}
+
+@layer utilities {
+  .container {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @variant sm {
+    .container {
+      max-width: var(--breakpoint-sm);
+    }
+  }
+
+  @variant md {
+    .container {
+      max-width: var(--breakpoint-md);
+      padding-inline: 2rem;
+    }
+  }
+
+  @variant lg {
+    .container {
+      max-width: var(--breakpoint-lg);
+    }
+  }
+
+  @variant xl {
+    .container {
+      max-width: var(--breakpoint-xl);
+    }
+  }
+
+  @variant 2xl {
+    .container {
+      max-width: var(--breakpoint-2xl);
+    }
+  }
+}
+
+:root {
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --surface: oklch(0.97 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --success: oklch(78% 0.08 200deg);
+  --warning: oklch(89% 0.1 75deg);
+  --error: oklch(75% 0.15 25deg);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --header-bg: var(--theme-header-bg, var(--primary));
+  --header-foreground: var(--theme-header-foreground, var(--primary-foreground));
+  --footer-bg: var(--theme-footer-bg, var(--primary));
+  --footer-foreground: var(--theme-footer-foreground, var(--primary-foreground));
+  --header-logo-filter: invert(0);
+  --header-logo-light-display: none;
+  --header-logo-dark-display: block;
+  --footer-logo-filter: invert(0);
+  --footer-logo-light-display: none;
+  --footer-logo-dark-display: block;
+}
+
+[data-theme='dark'] {
+  --background: oklch(14.5% 0 0deg);
+  --foreground: oklch(98.5% 0 0deg);
+  --card: oklch(21.5% 0 0deg);
+  --card-foreground: oklch(98.5% 0 0deg);
+  --popover: oklch(14.5% 0 0deg);
+  --popover-foreground: oklch(98.5% 0 0deg);
+  --primary: oklch(98.5% 0 0deg);
+  --primary-foreground: oklch(20.5% 0 0deg);
+  --secondary: oklch(26.9% 0 0deg);
+  --secondary-foreground: oklch(98.5% 0 0deg);
+  --muted: oklch(26.9% 0 0deg);
+  --muted-foreground: oklch(70.8% 0 0deg);
+  --accent: oklch(26.9% 0 0deg);
+  --accent-foreground: oklch(98.5% 0 0deg);
+  --destructive: oklch(39.6% 0.141 25.723deg);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(26.9% 0 0deg);
+  --input: oklch(26.9% 0 0deg);
+  --ring: oklch(43.9% 0 0deg);
+  --chart-1: oklch(48.8% 0.243 264.376deg);
+  --chart-2: oklch(69.6% 0.17 162.48deg);
+  --chart-3: oklch(76.9% 0.188 70.08deg);
+  --chart-4: oklch(62.7% 0.265 303.9deg);
+  --chart-5: oklch(64.5% 0.246 16.439deg);
+  --surface: oklch(20.5% 0 0deg);
+  --sidebar: oklch(20.5% 0 0deg);
+  --sidebar-foreground: oklch(98.5% 0 0deg);
+  --sidebar-primary: oklch(48.8% 0.243 264.376deg);
+  --sidebar-primary-foreground: oklch(98.5% 0 0deg);
+  --sidebar-accent: oklch(26.9% 0 0deg);
+  --sidebar-accent-foreground: oklch(98.5% 0 0deg);
+  --sidebar-border: oklch(26.9% 0 0deg);
+  --sidebar-ring: oklch(43.9% 0 0deg);
+  --success: oklch(28% 0.1 200deg);
+  --warning: oklch(35% 0.08 70deg);
+  --error: oklch(45% 0.1 25deg);
+  --header-bg: var(--theme-header-bg, var(--surface, var(--card)));
+  --header-foreground: var(--theme-header-foreground, var(--foreground));
+  --footer-bg: var(--theme-footer-bg, var(--surface, var(--card)));
+  --footer-foreground: var(--theme-footer-foreground, var(--foreground));
+  --header-logo-filter: invert(0);
+  --header-logo-light-display: none;
+  --header-logo-dark-display: block;
+  --footer-logo-filter: invert(0);
+  --footer-logo-light-display: none;
+  --footer-logo-dark-display: block;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-surface: var(--surface);
+  --color-header-bg: var(--header-bg);
+  --color-header-foreground: var(--header-foreground);
+  --color-footer-bg: var(--footer-bg);
+  --color-footer-foreground: var(--footer-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground min-h-[100vh] flex flex-col;
+  }
+
+  /* ── Browser autofill override ────────────────────────────────────────────
+     Browsers forcibly apply their own background + text color to autofilled
+     inputs via :-webkit-autofill, ignoring `background-color` and `color`.
+     The only supported workarounds are:
+       • `box-shadow: inset` — paints over the browser's autofill background.
+       • `-webkit-text-fill-color` — overrides the autofill text color.
+     These rules keep autofilled inputs visually consistent with the theme.
+  ── */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    /* Fake the background by painting a large inset shadow in the theme color */
+    -webkit-box-shadow: 0 0 0 9999px var(--background) inset !important;
+    box-shadow: 0 0 0 9999px var(--background) inset !important;
+    /* Force text color to match the theme foreground */
+    -webkit-text-fill-color: var(--foreground) !important;
+    /* Preserve transition for a smooth feel */
+    transition: background-color 99999s ease-in-out 0s;
+  }
+}
+
+html {
+  opacity: 0;
+}
+
+html[data-theme='dark'],
+html[data-theme='light'] {
+  opacity: initial;
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --surface: oklch(0.205 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* ============================================================
+   Semantic Utility Classes
+   These consume CSS custom properties, so they respond to
+   palette and mode changes automatically.
+   ============================================================ */
+
+@layer utilities {
+  /**
+   * Body / paragraph text — uses foreground color at reduced
+   * opacity for comfortable reading contrast.
+   */
+  .theme-body-text {
+    color: var(--foreground);
+    opacity: 0.85;
+  }
+
+  /**
+   * Surface background — the card / container tone (lighter
+   * than background in light mode, slightly lifted in dark).
+   */
+  .theme-surface-bg {
+    background-color: var(--surface, var(--card));
+    color: var(--card-foreground);
+  }
+
+  /** Primary brand colour text. */
+  .theme-primary-text {
+    color: var(--primary);
+  }
+
+  /** Secondary colour text. */
+  .theme-secondary-text {
+    color: var(--secondary);
+  }
+
+  /** Accent colour text — for callouts, badges, highlights. */
+  .theme-accent-text {
+    color: var(--accent);
+  }
+
+  /** Accent background — used sparingly for emphasis. */
+  .theme-accent-bg {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  /** Muted section backgrounds — alternating section fills. */
+  .theme-muted-section {
+    background-color: var(--muted);
+  }
+
+  /** Full primary-coloured surface (e.g. hero, CTA banner). */
+  .theme-primary-section {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+
+/* 1. Align text according to the current content (thanks to dir="auto") */
+input[dir='auto'],
+textarea[dir='auto'] {
+  text-align: start !important;
+}
+
+/* 2. Fix placeholder and initial cursor position when the field is empty */
+/* When the page is RTL, force the empty input to be RTL */
+[dir='rtl'] input[dir='auto']:placeholder-shown,
+[dir='rtl'] textarea[dir='auto']:placeholder-shown {
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+/* When the page is LTR, force the empty input to be LTR */
+[dir='ltr'] input[dir='auto']:placeholder-shown,
+[dir='ltr'] textarea[dir='auto']:placeholder-shown {
+  direction: ltr !important;
+  text-align: left !important;
+}
+/* Utility to force center alignment on inputs even with the global dir="auto" fix */
+input.input-text-center {
+  text-align: center !important;
+}
+input.input-text-center::placeholder {
+  text-align: center !important;
+}
+/* We cancel the effect of the inherited direction to ensure the text is exactly centered */
+input.input-text-center:placeholder-shown {
+  direction: ltr !important;
+}
+
+/* styles for social plugin */
+#social-reviews form {
+  color: var(--foreground) !important;
+}
+
+#social-reviews div[class*='reviewCard'] {
+  color: var(--foreground) !important;
+}
+
+#social-reviews button {
+  color: var(--primary-foreground) !important;
+}

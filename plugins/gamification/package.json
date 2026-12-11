@@ -1,0 +1,105 @@
+{
+  "name": "@bunyaan/payload-gamifications",
+  "version": "1.0.0",
+  "description": "Gamification engine (Points, Badges, Activity Tracking, and Progress) for Payload CMS",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./client": {
+        "types": "./dist/client.d.ts",
+        "import": "./dist/client.js",
+        "default": "./dist/client.js"
+      },
+      "./listeners": {
+        "types": "./dist/listeners/index.d.ts",
+        "import": "./dist/listeners/index.js",
+        "default": "./dist/listeners/index.js"
+      },
+      "./actions": {
+        "types": "./dist/actions/index.d.ts",
+        "import": "./dist/actions/index.js",
+        "default": "./dist/actions/index.js"
+      },
+      "./components/GamificationProgress": {
+        "types": "./dist/components/GamificationProgress.d.ts",
+        "import": "./dist/components/GamificationProgress.js",
+        "default": "./dist/components/GamificationProgress.js"
+      }
+    }
+  },
+  "type": "module",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./client": {
+      "types": "./src/client.ts",
+      "import": "./src/client.ts",
+      "default": "./src/client.ts"
+    },
+    "./listeners": {
+      "types": "./src/listeners/index.ts",
+      "import": "./src/listeners/index.ts",
+      "default": "./src/listeners/index.ts"
+    },
+    "./actions": {
+      "types": "./src/actions/index.ts",
+      "import": "./src/actions/index.ts",
+      "default": "./src/actions/index.ts"
+    },
+    "./components/GamificationProgress": {
+      "types": "./src/components/GamificationProgress.tsx",
+      "import": "./src/components/GamificationProgress.tsx",
+      "default": "./src/components/GamificationProgress.tsx"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@bunyaan/payload-ai": "workspace:*",
+    "zod": "^4.6.7",
+    "lucide-react": "^1.16.0",
+    "react-icons": "^5.5.0"
+  },
+  "peerDependencies": {
+    "@payloadcms/ui": "^3.94.1",
+    "next": "^16.4.6",
+    "payload": "^3.94.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "scripts": {
+    "build": "tsup",
+    "build:watch": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf dist",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "devDependencies": {
+    "@payloadcms/ui": "3.96.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "payload": "3.96.0",
+    "rimraf": "^5.0.0",
+    "tsup": "^8.5.0",
+    "typescript": "5.9.3"
+  }
+}

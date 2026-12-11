@@ -1,0 +1,31 @@
+export const postsLocales = {
+  labelTitle: { en: 'Title', ar: 'العنوان' },
+  labelContent: { en: 'Content', ar: 'المحتوى' },
+  labelRelatedPosts: { en: 'Related posts', ar: 'مقالات ذات صلة' },
+  labelCategories: { en: 'Categories', ar: 'التصنيفات' },
+  labelTags: { en: 'Tags', ar: 'الوسوم' },
+  labelMeta: { en: 'Meta', ar: 'بيانات إضافية' },
+  labelMeta1: { en: 'SEO', ar: 'تحسين محركات البحث' },
+  labelPublishedAt: { en: 'Published at', ar: 'تاريخ النشر' },
+  labelAuthors: { en: 'Authors', ar: 'الكتّاب' },
+  labelPopulatedAuthors: { en: 'Populated authors', ar: 'بيانات الكتّاب (معبأة)' },
+  labelId: { en: 'ID', ar: 'المعرّف' },
+  labelName: { en: 'Name', ar: 'الاسم' },
+  descriptionAutoCalculatedFrom: {
+    en: 'Auto-calculated from the content word count.',
+    ar: 'يُحسب تلقائيًا من عدد كلمات المحتوى.',
+  },
+  labelReadingTime: { en: 'Reading Time', ar: 'وقت القراءة' },
+  descriptionWhenEnabled_TheSl: {
+    en: 'When enabled, the slug gets generated  automatically from the title on save. Disable to create/edit  the slug manually.',
+    ar: 'عند التفعيل، يتم  توليد الرابط تلقائيًا من العنوان عند الحفظ. أوقفه لإنشاء/تعديل الرابط يدويًا.',
+  },
+  labelGenerateSlug: {
+    en: 'Auto-generate slug from title',
+    ar: 'توليد الرابط (Slug) تلقائيًا من العنوان',
+  },
+  labelSlug: { en: 'Slug', ar: 'الرابط (Slug)' },
+  singularPost: { en: 'Post', ar: 'مقال' },
+  pluralPosts: { en: 'Posts', ar: 'المقالات' },
+  groupContent: { en: 'Content', ar: 'المحتوى' },
+}

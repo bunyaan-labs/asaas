@@ -1,0 +1,53 @@
+# Changelog
+
+All notable changes to `@bunyaan/payload-frontend-editor` are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [1.1.0] — 2026-11-23
+
+### Added
+- `src/utils/csrf.ts` — shared CSRF double-submit cookie check extracted from endpoint files.
+- `src/utils/constants.ts` — named constants for editor UI z-index values (`EDIT_BUTTON_Z_INDEX`, `POPOVER_Z_INDEX`) and `MAX_CONTENT_LENGTH`.
+- `src/utils/responseHelpers.ts` — `secureJsonResponse()` helper that adds `X-Content-Type-Options: nosniff` and `Cache-Control: no-store` to every endpoint response.
+- `src/__tests__/fieldPath.test.ts` — unit tests for `isValidFieldPath`, `setNestedField`, and `getNestedField`.
+- `src/__tests__/sanitize.test.ts` — unit tests for `sanitizeText` in both `stripHtml` and `allowBasic` modes.
+- `src/__tests__/rateLimiter.test.ts` — unit tests for `createRateLimiter` including window boundary conditions and multi-user isolation.
+- `vitest.config.ts` — test runner configuration.
+- `AbortController` support in `EditableText` — cancels any in-flight save when a newer save starts, preventing stale responses from overwriting recent edits.
+
+### Changed
+- Both inline-edit endpoints now use `secureJsonResponse()` instead of `Response.json()`, adding security headers uniformly.
+- Error catch blocks no longer expose `error.message` to the client. Internal errors are logged server-side and the client receives a generic `'An internal error occurred'` message.
+- `inlineEditImage.ts` — removed the duplicated local `checkCsrf` function; both endpoints now import the shared `checkCsrf` from `src/utils/csrf.ts`.
+- `inlineEditImage.ts` — replaced `any` types with a typed `FieldLike` interface for schema traversal; removed remaining `as any` casts in favour of `as unknown as T` or typed narrowing.
+- `EditableText` and `EditableImage` components import z-index values from `constants.ts` instead of repeating numeric literals in `style` props.
+- `configureRoleChecks` and `getRoleChecks` are no longer re-exported from the package's public `index.ts`. They remain in `src/auth/roleChecks.ts` for internal backward compatibility but are marked `@internal`.
+
+### Deprecated
+- `configureRoleChecks` / `getRoleChecks` (internal): use `frontendEditorPlugin({ isAdmin, isEditor })` and `getRoleChecksFromRequest(req)` instead. These functions will be removed in v2.0.
+
+### Security
+- Server-side error messages are no longer forwarded to API clients; `error.message` values are only written to the server logger.
+- All endpoint responses carry `X-Content-Type-Options: nosniff` and `Cache-Control: no-store`.
+- Shared CSRF implementation ensures both endpoints apply the same validation logic.
+
+---
+
+## [1.0.0] — 2026-10-01
+
+### Added
+- Initial production release.
+- `POST /api/inline-edit` — text field updates inside layout blocks.
+- `POST /api/inline-edit-image` — image upload and upload-field update.
+- `EditableText`, `EditableImage`, `EditableBackground` client components.
+- `FrontendEditProvider` and `FrontendEditToolbar`.
+- `editableImageField()` Payload field factory.
+- `createRateLimiter` — sliding-window per-user rate limiter.
+- `sanitizeText` — server-side XSS sanitization (`stripHtml` and `allowBasic` modes).
+- `isValidFieldPath` — prototype pollution protection for field path inputs.
+- CSRF double-submit cookie protection (opt-in via `csrfProtection: true`).
+- Locale-aware saves using Payload's configured default locale as fallback.

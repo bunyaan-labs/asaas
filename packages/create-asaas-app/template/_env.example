@@ -1,0 +1,90 @@
+# Database connection string
+DATABASE_URL=mongodb://127.0.0.1/foundation-database
+
+# Or use a PG connection string
+#DATABASE_URL=postgresql://127.0.0.1:5432/your-database-name
+
+# Used to encrypt JWT tokens
+PAYLOAD_SECRET=your-random-secret-here
+
+# better auth encrypt token
+BETTER_AUTH_SECRET=your-better-auth-secret-here
+BETTER_AUTH_ALLOWED_HOSTS=*.asaas.bunyaan.io
+
+# Used to configure CORS, format links and more. No trailing slash
+NEXT_PUBLIC_SERVER_URL=http://localhost:3030
+
+# Secret used to authenticate cron jobs
+CRON_SECRET=your-cron-secret-here
+
+# Used to validate preview requests
+PREVIEW_SECRET=your-preview-secret-here
+
+S3_BUCKET_NAME=your-bucket-name
+S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com/<bucket>
+S3_ACCESS_KEY=your-access-key-id
+S3_SECRET_KEY=your-secret-access-key
+
+NEXT_PUBLIC_S3_URL=https://your-cdn-domain.com/your-bucket-name
+
+# Maximum upload file size in megabytes / MB (default 20 MB)
+MAX_UPLOAD_FILESIZE_MB=20
+
+# ── Stripe ──────────────────────────────────────────────────────────────────
+# Required in both Direct and Connect mode (your platform/own Stripe account keys)
+STRIPE_SECRET_KEY=sk_test_...
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
+
+# ── DIRECT MODE (simple — your own Stripe account) ───────────────────────────
+# Just set STRIPE_SECRET_KEY above + this webhook secret.
+# Register webhook at: stripe.com/settings/webhooks → <your-domain>/api/stripe-webhook
+STRIPE_WEBHOOK_SECRET=whsec_...
+
+# ── CONNECT MODE (Stripe Express — revenue share SaaS) ───────────────────────
+# Set these IN ADDITION to the keys above to enable Stripe Connect.
+# Merchants connect their own Stripe Express accounts via the admin panel.
+# 1. Enable Connect at stripe.com/settings/connect → copy the ca_... client ID
+STRIPE_CONNECT_CLIENT_ID=ca_...
+# 2. Add a Connect webhook at stripe.com/settings/webhooks
+#    URL: <your-domain>/api/stripe-webhook
+#    Check "Events on connected accounts" ✅
+STRIPE_CONNECT_WEBHOOK_SECRET=whsec_...
+
+# ── Mollie ──────────────────────────────────────────────────────────────────
+# Used to verify the HMAC-SHA256 signature Mollie sends in the
+# `mollie-signature` header on every webhook POST.
+# Create one at: https://mollie.com/dashboard/developers/webhooks
+MOLLIE_WEBHOOK_SECRET=your-mollie-webhook-secret-here
+
+# Twilio SMS
+TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+TWILIO_AUTH_TOKEN=your-twilio-auth-token
+TWILIO_FROM=+15551234567
+
+# ── Live Visitor Tracking & Real-Time Presence ─────────────────────────────
+# Storage driver for live presence tracking ('database' | 'redis')
+# - 'database': Default. Uses PostgreSQL/MongoDB via ActiveSessions collection.
+# - 'redis': Recommended for high-traffic sites. Uses Redis with automatic DB fallback.
+LIVE_PRESENCE_DRIVER=database
+
+# Redis Server URL (Required when LIVE_PRESENCE_DRIVER=redis)
+# Local:   redis://127.0.0.1:6379
+# Cloud:   rediss://default:password@your-redis-host.upstash.io:6379
+#REDIS_URL=redis://127.0.0.1:6379
+
+# ── Currency & Locale ────────────────────────────────────────────────────────
+# Sets the schema-level default currency for the eCommerce plugin at startup.
+# Resolution order (docs/money-contract.md §8):
+#   Admin → Website Settings → Store Default Currency  (settings.defaultCurrency)
+#   → first entry of Website Settings → Currencies      (legacy)
+#   → ASAAS_DEFAULT_CURRENCY (this var) → DEFAULT_CURRENCY → USD
+# ISO 4217 uppercase code (e.g. GBP, USD, SAR, AED, EUR).
+#ASAAS_DEFAULT_CURRENCY=USD
+
+# ── Multisites Fleet Control Plane (Optional — disabled by default) ──────────
+# Dedicated AES-256-GCM key for encrypting stored signing secrets (recommended in production)
+#FIELD_ENCRYPTION_KEY=your-32-byte-hex-or-random-encryption-key
+# Optional Spoke env overrides (when set, these override Globals -> Multisites Agent):
+#MULTISITES_HUB_URL=https://hub.bunyaan.io
+#MULTISITES_SITE_ID=my-site-id
+#MULTISITES_SIGNING_SECRET=your-hub-signing-secret

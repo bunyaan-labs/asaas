@@ -1,0 +1,402 @@
+import { describe, expect, it, vi } from 'vitest'
+import type { PayloadRequest } from 'payload'
+import { inlineEditEndpoint } from '../endpoints/inlineEdit'
+import { inlineEditImageEndpoint } from '../endpoints/inlineEditImage'
+import { resolveInlineEditTargetLocale } from '../utils/inlineEditPage'
+
+function createMockRequest({
+  user = { id: 'admin-1', roles: ['admin'] },
+  body,
+  formData,
+  cookie = '',
+  pageDoc,
+}: {
+  user?: { id: string; roles: string[] } | null
+  body?: unknown
+  formData?: FormData
+  cookie?: string
+  pageDoc?: Record<string, unknown> | null
+}) {
+  const findByID = vi.fn(async () => pageDoc)
+  const update = vi.fn(async (args: Record<string, unknown>) => args.data)
+  const create = vi.fn(async () => ({
+    id: 'media-1',
+    url: '/api/page-media/file/uploaded.png',
+    alt: 'Uploaded image',
+    filename: 'uploaded.png',
+  }))
+
+  const req = {
+    user,
+    headers: new Headers(cookie ? { cookie } : {}),
+    context: {},
+    json: body !== undefined ? async () => body : undefined,
+    formData: formData !== undefined ? async () => formData : undefined,
+    payload: {
+      findByID,
+      update,
+      create,
+      logger: { error: vi.fn() },
+      collections: {
+        'page-media': {},
+        media: {},
+      },
+      config: {
+        localization: { defaultLocale: 'en', locales: ['en', 'ar'] },
+        collections: [
+          {
+            slug: 'pages',
+            versions: { drafts: true },
+            fields: [
+              { name: 'slug', type: 'text', localized: false },
+              {
+                name: 'layout',
+                type: 'blocks',
+                blocks: [
+                  {
+                    slug: 'heroSplit',
+                    fields: [
+                      { name: 'title', type: 'text', localized: true },
+                      {
+                        name: 'mockupImage',
+                        type: 'group',
+                        fields: [
+                          { name: 'image', type: 'upload', relationTo: 'page-media' },
+                          { name: 'fit', type: 'select' },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+        custom: {
+          frontendEditor: {
+            collections: { pages: 'pages', media: 'page-media' },
+            fields: { layout: 'layout' },
+            roleChecks: {
+              isAdmin: (u: { roles?: string[] } | null) => Boolean(u?.roles?.includes('admin')),
+              isEditor: (u: { roles?: string[] } | null) => Boolean(u?.roles?.includes('editor')),
+            },
+            csrfProtection: false,
+            sanitizeMode: 'stripHtml',
+          },
+        },
+      },
+    },
+  } as unknown as PayloadRequest
+
+  return { req, findByID, update, create }
+}
+
+describe('inlineEdit & inlineEditImage endpoints — publication & slug preservation', () => {
+  it('resolves locale from explicit arg, cookies, or Payload defaultLocale', () => {
+    const { req: reqArCookie } = createMockRequest({ cookie: 'NEXT_LOCALE=ar-SA' })
+    expect(resolveInlineEditTargetLocale(reqArCookie, 'en')).toBe('en')
+    expect(resolveInlineEditTargetLocale(reqArCookie, undefined)).toBe('ar')
+
+    const { req: reqDefault } = createMockRequest({})
+    expect(resolveInlineEditTargetLocale(reqDefault, '')).toBe('en')
+  })
+
+  it('explicitly preserves _status: "published", slug, publishedAt, and inline-edit context on text save', async () => {
+    const { req, update } = createMockRequest({
+      body: {
+        pageId: 'page-home',
+        blockId: 'blk-1',
+        field: 'title',
+        value: 'Updated Headline',
+        locale: 'en',
+      },
+      pageDoc: {
+        id: 'page-home',
+        slug: 'home',
+        _status: 'published',
+        publishedAt: '2026-11-20T10:00:00.000Z',
+        layout: [
+          {
+            id: 'blk-1',
+            blockType: 'heroSplit',
+            title: 'Old Headline',
+          },
+        ],
+      },
+    })
+
+    const res = await inlineEditEndpoint.handler(req)
+    expect(res.status).toBe(200)
+    expect(update).toHaveBeenCalledTimes(1)
+
+    const updateArgs = update.mock.calls[0]![0] as Record<string, unknown>
+    expect(updateArgs.draft).toBe(false)
+    expect(updateArgs.context).toEqual(
+      expect.objectContaining({
+        inlineEdit: true,
+        skipGenerateSlug: true,
+      }),
+    )
+    expect(updateArgs.data).toEqual({
+      layout: [{ id: 'blk-1', blockType: 'heroSplit', title: 'Updated Headline' }],
+      _status: 'published',
+      slug: 'home',
+      publishedAt: '2026-11-20T10:00:00.000Z',
+    })
+  })
+
+  it('keeps draft: true and _status: "draft" when editing an unpublished draft page', async () => {
+    const { req, update } = createMockRequest({
+      body: {
+        pageId: 'page-draft',
+        blockId: 'blk-1',
+        field: 'title',
+        value: 'Draft Edit',
+        locale: 'ar',
+      },
+      pageDoc: {
+        id: 'page-draft',
+        slug: 'draft-page',
+        _status: 'draft',
+        layout: [{ id: 'blk-1', blockType: 'heroSplit', title: 'Old Draft' }],
+      },
+    })
+
+    const res = await inlineEditEndpoint.handler(req)
+    expect(res.status).toBe(200)
+
+    const updateArgs = update.mock.calls[0]![0] as Record<string, unknown>
+    expect(updateArgs.draft).toBe(true)
+    expect(updateArgs.locale).toBe('ar')
+    expect(updateArgs.data).toEqual({
+      layout: [{ id: 'blk-1', blockType: 'heroSplit', title: 'Draft Edit' }],
+      _status: 'draft',
+    })
+  })
+
+  it('explicitly preserves _status: "published" and slug on inline image upload', async () => {
+    const form = new FormData()
+    form.append('file', new File(['img-bytes'], 'hero.png', { type: 'image/png' }))
+    form.append('pageId', 'page-home')
+    form.append('blockId', 'blk-1')
+    form.append('field', 'mockupImage')
+    form.append('fitField', 'mockupImage.fit')
+    form.append('fitValue', 'contain')
+    form.append('locale', 'en')
+
+    const { req, update } = createMockRequest({
+      formData: form,
+      pageDoc: {
+        id: 'page-home',
+        slug: 'home',
+        _status: 'published',
+        publishedAt: '2026-11-20T10:00:00.000Z',
+        layout: [
+          {
+            id: 'blk-1',
+            blockType: 'heroSplit',
+            mockupImage: { image: null, fit: 'cover' },
+          },
+        ],
+      },
+    })
+
+    const res = await inlineEditImageEndpoint.handler(req)
+    expect(res.status).toBe(200)
+    expect(update).toHaveBeenCalledTimes(1)
+
+    const updateArgs = update.mock.calls[0]![0] as Record<string, unknown>
+    expect(updateArgs.draft).toBe(false)
+    expect(updateArgs.context).toEqual(
+      expect.objectContaining({
+        inlineEdit: true,
+        skipGenerateSlug: true,
+      }),
+    )
+    expect(updateArgs.data).toEqual({
+      layout: [
+        {
+          id: 'blk-1',
+          blockType: 'heroSplit',
+          mockupImage: { image: 'media-1', fit: 'contain' },
+        },
+      ],
+      _status: 'published',
+      slug: 'home',
+      publishedAt: '2026-11-20T10:00:00.000Z',
+    })
+  })
+})
+
+describe('inlineEdit & inlineEditImage security validations', () => {
+  it('rejects oversized image files before buffering (413)', async () => {
+    const form = new FormData()
+    const oversized = new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'huge.png', {
+      type: 'image/png',
+    })
+    form.append('file', oversized)
+    form.append('pageId', 'page-home')
+    form.append('blockId', 'blk-1')
+    form.append('field', 'mockupImage')
+
+    const { req, create } = createMockRequest({
+      formData: form,
+      pageDoc: {
+        id: 'page-home',
+        slug: 'home',
+        _status: 'published',
+        layout: [{ id: 'blk-1', blockType: 'heroSplit', mockupImage: {} }],
+      },
+    })
+
+    const res = await inlineEditImageEndpoint.handler(req)
+    expect(res.status).toBe(413)
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('rejects SVG and non-image MIME types (400)', async () => {
+    for (const mime of ['image/svg+xml', 'text/html', 'application/javascript']) {
+      const form = new FormData()
+      form.append('file', new File(['<svg onload=alert(1)/>'], 'evil.svg', { type: mime }))
+      form.append('pageId', 'page-home')
+      form.append('blockId', 'blk-1')
+      form.append('field', 'mockupImage')
+
+      const { req, create } = createMockRequest({
+        formData: form,
+        pageDoc: {
+          id: 'page-home',
+          slug: 'home',
+          _status: 'published',
+          layout: [{ id: 'blk-1', blockType: 'heroSplit', mockupImage: {} }],
+        },
+      })
+
+      const res = await inlineEditImageEndpoint.handler(req)
+      expect(res.status).toBe(400)
+      expect(create).not.toHaveBeenCalled()
+    }
+  })
+
+  it('rejects non-upload collection overrides (400)', async () => {
+    const form = new FormData()
+    form.append('file', new File(['img-bytes'], 'hero.png', { type: 'image/png' }))
+    form.append('pageId', 'page-home')
+    form.append('blockId', 'blk-1')
+    form.append('field', 'mockupImage')
+    form.append('collection', 'pages')
+
+    const { req, create } = createMockRequest({
+      formData: form,
+      pageDoc: {
+        id: 'page-home',
+        slug: 'home',
+        _status: 'published',
+        layout: [{ id: 'blk-1', blockType: 'heroSplit', mockupImage: {} }],
+      },
+    })
+    ;(req.payload as any).collections.pages = { config: { slug: 'pages' } }
+
+    const res = await inlineEditImageEndpoint.handler(req)
+    expect(res.status).toBe(400)
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('blocks variantField / fitField bypass of allowedFields and invalid fitValue', async () => {
+    const formBypass = new FormData()
+    formBypass.append('file', new File(['img-bytes'], 'hero.png', { type: 'image/png' }))
+    formBypass.append('pageId', 'page-home')
+    formBypass.append('blockId', 'blk-1')
+    formBypass.append('field', 'mockupImage')
+    formBypass.append('variantField', 'title')
+    formBypass.append('variantValue', 'Hacked')
+
+    const { req: reqBypass } = createMockRequest({
+      formData: formBypass,
+      pageDoc: {
+        id: 'page-home',
+        slug: 'home',
+        _status: 'published',
+        layout: [{ id: 'blk-1', blockType: 'heroSplit', mockupImage: {} }],
+      },
+    })
+    ;(reqBypass.payload.config.custom as any).frontendEditor.allowedFields = ['mockupImage.image']
+
+    const resBypass = await inlineEditImageEndpoint.handler(reqBypass)
+    expect(resBypass.status).toBe(403)
+
+    const formBadFit = new FormData()
+    formBadFit.append('file', new File(['img-bytes'], 'hero.png', { type: 'image/png' }))
+    formBadFit.append('pageId', 'page-home')
+    formBadFit.append('blockId', 'blk-1')
+    formBadFit.append('field', 'mockupImage')
+    formBadFit.append('fitField', 'mockupImage.fit')
+    formBadFit.append('fitValue', 'invalid-fit')
+
+    const { req: reqBadFit } = createMockRequest({
+      formData: formBadFit,
+      pageDoc: {
+        id: 'page-home',
+        slug: 'home',
+        _status: 'published',
+        layout: [{ id: 'blk-1', blockType: 'heroSplit', mockupImage: {} }],
+      },
+    })
+
+    const resBadFit = await inlineEditImageEndpoint.handler(reqBadFit)
+    expect(resBadFit.status).toBe(400)
+  })
+
+  it('enforces csrfProtection using Cookie header without req.cookies object and sanitizes alt', async () => {
+    const { req, update } = createMockRequest({
+      body: {
+        pageId: 'page-home',
+        blockId: 'blk-1',
+        field: 'title',
+        value: 'New Title',
+        locale: 'en',
+      },
+      cookie: '__Host-csrf-token=tok-123',
+      pageDoc: {
+        id: 'page-home',
+        slug: 'home',
+        _status: 'published',
+        layout: [{ id: 'blk-1', blockType: 'heroSplit', title: 'Old Title' }],
+      },
+    })
+    ;(req.payload.config.custom as any).frontendEditor.csrfProtection = true
+
+    // Missing header -> 403 (must not crash on undefined req.cookies)
+    const missingRes = await inlineEditEndpoint.handler(req)
+    expect(missingRes.status).toBe(403)
+    expect(update).not.toHaveBeenCalled()
+
+    // Matching header -> 200
+    req.headers.set('x-csrf-token', 'tok-123')
+    const okRes = await inlineEditEndpoint.handler(req)
+    expect(okRes.status).toBe(200)
+    expect(okRes.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(okRes.headers.get('Cache-Control')).toBe('no-store')
+
+    // Alt text sanitization
+    const form = new FormData()
+    form.append('file', new File(['img-bytes'], 'hero.png', { type: 'image/png' }))
+    form.append('pageId', 'page-home')
+    form.append('blockId', 'blk-1')
+    form.append('field', 'mockupImage')
+    form.append('alt', '<script>xss()</script>Clean Alt')
+    const { req: imgReq, create } = createMockRequest({
+      formData: form,
+      cookie: '__Host-csrf-token=tok-123',
+      pageDoc: {
+        id: 'page-home',
+        slug: 'home',
+        _status: 'published',
+        layout: [{ id: 'blk-1', blockType: 'heroSplit', mockupImage: {} }],
+      },
+    })
+    const imgRes = await inlineEditImageEndpoint.handler(imgReq)
+    expect(imgRes.status).toBe(200)
+    expect((create.mock.calls[0] as any)[0].data.alt).toBe('Clean Alt')
+  })
+})

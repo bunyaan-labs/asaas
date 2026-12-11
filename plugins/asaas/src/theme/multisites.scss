@@ -1,0 +1,3 @@
+// Re-exports @bunyaan/payload-multisites admin styles through @bunyaan/asaas
+// so consumer apps do not need a direct dependency on @bunyaan/payload-multisites.
+@forward '@bunyaan/payload-multisites/multisites.scss';

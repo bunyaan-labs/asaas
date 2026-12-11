@@ -1,0 +1,27 @@
+# Source files — consumers use the compiled dist/
+src/
+
+# Config & tooling — not needed at runtime
+tsup.config.ts
+tsconfig.json
+*.config.ts
+*.config.js
+
+# Dev artifacts
+node_modules/
+docs/
+TODO.md
+.changeset/
+
+# Test files
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
+__tests__/
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+*.log

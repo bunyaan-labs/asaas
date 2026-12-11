@@ -1,0 +1,457 @@
+{
+  "name": "@bunyaan/payload-realtime",
+  "version": "1.0.0",
+  "description": "Real-time WebSocket communication, presence, push, alerts, and omnichannel notification plugin for Payload CMS 3.x",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./client": {
+        "types": "./dist/client.d.ts",
+        "import": "./dist/client.js",
+        "default": "./dist/client.js"
+      },
+      "./react": {
+        "types": "./dist/react.d.ts",
+        "import": "./dist/react.js",
+        "default": "./dist/react.js"
+      },
+      "./rsc": {
+        "types": "./dist/rsc.d.ts",
+        "import": "./dist/rsc.js",
+        "default": "./dist/rsc.js"
+      },
+      "./dispatcher/notify": {
+        "types": "./dist/dispatcher/notify.d.ts",
+        "import": "./dist/dispatcher/notify.js",
+        "default": "./dist/dispatcher/notify.js"
+      },
+      "./dispatcher/dispatchEvent": {
+        "types": "./dist/dispatcher/dispatchEvent.d.ts",
+        "import": "./dist/dispatcher/dispatchEvent.js",
+        "default": "./dist/dispatcher/dispatchEvent.js"
+      },
+      "./channels/email": {
+        "types": "./dist/channels/email.d.ts",
+        "import": "./dist/channels/email.js",
+        "default": "./dist/channels/email.js"
+      },
+      "./channels/sms": {
+        "types": "./dist/channels/sms.d.ts",
+        "import": "./dist/channels/sms.js",
+        "default": "./dist/channels/sms.js"
+      },
+      "./channels/realtime": {
+        "types": "./dist/channels/realtime.d.ts",
+        "import": "./dist/channels/realtime.js",
+        "default": "./dist/channels/realtime.js"
+      },
+      "./channels/database": {
+        "types": "./dist/channels/database.d.ts",
+        "import": "./dist/channels/database.js",
+        "default": "./dist/channels/database.js"
+      },
+      "./collections/Alerts": {
+        "types": "./dist/collections/Alerts.d.ts",
+        "import": "./dist/collections/Alerts.js",
+        "default": "./dist/collections/Alerts.js"
+      },
+      "./channels/alerts": {
+        "types": "./dist/channels/alerts.d.ts",
+        "import": "./dist/channels/alerts.js",
+        "default": "./dist/channels/alerts.js"
+      },
+      "./actions/alerts": {
+        "types": "./dist/actions/alerts.d.ts",
+        "import": "./dist/actions/alerts.js",
+        "default": "./dist/actions/alerts.js"
+      },
+      "./admin": {
+        "types": "./dist/admin.d.ts",
+        "import": "./dist/admin.js",
+        "default": "./dist/admin.js"
+      },
+      "./admin/AlertsWidget": {
+        "types": "./dist/admin/AlertsWidget.d.ts",
+        "import": "./dist/admin/AlertsWidget.js",
+        "default": "./dist/admin/AlertsWidget.js"
+      },
+      "./admin/AlertsPageView": {
+        "types": "./dist/admin/AlertsPageView.d.ts",
+        "import": "./dist/admin/AlertsPageView.js",
+        "default": "./dist/admin/AlertsPageView.js"
+      },
+      "./admin/AlertsPagination": {
+        "types": "./dist/admin/AlertsPagination.d.ts",
+        "import": "./dist/admin/AlertsPagination.js",
+        "default": "./dist/admin/AlertsPagination.js"
+      },
+      "./admin/AlertsSkeleton": {
+        "types": "./dist/admin/AlertsSkeleton.d.ts",
+        "import": "./dist/admin/AlertsSkeleton.js",
+        "default": "./dist/admin/AlertsSkeleton.js"
+      },
+      "./admin/AlertsPageViewServer": {
+        "types": "./dist/admin/AlertsPageViewServer.d.ts",
+        "import": "./dist/admin/AlertsPageViewServer.js",
+        "default": "./dist/admin/AlertsPageViewServer.js"
+      },
+      "./admin/AlertCard": {
+        "types": "./dist/admin/AlertCard.d.ts",
+        "import": "./dist/admin/AlertCard.js",
+        "default": "./dist/admin/AlertCard.js"
+      },
+      "./admin/NotificationBellAction": {
+        "types": "./dist/admin/NotificationBellAction.d.ts",
+        "import": "./dist/admin/NotificationBellAction.js",
+        "default": "./dist/admin/NotificationBellAction.js"
+      },
+      "./admin/UserPickerField": {
+        "types": "./dist/admin/UserPickerField.d.ts",
+        "import": "./dist/admin/UserPickerField.js",
+        "default": "./dist/admin/UserPickerField.js"
+      },
+      "./admin/UsageAnalyticsPageView": {
+        "types": "./dist/admin/UsageAnalyticsPageView.d.ts",
+        "import": "./dist/admin/UsageAnalyticsPageView.js",
+        "default": "./dist/admin/UsageAnalyticsPageView.js"
+      },
+      "./admin/UsageAnalyticsViewServer": {
+        "types": "./dist/admin/UsageAnalyticsViewServer.d.ts",
+        "import": "./dist/admin/UsageAnalyticsViewServer.js",
+        "default": "./dist/admin/UsageAnalyticsViewServer.js"
+      },
+      "./globals/NotificationAnalytics": {
+        "types": "./dist/globals/NotificationAnalytics.d.ts",
+        "import": "./dist/globals/NotificationAnalytics.js",
+        "default": "./dist/globals/NotificationAnalytics.js"
+      },
+      "./templates/compiler": {
+        "types": "./dist/templates/compiler.d.ts",
+        "import": "./dist/templates/compiler.js",
+        "default": "./dist/templates/compiler.js"
+      },
+      "./presets": {
+        "types": "./dist/presets/index.d.ts",
+        "import": "./dist/presets/index.js",
+        "default": "./dist/presets/index.js"
+      },
+      "./utils/config": {
+        "types": "./dist/utils/config.d.ts",
+        "import": "./dist/utils/config.js",
+        "default": "./dist/utils/config.js"
+      },
+      "./channels/push": {
+        "types": "./dist/channels/push.d.ts",
+        "import": "./dist/channels/push.js",
+        "default": "./dist/channels/push.js"
+      },
+      "./channels/apprise": {
+        "types": "./dist/channels/apprise.d.ts",
+        "import": "./dist/channels/apprise.js",
+        "default": "./dist/channels/apprise.js"
+      },
+      "./collections/PushSubscriptions": {
+        "types": "./dist/collections/PushSubscriptions.d.ts",
+        "import": "./dist/collections/PushSubscriptions.js",
+        "default": "./dist/collections/PushSubscriptions.js"
+      },
+      "./services/channelRouter": {
+        "types": "./dist/services/channelRouter.d.ts",
+        "import": "./dist/services/channelRouter.js",
+        "default": "./dist/services/channelRouter.js"
+      },
+      "./services/managedQuota": {
+        "types": "./dist/services/managedQuota.d.ts",
+        "import": "./dist/services/managedQuota.js",
+        "default": "./dist/services/managedQuota.js"
+      },
+      "./dispatcher/saasGateway": {
+        "types": "./dist/dispatcher/saasGateway.d.ts",
+        "import": "./dist/dispatcher/saasGateway.js",
+        "default": "./dist/dispatcher/saasGateway.js"
+      },
+      "./webhooks/outboundWebhook": {
+        "types": "./dist/webhooks/outboundWebhook.d.ts",
+        "import": "./dist/webhooks/outboundWebhook.js",
+        "default": "./dist/webhooks/outboundWebhook.js"
+      },
+      "./components/PushNotificationToggle": {
+        "types": "./dist/components/PushNotificationToggle.d.ts",
+        "import": "./dist/components/PushNotificationToggle.js",
+        "default": "./dist/components/PushNotificationToggle.js"
+      },
+      "./components/NotificationPreferencesForm": {
+        "types": "./dist/components/NotificationPreferencesForm.d.ts",
+        "import": "./dist/components/NotificationPreferencesForm.js",
+        "default": "./dist/components/NotificationPreferencesForm.js"
+      },
+      "./components/NotificationBell": {
+        "types": "./dist/components/NotificationBell.d.ts",
+        "import": "./dist/components/NotificationBell.js",
+        "default": "./dist/components/NotificationBell.js"
+      },
+      "./components/ConnectTelegramButton": {
+        "types": "./dist/components/ConnectTelegramButton.d.ts",
+        "import": "./dist/components/ConnectTelegramButton.js",
+        "default": "./dist/components/ConnectTelegramButton.js"
+      },
+      "./realtime/usePushSubscription": {
+        "types": "./dist/realtime/usePushSubscription.d.ts",
+        "import": "./dist/realtime/usePushSubscription.js",
+        "default": "./dist/realtime/usePushSubscription.js"
+      }
+    }
+  },
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "import": "./src/index.ts",
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./client": {
+      "import": "./src/exports/client.ts",
+      "types": "./src/exports/client.ts",
+      "default": "./src/exports/client.ts"
+    },
+    "./react": {
+      "import": "./src/exports/react.ts",
+      "types": "./src/exports/react.ts",
+      "default": "./src/exports/react.ts"
+    },
+    "./rsc": {
+      "import": "./src/exports/rsc.ts",
+      "types": "./src/exports/rsc.ts",
+      "default": "./src/exports/rsc.ts"
+    },
+    "./dispatcher/notify": {
+      "import": "./src/dispatcher/notify.ts",
+      "types": "./src/dispatcher/notify.ts",
+      "default": "./src/dispatcher/notify.ts"
+    },
+    "./dispatcher/dispatchEvent": {
+      "import": "./src/dispatcher/dispatchEvent.ts",
+      "types": "./src/dispatcher/dispatchEvent.ts",
+      "default": "./src/dispatcher/dispatchEvent.ts"
+    },
+    "./channels/email": {
+      "import": "./src/channels/email.ts",
+      "types": "./src/channels/email.ts",
+      "default": "./src/channels/email.ts"
+    },
+    "./channels/sms": {
+      "import": "./src/channels/sms.ts",
+      "types": "./src/channels/sms.ts",
+      "default": "./src/channels/sms.ts"
+    },
+    "./channels/realtime": {
+      "import": "./src/channels/realtime.ts",
+      "types": "./src/channels/realtime.ts",
+      "default": "./src/channels/realtime.ts"
+    },
+    "./channels/database": {
+      "import": "./src/channels/database.ts",
+      "types": "./src/channels/database.ts",
+      "default": "./src/channels/database.ts"
+    },
+    "./collections/Alerts": {
+      "import": "./src/collections/Alerts.ts",
+      "types": "./src/collections/Alerts.ts",
+      "default": "./src/collections/Alerts.ts"
+    },
+    "./channels/alerts": {
+      "import": "./src/channels/alerts.ts",
+      "types": "./src/channels/alerts.ts",
+      "default": "./src/channels/alerts.ts"
+    },
+    "./actions/alerts": {
+      "import": "./src/actions/alerts.action.ts",
+      "types": "./src/actions/alerts.action.ts",
+      "default": "./src/actions/alerts.action.ts"
+    },
+    "./admin": {
+      "import": "./src/exports/admin.ts",
+      "types": "./src/exports/admin.ts",
+      "default": "./src/exports/admin.ts"
+    },
+    "./admin/AlertsWidget": {
+      "import": "./src/admin/AlertsWidget.tsx",
+      "types": "./src/admin/AlertsWidget.tsx",
+      "default": "./src/admin/AlertsWidget.tsx"
+    },
+    "./admin/AlertsPageView": {
+      "import": "./src/admin/AlertsPageView.tsx",
+      "types": "./src/admin/AlertsPageView.tsx",
+      "default": "./src/admin/AlertsPageView.tsx"
+    },
+    "./admin/AlertsPagination": {
+      "import": "./src/admin/AlertsPagination.tsx",
+      "types": "./src/admin/AlertsPagination.tsx",
+      "default": "./src/admin/AlertsPagination.tsx"
+    },
+    "./admin/AlertsSkeleton": {
+      "import": "./src/admin/AlertsSkeleton.tsx",
+      "types": "./src/admin/AlertsSkeleton.tsx",
+      "default": "./src/admin/AlertsSkeleton.tsx"
+    },
+    "./admin/AlertsPageViewServer": {
+      "import": "./src/admin/AlertsPageViewServer.tsx",
+      "types": "./src/admin/AlertsPageViewServer.tsx",
+      "default": "./src/admin/AlertsPageViewServer.tsx"
+    },
+    "./admin/AlertCard": {
+      "import": "./src/admin/AlertCard.tsx",
+      "types": "./src/admin/AlertCard.tsx",
+      "default": "./src/admin/AlertCard.tsx"
+    },
+    "./admin/NotificationBellAction": {
+      "import": "./src/admin/NotificationBellAction.tsx",
+      "types": "./src/admin/NotificationBellAction.tsx",
+      "default": "./src/admin/NotificationBellAction.tsx"
+    },
+    "./admin/UserPickerField": {
+      "import": "./src/admin/UserPickerField.tsx",
+      "types": "./src/admin/UserPickerField.tsx",
+      "default": "./src/admin/UserPickerField.tsx"
+    },
+    "./admin/UsageAnalyticsPageView": {
+      "import": "./src/admin/UsageAnalyticsPageView.tsx",
+      "types": "./src/admin/UsageAnalyticsPageView.tsx",
+      "default": "./src/admin/UsageAnalyticsPageView.tsx"
+    },
+    "./admin/UsageAnalyticsViewServer": {
+      "import": "./src/admin/UsageAnalyticsViewServer.tsx",
+      "types": "./src/admin/UsageAnalyticsViewServer.tsx",
+      "default": "./src/admin/UsageAnalyticsViewServer.tsx"
+    },
+    "./globals/NotificationAnalytics": {
+      "import": "./src/globals/NotificationAnalytics.ts",
+      "types": "./src/globals/NotificationAnalytics.ts",
+      "default": "./src/globals/NotificationAnalytics.ts"
+    },
+    "./templates/compiler": {
+      "import": "./src/templates/compiler.ts",
+      "types": "./src/templates/compiler.ts",
+      "default": "./src/templates/compiler.ts"
+    },
+    "./presets": {
+      "import": "./src/presets/index.ts",
+      "types": "./src/presets/index.ts",
+      "default": "./src/presets/index.ts"
+    },
+    "./utils/config": {
+      "import": "./src/utils/config.ts",
+      "types": "./src/utils/config.ts",
+      "default": "./src/utils/config.ts"
+    },
+    "./channels/push": {
+      "import": "./src/channels/push.ts",
+      "types": "./src/channels/push.ts",
+      "default": "./src/channels/push.ts"
+    },
+    "./channels/apprise": {
+      "import": "./src/channels/apprise.ts",
+      "types": "./src/channels/apprise.ts",
+      "default": "./src/channels/apprise.ts"
+    },
+    "./collections/PushSubscriptions": {
+      "import": "./src/collections/PushSubscriptions.ts",
+      "types": "./src/collections/PushSubscriptions.ts",
+      "default": "./src/collections/PushSubscriptions.ts"
+    },
+    "./services/channelRouter": {
+      "import": "./src/services/channelRouter.ts",
+      "types": "./src/services/channelRouter.ts",
+      "default": "./src/services/channelRouter.ts"
+    },
+    "./services/managedQuota": {
+      "import": "./src/services/managedQuota.ts",
+      "types": "./src/services/managedQuota.ts",
+      "default": "./src/services/managedQuota.ts"
+    },
+    "./dispatcher/saasGateway": {
+      "import": "./src/dispatcher/saasGateway.ts",
+      "types": "./src/dispatcher/saasGateway.ts",
+      "default": "./src/dispatcher/saasGateway.ts"
+    },
+    "./webhooks/outboundWebhook": {
+      "import": "./src/webhooks/outboundWebhook.ts",
+      "types": "./src/webhooks/outboundWebhook.ts",
+      "default": "./src/webhooks/outboundWebhook.ts"
+    },
+    "./components/PushNotificationToggle": {
+      "import": "./src/components/PushNotificationToggle.tsx",
+      "types": "./src/components/PushNotificationToggle.tsx",
+      "default": "./src/components/PushNotificationToggle.tsx"
+    },
+    "./components/NotificationPreferencesForm": {
+      "import": "./src/components/NotificationPreferencesForm.tsx",
+      "types": "./src/components/NotificationPreferencesForm.tsx",
+      "default": "./src/components/NotificationPreferencesForm.tsx"
+    },
+    "./components/NotificationBell": {
+      "import": "./src/components/NotificationBell.tsx",
+      "types": "./src/components/NotificationBell.tsx",
+      "default": "./src/components/NotificationBell.tsx"
+    },
+    "./components/ConnectTelegramButton": {
+      "import": "./src/components/ConnectTelegramButton.tsx",
+      "types": "./src/components/ConnectTelegramButton.tsx",
+      "default": "./src/components/ConnectTelegramButton.tsx"
+    },
+    "./realtime/usePushSubscription": {
+      "import": "./src/realtime/usePushSubscription.ts",
+      "types": "./src/realtime/usePushSubscription.ts",
+      "default": "./src/realtime/usePushSubscription.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "package.json"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "juice": "^11.1.1",
+    "only-server": "^0.0.1",
+    "pusher-js": "^8.5.0",
+    "qs-esm": "^7.0.2"
+  },
+  "devDependencies": {
+    "@payloadcms/next": "3.96.0",
+    "@payloadcms/ui": "3.96.0",
+    "payload": "3.96.0",
+    "@types/ejs": "^3.1.5",
+    "@types/node": "^22.13.10",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "tsup": "^8.5.1",
+    "typescript": "5.9.3",
+    "vitest": "4.0.18"
+  },
+  "peerDependencies": {
+    "@payloadcms/next": "^3.94.1",
+    "@payloadcms/ui": "^3.94.1",
+    "next": "^16.4.6",
+    "payload": "^3.94.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

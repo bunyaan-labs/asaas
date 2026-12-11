@@ -1,0 +1,43 @@
+# Dependencies
+**/node_modules
+.pnpm-store
+
+# Build outputs
+**/.next
+**/.turbo
+**/dist
+**/build
+
+# Version control & IDE
+.git
+.gitignore
+.github
+.husky
+.changeset
+.vscode
+.idea
+.editorconfig
+
+# Local machine overrides (allow Dokploy-generated .env to reach the build context)
+**/.env.local
+**/.env.development.local
+**/.env.test.local
+**/.env.production.local
+
+# Logs
+**/*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing & Coverage
+**/coverage
+**/test-results
+**/playwright-report
+**/.nyc_output
+
+# Temporary / OS files
+.DS_Store
+Thumbs.db
+*.pem

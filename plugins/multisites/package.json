@@ -1,0 +1,129 @@
+{
+  "name": "@bunyaan/payload-multisites",
+  "version": "1.0.0",
+  "description": "Open-source Hub-and-Spoke Fleet Control Plane for managing networks of separate Payload CMS & Asaas websites with Bunyaan Realtime Cloud live updates, security auditing, incident detection, Admin SSO, and remote actions.",
+  "license": "MIT",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./src/export/index.ts",
+  "types": "./src/export/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/export/index.ts",
+      "default": "./src/export/index.ts"
+    },
+    "./server": {
+      "types": "./src/export/server.ts",
+      "default": "./src/export/server.ts"
+    },
+    "./client": {
+      "types": "./src/export/client.ts",
+      "default": "./src/export/client.ts"
+    },
+    "./admin": {
+      "types": "./src/export/admin.ts",
+      "default": "./src/export/admin.ts"
+    },
+    "./testing": {
+      "types": "./src/export/testing.ts",
+      "default": "./src/export/testing.ts"
+    },
+    "./multisites.scss": "./src/admin/styles/multisites.scss",
+    "./admin/views/NetworkDashboardView": {
+      "types": "./src/admin/views/NetworkDashboardView.tsx",
+      "default": "./src/admin/views/NetworkDashboardView.tsx"
+    },
+    "./admin/views/SiteDetailView": {
+      "types": "./src/admin/views/SiteDetailView.tsx",
+      "default": "./src/admin/views/SiteDetailView.tsx"
+    },
+    "./admin/views/EventsFeedView": {
+      "types": "./src/admin/views/EventsFeedView.tsx",
+      "default": "./src/admin/views/EventsFeedView.tsx"
+    },
+    "./admin/views/SecurityCenterView": {
+      "types": "./src/admin/views/SecurityCenterView.tsx",
+      "default": "./src/admin/views/SecurityCenterView.tsx"
+    },
+    "./admin/components/NetworkNavLink": {
+      "types": "./src/admin/components/NetworkNavLink.tsx",
+      "default": "./src/admin/components/NetworkNavLink.tsx"
+    },
+    "./admin/components/NetworkOverviewWidget": {
+      "types": "./src/admin/components/NetworkOverviewWidget.tsx",
+      "default": "./src/admin/components/NetworkOverviewWidget.tsx"
+    },
+    "./admin/components/ClipboardTextField": {
+      "types": "./src/admin/components/ClipboardTextField.tsx",
+      "default": "./src/admin/components/ClipboardTextField.tsx"
+    },
+    "./admin/components/HubPairingPanel": {
+      "types": "./src/admin/components/HubPairingPanel.tsx",
+      "default": "./src/admin/components/HubPairingPanel.tsx"
+    },
+    "./admin/components/AgentPairingPanel": {
+      "types": "./src/admin/components/AgentPairingPanel.tsx",
+      "default": "./src/admin/components/AgentPairingPanel.tsx"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "only-server": "^0.0.1",
+    "pusher-js": "^8.5.0",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@bunyaan/payload-realtime": "workspace:*",
+    "@payloadcms/next": "^3.94.1",
+    "@payloadcms/ui": "^3.94.1",
+    "next": "^16.4.1",
+    "payload": "^3.94.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "peerDependenciesMeta": {
+    "@bunyaan/payload-realtime": {
+      "optional": true
+    },
+    "@payloadcms/next": {
+      "optional": true
+    },
+    "@payloadcms/ui": {
+      "optional": true
+    },
+    "next": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "optionalDependencies": {
+    "ioredis": "^6.0.0"
+  },
+  "devDependencies": {
+    "@payloadcms/next": "3.96.0",
+    "@payloadcms/ui": "3.96.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "payload": "3.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3",
+    "vitest": "4.0.18"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ]
+}

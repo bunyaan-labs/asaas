@@ -1,0 +1,31 @@
+name: Sync to Public Open-Source Repo
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  sync-to-public:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Private Source Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push Open-Source Subset to Public GitHub
+        uses: cpina/github-action-push-to-another-repository@main
+        env:
+          API_TOKEN_GITHUB: ${{ secrets.PUBLIC_REPO_SYNC_TOKEN }}
+        with:
+          source-directory: '.'
+          destination-github-username: 'levantX'
+          destination-repository-name: 'Asaas'
+          user-email: 'team@levantx.net'
+          target-branch: 'main'
+          exclude: |
+            apps/billing-portal/**
+            plugins/pro-*/**
+            plugins/private-*/**
+            .github/workflows/sync-public.yml
+            .github/workflows/release-pro.yml

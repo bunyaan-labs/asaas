@@ -1,0 +1,40 @@
+export const bookingWizardPageLocales = {
+  singular: { en: 'Booking Wizard (Full Page)', ar: 'معالج الحجز (صفحة كاملة)' },
+  plural: { en: 'Booking Wizard Pages', ar: 'صفحات معالج الحجز' },
+  title: { en: 'Page Title', ar: 'عنوان الصفحة' },
+  subtitle: { en: 'Page Subtitle', ar: 'العنوان الفرعي' },
+  steps: { en: 'Wizard Steps', ar: 'خطوات معالج الحجز' },
+  stepService: { en: 'Service Selection', ar: 'اختيار الخدمة' },
+  stepDateTime: { en: 'Date & Time', ar: 'التاريخ والوقت' },
+  stepDetails: { en: 'Personal Details', ar: 'البيانات الشخصية' },
+  stepPayment: { en: 'Payment', ar: 'الدفع' },
+  stepSummary: { en: 'Summary', ar: 'الملخص' },
+  allowServiceSelection: {
+    en: 'Allow Service Selection in Wizard',
+    ar: 'السماح باختيار الخدمة في المعالج',
+  },
+  showStepIndicator: {
+    en: 'Show Step Progress Indicator',
+    ar: 'إظهار مؤشر التقدم',
+  },
+  showSummaryPanel: {
+    en: 'Show Booking Summary Panel',
+    ar: 'إظهار لوحة ملخص الحجز',
+  },
+  confirmationSlug: { en: 'Confirmation Page Slug', ar: 'رابط صفحة التأكيد' },
+  confirmationSlugDescription: {
+    en: 'Slug of the CMS page to redirect to after a free or pay-on-arrival booking. Must match a page slug in the database.',
+    ar: 'رابط صفحة قاعدة البيانات التي يتم التوجيه إليها بعد الحجز المجاني أو الدفع عند الوصول.',
+  },
+  checkoutSlug: { en: 'Checkout Page Slug', ar: 'رابط صفحة الدفع' },
+  checkoutSlugDescription: {
+    en: 'Slug of the CMS checkout page for paid bookings that require upfront payment. Must match a page slug in the database.',
+    ar: 'رابط صفحة الدفع في قاعدة البيانات للحجوزات المدفوعة مسبقاً.',
+  },
+  stepLabels: { en: 'Custom Step Labels', ar: 'تسميات مخصصة للخطوات' },
+  labelChooseService: { en: 'Choose Service', ar: 'اختر الخدمة' },
+  labelPickTime: { en: 'Pick a Time', ar: 'اختر الوقت' },
+  labelYourDetails: { en: 'Your Details', ar: 'بياناتك الشخصية' },
+  labelPayment: { en: 'Payment', ar: 'الدفع' },
+  labelConfirm: { en: 'Confirm', ar: 'تأكيد' },
+}
