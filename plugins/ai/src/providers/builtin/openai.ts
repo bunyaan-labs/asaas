@@ -1,5 +1,15 @@
 import { createOpenAI } from '@ai-sdk/openai'
-import type { AIProviderAdapter } from '../types'
+import { resilientProviderFetch } from '../providerFetch'
+import type { AIProviderAdapter, ProviderCredentials } from '../types'
+
+function createClient(creds: ProviderCredentials) {
+  return createOpenAI({
+    apiKey: creds.apiKey,
+    baseURL: creds.baseUrl,
+    organization: creds.organization,
+    fetch: resilientProviderFetch,
+  })
+}
 
 /**
  * Built-in adapter for OpenAI.
@@ -15,22 +25,18 @@ export const openaiAdapter: AIProviderAdapter = {
   supports: ['chat', 'fast', 'embedding', 'stt', 'tts'],
 
   languageModel(creds, modelId) {
-    return createOpenAI({
-      apiKey: creds.apiKey,
-      baseURL: creds.baseUrl,
-      organization: creds.organization,
-    })(modelId)
+    return createClient(creds)(modelId)
   },
 
   embeddingModel(creds, modelId) {
-    return createOpenAI({ apiKey: creds.apiKey }).embedding(modelId)
+    return createClient(creds).embedding(modelId)
   },
 
   transcriptionModel(creds, modelId) {
-    return createOpenAI({ apiKey: creds.apiKey }).transcription(modelId)
+    return createClient(creds).transcription(modelId)
   },
 
   speechModel(creds, modelId) {
-    return createOpenAI({ apiKey: creds.apiKey }).speech(modelId)
+    return createClient(creds).speech(modelId)
   },
 }

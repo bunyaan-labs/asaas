@@ -1,4 +1,5 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
+import { resilientProviderFetch } from '../providerFetch'
 import type { AIProviderAdapter } from '../types'
 
 /**
@@ -13,10 +14,16 @@ export const googleAdapter: AIProviderAdapter = {
   supports: ['chat', 'fast', 'embedding'],
 
   languageModel(creds, modelId) {
-    return createGoogleGenerativeAI({ apiKey: creds.apiKey })(modelId)
+    return createGoogleGenerativeAI({
+      apiKey: creds.apiKey,
+      fetch: resilientProviderFetch,
+    })(modelId)
   },
 
   embeddingModel(creds, modelId) {
-    return createGoogleGenerativeAI({ apiKey: creds.apiKey }).textEmbedding(modelId)
+    return createGoogleGenerativeAI({
+      apiKey: creds.apiKey,
+      fetch: resilientProviderFetch,
+    }).textEmbedding(modelId)
   },
 }

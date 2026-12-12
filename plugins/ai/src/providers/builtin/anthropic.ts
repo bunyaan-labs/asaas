@@ -1,4 +1,5 @@
 import { createAnthropic } from '@ai-sdk/anthropic'
+import { resilientProviderFetch } from '../providerFetch'
 import type { AIProviderAdapter } from '../types'
 
 /**
@@ -13,6 +14,9 @@ export const anthropicAdapter: AIProviderAdapter = {
   supports: ['chat', 'fast'],
 
   languageModel(creds, modelId) {
-    return createAnthropic({ apiKey: creds.apiKey })(modelId)
+    return createAnthropic({
+      apiKey: creds.apiKey,
+      fetch: resilientProviderFetch,
+    })(modelId)
   },
 }
