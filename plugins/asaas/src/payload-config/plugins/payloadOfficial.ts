@@ -716,7 +716,7 @@ export const createEcommercePluginOptions = (
                       ...field.admin,
                       components: {
                         Field:
-                          '@/ecommerce/admin/variants/VariantOptionsSelector#VariantOptionsSelector',
+                          '@bunyaan/asaas/admin/VariantOptionsSelector#VariantOptionsSelector',
                       },
                     },
                   }
@@ -936,7 +936,7 @@ export const createEcommercePluginOptions = (
                 description:
                   'Hex color code for color swatch display (e.g. #FF5733). Only used when the parent attribute display type is "Color Swatch".',
                 components: {
-                  Field: '@/admin/components/ColorValueField',
+                  Field: '@bunyaan/asaas/admin/ColorValueField',
                 },
               },
             },
@@ -1095,7 +1095,7 @@ export const createEcommercePluginOptions = (
               }),
             components: {
               ...defaultCollection.admin?.components,
-              beforeListTable: ['@/ecommerce/admin/ProductsListActions#ProductsListActions'],
+              beforeListTable: ['@bunyaan/asaas/admin/ProductsListActions#ProductsListActions'],
             },
           },
           fields: [
@@ -1147,7 +1147,7 @@ export const createEcommercePluginOptions = (
               label: 'Product Name',
               admin: {
                 components: {
-                  Cell: '@/ecommerce/admin/ProductTitleCell#ProductTitleCell',
+                  Cell: '@bunyaan/asaas/admin/ProductTitleCell#ProductTitleCell',
                 },
               },
             },
@@ -1241,7 +1241,7 @@ export const createEcommercePluginOptions = (
               label: 'Product Thumbnail',
               admin: {
                 components: {
-                  Cell: '@/ecommerce/admin/ProductThumbnailCell#ProductThumbnailCell',
+                  Cell: '@bunyaan/asaas/admin/ProductThumbnailCell#ProductThumbnailCell',
                 },
               },
             },

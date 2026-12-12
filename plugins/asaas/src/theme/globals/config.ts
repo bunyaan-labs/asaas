@@ -156,7 +156,7 @@ export const Theme: GlobalConfig = {
           admin: {
             condition: (_, siblingData) => siblingData?.mode === 'preset',
             components: {
-              Field: '@/theme/admin/preset-picker-field/PresetPickerField#PresetPickerField',
+              Field: '@bunyaan/asaas/admin/PresetPickerField#PresetPickerField',
             },
           },
         },

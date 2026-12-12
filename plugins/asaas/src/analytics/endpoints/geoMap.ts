@@ -3,16 +3,16 @@ import { feature as topojsonFeature } from 'topojson-client'
 import { geoArea } from 'd3-geo'
 import { ALPHA2_TO_NUMERIC } from '@/core'
 
-import world50m from '../geoData/world-50m.json'
-import hkDistricts from '../geoData/hk-districts.json'
-import palestineDistricts from '../geoData/palestine-districts.json'
-import syriaGovernorates from '../geoData/syria-governorates.json'
-import gbCounties from '../geoData/gb-counties.json'
-import maldivesDistricts from '../geoData/maldives-districts.json'
-import phProvinces from '../geoData/ph-provinces.json'
-import amProvinces from '../geoData/am-provinces.json'
-import azProvinces from '../geoData/az-provinces.json'
-import usStates from '../geoData/us-states.json'
+import world50m from '../geoData/world-50m.json' with { type: 'json' }
+import hkDistricts from '../geoData/hk-districts.json' with { type: 'json' }
+import palestineDistricts from '../geoData/palestine-districts.json' with { type: 'json' }
+import syriaGovernorates from '../geoData/syria-governorates.json' with { type: 'json' }
+import gbCounties from '../geoData/gb-counties.json' with { type: 'json' }
+import maldivesDistricts from '../geoData/maldives-districts.json' with { type: 'json' }
+import phProvinces from '../geoData/ph-provinces.json' with { type: 'json' }
+import amProvinces from '../geoData/am-provinces.json' with { type: 'json' }
+import azProvinces from '../geoData/az-provinces.json' with { type: 'json' }
+import usStates from '../geoData/us-states.json' with { type: 'json' }
 
 /**
  * Geometry payloads are immutable for a given `?v=` version and contain public map data

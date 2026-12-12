@@ -1,5 +1,15 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
-import type { AIProviderAdapter } from '../types'
+import { resilientProviderFetch } from '../providerFetch'
+import type { AIProviderAdapter, ProviderCredentials } from '../types'
+
+function createClient(creds: ProviderCredentials) {
+  return createOpenAICompatible({
+    name: 'openai-compatible',
+    baseURL: creds.baseUrl ?? '',
+    apiKey: creds.apiKey,
+    fetch: resilientProviderFetch,
+  })
+}
 
 /**
  * Built-in adapter for any OpenAI-compatible API endpoint.
@@ -15,18 +25,10 @@ export const openaiCompatibleAdapter: AIProviderAdapter = {
   supports: ['chat', 'fast', 'embedding'],
 
   languageModel(creds, modelId) {
-    return createOpenAICompatible({
-      name: 'openai-compatible',
-      baseURL: creds.baseUrl ?? '',
-      apiKey: creds.apiKey,
-    })(modelId)
+    return createClient(creds)(modelId)
   },
 
   embeddingModel(creds, modelId) {
-    return createOpenAICompatible({
-      name: 'openai-compatible',
-      baseURL: creds.baseUrl ?? '',
-      apiKey: creds.apiKey,
-    }).textEmbeddingModel(modelId)
+    return createClient(creds).textEmbeddingModel(modelId)
   },
 }

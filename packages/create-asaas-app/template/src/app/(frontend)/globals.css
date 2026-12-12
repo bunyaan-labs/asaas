@@ -2,8 +2,6 @@
 @import 'tw-animate-css';
 @plugin '@tailwindcss/typography';
 
-@source '../../../../plugins';
-
 @import '@bunyaan/asaas/globals.css';
 
 /* ─────────────────────────────────────────────────────────────────────────────

@@ -76,7 +76,7 @@ export function relationalMediaPreviewField(options: RelationalMediaPreviewField
     relationTo,
     targetField,
     relationField,
-    component = '@/admin/components/RelationalMediaPreview#RelationalMediaPreview',
+    component = '@bunyaan/asaas/admin/RelationalMediaPreview#RelationalMediaPreview',
     admin = {},
     custom = {},
   } = options

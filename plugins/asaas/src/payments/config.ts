@@ -176,7 +176,7 @@ export const PaymentSettings: GlobalConfig = {
                 readOnly: true,
                 description: 'Current Stripe operating mode.',
                 components: {
-                  Field: '@/payments/admin/StripeConnectFieldServer#StripeConnectFieldServer',
+                  Field: '@bunyaan/asaas/admin/StripeConnectFieldServer#StripeConnectFieldServer',
                 },
               },
             },
@@ -351,7 +351,7 @@ export const PaymentSettings: GlobalConfig = {
                 readOnly: true,
                 description: 'Current Mollie operating mode.',
                 components: {
-                  Field: '@/payments/admin/MollieConnectFieldServer#MollieConnectFieldServer',
+                  Field: '@bunyaan/asaas/admin/MollieConnectFieldServer#MollieConnectFieldServer',
                 },
               },
             },

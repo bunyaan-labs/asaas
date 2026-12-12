@@ -33,7 +33,7 @@ const footerMenuBlock: Block = {
       admin: {
         initCollapsed: true,
         components: {
-          RowLabel: '@/content/globals/footer/RowLabel#RowLabel',
+          RowLabel: '@bunyaan/asaas/admin/FooterRowLabel#RowLabel',
         },
       },
     },

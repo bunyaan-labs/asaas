@@ -1,5 +1,17 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
-import type { AIProviderAdapter } from '../types'
+import { resilientProviderFetch } from '../providerFetch'
+import type { AIProviderAdapter, ProviderCredentials } from '../types'
+
+function createClient(creds: ProviderCredentials) {
+  const baseURL = (creds.baseUrl ?? 'http://localhost:11434') + '/v1'
+  return createOpenAICompatible({
+    name: 'ollama',
+    baseURL,
+    // Ollama does not require an API key; passing empty string satisfies the type.
+    apiKey: creds.apiKey ?? '',
+    fetch: resilientProviderFetch,
+  })
+}
 
 /**
  * Built-in adapter for Ollama (local models).
@@ -15,21 +27,10 @@ export const ollamaAdapter: AIProviderAdapter = {
   supports: ['chat', 'fast', 'embedding'],
 
   languageModel(creds, modelId) {
-    const baseURL = (creds.baseUrl ?? 'http://localhost:11434') + '/v1'
-    return createOpenAICompatible({
-      name: 'ollama',
-      baseURL,
-      // Ollama does not require an API key; passing empty string satisfies the type.
-      apiKey: creds.apiKey ?? '',
-    })(modelId)
+    return createClient(creds)(modelId)
   },
 
   embeddingModel(creds, modelId) {
-    const baseURL = (creds.baseUrl ?? 'http://localhost:11434') + '/v1'
-    return createOpenAICompatible({
-      name: 'ollama',
-      baseURL,
-      apiKey: creds.apiKey ?? '',
-    }).textEmbeddingModel(modelId)
+    return createClient(creds).textEmbeddingModel(modelId)
   },
 }

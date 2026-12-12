@@ -4,22 +4,22 @@ export type AdminComponents = NonNullable<NonNullable<Config['admin']>['componen
 export type AdminDashboard = NonNullable<NonNullable<Config['admin']>['dashboard']>
 
 export const asaasAdminComponents: AdminComponents = {
-  providers: ['@/theme/admin/Admin.provider#AdminProvider'],
+  providers: ['@bunyaan/asaas/admin/AdminProvider#AdminProvider'],
   views: {
     login: {
-      Component: '@/accounts/admin/login/LoginView#LoginView',
+      Component: '@bunyaan/asaas/admin/LoginView#LoginView',
     },
   },
   graphics: {
-    Logo: '@/essentials/admin/logo/AdminLogo#AdminLogo',
-    Icon: '@/essentials/admin/logo/AdminLogo#AdminIcon',
+    Logo: '@bunyaan/asaas/admin/AdminLogo#AdminLogo',
+    Icon: '@bunyaan/asaas/admin/AdminLogo#AdminIcon',
   },
   actions: [
-    '@/essentials/admin/header/HomeAction',
+    '@bunyaan/asaas/admin/HomeAction',
     '@bunyaan/payload-realtime/admin/NotificationBellAction#NotificationBellAction',
-    '@/essentials/admin/header/LogoutAction',
+    '@bunyaan/asaas/admin/LogoutAction',
   ],
-  beforeNavLinks: ['@/essentials/admin/navbar/NavSearch#NavSearch'],
+  beforeNavLinks: ['@bunyaan/asaas/admin/NavSearch#NavSearch'],
 }
 
 export const asaasAdminDashboard: AdminDashboard = {
@@ -41,7 +41,7 @@ export const asaasAdminDashboard: AdminDashboard = {
   widgets: [
     {
       Component: {
-        path: '@/essentials/admin/welcome/Widget',
+        path: '@bunyaan/asaas/admin/widgets/WelcomeWidget',
         exportName: 'WelcomeWidget',
       },
       // @ts-expect-error - imageURL is used by the custom dashboard modal
@@ -50,7 +50,7 @@ export const asaasAdminDashboard: AdminDashboard = {
     },
     {
       Component: {
-        path: '@/analytics/admin/quick-stats/Widget',
+        path: '@bunyaan/asaas/admin/widgets/QuickStatsWidget',
         exportName: 'QuickStatsWidget',
       },
       // @ts-expect-error - imageURL is used by the custom dashboard modal
@@ -59,7 +59,7 @@ export const asaasAdminDashboard: AdminDashboard = {
     },
     {
       Component: {
-        path: '@/essentials/admin/quick-actions/Widget',
+        path: '@bunyaan/asaas/admin/widgets/QuickActionsWidget',
         exportName: 'QuickActionsWidget',
       },
       // @ts-expect-error - imageURL is used by the custom dashboard modal
@@ -68,7 +68,7 @@ export const asaasAdminDashboard: AdminDashboard = {
     },
     {
       Component: {
-        path: '@/ecommerce/admin/revenue-stats/Widget',
+        path: '@bunyaan/asaas/admin/widgets/RevenueStatsWidget',
         exportName: 'RevenueStatsWidget',
       },
       // @ts-expect-error - imageURL is used by the custom dashboard modal
@@ -77,7 +77,7 @@ export const asaasAdminDashboard: AdminDashboard = {
     },
     {
       Component: {
-        path: '@/accounts/admin/users-registrations/Widget',
+        path: '@bunyaan/asaas/admin/widgets/UsersRegisteredWidget',
         exportName: 'UsersRegisteredWidget',
       },
       // @ts-expect-error - imageURL is used by the custom dashboard modal
@@ -86,7 +86,7 @@ export const asaasAdminDashboard: AdminDashboard = {
     },
     {
       Component: {
-        path: '@/analytics/admin/home-page-views/Widget',
+        path: '@bunyaan/asaas/admin/widgets/HomePageViewsWidget',
         exportName: 'HomePageViewsWidget',
       },
       // @ts-expect-error - imageURL is used by the custom dashboard modal
@@ -95,7 +95,7 @@ export const asaasAdminDashboard: AdminDashboard = {
     },
     {
       Component: {
-        path: '@/analytics/admin/home-page-views-by-country/Widget',
+        path: '@bunyaan/asaas/admin/widgets/HomePageViewsByCountryWidget',
         exportName: 'HomePageViewsByCountryWidget',
       },
       // @ts-expect-error - imageURL is used by the custom dashboard modal
@@ -104,7 +104,7 @@ export const asaasAdminDashboard: AdminDashboard = {
     },
     {
       Component: {
-        path: '@/analytics/admin/home-page-views-by-device/Widget',
+        path: '@bunyaan/asaas/admin/widgets/HomePageViewsByDeviceWidget',
         exportName: 'HomePageViewsByDeviceWidget',
       },
       // @ts-expect-error - imageURL is used by the custom dashboard modal
@@ -117,7 +117,7 @@ export const asaasAdminDashboard: AdminDashboard = {
     },
     {
       Component: {
-        path: '@/analytics/admin/home-page-views-by-browser/Widget',
+        path: '@bunyaan/asaas/admin/widgets/HomePageViewsByBrowserWidget',
         exportName: 'HomePageViewsByBrowserWidget',
       },
       // @ts-expect-error - imageURL is used by the custom dashboard modal
@@ -130,7 +130,7 @@ export const asaasAdminDashboard: AdminDashboard = {
     },
     {
       Component: {
-        path: '@/essentials/admin/collections-overview/Widget',
+        path: '@bunyaan/asaas/admin/widgets/CollectionsOverviewWidget',
         exportName: 'CollectionsOverviewWidget',
       },
       // @ts-expect-error - imageURL is used by the custom dashboard modal
@@ -143,7 +143,7 @@ export const asaasAdminDashboard: AdminDashboard = {
     },
     {
       Component: {
-        path: '@/analytics/admin/live-visitors/Widget',
+        path: '@bunyaan/asaas/admin/widgets/LiveVisitorsWidget',
         exportName: 'LiveVisitorsWidget',
       },
       // @ts-expect-error - imageURL is used by the custom dashboard modal

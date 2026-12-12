@@ -56,7 +56,7 @@ const widgetDefinitions: WidgetDefinition[] = [
     slug: 'welcome',
     optionKey: 'welcome',
     component: {
-      path: '@/essentials/admin/welcome/Widget',
+      path: '@bunyaan/asaas/admin/widgets/WelcomeWidget',
       exportName: 'WelcomeWidget',
     },
     imageURL: '/admin/thumbnails/welcome-widget.png',
@@ -65,7 +65,7 @@ const widgetDefinitions: WidgetDefinition[] = [
     slug: 'quick-stats',
     optionKey: 'quickStats',
     component: {
-      path: '@/analytics/admin/quick-stats/Widget',
+      path: '@bunyaan/asaas/admin/widgets/QuickStatsWidget',
       exportName: 'QuickStatsWidget',
     },
     imageURL: '/admin/thumbnails/quick-stats-widget.png',
@@ -74,7 +74,7 @@ const widgetDefinitions: WidgetDefinition[] = [
     slug: 'quick-actions',
     optionKey: 'quickActions',
     component: {
-      path: '@/essentials/admin/quick-actions/Widget',
+      path: '@bunyaan/asaas/admin/widgets/QuickActionsWidget',
       exportName: 'QuickActionsWidget',
     },
     imageURL: '/admin/thumbnails/quick-actions-widget.png',
@@ -83,7 +83,7 @@ const widgetDefinitions: WidgetDefinition[] = [
     slug: 'revenue-stats',
     optionKey: 'revenueStats',
     component: {
-      path: '@/ecommerce/admin/revenue-stats/Widget',
+      path: '@bunyaan/asaas/admin/widgets/RevenueStatsWidget',
       exportName: 'RevenueStatsWidget',
     },
     imageURL: '/admin/thumbnails/revenue-stats-widget.png',
@@ -92,7 +92,7 @@ const widgetDefinitions: WidgetDefinition[] = [
     slug: 'users-registration',
     optionKey: 'usersRegistration',
     component: {
-      path: '@/accounts/admin/users-registrations/Widget',
+      path: '@bunyaan/asaas/admin/widgets/UsersRegisteredWidget',
       exportName: 'UsersRegisteredWidget',
     },
     imageURL: '/admin/thumbnails/users-registrations-widget.png',
@@ -101,7 +101,7 @@ const widgetDefinitions: WidgetDefinition[] = [
     slug: 'home-page-views',
     optionKey: 'homePageViews',
     component: {
-      path: '@/analytics/admin/home-page-views/Widget',
+      path: '@bunyaan/asaas/admin/widgets/HomePageViewsWidget',
       exportName: 'HomePageViewsWidget',
     },
     imageURL: '/admin/thumbnails/home-page-views-widget.png',
@@ -110,7 +110,7 @@ const widgetDefinitions: WidgetDefinition[] = [
     slug: 'home-page-views-by-country',
     optionKey: 'homePageViewsByCountry',
     component: {
-      path: '@/analytics/admin/home-page-views-by-country/Widget',
+      path: '@bunyaan/asaas/admin/widgets/HomePageViewsByCountryWidget',
       exportName: 'HomePageViewsByCountryWidget',
     },
     imageURL: '/admin/thumbnails/views-by-country-widget.png',
@@ -119,7 +119,7 @@ const widgetDefinitions: WidgetDefinition[] = [
     slug: 'home-page-views-by-device',
     optionKey: 'homePageViewsByDevice',
     component: {
-      path: '@/analytics/admin/home-page-views-by-device/Widget',
+      path: '@bunyaan/asaas/admin/widgets/HomePageViewsByDeviceWidget',
       exportName: 'HomePageViewsByDeviceWidget',
     },
     imageURL: '/admin/thumbnails/views-by-device-widget.png',
@@ -132,7 +132,7 @@ const widgetDefinitions: WidgetDefinition[] = [
     slug: 'home-page-views-by-browser',
     optionKey: 'homePageViewsByBrowser',
     component: {
-      path: '@/analytics/admin/home-page-views-by-browser/Widget',
+      path: '@bunyaan/asaas/admin/widgets/HomePageViewsByBrowserWidget',
       exportName: 'HomePageViewsByBrowserWidget',
     },
     imageURL: '/admin/thumbnails/views-by-browser-widget.png',
@@ -145,7 +145,7 @@ const widgetDefinitions: WidgetDefinition[] = [
     slug: 'live-visitors',
     optionKey: 'liveVisitors',
     component: {
-      path: '@/analytics/admin/live-visitors/Widget',
+      path: '@bunyaan/asaas/admin/widgets/LiveVisitorsWidget',
       exportName: 'LiveVisitorsWidget',
     },
     imageURL: '/admin/thumbnails/live-visitors-widget.png',
@@ -158,7 +158,7 @@ const widgetDefinitions: WidgetDefinition[] = [
     slug: 'collections-overview',
     optionKey: 'collectionsOverview',
     component: {
-      path: '@/essentials/admin/collections-overview/Widget',
+      path: '@bunyaan/asaas/admin/widgets/CollectionsOverviewWidget',
       exportName: 'CollectionsOverviewWidget',
     },
     imageURL: '/admin/thumbnails/collections-overview-widget.png',
@@ -246,14 +246,14 @@ export function buildAdminComponents(
 
   // Theme provider
   if (options.themeProvider !== false) {
-    components.providers = ['@/theme/admin/Admin.provider#AdminProvider']
+    components.providers = ['@bunyaan/asaas/admin/AdminProvider#AdminProvider']
   }
 
   // Custom login
   if (options.customLogin !== false) {
     components.views = {
       login: {
-        Component: '@/accounts/admin/login/LoginView#LoginView',
+        Component: '@bunyaan/asaas/admin/LoginView#LoginView',
       },
     }
   }
@@ -261,15 +261,15 @@ export function buildAdminComponents(
   // Custom logo
   if (nav.customLogo !== false) {
     components.graphics = {
-      Logo: '@/essentials/admin/logo/AdminLogo#AdminLogo',
-      Icon: '@/essentials/admin/logo/AdminLogo#AdminIcon',
+      Logo: '@bunyaan/asaas/admin/AdminLogo#AdminLogo',
+      Icon: '@bunyaan/asaas/admin/AdminLogo#AdminIcon',
     }
   }
 
   // Header actions
   const actions: string[] = []
   if (nav.homeAction !== false) {
-    actions.push('@/essentials/admin/header/HomeAction')
+    actions.push('@bunyaan/asaas/admin/HomeAction')
   }
   if (nav.notificationBell !== false) {
     actions.push(
@@ -277,7 +277,7 @@ export function buildAdminComponents(
     )
   }
   if (nav.logoutAction !== false) {
-    actions.push('@/essentials/admin/header/LogoutAction')
+    actions.push('@bunyaan/asaas/admin/LogoutAction')
   }
   if (actions.length > 0) {
     components.actions = actions
@@ -285,7 +285,7 @@ export function buildAdminComponents(
 
   // Nav search
   if (nav.navSearch !== false) {
-    components.beforeNavLinks = ['@/essentials/admin/navbar/NavSearch#NavSearch']
+    components.beforeNavLinks = ['@bunyaan/asaas/admin/NavSearch#NavSearch']
   }
 
   return components

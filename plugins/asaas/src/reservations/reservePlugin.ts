@@ -256,7 +256,7 @@ export const defaultReservePluginOptions: NonNullable<Parameters<typeof payloadR
                           ar: 'الصورة الرئيسية التي تظهر في بطاقات وقوائم الخدمة',
                         },
                         components: {
-                          Cell: '@/reservations/admin/ServiceThumbnailCell#ServiceThumbnailCell',
+                          Cell: '@bunyaan/asaas/admin/ServiceThumbnailCell#ServiceThumbnailCell',
                         },
                       },
                     } as Field,
@@ -331,7 +331,7 @@ export const defaultReservePluginOptions: NonNullable<Parameters<typeof payloadR
                           ar: 'مدة الجلسة أو الموعد بالدقائق',
                         },
                         components: {
-                          Cell: '@/reservations/admin/ServiceDurationCell#ServiceDurationCell',
+                          Cell: '@bunyaan/asaas/admin/ServiceDurationCell#ServiceDurationCell',
                         },
                       },
                     } as Field,
@@ -997,7 +997,7 @@ export const defaultReservePluginOptions: NonNullable<Parameters<typeof payloadR
                   admin: {
                     components: {
                       Field:
-                        '@/reservations/admin/ResourceScheduleLinkField#ResourceScheduleLinkField',
+                        '@bunyaan/asaas/admin/ResourceScheduleLinkField#ResourceScheduleLinkField',
                     },
                   },
                 } as Field,
@@ -1099,7 +1099,7 @@ export const defaultReservePluginOptions: NonNullable<Parameters<typeof payloadR
                   admin: {
                     condition: (_, siblingData) => siblingData?.scheduleType !== 'manual',
                     components: {
-                      Field: '@/reservations/admin/WeeklyScheduleEditor#WeeklyScheduleEditor',
+                      Field: '@bunyaan/asaas/admin/WeeklyScheduleEditor#WeeklyScheduleEditor',
                     },
                   },
                   fields: [
@@ -1303,7 +1303,7 @@ export const defaultReservePluginOptions: NonNullable<Parameters<typeof payloadR
         components: {
           views: {
             list: {
-              Component: '@/reservations/admin/BookingsCalendarView',
+              Component: '@bunyaan/asaas/admin/BookingsCalendarView',
             },
           },
         },

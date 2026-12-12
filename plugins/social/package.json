@@ -19,11 +19,6 @@
         "import": "./dist/exports/client.js",
         "default": "./dist/exports/client.js"
       },
-      "./rsc": {
-        "types": "./dist/exports/rsc.d.ts",
-        "import": "./dist/exports/rsc.js",
-        "default": "./dist/exports/rsc.js"
-      },
       "./admin": {
         "types": "./dist/exports/admin.d.ts",
         "import": "./dist/exports/admin.js",
@@ -116,11 +111,6 @@
       "import": "./src/exports/client.ts",
       "default": "./src/exports/client.ts"
     },
-    "./rsc": {
-      "types": "./src/exports/rsc.ts",
-      "import": "./src/exports/rsc.ts",
-      "default": "./src/exports/rsc.ts"
-    },
     "./admin": {
       "types": "./src/exports/admin.ts",
       "import": "./src/exports/admin.ts",
@@ -202,10 +192,11 @@
     "README.md",
     "LICENSE"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
-    "build": "tsup",
-    "build:watch": "tsup --watch",
+    "build": "node ../../scripts/build-plugin-esm.mjs",
     "typecheck": "tsc --noEmit",
     "clean": "rimraf dist",
     "prepublishOnly": "pnpm clean && pnpm build"
@@ -228,7 +219,6 @@
     "@types/react-dom": "19.3.0",
     "payload": "3.96.0",
     "rimraf": "^5.0.0",
-    "tsup": "^8.0.0",
     "typescript": "5.9.3"
   },
   "keywords": [

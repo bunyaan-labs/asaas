@@ -56,7 +56,7 @@ const createSlugField = ({
       description,
       readOnly,
       components: {
-        afterInput: ['@/essentials/admin/PageSlugStatus#PageSlugStatus'],
+        afterInput: ['@bunyaan/asaas/admin/PageSlugStatus#PageSlugStatus'],
       },
     },
   }) as Field

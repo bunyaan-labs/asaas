@@ -87,11 +87,10 @@
     "react-dom": "^19.3.1"
   },
   "scripts": {
-    "build": "tsup",
-    "build:watch": "tsup --watch",
+    "build": "node ../../scripts/build-plugin-esm.mjs",
     "typecheck": "tsc --noEmit",
     "clean": "rimraf dist",
-    "prepublishOnly": "npm run clean && npm run build"
+    "prepublishOnly": "pnpm build"
   },
   "devDependencies": {
     "@payloadcms/ui": "3.96.0",
@@ -99,7 +98,6 @@
     "@types/react-dom": "19.3.0",
     "payload": "3.96.0",
     "rimraf": "^5.0.0",
-    "tsup": "^8.5.0",
     "typescript": "5.9.3"
   }
 }

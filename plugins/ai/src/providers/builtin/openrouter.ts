@@ -1,4 +1,5 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
+import { resilientProviderFetch } from '../providerFetch'
 import type { AIProviderAdapter } from '../types'
 
 /**
@@ -18,6 +19,7 @@ export const openrouterAdapter: AIProviderAdapter = {
       name: 'openrouter',
       baseURL: 'https://openrouter.ai/api/v1',
       apiKey: creds.apiKey,
+      fetch: resilientProviderFetch,
     })(modelId)
   },
 }

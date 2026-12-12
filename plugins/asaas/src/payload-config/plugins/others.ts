@@ -43,7 +43,7 @@ export function createDefaultBetterAuthPluginOptions(
     autoRegisterEndpoints: false,
     autoInjectAdminComponents: false,
     admin: {
-      loginViewComponent: '@/accounts/admin/login/LoginView#LoginView',
+      loginViewComponent: '@bunyaan/asaas/admin/LoginView#LoginView',
     },
     createAuth: (payload) => {
       const runtimeNextPublicServerUrlKey = ['NEXT_PUBLIC', 'SERVER_URL'].join('_')

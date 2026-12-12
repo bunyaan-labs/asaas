@@ -31,7 +31,7 @@ export const colourPickerField = (
     defaultValue,
     admin: {
       components: {
-        Field: '@/admin/components/ColourPickerClearButton',
+        Field: '@bunyaan/asaas/admin/ColourPickerClearButton',
       },
     },
   }

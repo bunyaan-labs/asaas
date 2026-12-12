@@ -10,6 +10,25 @@ export interface ScaffoldOptions {
   templateDir: string
   databaseChoice?: 'mongodb' | 'postgres'
   multisitesMode?: MultisitesMode
+  bunyaanVersion?: string
+}
+
+export function resolveCliPackageVersion(templateDir: string): string | null {
+  try {
+    const cliPkgPath = path.resolve(templateDir, '..', 'package.json')
+    if (!fs.existsSync(cliPkgPath)) return null
+    const cliPkg = JSON.parse(fs.readFileSync(cliPkgPath, 'utf8'))
+    if (
+      cliPkg?.name === '@bunyaan/create-asaas-app' &&
+      typeof cliPkg?.version === 'string' &&
+      cliPkg.version.trim().length > 0
+    ) {
+      return cliPkg.version.trim()
+    }
+  } catch {
+    // Fall back to versions declared in template/package.json
+  }
+  return null
 }
 
 export interface UpdateDocsOptions {
@@ -31,6 +50,7 @@ const IGNORE_PATTERNS = new Set([
   'test-results',
   'playwright-report',
   '.payload',
+  'tsconfig.tsbuildinfo',
 ])
 
 export function copyDirectoryRecursive(src: string, dest: string): number {
@@ -93,6 +113,7 @@ export function scaffoldProject(options: ScaffoldOptions): void {
     templateDir,
     databaseChoice = 'mongodb',
     multisitesMode = 'disabled',
+    bunyaanVersion,
   } = options
 
   // 1. Copy template files recursively
@@ -157,11 +178,19 @@ export function scaffoldProject(options: ScaffoldOptions): void {
     pkg.version = '0.1.0'
     delete pkg.publishConfig
 
-    // Normalize workspace dependencies for published standalone consumer
-    if (pkg.dependencies) {
-      for (const [dep, ver] of Object.entries(pkg.dependencies)) {
-        if (typeof ver === 'string' && ver.startsWith('workspace:')) {
-          pkg.dependencies[dep] = '^1.0.0'
+    const resolvedBunyaanVersion = bunyaanVersion ?? resolveCliPackageVersion(templateDir)
+    const targetBunyaanRange = resolvedBunyaanVersion ? `^${resolvedBunyaanVersion}` : null
+
+    // Sync @bunyaan/* dependencies with the published create-asaas-app release version
+    // (all @bunyaan/* packages are fixed-versioned together via Changesets).
+    for (const section of ['dependencies', 'devDependencies'] as const) {
+      const deps = pkg[section]
+      if (!deps) continue
+      for (const [dep, ver] of Object.entries(deps)) {
+        if (dep.startsWith('@bunyaan/') && targetBunyaanRange) {
+          deps[dep] = targetBunyaanRange
+        } else if (typeof ver === 'string' && ver.startsWith('workspace:')) {
+          deps[dep] = targetBunyaanRange ?? '^1.0.0'
         }
       }
     }
