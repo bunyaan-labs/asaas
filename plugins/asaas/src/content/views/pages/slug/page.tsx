@@ -63,7 +63,11 @@ export default async function Page({
   const decodedSlug = decodeURIComponent(slug)
   const url = '/' + decodedSlug
   const resolvedSearchParams = searchParams ? await searchParams : undefined
-  await enforceFrontendTwoFactorSetup({ url, searchParams: resolvedSearchParams, isDraftMode: draft })
+  await enforceFrontendTwoFactorSetup({
+    url,
+    searchParams: resolvedSearchParams,
+    isDraftMode: draft,
+  })
   let page: RequiredDataFromCollectionSlug<'pages'> | null
 
   page = await queryPageBySlug({
@@ -116,6 +120,7 @@ const queryPageBySlug = cache(async ({ slug, locale }: { slug: string; locale: A
     pagination: false,
     overrideAccess: draft,
     locale: locale as any,
+    depth: 3, // Ensure nested relationships in Lexical blocks are populated
     where: {
       slug: {
         equals: slug,
@@ -132,7 +137,8 @@ const queryPageBySlug = cache(async ({ slug, locale }: { slug: string; locale: A
   const isOrderConfirmationPage = slug === orderConfirmationSlug || slug === 'order-confirmation'
   const newsletterUnsubscribeSlug =
     (appSettings as any)?.newsletterUnsubscribeSlug || 'newsletter/unsubscribe'
-  const isNewsletterUnsubscribePage = slug === newsletterUnsubscribeSlug || slug === 'newsletter/unsubscribe'
+  const isNewsletterUnsubscribePage =
+    slug === newsletterUnsubscribeSlug || slug === 'newsletter/unsubscribe'
 
   if (result.docs?.[0]) {
     const pageDoc = result.docs[0]
