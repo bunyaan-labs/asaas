@@ -4,7 +4,152 @@
   "description": "AI-First plugin for Payload CMS — agent runtime, Trust Layer, BYOM providers, voice & channels",
   "license": "MIT",
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./client": {
+        "types": "./dist/client.d.ts",
+        "import": "./dist/client.js",
+        "default": "./dist/client.js"
+      },
+      "./server": {
+        "types": "./dist/server.d.ts",
+        "import": "./dist/server.js",
+        "default": "./dist/server.js"
+      },
+      "./admin/views/AIReviewQueueView": {
+        "types": "./dist/admin/views/AIReviewQueueView.d.ts",
+        "import": "./dist/admin/views/AIReviewQueueView.js",
+        "default": "./dist/admin/views/AIReviewQueueView.js"
+      },
+      "./admin/views/AIDataAccessView": {
+        "types": "./dist/admin/views/AIDataAccessView.d.ts",
+        "import": "./dist/admin/views/AIDataAccessView.js",
+        "default": "./dist/admin/views/AIDataAccessView.js"
+      },
+      "./admin/components/CopilotProvider": {
+        "types": "./dist/admin/components/CopilotProvider.d.ts",
+        "import": "./dist/admin/components/CopilotProvider.js",
+        "default": "./dist/admin/components/CopilotProvider.js"
+      },
+      "./admin/components/CopilotLauncher": {
+        "types": "./dist/admin/components/CopilotLauncher.d.ts",
+        "import": "./dist/admin/components/CopilotLauncher.js",
+        "default": "./dist/admin/components/CopilotLauncher.js"
+      },
+      "./admin/components/CopilotPanel": {
+        "types": "./dist/admin/components/CopilotPanel.d.ts",
+        "import": "./dist/admin/components/CopilotPanel.js",
+        "default": "./dist/admin/components/CopilotPanel.js"
+      },
+      "./admin/components/ProposalCard": {
+        "types": "./dist/admin/components/ProposalCard.d.ts",
+        "import": "./dist/admin/components/ProposalCard.js",
+        "default": "./dist/admin/components/ProposalCard.js"
+      },
+      "./admin/components/DiffTable": {
+        "types": "./dist/admin/components/DiffTable.d.ts",
+        "import": "./dist/admin/components/DiffTable.js",
+        "default": "./dist/admin/components/DiffTable.js"
+      },
+      "./admin/components/RiskBadge": {
+        "types": "./dist/admin/components/RiskBadge.d.ts",
+        "import": "./dist/admin/components/RiskBadge.js",
+        "default": "./dist/admin/components/RiskBadge.js"
+      },
+      "./admin/components/ApprovalBar": {
+        "types": "./dist/admin/components/ApprovalBar.d.ts",
+        "import": "./dist/admin/components/ApprovalBar.js",
+        "default": "./dist/admin/components/ApprovalBar.js"
+      },
+      "./admin/components/ProviderTestButton": {
+        "types": "./dist/admin/components/ProviderTestButton.d.ts",
+        "import": "./dist/admin/components/ProviderTestButton.js",
+        "default": "./dist/admin/components/ProviderTestButton.js"
+      },
+      "./admin/components/ProposalTimeline": {
+        "types": "./dist/admin/components/ProposalTimeline.d.ts",
+        "import": "./dist/admin/components/ProposalTimeline.js",
+        "default": "./dist/admin/components/ProposalTimeline.js"
+      },
+      "./admin/components/InlineProposalActions": {
+        "types": "./dist/admin/components/InlineProposalActions.d.ts",
+        "import": "./dist/admin/components/InlineProposalActions.js",
+        "default": "./dist/admin/components/InlineProposalActions.js"
+      },
+      "./admin/components/ProposalReviewBanner": {
+        "types": "./dist/admin/components/ProposalReviewBanner.d.ts",
+        "import": "./dist/admin/components/ProposalReviewBanner.js",
+        "default": "./dist/admin/components/ProposalReviewBanner.js"
+      },
+      "./admin/components/page/PageContextCollector": {
+        "types": "./dist/admin/components/page/PageContextCollector.d.ts",
+        "import": "./dist/admin/components/page/PageContextCollector.js",
+        "default": "./dist/admin/components/page/PageContextCollector.js"
+      },
+      "./admin/components/page/ExplainModeOverlay": {
+        "types": "./dist/admin/components/page/ExplainModeOverlay.d.ts",
+        "import": "./dist/admin/components/page/ExplainModeOverlay.js",
+        "default": "./dist/admin/components/page/ExplainModeOverlay.js"
+      },
+      "./admin/components/page/FieldHighlighter": {
+        "types": "./dist/admin/components/page/FieldHighlighter.d.ts",
+        "import": "./dist/admin/components/page/FieldHighlighter.js",
+        "default": "./dist/admin/components/page/FieldHighlighter.js"
+      },
+      "./admin/components/page/PageContextChip": {
+        "types": "./dist/admin/components/page/PageContextChip.d.ts",
+        "import": "./dist/admin/components/page/PageContextChip.js",
+        "default": "./dist/admin/components/page/PageContextChip.js"
+      },
+      "./admin/hooks/useCopilotPageContext": {
+        "types": "./dist/admin/hooks/useCopilotPageContext.d.ts",
+        "import": "./dist/admin/hooks/useCopilotPageContext.js",
+        "default": "./dist/admin/hooks/useCopilotPageContext.js"
+      },
+      "./pageContext": {
+        "types": "./dist/pageContext.d.ts",
+        "import": "./dist/pageContext.js",
+        "default": "./dist/pageContext.js"
+      },
+      "./admin": {
+        "types": "./dist/admin.d.ts",
+        "import": "./dist/admin.js",
+        "default": "./dist/admin.js"
+      },
+      "./testing": {
+        "types": "./dist/testing.d.ts",
+        "import": "./dist/testing.js",
+        "default": "./dist/testing.js"
+      },
+      "./insights": {
+        "types": "./dist/insights.d.ts",
+        "import": "./dist/insights.js",
+        "default": "./dist/insights.js"
+      },
+      "./admin/components/insights/ChartCard": {
+        "types": "./dist/admin/components/insights/ChartCard.d.ts",
+        "import": "./dist/admin/components/insights/ChartCard.js",
+        "default": "./dist/admin/components/insights/ChartCard.js"
+      },
+      "./admin/components/insights/ChartDataTable": {
+        "types": "./dist/admin/components/insights/ChartDataTable.d.ts",
+        "import": "./dist/admin/components/insights/ChartDataTable.js",
+        "default": "./dist/admin/components/insights/ChartDataTable.js"
+      },
+      "./admin/components/insights/ChartModal": {
+        "types": "./dist/admin/components/insights/ChartModal.d.ts",
+        "import": "./dist/admin/components/insights/ChartModal.js",
+        "default": "./dist/admin/components/insights/ChartModal.js"
+      }
+    }
   },
   "type": "module",
   "main": "./src/export/index.ts",
@@ -124,9 +269,11 @@
     }
   },
   "scripts": {
+    "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepublishOnly": "pnpm build"
   },
   "dependencies": {
     "ai": "^5",
@@ -146,7 +293,7 @@
   },
   "peerDependencies": {
     "@payloadcms/ui": "^3.94.1",
-    "next": "^16.4.6",
+    "next": "^16.5.1",
     "payload": "^3.94.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -159,11 +306,13 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "payload": "3.96.0",
+    "rimraf": "^5.0.0",
+    "tsup": "^8.0.0",
     "typescript": "5.9.3",
     "vitest": "4.0.18"
   },
   "files": [
-    "src",
+    "dist",
     "README.md",
     "LICENSE"
   ]

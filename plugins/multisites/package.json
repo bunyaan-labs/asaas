@@ -5,7 +5,83 @@
   "license": "MIT",
   "type": "module",
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./server": {
+        "types": "./dist/server.d.ts",
+        "import": "./dist/server.js",
+        "default": "./dist/server.js"
+      },
+      "./client": {
+        "types": "./dist/client.d.ts",
+        "import": "./dist/client.js",
+        "default": "./dist/client.js"
+      },
+      "./admin": {
+        "types": "./dist/admin.d.ts",
+        "import": "./dist/admin.js",
+        "default": "./dist/admin.js"
+      },
+      "./testing": {
+        "types": "./dist/testing.d.ts",
+        "import": "./dist/testing.js",
+        "default": "./dist/testing.js"
+      },
+      "./multisites.scss": "./src/admin/styles/multisites.scss",
+      "./admin/views/NetworkDashboardView": {
+        "types": "./dist/admin/views/NetworkDashboardView.d.ts",
+        "import": "./dist/admin/views/NetworkDashboardView.js",
+        "default": "./dist/admin/views/NetworkDashboardView.js"
+      },
+      "./admin/views/SiteDetailView": {
+        "types": "./dist/admin/views/SiteDetailView.d.ts",
+        "import": "./dist/admin/views/SiteDetailView.js",
+        "default": "./dist/admin/views/SiteDetailView.js"
+      },
+      "./admin/views/EventsFeedView": {
+        "types": "./dist/admin/views/EventsFeedView.d.ts",
+        "import": "./dist/admin/views/EventsFeedView.js",
+        "default": "./dist/admin/views/EventsFeedView.js"
+      },
+      "./admin/views/SecurityCenterView": {
+        "types": "./dist/admin/views/SecurityCenterView.d.ts",
+        "import": "./dist/admin/views/SecurityCenterView.js",
+        "default": "./dist/admin/views/SecurityCenterView.js"
+      },
+      "./admin/components/NetworkNavLink": {
+        "types": "./dist/admin/components/NetworkNavLink.d.ts",
+        "import": "./dist/admin/components/NetworkNavLink.js",
+        "default": "./dist/admin/components/NetworkNavLink.js"
+      },
+      "./admin/components/NetworkOverviewWidget": {
+        "types": "./dist/admin/components/NetworkOverviewWidget.d.ts",
+        "import": "./dist/admin/components/NetworkOverviewWidget.js",
+        "default": "./dist/admin/components/NetworkOverviewWidget.js"
+      },
+      "./admin/components/ClipboardTextField": {
+        "types": "./dist/admin/components/ClipboardTextField.d.ts",
+        "import": "./dist/admin/components/ClipboardTextField.js",
+        "default": "./dist/admin/components/ClipboardTextField.js"
+      },
+      "./admin/components/HubPairingPanel": {
+        "types": "./dist/admin/components/HubPairingPanel.d.ts",
+        "import": "./dist/admin/components/HubPairingPanel.js",
+        "default": "./dist/admin/components/HubPairingPanel.js"
+      },
+      "./admin/components/AgentPairingPanel": {
+        "types": "./dist/admin/components/AgentPairingPanel.d.ts",
+        "import": "./dist/admin/components/AgentPairingPanel.js",
+        "default": "./dist/admin/components/AgentPairingPanel.js"
+      }
+    }
   },
   "main": "./src/export/index.ts",
   "types": "./src/export/index.ts",
@@ -69,8 +145,10 @@
     }
   },
   "scripts": {
+    "build": "tsup",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepublishOnly": "pnpm build"
   },
   "dependencies": {
     "only-server": "^0.0.1",
@@ -81,7 +159,7 @@
     "@bunyaan/payload-realtime": "workspace:*",
     "@payloadcms/next": "^3.94.1",
     "@payloadcms/ui": "^3.94.1",
-    "next": "^16.4.1",
+    "next": "^16.5.1",
     "payload": "^3.94.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -118,11 +196,14 @@
     "payload": "3.96.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "rimraf": "^5.0.0",
+    "tsup": "^8.0.0",
     "typescript": "5.9.3",
     "vitest": "4.0.18"
   },
   "files": [
-    "src",
+    "dist",
+    "src/admin/styles",
     "README.md",
     "LICENSE"
   ]

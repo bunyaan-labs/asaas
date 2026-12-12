@@ -70,7 +70,7 @@ Each package below has its own isolated README covering installation, configurat
 | **`@bunyaan/payload-realtime`**        | Stable (`1.0.0`)         | [plugins/realtime/README.md](plugins/realtime/README.md)                   |
 | **`@bunyaan/payload-ai`**              | Experimental (`1.0.0`)   | [plugins/ai/README.md](plugins/ai/README.md)                               |
 | **`@bunyaan/create-asaas-app`**        | CLI Scaffolder (`1.0.0`) | [packages/create-asaas-app/README.md](packages/create-asaas-app/README.md) |
-| **`@asaas/asaas-demo`**                | Demo Spoke (`port 3040`) | [dev/asaas-demo/README.md](dev/asaas-demo/README.md)                       |
+| **`@asaas/asaas-demo`**                | Demo Spoke (`port 3030`) | [dev/asaas-demo/README.md](dev/asaas-demo/README.md)                       |
 | **`@asaas/multisites-hub`**            | Demo Hub (`port 3040`)   | [dev/multisites-hub/README.md](dev/multisites-hub/README.md)               |
 
 ---
