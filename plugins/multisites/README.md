@@ -2,8 +2,6 @@
 
 Open-source **Hub-and-Spoke Fleet Control Plane** for monitoring, auditing, and signing into a network of separate **Payload CMS v3** and **`@bunyaan/asaas`** websites—each with its own installation, database, and cloud storage—from one unified Super Admin panel.
 
-> **100% Free & Open-Source Core (MIT)** — Unlimited connected websites and unlimited Super Admin operators with zero local license keys or artificial limits.
-
 ---
 
 ## Key Capabilities
@@ -54,14 +52,14 @@ Open-source **Hub-and-Spoke Fleet Control Plane** for monitoring, auditing, and 
 pnpm add @bunyaan/payload-multisites
 ```
 
-| Subpath | Environment | Exports |
-| :--- | :--- | :--- |
-| `@bunyaan/payload-multisites` | Server / Config | `multisitesPlugin`, registries (`registerMetricCollector`, `registerSecurityCheck`), `emitNetworkEvent`, `reportSecurityIncident`, detectors, schemas & types |
-| `@bunyaan/payload-multisites/server` | Server-Only (`only-server`) | Crypto helpers, `signMultisitesRequest`, `verifyMultisitesRequest`, `createRedisNonceStore`, `setDefaultNonceStore`, `assertSafeOutboundUrl`, polling/audit/realtime services |
-| `@bunyaan/payload-multisites/client` | Client (`'use client'`) | `useMultisitesLive`, `useSiteLive`, `NetworkOverviewWidget`, `LiveConnectionPill`, `LiveTickerValue`, `SiteStatusBadge`, `SecurityScoreGauge`, `SsoLaunchButton`, `ConnectRealtimeCloudBanner`, `SiteThumbnail` |
-| `@bunyaan/payload-multisites/admin` | Config | `MULTISITES_*_PATH` component string constants |
-| `@bunyaan/payload-multisites/testing` | Tests | `createMockMultisitesApp`, `signMultisitesRequest` |
-| `@bunyaan/payload-multisites/multisites.scss` | Admin CSS | Optional stylesheet import |
+| Subpath                                       | Environment                 | Exports                                                                                                                                                                                                         |
+| :-------------------------------------------- | :-------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@bunyaan/payload-multisites`                 | Server / Config             | `multisitesPlugin`, registries (`registerMetricCollector`, `registerSecurityCheck`), `emitNetworkEvent`, `reportSecurityIncident`, detectors, schemas & types                                                   |
+| `@bunyaan/payload-multisites/server`          | Server-Only (`only-server`) | Crypto helpers, `signMultisitesRequest`, `verifyMultisitesRequest`, `createRedisNonceStore`, `setDefaultNonceStore`, `assertSafeOutboundUrl`, polling/audit/realtime services                                   |
+| `@bunyaan/payload-multisites/client`          | Client (`'use client'`)     | `useMultisitesLive`, `useSiteLive`, `NetworkOverviewWidget`, `LiveConnectionPill`, `LiveTickerValue`, `SiteStatusBadge`, `SecurityScoreGauge`, `SsoLaunchButton`, `ConnectRealtimeCloudBanner`, `SiteThumbnail` |
+| `@bunyaan/payload-multisites/admin`           | Config                      | `MULTISITES_*_PATH` component string constants                                                                                                                                                                  |
+| `@bunyaan/payload-multisites/testing`         | Tests                       | `createMockMultisitesApp`, `signMultisitesRequest`                                                                                                                                                              |
+| `@bunyaan/payload-multisites/multisites.scss` | Admin CSS                   | Optional stylesheet import                                                                                                                                                                                      |
 
 ---
 
@@ -74,6 +72,7 @@ You can connect every Spoke website (`role: 'agent'`) to **either**:
 Deploy **one** dedicated Payload CMS (or Asaas) app as your own Network Hub:
 
 > **Self-Hosted Notification Policy**:
+>
 > - **Default (No Active Realtime Subscription)**: A Self-Hosted Hub delivers fleet alerts **only through email using your own configured SMTP server** (`payload.sendEmail`) and updates the dashboard via HTTP polling.
 > - **Realtime & Omnichannel Notifications**: To unlock live WebSockets, Admin Bell toasts, Push, Telegram, WhatsApp, or SMS on a Self-Hosted Hub, activate a **Bunyaan Realtime Cloud** subscription (`mode: 'saas'` + active billing status) in **`Notifications → Notification Settings`** — **the exact same flow and subscription used when activating website notifications**.
 
@@ -153,14 +152,14 @@ pnpm payload generate:importmap
 
 ### Hub Collections & Global Mounted Automatically
 
-| Slug | Purpose |
-| :--- | :--- |
-| `multisites-sites` | Registry of connected sites, status, latency, SSL expiry, encrypted secrets, version state, security score, and cached KPI summary |
-| `multisites-health-checks` | Historical health checks (`poll` and `heartbeat`) |
-| `multisites-events` | Cross-site operational events feed with deep-links back to each site |
-| `multisites-security-incidents` | Deduplicated security posture findings & live attack incidents with triage workflow |
-| `multisites-audit-logs` | Immutable audit log of Admin SSO launches and fleet administrative activity |
-| `multisites-hub-settings` *(Global)* | Poll interval, offline threshold, SSL warning days, baseline versions, CVE advisory manifest, retention days, realtime & alerting settings |
+| Slug                                 | Purpose                                                                                                                                    |
+| :----------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| `multisites-sites`                   | Registry of connected sites, status, latency, SSL expiry, encrypted secrets, version state, security score, and cached KPI summary         |
+| `multisites-health-checks`           | Historical health checks (`poll` and `heartbeat`)                                                                                          |
+| `multisites-events`                  | Cross-site operational events feed with deep-links back to each site                                                                       |
+| `multisites-security-incidents`      | Deduplicated security posture findings & live attack incidents with triage workflow                                                        |
+| `multisites-audit-logs`              | Immutable audit log of Admin SSO launches and fleet administrative activity                                                                |
+| `multisites-hub-settings` _(Global)_ | Poll interval, offline threshold, SSL warning days, baseline versions, CVE advisory manifest, retention days, realtime & alerting settings |
 
 Admin views are mounted under `/admin/multisites`, `/admin/multisites/sites/[siteId]`, `/admin/multisites/events`, and `/admin/multisites/security`, alongside the native movable/hideable Payload Dashboard Widget (`multisites-network-overview` in `admin.dashboard.widgets`).
 
@@ -242,7 +241,7 @@ MULTISITES_SIGNING_SECRET=ms_sec_...
 MULTISITES_PREVIOUS_SIGNING_SECRET=
 ```
 
-*(Note: Generate or update the site's signing secret in `multisites-sites`, or re-pair via a fresh one-time pairing token when rotating credentials.)*
+_(Note: Generate or update the site's signing secret in `multisites-sites`, or re-pair via a fresh one-time pairing token when rotating credentials.)_
 
 ---
 
@@ -290,6 +289,7 @@ Live dashboard stats, event streaming, teammate presence, Admin live toasts, and
 ### 1. Required & Recommended Environment Variables
 
 **Both Hub & Spokes:**
+
 ```env
 NODE_ENV=production
 NEXT_PUBLIC_SERVER_URL=https://your-site-domain.com
@@ -305,6 +305,7 @@ GIT_COMMIT_SHA=abc1234
 ```
 
 **Additional Production Rules:**
+
 - **SSRF & HTTPS Enforcement**: Keep `allowPrivateNetworks: false` (default in production) so Hub outbound requests validate DNS against private/loopback/link-local/cloud-metadata IP ranges and enforce `https://`. Only set `allowPrivateNetworks: true` if your Hub and Spokes communicate over an isolated private Docker/VPC network.
 - **Trusted Proxy Headers**: Ensure your reverse proxy (Traefik/Nginx/Dokploy/Cloudflare) passes accurate `X-Forwarded-For` and `X-Forwarded-Proto: https` headers so rate-limiting, IP masking in security incidents, and `Secure` cookies work accurately.
 
@@ -313,6 +314,7 @@ GIT_COMMIT_SHA=abc1234
 In production containers or serverless deployments, schedule external HTTP cron jobs (e.g. Dokploy Scheduled Tasks, GitHub Actions, or host `crontab`) every 5 minutes using `CRON_SECRET`:
 
 **On the Hub (`multisites:poll-sites` + daily `multisites:prune-history`):**
+
 ```bash
 # Every 5 minutes (*/5 * * * *)
 curl -fsS -X POST "https://hub.youragency.com/api/payload-jobs/run?queue=multisites-hub" \
@@ -320,6 +322,7 @@ curl -fsS -X POST "https://hub.youragency.com/api/payload-jobs/run?queue=multisi
 ```
 
 **On Every Managed Spoke (`multisites:heartbeat`):**
+
 ```bash
 # Every 5 minutes (*/5 * * * *)
 curl -fsS -X POST "https://spoke-site.com/api/payload-jobs/run?queue=multisites-agent" \
@@ -419,30 +422,32 @@ Then sign into `/admin` on `dev/asaas-demo` and visit **`/admin/multisites`** to
 ### HTTP Endpoints
 
 #### Agent Endpoints (`role: 'agent' | 'both'`)
-| Method | Path | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/multisites/health` | HMAC (`X-Multisites-*`) | Live health, DB check, maintenance state, uptime, memory, versions |
-| `GET` | `/api/multisites/summary` | HMAC (`X-Multisites-*`) | Full summary metrics, versions, security score & posture issue count |
-| `POST` | `/api/multisites/audit` | HMAC (`X-Multisites-*`) | Execute all core + Asaas + custom security posture checks on demand |
-| `GET` | `/api/multisites/agent-status` | Local Spoke Admin | Inspect current pairing tier, Hub URL, Site ID, and heartbeat status |
-| `POST` | `/api/multisites/heartbeat-now` | Local Spoke Admin | Trigger an immediate signed heartbeat push to the Hub |
-| `POST` | `/api/multisites/pair` | Local Spoke Admin | Exchange a 10-minute Hub `ms_pair_*` token and store encrypted credentials in `multisites-agent-settings` |
-| `POST` | `/api/multisites/sso/callback` | 30s POST Ticket (`jti`) | Verify single-use POST ticket, match existing local admin by email, mint Better Auth / Payload session (`GET` returns `405`) |
+
+| Method | Path                            | Auth                    | Description                                                                                                                  |
+| :----- | :------------------------------ | :---------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/api/multisites/health`        | HMAC (`X-Multisites-*`) | Live health, DB check, maintenance state, uptime, memory, versions                                                           |
+| `GET`  | `/api/multisites/summary`       | HMAC (`X-Multisites-*`) | Full summary metrics, versions, security score & posture issue count                                                         |
+| `POST` | `/api/multisites/audit`         | HMAC (`X-Multisites-*`) | Execute all core + Asaas + custom security posture checks on demand                                                          |
+| `GET`  | `/api/multisites/agent-status`  | Local Spoke Admin       | Inspect current pairing tier, Hub URL, Site ID, and heartbeat status                                                         |
+| `POST` | `/api/multisites/heartbeat-now` | Local Spoke Admin       | Trigger an immediate signed heartbeat push to the Hub                                                                        |
+| `POST` | `/api/multisites/pair`          | Local Spoke Admin       | Exchange a 10-minute Hub `ms_pair_*` token and store encrypted credentials in `multisites-agent-settings`                    |
+| `POST` | `/api/multisites/sso/callback`  | 30s POST Ticket (`jti`) | Verify single-use POST ticket, match existing local admin by email, mint Better Auth / Payload session (`GET` returns `405`) |
 
 #### Hub Endpoints (`role: 'hub' | 'both'`)
-| Method | Path | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/multisites/hub/heartbeat` | HMAC (`X-Multisites-*`) | Ingest spoke periodic heartbeat or 30s active-visitor pulse (`returns liveViewerActive`) |
-| `POST` | `/api/multisites/hub/events` | HMAC (`X-Multisites-*`) | Ingest operational events + `metricsDelta`, update cached summary, queue live broadcast |
-| `PATCH` | `/api/multisites/hub/events/:id` | Hub Super Admin | Acknowledge or un-acknowledge a recorded fleet event |
-| `POST` | `/api/multisites/hub/incidents` | HMAC (`X-Multisites-*`) | Ingest security findings with fingerprint deduplication & realtime alerting |
-| `PATCH` | `/api/multisites/hub/incidents/:id` | Hub Super Admin | Triage incidents (`open`, `investigating`, `resolved`, `muted`, `assignedTo`, `resolutionNote`) |
-| `POST` | `/api/multisites/hub/pair/exchange` | Pairing Token Hash | Atomically exchange a valid 10-minute `ms_pair_*` token once for `siteId` + `signingSecret` |
-| `POST` | `/api/multisites/hub/sites/:id/pairing-token` | Hub Super Admin | Generate a 10-minute single-use `ms_pair_*` token for an existing managed site |
-| `GET` | `/api/multisites/hub/sites/:id/preview` | Hub Super Admin | Fetch and sanitize a live sandboxed homepage thumbnail preview (supports `?refresh=1`) |
-| `POST` | `/api/multisites/hub/viewer-ping` | Hub Super Admin | Keep active-viewer lease alive (`45s` TTL) to enable 30s visitor pulses on spokes |
-| `GET` | `/api/multisites/hub/live-snapshot` | Hub Super Admin | Hydrate dashboard / Site Inspector (`?siteId=`) or reconcile missed updates (`?since=`) |
-| `POST` | `/api/multisites/hub/sites/:id/sso` | Hub Super Admin | Mint a 30s single-use SSO ticket + return `callbackUrl` for hidden POST submission |
+
+| Method  | Path                                          | Auth                    | Description                                                                                     |
+| :------ | :-------------------------------------------- | :---------------------- | :---------------------------------------------------------------------------------------------- |
+| `POST`  | `/api/multisites/hub/heartbeat`               | HMAC (`X-Multisites-*`) | Ingest spoke periodic heartbeat or 30s active-visitor pulse (`returns liveViewerActive`)        |
+| `POST`  | `/api/multisites/hub/events`                  | HMAC (`X-Multisites-*`) | Ingest operational events + `metricsDelta`, update cached summary, queue live broadcast         |
+| `PATCH` | `/api/multisites/hub/events/:id`              | Hub Super Admin         | Acknowledge or un-acknowledge a recorded fleet event                                            |
+| `POST`  | `/api/multisites/hub/incidents`               | HMAC (`X-Multisites-*`) | Ingest security findings with fingerprint deduplication & realtime alerting                     |
+| `PATCH` | `/api/multisites/hub/incidents/:id`           | Hub Super Admin         | Triage incidents (`open`, `investigating`, `resolved`, `muted`, `assignedTo`, `resolutionNote`) |
+| `POST`  | `/api/multisites/hub/pair/exchange`           | Pairing Token Hash      | Atomically exchange a valid 10-minute `ms_pair_*` token once for `siteId` + `signingSecret`     |
+| `POST`  | `/api/multisites/hub/sites/:id/pairing-token` | Hub Super Admin         | Generate a 10-minute single-use `ms_pair_*` token for an existing managed site                  |
+| `GET`   | `/api/multisites/hub/sites/:id/preview`       | Hub Super Admin         | Fetch and sanitize a live sandboxed homepage thumbnail preview (supports `?refresh=1`)          |
+| `POST`  | `/api/multisites/hub/viewer-ping`             | Hub Super Admin         | Keep active-viewer lease alive (`45s` TTL) to enable 30s visitor pulses on spokes               |
+| `GET`   | `/api/multisites/hub/live-snapshot`           | Hub Super Admin         | Hydrate dashboard / Site Inspector (`?siteId=`) or reconcile missed updates (`?since=`)         |
+| `POST`  | `/api/multisites/hub/sites/:id/sso`           | Hub Super Admin         | Mint a 30s single-use SSO ticket + return `callbackUrl` for hidden POST submission              |
 
 ### Security Posture Checks (13) & Real-Time Incident Detectors (7 Auto-Wired)
 
