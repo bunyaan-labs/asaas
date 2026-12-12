@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { execFileSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import {
   copyFileSync,
   existsSync,
@@ -411,6 +411,29 @@ function verifyBuild(pkgJson) {
   }
 }
 
+function runChecked(command, args, cwd) {
+  const result = spawnSync(command, args, {
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+
+  if (result.error) {
+    process.stderr.write(`${result.error.message}\n`)
+    process.exit(1)
+  }
+
+  if (result.status !== 0) {
+    if (result.stdout) process.stderr.write(result.stdout)
+    if (result.stderr) process.stderr.write(result.stderr)
+    process.stderr.write(`Command failed (${result.status}): ${command} ${args.join(' ')}\n`)
+    process.exit(result.status ?? 1)
+  }
+
+  if (result.stdout) process.stdout.write(result.stdout)
+  if (result.stderr) process.stderr.write(result.stderr)
+}
+
 function main() {
   const pkgJsonPath = join(pluginDir, 'package.json')
   const pkgJson = JSON.parse(readFileSync(pkgJsonPath, 'utf8'))
@@ -427,10 +450,7 @@ function main() {
   rmSync(distDir, { recursive: true, force: true })
 
   // 1. Compile TypeScript 1:1 into dist/
-  execFileSync(process.execPath, [tscBin, '-p', 'tsconfig.build.json'], {
-    cwd: pluginDir,
-    stdio: 'inherit',
-  })
+  runChecked(process.execPath, [tscBin, '-p', 'tsconfig.build.json'], pluginDir)
 
   // 2. Copy runtime non-TS assets before tsc-alias so .mjs/.json/.css/.scss exist in dist/
   copyRuntimeAssets()
@@ -466,13 +486,10 @@ function main() {
       'utf8',
     )
 
-    execFileSync(
+    runChecked(
       process.execPath,
       [tscAliasBin, '-p', '.tsconfig.tsc-alias.tmp.json', '--resolve-full-paths'],
-      {
-        cwd: pluginDir,
-        stdio: 'inherit',
-      },
+      pluginDir,
     )
   } finally {
     rmSync(tempAliasConfigPath, { force: true })

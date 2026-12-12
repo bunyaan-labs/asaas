@@ -199,7 +199,7 @@
     "build": "node ../../scripts/build-plugin-esm.mjs",
     "typecheck": "tsc --noEmit",
     "clean": "rimraf dist",
-    "prepublishOnly": "pnpm clean && pnpm build"
+    "prepublishOnly": "pnpm build"
   },
   "dependencies": {
     "@bunyaan/payload-ai": "workspace:*",
