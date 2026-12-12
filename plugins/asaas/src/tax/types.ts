@@ -154,6 +154,9 @@ export interface TaxSettings {
   taxRoundingMode: TaxRoundingMode
   /** Decimal precision for tax amounts */
   taxRoundingPrecision: number
+
+  /** Whether prices include tax (inclusive) or tax is added on top (exclusive) */
+  taxCalculationMode?: 'inclusive' | 'exclusive'
 }
 
 /**
