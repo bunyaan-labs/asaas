@@ -11,11 +11,7 @@
     "emitDeclarationOnly": false,
     "incremental": false,
     "skipLibCheck": true,
-    "noEmitOnError": true,
-    "baseUrl": ".",
-    "paths": {
-      "@bunyaan/payload-ai": ["../ai/dist/export/index.d.ts"]
-    }
+    "noEmitOnError": true
   },
   "include": ["src/**/*"],
   "exclude": [

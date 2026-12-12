@@ -9,3 +9,11 @@ declare module '*.module.css' {
   const classes: { readonly [key: string]: string }
   export default classes
 }
+
+// ─── Payload Config Alias Declaration ─────────────────────────────────────────
+
+declare module '@payload-config' {
+  import type { SanitizedConfig } from 'payload'
+  const configPromise: Promise<SanitizedConfig>
+  export default configPromise
+}
