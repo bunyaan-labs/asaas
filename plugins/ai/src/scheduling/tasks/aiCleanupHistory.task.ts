@@ -84,7 +84,7 @@ export function aiCleanupHistoryTask(
       // 2. Clean up unlinked audio files
       try {
         // Check if ai-audio collection exists
-        const hasAudioCollection = payload.collections['ai-audio']
+        const hasAudioCollection = (payload.collections as Record<string, unknown>)['ai-audio']
         if (hasAudioCollection) {
           // Find audio files older than retention period that are not linked to any conversation
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- custom slug
@@ -95,10 +95,7 @@ export function aiCleanupHistoryTask(
                 { createdAt: { less_than: cutoffDate } },
                 // Audio files without a linked conversation
                 {
-                  or: [
-                    { conversation: { exists: false } },
-                    { conversation: { equals: null } },
-                  ],
+                  or: [{ conversation: { exists: false } }, { conversation: { equals: null } }],
                 },
               ],
             },

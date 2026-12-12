@@ -86,6 +86,34 @@ export const HeroSplit: Block = {
       },
       fields: [
         {
+          name: 'showRating',
+          type: 'checkbox',
+          label: heroSplitLocales.labelShowRating,
+          defaultValue: true,
+          admin: {
+            width: '50%',
+          },
+        },
+        {
+          name: 'rating',
+          type: 'number',
+          label: heroSplitLocales.labelRating,
+          defaultValue: 5,
+          min: 1,
+          max: 5,
+          admin: {
+            width: '50%',
+          },
+        },
+      ],
+    },
+    {
+      type: 'row',
+      admin: {
+        condition: (_: any, siblingData: any) => siblingData?.showTrustProof !== false,
+      },
+      fields: [
+        {
           name: 'ratingScore',
           type: 'text',
           localized: true,

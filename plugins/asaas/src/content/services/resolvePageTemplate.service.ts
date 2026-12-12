@@ -60,6 +60,7 @@ export async function resolvePageTemplate({
           },
           draft,
         ),
+        depth: 3, // Populate upload/relationship fields within Lexical blocks (e.g. fileAttachment.file)
         draft,
         overrideAccess: true,
         limit: 50,

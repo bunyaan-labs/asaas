@@ -204,7 +204,7 @@ async function rankAndFilter(
     snoozedUntil: unknown
   }
   const existingState = await payload.find({
-    collection: 'ai-suggestions',
+    collection: 'ai-suggestions' as never as never,
     where: {
       user: { equals: userId },
     },
@@ -299,7 +299,7 @@ export async function dismissSuggestion(
 ): Promise<void> {
   // Try to find existing record
   const existing = await payload.find({
-    collection: 'ai-suggestions',
+    collection: 'ai-suggestions' as never,
     where: {
       and: [{ user: { equals: userId } }, { signalKey: { equals: signalKey } }],
     },
@@ -311,25 +311,25 @@ export async function dismissSuggestion(
     // Update existing
     const docId = (existing.docs[0] as { id: unknown }).id
     await payload.update({
-      collection: 'ai-suggestions',
+      collection: 'ai-suggestions' as never,
       id: String(docId),
       data: {
         fingerprint,
         dismissed: true,
         snoozedUntil: null,
-      },
+      } as never,
       overrideAccess: true,
     })
   } else {
     // Create new
     await payload.create({
-      collection: 'ai-suggestions',
+      collection: 'ai-suggestions' as never,
       data: {
         user: userId,
         signalKey,
         fingerprint,
         dismissed: true,
-      },
+      } as never,
       overrideAccess: true,
     })
   }
@@ -350,7 +350,7 @@ export async function snoozeSuggestion(
 ): Promise<void> {
   // Try to find existing record
   const existing = await payload.find({
-    collection: 'ai-suggestions',
+    collection: 'ai-suggestions' as never,
     where: {
       and: [{ user: { equals: userId } }, { signalKey: { equals: signalKey } }],
     },
@@ -362,26 +362,26 @@ export async function snoozeSuggestion(
     // Update existing
     const docId = (existing.docs[0] as { id: unknown }).id
     await payload.update({
-      collection: 'ai-suggestions',
+      collection: 'ai-suggestions' as never,
       id: String(docId),
       data: {
         fingerprint,
         dismissed: false,
         snoozedUntil: snoozeUntil.toISOString(),
-      },
+      } as never,
       overrideAccess: true,
     })
   } else {
     // Create new
     await payload.create({
-      collection: 'ai-suggestions',
+      collection: 'ai-suggestions' as never,
       data: {
         user: userId,
         signalKey,
         fingerprint,
         dismissed: false,
         snoozedUntil: snoozeUntil.toISOString(),
-      },
+      } as never,
       overrideAccess: true,
     })
   }

@@ -247,7 +247,7 @@ async function resolveRelationshipLabels(
       depth: 0,
       overrideAccess: false,
       req: req as never,
-      select: { [useAsTitle]: true },
+      select: { [useAsTitle]: true } as never,
     })
 
     for (const doc of result.docs) {
@@ -361,7 +361,7 @@ export async function aggregateDocuments(
       depth: 0,
       overrideAccess: false,
       req: req as never,
-      select: buildSelect(policy.excludeFields),
+      select: buildSelect(policy.excludeFields) as never,
     })
 
     for (const doc of result.docs) {

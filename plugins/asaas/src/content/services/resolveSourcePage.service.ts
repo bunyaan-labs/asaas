@@ -41,7 +41,7 @@ export async function resolveSourcePage({
           const foundTemplate = await payload.findByID({
             collection: 'page-templates' as any,
             id: pageId,
-            depth: 2,
+            depth: 3,
             draft,
             overrideAccess: true,
             ...(locale ? { locale: locale as any } : {}),
@@ -58,7 +58,7 @@ export async function resolveSourcePage({
           const found = await payload.findByID({
             collection: 'pages',
             id: pageId,
-            depth: 2,
+            depth: 3,
             draft,
             overrideAccess: true,
             ...(locale ? { locale: locale as any } : {}),
@@ -88,6 +88,7 @@ export async function resolveSourcePage({
         ),
         limit: 1,
         sort: '-isDefault',
+        depth: 3, // Populate upload/relationship fields within Lexical blocks (e.g. fileAttachment.file)
         draft,
         overrideAccess: true,
         ...(locale ? { locale: locale as any } : {}),

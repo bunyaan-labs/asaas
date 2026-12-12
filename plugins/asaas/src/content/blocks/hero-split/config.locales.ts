@@ -83,4 +83,12 @@ export const heroSplitLocales = {
     en: 'Use Alternate Background Color',
     ar: 'استخدام لون خلفية بديل',
   },
+  labelShowRating: {
+    en: 'Show Star Rating',
+    ar: 'إظهار تقييم النجوم',
+  },
+  labelRating: {
+    en: 'Star Rating (1–5)',
+    ar: 'تقييم النجوم (1–5)',
+  },
 }
