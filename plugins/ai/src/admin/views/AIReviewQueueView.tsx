@@ -422,14 +422,6 @@ export function AIReviewQueueView() {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <a
-                href={adminRoute}
-                className="header__dashboard-btn list-header__dashboard-btn"
-                title="Back to Dashboard"
-                aria-label="Back to Dashboard"
-              >
-                <DashboardIcon size={18} />
-              </a>
-              <a
                 href={proposalsCollectionUrl}
                 className="doc-header__back-btn"
                 title="Back to AI Change Proposals collection"
@@ -450,14 +442,12 @@ export function AIReviewQueueView() {
               >
                 <BackArrowIcon size={18} />
               </a>
-              <div style={{ marginInlineStart: '2px' }}>
-                <h1 className="collection-list__title" style={{ margin: 0 }}>
-                  AI Change Proposals
-                </h1>
-                <p style={{ color: 'var(--theme-elevation-500)', margin: '4px 0 0' }}>
-                  Review and approve AI-suggested changes to your content
-                </p>
-              </div>
+              <h1 className="collection-list__title" style={{ margin: 0 }}>
+                AI Change Proposals
+              </h1>
+              <p style={{ color: 'var(--theme-elevation-500)', margin: '4px 0 0' }}>
+                Review and approve AI-suggested changes to your content
+              </p>
             </div>
             <button
               type="button"
@@ -538,9 +528,7 @@ export function AIReviewQueueView() {
                 color: 'var(--theme-error-700, #b91c1c)',
               }}
             >
-              <p style={{ margin: '0 0 16px', fontWeight: 500, fontSize: '14px' }}>
-                ⚠️ {error}
-              </p>
+              <p style={{ margin: '0 0 16px', fontWeight: 500, fontSize: '14px' }}>⚠️ {error}</p>
               <Button type="button" size="small" onClick={() => void handleRefresh()}>
                 Retry
               </Button>
@@ -623,7 +611,14 @@ export function AIReviewQueueView() {
                         }}
                       >
                         <td style={{ ...tdStyle, maxWidth: '340px' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              flexWrap: 'wrap',
+                            }}
+                          >
                             <span style={pillStyle(opMeta)}>{opMeta.label}</span>
                             <span style={{ fontWeight: 600 }}>
                               [{row.shortId}] {row.title}
@@ -685,7 +680,9 @@ export function AIReviewQueueView() {
                               buttonStyle="primary"
                               onClick={() => setSelectedProposalId(row.id)}
                             >
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                              <span
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                              >
                                 <EyeIcon size={14} />
                                 <span>Inspect</span>
                               </span>
