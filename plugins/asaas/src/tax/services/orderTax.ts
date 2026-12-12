@@ -203,7 +203,7 @@ export async function prepareOrderTaxData(input: PrepareOrderTaxInput): Promise<
   if (!settings.taxEnabled) {
     return {
       taxEnabled: false,
-      taxCalculationMode: settings.taxCalculationMode,
+      taxCalculationMode: settings.taxCalculationMode ?? 'exclusive',
       totalTaxAmount: 0,
       shippingTaxAmount: 0,
       effectiveRate: 0,
@@ -244,7 +244,7 @@ export async function prepareOrderTaxData(input: PrepareOrderTaxInput): Promise<
 
   return {
     taxEnabled: true,
-    taxCalculationMode: settings.taxCalculationMode,
+    taxCalculationMode: settings.taxCalculationMode ?? 'exclusive',
     totalTaxAmount: result.totalTaxAmount,
     shippingTaxAmount: result.shippingTaxAmount ?? 0,
     effectiveRate: result.effectiveRate ?? 0,
