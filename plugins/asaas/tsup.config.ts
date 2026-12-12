@@ -490,11 +490,98 @@ function addUseClientDirective(dir: string) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Directive Re-injection Utility (server build)
+// ─────────────────────────────────────────────────────────────────────────────
+// esbuild 0.19+ propagates 'use client'/'use server' to entry points and
+// single-module chunks naturally, but some code-split chunks that originate
+// from directive-carrying source files may still need the directive injected.
+// This scanner walks dist/ and re-injects the directive when the chunk name
+// maps back to a source file that declares one.
+function reinjectServerDirectives(distDir: string, srcDir: string) {
+  try {
+    const files = readdirSync(distDir)
+    for (const file of files) {
+      const fullPath = join(distDir, file)
+      const stat = statSync(fullPath)
+      if (stat.isDirectory()) {
+        reinjectServerDirectives(fullPath, srcDir)
+        continue
+      }
+      if (!file.endsWith('.js') || file.endsWith('.map')) continue
+
+      // Check if the file already has a directive
+      const content = readFileSync(fullPath, 'utf8')
+      if (
+        content.startsWith('"use client"') ||
+        content.startsWith("'use client'") ||
+        content.startsWith('"use server"') ||
+        content.startsWith("'use server'")
+      ) {
+        continue
+      }
+
+      // Derive the base name from the hash-suffixed chunk name, e.g.
+      // "BulkEditorModal-MVSU6AGO.js" → "BulkEditorModal"
+      // "getTestimonials.action-V6M7HDVT.js" → "getTestimonials.action"
+      const baseName = file.replace(/\.js$/, '').replace(/-[A-Z0-9]{8}$/, '')
+      if (!baseName) continue
+
+      // Search for a matching source file with the same base name
+      const directive = findDirectiveForBaseName(srcDir, baseName)
+      if (directive) {
+        writeFileSync(fullPath, directive + ';\n' + content)
+      }
+    }
+  } catch {
+    // Skip unreadable directories
+  }
+}
+
+function findDirectiveForBaseName(srcDir: string, baseName: string): string | null {
+  try {
+    const entries = readdirSync(srcDir)
+    for (const entry of entries) {
+      const fullPath = join(srcDir, entry)
+      const stat = statSync(fullPath)
+      if (stat.isDirectory()) {
+        const result = findDirectiveForBaseName(fullPath, baseName)
+        if (result) return result
+      } else if (
+        (entry === baseName + '.ts' ||
+          entry === baseName + '.tsx' ||
+          entry === baseName + '.js' ||
+          entry === baseName + '.jsx') &&
+        stat.isFile()
+      ) {
+        try {
+          const src = readFileSync(fullPath, 'utf8').trimStart()
+          if (src.startsWith("'use client'") || src.startsWith('"use client"')) {
+            return '"use client"'
+          }
+          if (src.startsWith("'use server'") || src.startsWith('"use server"')) {
+            return '"use server"'
+          }
+        } catch {
+          // skip
+        }
+      }
+    }
+  } catch {
+    // skip
+  }
+  return null
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Tsup Configuration
 // ─────────────────────────────────────────────────────────────────────────────
 const baseOptions: Partial<Options> = {
   format: ['esm'],
-  treeshake: true,
+  // treeshake intentionally omitted: esbuild 0.19+ handles tree-shaking and
+  // preserves 'use client'/'use server' directives natively. Enabling the
+  // Rollup treeshake pass (treeshake: true) triggers MODULE_LEVEL_DIRECTIVE,
+  // UNUSED_EXTERNAL_IMPORT, and EMPTY_BUNDLE warnings that appear on stderr
+  // and block the changesets publish pipeline.
   sourcemap: true,
   minify: false,
   external: baseExternal,
@@ -516,6 +603,9 @@ export default defineConfig([
     async onSuccess() {
       // Copy CSS/SCSS files after server build (since it has clean: true)
       copyStyleFiles()
+      // Re-inject 'use client'/'use server' into any code-split chunks whose
+      // source file carried a directive but esbuild didn't propagate it.
+      reinjectServerDirectives(join(process.cwd(), 'dist'), join(process.cwd(), 'src'))
     },
   },
 
