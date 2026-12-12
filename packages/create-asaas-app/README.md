@@ -13,25 +13,25 @@ Run any of the following in your terminal:
 ### With `pnpm` (Recommended)
 
 ```bash
-pnpm create asaas-app my-app
+pnpm create @bunyaan/asaas-app my-app
 ```
 
 ### With `npx`
 
 ```bash
-npx create-asaas-app my-app
+npx @bunyaan/create-asaas-app my-app
 ```
 
 ### With `bun`
 
 ```bash
-bun create asaas-app my-app
+bun create @bunyaan/asaas-app my-app
 ```
 
 ### With `npm`
 
 ```bash
-npm create asaas-app my-app
+npm create @bunyaan/asaas-app my-app
 ```
 
 ---
