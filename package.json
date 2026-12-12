@@ -40,7 +40,8 @@
     "prepare": "husky || true"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.27.12",
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^2.31.1",
     "husky": "^9.1.7",
     "prettier": "^3.4.2",
     "turbo": "^2.10.12",
