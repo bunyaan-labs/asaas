@@ -190,40 +190,13 @@ const serverEntries: Record<string, string> = {
   // Pagination
   pagination: 'src/export/pagination/index.ts',
 
-  // Tax admin components (server components)
-  'tax/admin/TaxRateRowLabel': 'src/tax/admin/TaxRateRowLabel.tsx',
-  'tax/admin/TaxClassRowLabel': 'src/tax/admin/TaxClassRowLabel.tsx',
-  'tax/admin/TaxItemRowLabel': 'src/tax/admin/TaxItemRowLabel.tsx',
-
   // Admin components (server)
-  'admin/RelationalMediaPreview': 'src/admin/components/RelationalMediaPreview.tsx',
   'admin/ResetPasswordButton': 'src/accounts/admin/reset-password-button/ResetPasswordButton.tsx',
-  'admin/RegisterRoleSecurityField':
-    'src/accounts/admin/register-role-field/RegisterRoleSecurityField.tsx',
-  'admin/FaviconUploader': 'src/essentials/admin/FaviconUploader.tsx',
   'admin/MediaHubView': 'src/core/media/MediaHubView.tsx',
-  'admin/StoreCurrencySelectField': 'src/core/admin/StoreCurrencySelectField.tsx',
-  'admin/PhoneFieldComponent': 'src/core/admin/PhoneFieldComponent.tsx',
-  'admin/IconNameField': 'src/core/admin/IconNameField.tsx',
-  'admin/PasteTextField': 'src/core/admin/PasteTextField.tsx',
-  'admin/ProductPriceCell': 'src/ecommerce/admin/ProductPriceCell.tsx',
-  'admin/ProductVariantsField': 'src/ecommerce/admin/variants/ProductVariantsField.tsx',
-  'admin/VariantTypeOptionsField': 'src/ecommerce/admin/variants/VariantTypeOptionsField.tsx',
-  'admin/CurrencyPricingNotice': 'src/ecommerce/admin/CurrencyPricingNotice.tsx',
-  'admin/SellThisProductToggleField': 'src/ecommerce/admin/SellThisProductToggleField.tsx',
-  'admin/ServicePricingCell': 'src/reservations/admin/ServicePricingCell.tsx',
-  'admin/DepositAmountField': 'src/reservations/admin/DepositAmountField.tsx',
   'admin/TwoFactorUserField': 'src/auth/admin/TwoFactorUserField.tsx',
-  'admin/TwoFactorSettingsField': 'src/auth/admin/TwoFactorSettingsField.tsx',
   'admin/widgets': 'src/admin/widgets/widgetRegistry.ts',
 
-  // Media preview components (server)
-  'admin/MediaPreviewCell': 'src/admin/components/media-preview/MediaPreviewCell.tsx',
-  'admin/MediaFileCell': 'src/admin/components/media-preview/MediaFileCell.tsx',
-  'admin/MediaPreviewField': 'src/admin/components/media-preview/MediaPreviewField.tsx',
-  'admin/MediaPreviewModal': 'src/admin/components/media-preview/MediaPreviewModal.tsx',
-  'admin/OfficeDocumentViewer': 'src/admin/components/media-preview/OfficeDocumentViewer.tsx',
-  'admin/TextCodeViewer': 'src/admin/components/media-preview/TextCodeViewer.tsx',
+  // Media preview index (server)
   'admin/media-preview': 'src/admin/components/media-preview/index.ts',
 
   // Plain JS utility (non-TS)
@@ -250,6 +223,37 @@ const clientEntries: Record<string, string> = {
 
   // Admin client components
   'admin/GenerateSitemapButton.client': 'src/essentials/admin/GenerateSitemapButton.client.tsx',
+
+  // Tax admin components (client components with 'use client')
+  'tax/admin/TaxRateRowLabel': 'src/tax/admin/TaxRateRowLabel.tsx',
+  'tax/admin/TaxClassRowLabel': 'src/tax/admin/TaxClassRowLabel.tsx',
+  'tax/admin/TaxItemRowLabel': 'src/tax/admin/TaxItemRowLabel.tsx',
+
+  // Media preview components (client components)
+  'admin/MediaPreviewCell': 'src/admin/components/media-preview/MediaPreviewCell.tsx',
+  'admin/MediaFileCell': 'src/admin/components/media-preview/MediaFileCell.tsx',
+  'admin/MediaPreviewField': 'src/admin/components/media-preview/MediaPreviewField.tsx',
+  'admin/MediaPreviewModal': 'src/admin/components/media-preview/MediaPreviewModal.tsx',
+  'admin/OfficeDocumentViewer': 'src/admin/components/media-preview/OfficeDocumentViewer.tsx',
+  'admin/TextCodeViewer': 'src/admin/components/media-preview/TextCodeViewer.tsx',
+
+  // Other admin client components
+  'admin/RelationalMediaPreview': 'src/admin/components/RelationalMediaPreview.tsx',
+  'admin/RegisterRoleSecurityField':
+    'src/accounts/admin/register-role-field/RegisterRoleSecurityField.tsx',
+  'admin/FaviconUploader': 'src/essentials/admin/FaviconUploader.tsx',
+  'admin/StoreCurrencySelectField': 'src/core/admin/StoreCurrencySelectField.tsx',
+  'admin/PhoneFieldComponent': 'src/core/admin/PhoneFieldComponent.tsx',
+  'admin/IconNameField': 'src/core/admin/IconNameField.tsx',
+  'admin/PasteTextField': 'src/core/admin/PasteTextField.tsx',
+  'admin/ProductPriceCell': 'src/ecommerce/admin/ProductPriceCell.tsx',
+  'admin/ProductVariantsField': 'src/ecommerce/admin/variants/ProductVariantsField.tsx',
+  'admin/VariantTypeOptionsField': 'src/ecommerce/admin/variants/VariantTypeOptionsField.tsx',
+  'admin/CurrencyPricingNotice': 'src/ecommerce/admin/CurrencyPricingNotice.tsx',
+  'admin/SellThisProductToggleField': 'src/ecommerce/admin/SellThisProductToggleField.tsx',
+  'admin/ServicePricingCell': 'src/reservations/admin/ServicePricingCell.tsx',
+  'admin/DepositAmountField': 'src/reservations/admin/DepositAmountField.tsx',
+  'admin/TwoFactorSettingsField': 'src/auth/admin/TwoFactorSettingsField.tsx',
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -535,6 +539,33 @@ export default defineConfig([
         'dist/ui.js',
         'dist/components.js',
         'dist/admin/GenerateSitemapButton.client.js',
+        // Tax admin
+        'dist/tax/admin/TaxRateRowLabel.js',
+        'dist/tax/admin/TaxClassRowLabel.js',
+        'dist/tax/admin/TaxItemRowLabel.js',
+        // Media preview
+        'dist/admin/MediaPreviewCell.js',
+        'dist/admin/MediaFileCell.js',
+        'dist/admin/MediaPreviewField.js',
+        'dist/admin/MediaPreviewModal.js',
+        'dist/admin/OfficeDocumentViewer.js',
+        'dist/admin/TextCodeViewer.js',
+        // Other admin client components
+        'dist/admin/RelationalMediaPreview.js',
+        'dist/admin/RegisterRoleSecurityField.js',
+        'dist/admin/FaviconUploader.js',
+        'dist/admin/StoreCurrencySelectField.js',
+        'dist/admin/PhoneFieldComponent.js',
+        'dist/admin/IconNameField.js',
+        'dist/admin/PasteTextField.js',
+        'dist/admin/ProductPriceCell.js',
+        'dist/admin/ProductVariantsField.js',
+        'dist/admin/VariantTypeOptionsField.js',
+        'dist/admin/CurrencyPricingNotice.js',
+        'dist/admin/SellThisProductToggleField.js',
+        'dist/admin/ServicePricingCell.js',
+        'dist/admin/DepositAmountField.js',
+        'dist/admin/TwoFactorSettingsField.js',
       ]
 
       for (const target of clientTargets) {

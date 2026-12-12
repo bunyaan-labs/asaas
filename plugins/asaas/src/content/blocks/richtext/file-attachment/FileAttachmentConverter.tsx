@@ -1,5 +1,3 @@
-'use client'
-
 import React from 'react'
 import { FileDown, FileText, FileImage, FileVideo, FileAudio, File } from 'lucide-react'
 import { cn } from '@/core'
@@ -61,7 +59,14 @@ function FileIcon({ mimeType, className }: { mimeType?: string; className?: stri
 }
 
 export const FileAttachmentConverter = ({ node }: { node: FileAttachmentNode }) => {
-  const { file, title, description, style = 'card', showFileSize = true, showFileType = true } = node.fields
+  const {
+    file,
+    title,
+    description,
+    style = 'card',
+    showFileSize = true,
+    showFileType = true,
+  } = node.fields
 
   if (!file?.url) {
     return null
@@ -69,10 +74,7 @@ export const FileAttachmentConverter = ({ node }: { node: FileAttachmentNode }) 
 
   const fileSize = formatFileSize(file.filesize)
   const fileType = getFileTypeLabel(file.mimeType)
-  const metaItems = [
-    showFileType && fileType,
-    showFileSize && fileSize,
-  ].filter(Boolean)
+  const metaItems = [showFileType && fileType, showFileSize && fileSize].filter(Boolean)
 
   // Inline link style
   if (style === 'inline') {
@@ -87,9 +89,7 @@ export const FileAttachmentConverter = ({ node }: { node: FileAttachmentNode }) 
           {title}
         </a>
         {metaItems.length > 0 && (
-          <span className="text-muted-foreground text-sm">
-            ({metaItems.join(' · ')})
-          </span>
+          <span className="text-muted-foreground text-sm">({metaItems.join(' · ')})</span>
         )}
       </span>
     )
@@ -105,20 +105,16 @@ export const FileAttachmentConverter = ({ node }: { node: FileAttachmentNode }) 
           className={cn(
             'inline-flex items-center gap-2 px-4 py-2.5 rounded-lg',
             'bg-primary text-primary-foreground hover:bg-primary/90',
-            'font-medium transition-colors'
+            'font-medium transition-colors',
           )}
         >
           <FileDown className="h-5 w-5" />
           <span>{title}</span>
           {metaItems.length > 0 && (
-            <span className="text-primary-foreground/70 text-sm">
-              ({metaItems.join(' · ')})
-            </span>
+            <span className="text-primary-foreground/70 text-sm">({metaItems.join(' · ')})</span>
           )}
         </a>
-        {description && (
-          <p className="mt-2 text-sm text-muted-foreground">{description}</p>
-        )}
+        {description && <p className="mt-2 text-sm text-muted-foreground">{description}</p>}
       </div>
     )
   }
@@ -131,7 +127,7 @@ export const FileAttachmentConverter = ({ node }: { node: FileAttachmentNode }) 
         download={file.filename || title}
         className={cn(
           'flex items-center gap-4 p-4 rounded-xl border border-border',
-          'bg-card hover:bg-muted/50 transition-colors group'
+          'bg-card hover:bg-muted/50 transition-colors group',
         )}
       >
         <div className="flex-shrink-0 p-3 rounded-lg bg-primary/10 text-primary">
@@ -148,9 +144,7 @@ export const FileAttachmentConverter = ({ node }: { node: FileAttachmentNode }) 
             <p className="text-sm text-muted-foreground mt-0.5 line-clamp-1">{description}</p>
           )}
           {metaItems.length > 0 && (
-            <p className="text-xs text-muted-foreground mt-1">
-              {metaItems.join(' · ')}
-            </p>
+            <p className="text-xs text-muted-foreground mt-1">{metaItems.join(' · ')}</p>
           )}
         </div>
       </a>

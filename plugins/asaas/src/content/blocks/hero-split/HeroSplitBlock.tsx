@@ -26,6 +26,8 @@ export interface HeroSplitBlockProps {
   mockupPosition?: 'end' | 'start'
   mockupImage?: any
   showTrustProof?: boolean
+  showRating?: boolean
+  rating?: number
   ratingScore?: string
   trustCountBadge?: string | null
   trustAvatars?: HeroSplitTrustAvatarItem[] | null
@@ -124,6 +126,8 @@ export const HeroSplitBlock: React.FC<HeroSplitBlockProps> = (props) => {
     mockupPosition = 'end',
     mockupImage,
     showTrustProof = true,
+    showRating = true,
+    rating = 5,
     ratingScore = '4.9/5',
     trustCountBadge = '+10k',
     trustAvatars,
@@ -422,21 +426,30 @@ export const HeroSplitBlock: React.FC<HeroSplitBlockProps> = (props) => {
 
                 <div className="flex flex-col text-xs sm:text-sm">
                   {/* Star rating icons */}
-                  <div className="flex items-center gap-1 text-amber-500 dark:text-amber-400">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-current text-amber-500 dark:text-amber-400" />
-                    ))}
-                    <span className="font-bold text-foreground ms-1">
-                      <EditableText
-                        value={ratingScore}
-                        pageId={pageId}
-                        blockId={blockId}
-                        field="ratingScore"
-                        locale={locale}
-                        placeholder="4.9/5"
-                      />
-                    </span>
-                  </div>
+                  {(showRating || (canEdit && editModeActive)) && (
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`h-4 w-4 ${
+                            i < rating
+                              ? 'fill-current text-amber-500 dark:text-amber-400'
+                              : 'text-amber-200 dark:text-amber-700'
+                          }`}
+                        />
+                      ))}
+                      <span className="font-bold text-foreground ms-1">
+                        <EditableText
+                          value={ratingScore}
+                          pageId={pageId}
+                          blockId={blockId}
+                          field="ratingScore"
+                          locale={locale}
+                          placeholder="4.9/5"
+                        />
+                      </span>
+                    </div>
+                  )}
                   <span className="text-muted-foreground">
                     <EditableText
                       value={trustText}
@@ -453,11 +466,7 @@ export const HeroSplitBlock: React.FC<HeroSplitBlockProps> = (props) => {
           </div>
 
           {/* Visual / Mockup Column */}
-          <div
-            className={`relative lg:col-span-5 ${
-              isReverse ? 'lg:order-1' : 'lg:order-2'
-            }`}
-          >
+          <div className={`relative lg:col-span-5 ${isReverse ? 'lg:order-1' : 'lg:order-2'}`}>
             {/* Visual Frame */}
             <div className="relative mx-auto max-w-md lg:max-w-none">
               <div className="overflow-hidden rounded-3xl border border-border/80 bg-card p-3 shadow-2xl backdrop-blur-sm sm:p-4">
@@ -480,11 +489,13 @@ export const HeroSplitBlock: React.FC<HeroSplitBlockProps> = (props) => {
                       <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/10 text-accent mb-3">
                         <Sparkles className="h-8 w-8" />
                       </div>
-                      <p className="text-sm font-semibold text-foreground">Interactive App Mockup</p>
+                      <p className="text-sm font-semibold text-foreground">
+                        Interactive App Mockup
+                      </p>
                       <p className="text-xs text-muted-foreground mt-1">
                         Upload or replace product screenshot via Frontend Editor
                       </p>
-                      {(canEdit && editModeActive) && (
+                      {canEdit && editModeActive && (
                         <div className="mt-4">
                           <MediaRenderer
                             src={null}

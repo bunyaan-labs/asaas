@@ -134,13 +134,8 @@ export function aiApplyProposalTask(
 // ---------------------------------------------------------------------------
 
 async function loadUser(
-  payload: {
-    findByID: (args: {
-      collection: string
-      id: string
-      overrideAccess: boolean
-    }) => Promise<unknown>
-  },
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- generic payload type
+  payload: any,
   usersCollection: string,
   userId: string,
 ): Promise<Record<string, unknown> | null> {

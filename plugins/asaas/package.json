@@ -993,7 +993,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prepublishOnly": "npm run clean && npm run build && npm run build:types"
+    "prepublishOnly": "pnpm clean && pnpm build && pnpm build:types"
   },
   "files": [
     "dist",
@@ -1002,6 +1002,8 @@
   ],
   "sideEffects": [
     "*.css",
-    "*.scss"
+    "*.scss",
+    "./src/notifications/templates/defaultTemplates.ts",
+    "./dist/notifications/templates/defaultTemplates.js"
   ]
 }

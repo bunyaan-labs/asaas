@@ -54,8 +54,9 @@ export { taxSettingsLocales } from '../tax/globals/taxSettingsLocales'
 export {
   DEFAULT_TAX_SETTINGS,
   DEFAULT_TAX_CLASSES,
-  DEFAULT_TAX_RATE,
+  DEFAULT_VAT_CONFIG,
   mergeWithDefaults,
+  createDefaultTaxConfig,
 } from '../tax/globals/taxSettingsDefaults'
 
 // ─── Services ─────────────────────────────────────────────────────────────────
@@ -63,9 +64,10 @@ export {
   getTaxSettings,
   clearTaxSettingsCache,
   isTaxEnabled,
-  isVatEnabled,
-  getDefaultTaxRate,
-  getTaxLabel,
+  getEnabledTaxes,
+  getTaxBySlug,
+  getTaxesForProductType,
+  getShippingTaxes,
 } from '../tax/services/getTaxSettings'
 
 export {
@@ -73,8 +75,6 @@ export {
   calculateTax,
   calculateLineItemTax,
   calculateShippingTax,
-  // Rate resolution
-  resolveTaxRate,
   // Exemption checking
   checkTaxExemption,
   // Rounding utilities
@@ -92,13 +92,9 @@ export {
 export {
   allTaxSettingsFields,
   masterControlsFields,
-  generalSettingsFields,
-  applyVatToFields,
-  shippingTaxFields,
+  taxItemFields,
+  taxesArrayField,
   taxIdentificationFields,
-  taxRatesFields,
-  taxClassesFields,
-  taxExemptionsFields,
   displayOptionsFields,
 } from '../tax/globals/taxSettingsFields'
 
