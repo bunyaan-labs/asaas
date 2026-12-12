@@ -1,4 +1,5 @@
 import { createDeepSeek } from '@ai-sdk/deepseek'
+import { resilientProviderFetch } from '../providerFetch'
 import type { AIProviderAdapter } from '../types'
 
 /**
@@ -16,6 +17,7 @@ export const deepseekAdapter: AIProviderAdapter = {
     return createDeepSeek({
       apiKey: creds.apiKey,
       ...(creds.baseUrl ? { baseURL: creds.baseUrl } : {}),
+      fetch: resilientProviderFetch,
     })(modelId)
   },
 }

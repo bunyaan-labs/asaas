@@ -12,7 +12,7 @@
   "scripts": {
     "build": "cross-env NODE_OPTIONS=--no-deprecation next build --experimental-build-mode compile",
     "postbuild": "next-sitemap --config next-sitemap.config.cjs",
-    "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev --turbo --port 3030",
+    "dev": "cross-env NODE_OPTIONS=\"--no-deprecation --dns-result-order=ipv4first\" next dev --turbo --port 3030",
     "dev:prod": "cross-env NODE_OPTIONS=--no-deprecation rm -rf .next && pnpm build && pnpm start",
     "generate:importmap": "cross-env NODE_OPTIONS=\"--no-deprecation --import=./register-css.mjs\" payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=\"--no-deprecation --import=./register-css.mjs\" payload generate:types",

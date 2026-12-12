@@ -43,9 +43,9 @@ export function DocHeaderBackButton() {
       </svg>
     `
 
-    // Clean up helper
+    // Clean up helper — only remove buttons injected by this component
     const removeAllInjected = () => {
-      document.querySelectorAll('.doc-header__back-btn, .header__dashboard-btn').forEach((el) => el.remove())
+      document.querySelectorAll('[data-asaas-injected="true"]').forEach((el) => el.remove())
     }
 
     if (docMatch) {
@@ -60,7 +60,9 @@ export function DocHeaderBackButton() {
 
         title.parentElement.classList.add('doc-header__title-container')
 
-        let btn = document.querySelector<HTMLAnchorElement>('.doc-header__back-btn')
+        let btn = document.querySelector<HTMLAnchorElement>(
+          '.doc-header__back-btn[data-asaas-injected="true"]'
+        )
         if (btn) {
           if (btn.getAttribute('href') !== targetUrl) {
             btn.setAttribute('href', targetUrl)
@@ -73,6 +75,7 @@ export function DocHeaderBackButton() {
 
         btn = document.createElement('a')
         btn.className = 'doc-header__back-btn'
+        btn.setAttribute('data-asaas-injected', 'true')
         btn.href = targetUrl
         btn.title = titleText
         btn.setAttribute('aria-label', titleText)
@@ -106,7 +109,9 @@ export function DocHeaderBackButton() {
 
         title.parentElement.classList.add('doc-header__title-container')
 
-        let btn = document.querySelector<HTMLAnchorElement>('.header__dashboard-btn')
+        let btn = document.querySelector<HTMLAnchorElement>(
+          '.header__dashboard-btn[data-asaas-injected="true"]'
+        )
         if (btn) {
           if (btn.getAttribute('href') !== targetUrl) {
             btn.setAttribute('href', targetUrl)
@@ -119,6 +124,7 @@ export function DocHeaderBackButton() {
 
         btn = document.createElement('a')
         btn.className = 'header__dashboard-btn list-header__dashboard-btn'
+        btn.setAttribute('data-asaas-injected', 'true')
         btn.href = targetUrl
         btn.title = titleText
         btn.setAttribute('aria-label', titleText)
@@ -150,7 +156,9 @@ export function DocHeaderBackButton() {
 
         title.parentElement.classList.add('doc-header__title-container')
 
-        let btn = document.querySelector<HTMLAnchorElement>('.header__dashboard-btn')
+        let btn = document.querySelector<HTMLAnchorElement>(
+          '.header__dashboard-btn[data-asaas-injected="true"]'
+        )
         if (btn) {
           if (btn.getAttribute('href') !== targetUrl) {
             btn.setAttribute('href', targetUrl)
@@ -163,6 +171,7 @@ export function DocHeaderBackButton() {
 
         btn = document.createElement('a')
         btn.className = 'header__dashboard-btn doc-header__dashboard-btn'
+        btn.setAttribute('data-asaas-injected', 'true')
         btn.href = targetUrl
         btn.title = titleText
         btn.setAttribute('aria-label', titleText)

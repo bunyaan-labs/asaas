@@ -180,7 +180,7 @@ export const transactionsFields: Field[] = [
     type: 'ui',
     admin: {
       components: {
-        Field: '@/payments/admin/RefundActionField#RefundActionField',
+        Field: '@bunyaan/asaas/admin/RefundActionField#RefundActionField',
       },
       position: 'sidebar',
     },

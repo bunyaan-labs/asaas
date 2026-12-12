@@ -6,7 +6,7 @@ import type {
   SanitizedConfig,
 } from 'payload'
 import { ValidationError } from 'payload'
-import defaultForbiddenList from '../forbiddenUsernames.json'
+import defaultForbiddenList from '../forbiddenUsernames.json' with { type: 'json' }
 
 export interface ForbiddenUsernamesDetailedOption {
   /** Enable or disable forbidden username validation. @default true */

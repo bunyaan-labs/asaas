@@ -1,4 +1,5 @@
 import { createGroq } from '@ai-sdk/groq'
+import { resilientProviderFetch } from '../providerFetch'
 import type { AIProviderAdapter } from '../types'
 
 /**
@@ -13,10 +14,16 @@ export const groqAdapter: AIProviderAdapter = {
   supports: ['chat', 'fast', 'stt'],
 
   languageModel(creds, modelId) {
-    return createGroq({ apiKey: creds.apiKey })(modelId)
+    return createGroq({
+      apiKey: creds.apiKey,
+      fetch: resilientProviderFetch,
+    })(modelId)
   },
 
   transcriptionModel(creds, modelId) {
-    return createGroq({ apiKey: creds.apiKey }).transcription(modelId)
+    return createGroq({
+      apiKey: creds.apiKey,
+      fetch: resilientProviderFetch,
+    }).transcription(modelId)
   },
 }

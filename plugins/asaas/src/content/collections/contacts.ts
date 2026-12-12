@@ -130,7 +130,7 @@ export const contactsFields: Field[] = [
         type: 'ui',
         admin: {
           components: {
-            Field: '@/content/admin/reply-button/SendReplyButton.tsx',
+            Field: '@bunyaan/asaas/admin/SendReplyButton',
           },
           width: '15%',
         },

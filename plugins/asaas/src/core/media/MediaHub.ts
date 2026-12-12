@@ -19,7 +19,7 @@ export const MediaHub: GlobalConfig = {
       views: {
         edit: {
           root: {
-            Component: '@/core/media/MediaHubView#MediaHubView',
+            Component: '@bunyaan/asaas/admin/MediaHubView#MediaHubView',
           },
         },
       },

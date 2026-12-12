@@ -38,16 +38,11 @@
         "./node_modules/@payloadcms/ui/*"
       ],
       "@/*": [
-        "./src/*",
-        "../../plugins/asaas/src/*"
-      ],
-      "@bunyaan/payload-marketing/options": [
-        "../../plugins/marketing/src/options.ts"
+        "./src/*"
       ]
     }
   },
   "include": [
-    "../../plugins/asaas/src/declarations.d.ts",
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",

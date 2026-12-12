@@ -120,7 +120,7 @@ const nextConfig: NextConfig = {
   },
   redirects,
   turbopack: {
-    root: path.resolve(dirname, '../../'),
+    root: dirname,
     resolveAlias: {
       '@payloadcms/next': './node_modules/@payloadcms/next',
       '@payloadcms/ui': './node_modules/@payloadcms/ui',
@@ -132,7 +132,6 @@ const nextConfig: NextConfig = {
   sassOptions: {
     loadPaths: [
       path.resolve(dirname, 'node_modules/@payloadcms/ui/dist/scss'),
-      path.resolve(dirname, '../../node_modules/@payloadcms/ui/dist/scss'),
     ],
   },
   experimental: {

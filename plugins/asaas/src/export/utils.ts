@@ -71,7 +71,7 @@ export {
   type PayloadUploadConfig,
   type ResolvePayloadUploadConfigOptions,
   type ResolveNextProxyMaxBodySizeOptions,
-} from '@/core/utils/uploadLimits.mjs'
+} from '../core/utils/uploadLimits.mjs'
 export { resolveMediaAlt } from '@/core/utils/resolveMediaAlt'
 export { getMediaUrl } from '@/core/utils/getMediaUrl'
 export { generateMeta } from '@/core/utils/generateMeta'
