@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.3
+
+### Patch Changes
+
+- updated all payload depencencies to v3.96.0 and next to v16.5.1
+
+## 1.0.2
+
+## 1.0.1
+
+### Patch Changes
+
+- separated client and server entry points
+
+  Typescript declarations created
+
+  all peer dependencies standardized
+
 All notable changes to `@bunyaan/payload-frontend-editor` are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
@@ -10,6 +28,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ## [1.1.0] — 2026-11-23
 
 ### Added
+
 - `src/utils/csrf.ts` — shared CSRF double-submit cookie check extracted from endpoint files.
 - `src/utils/constants.ts` — named constants for editor UI z-index values (`EDIT_BUTTON_Z_INDEX`, `POPOVER_Z_INDEX`) and `MAX_CONTENT_LENGTH`.
 - `src/utils/responseHelpers.ts` — `secureJsonResponse()` helper that adds `X-Content-Type-Options: nosniff` and `Cache-Control: no-store` to every endpoint response.
@@ -20,6 +39,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - `AbortController` support in `EditableText` — cancels any in-flight save when a newer save starts, preventing stale responses from overwriting recent edits.
 
 ### Changed
+
 - Both inline-edit endpoints now use `secureJsonResponse()` instead of `Response.json()`, adding security headers uniformly.
 - Error catch blocks no longer expose `error.message` to the client. Internal errors are logged server-side and the client receives a generic `'An internal error occurred'` message.
 - `inlineEditImage.ts` — removed the duplicated local `checkCsrf` function; both endpoints now import the shared `checkCsrf` from `src/utils/csrf.ts`.
@@ -28,9 +48,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - `configureRoleChecks` and `getRoleChecks` are no longer re-exported from the package's public `index.ts`. They remain in `src/auth/roleChecks.ts` for internal backward compatibility but are marked `@internal`.
 
 ### Deprecated
+
 - `configureRoleChecks` / `getRoleChecks` (internal): use `frontendEditorPlugin({ isAdmin, isEditor })` and `getRoleChecksFromRequest(req)` instead. These functions will be removed in v2.0.
 
 ### Security
+
 - Server-side error messages are no longer forwarded to API clients; `error.message` values are only written to the server logger.
 - All endpoint responses carry `X-Content-Type-Options: nosniff` and `Cache-Control: no-store`.
 - Shared CSRF implementation ensures both endpoints apply the same validation logic.
@@ -40,6 +62,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ## [1.0.0] — 2026-10-01
 
 ### Added
+
 - Initial production release.
 - `POST /api/inline-edit` — text field updates inside layout blocks.
 - `POST /api/inline-edit-image` — image upload and upload-field update.
