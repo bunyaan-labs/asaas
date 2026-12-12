@@ -60,16 +60,16 @@ Each package below has its own isolated README covering installation, configurat
 
 | Package                                | Status                   | README                                                                     |
 | :------------------------------------- | :----------------------- | :------------------------------------------------------------------------- |
-| **`@bunyaan/asaas`**                   | Stable (`1.0.0`)         | [plugins/asaas/README.md](plugins/asaas/README.md)                         |
-| **`@bunyaan/payload-categorization`**  | Stable (`1.0.0`)         | [plugins/categorization/README.md](plugins/categorization/README.md)       |
-| **`@bunyaan/payload-frontend-editor`** | Stable (`1.0.0`)         | [plugins/frontend-editor/README.md](plugins/frontend-editor/README.md)     |
-| **`@bunyaan/payload-gamifications`**   | Stable (`1.0.0`)         | [plugins/gamification/README.md](plugins/gamification/README.md)           |
-| **`@bunyaan/payload-social`**          | Stable (`1.0.0`)         | [plugins/social/README.md](plugins/social/README.md)                       |
-| **`@bunyaan/payload-marketing`**       | Stable (`1.0.0`)         | [plugins/marketing/README.md](plugins/marketing/README.md)                 |
-| **`@bunyaan/payload-multisites`**      | Stable (`1.0.0`)         | [plugins/multisites/README.md](plugins/multisites/README.md)               |
-| **`@bunyaan/payload-realtime`**        | Stable (`1.0.0`)         | [plugins/realtime/README.md](plugins/realtime/README.md)                   |
-| **`@bunyaan/payload-ai`**              | Experimental (`1.0.0`)   | [plugins/ai/README.md](plugins/ai/README.md)                               |
-| **`@bunyaan/create-asaas-app`**        | CLI Scaffolder (`1.0.0`) | [packages/create-asaas-app/README.md](packages/create-asaas-app/README.md) |
+| **`@bunyaan/asaas`**                   | Stable (`1.0.3`)         | [plugins/asaas/README.md](plugins/asaas/README.md)                         |
+| **`@bunyaan/payload-categorization`**  | Stable (`1.0.3`)         | [plugins/categorization/README.md](plugins/categorization/README.md)       |
+| **`@bunyaan/payload-frontend-editor`** | Stable (`1.0.3`)         | [plugins/frontend-editor/README.md](plugins/frontend-editor/README.md)     |
+| **`@bunyaan/payload-gamifications`**   | Stable (`1.0.3`)         | [plugins/gamification/README.md](plugins/gamification/README.md)           |
+| **`@bunyaan/payload-social`**          | Stable (`1.0.3`)         | [plugins/social/README.md](plugins/social/README.md)                       |
+| **`@bunyaan/payload-marketing`**       | Stable (`1.0.3`)         | [plugins/marketing/README.md](plugins/marketing/README.md)                 |
+| **`@bunyaan/payload-multisites`**      | Stable (`1.0.3`)         | [plugins/multisites/README.md](plugins/multisites/README.md)               |
+| **`@bunyaan/payload-realtime`**        | Stable (`1.0.3`)         | [plugins/realtime/README.md](plugins/realtime/README.md)                   |
+| **`@bunyaan/payload-ai`**              | Experimental (`1.0.3`)   | [plugins/ai/README.md](plugins/ai/README.md)                               |
+| **`@bunyaan/create-asaas-app`**        | CLI Scaffolder (`1.0.3`) | [packages/create-asaas-app/README.md](packages/create-asaas-app/README.md) |
 | **`@asaas/asaas-demo`**                | Demo Spoke (`port 3030`) | [dev/asaas-demo/README.md](dev/asaas-demo/README.md)                       |
 | **`@asaas/multisites-hub`**            | Demo Hub (`port 3040`)   | [dev/multisites-hub/README.md](dev/multisites-hub/README.md)               |
 
@@ -84,12 +84,12 @@ All end-user documentation—covering architecture, design philosophy, plugin co
 - 📖 **[Main Documentation Index (`packages/create-asaas-app/template/docs/index.md`)](packages/create-asaas-app/template/docs/index.md)**
 - 🧩 **[Frontend UI & Block Architecture Principles](packages/create-asaas-app/template/docs/2.8-block-development-guide.md)** · **[CMS Pages & Routing](packages/create-asaas-app/template/docs/2.0-cms-pages-and-routing.md)** · **[AI Agent Rules (`.agents/AGENTS.md`)](packages/create-asaas-app/template/.agents/AGENTS.md)** — All frontend UI lives inside decoupled Payload Blocks rendered dynamically via `pages` / `page-templates`, using `@bunyaan/asaas/ui`, dual light/dark semantic tokens, RTL/LTR localization, Frontend Inline Editing, Website Settings slugs + `seedPages`, and code-level block hiding/extensibility.
 
-### Creating a New Project with Asaas
+### Creating a New Project with Bunyaan Asaas
 
-If you want to build an application powered by Asaas rather than contribute to the monorepo itself, scaffold a starter project directly:
+If you want to build an application powered by Bunyaan Asaas rather than contribute to the monorepo itself, scaffold a starter project directly:
 
 ```bash
-pnpm create asaas-app my-app
+pnpm create @bunyaan/asaas-app my-app
 ```
 
 See [`packages/create-asaas-app/README.md`](packages/create-asaas-app/README.md) for CLI options and [`packages/create-asaas-app/template/docs/1.0-project-setup-guide.md`](packages/create-asaas-app/template/docs/1.0-project-setup-guide.md) for setup details.
