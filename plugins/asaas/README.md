@@ -53,7 +53,7 @@ The master full-stack platform plugin for **Payload CMS 3.x** and **Next.js 16 (
 ### Option 1: Scaffold a New App (Recommended)
 
 ```bash
-pnpm create asaas-app my-app
+pnpm create @bunyaan/asaas-app my-app
 ```
 
 ### Option 2: Install into an Existing Payload CMS v3 + Next.js 16 Project

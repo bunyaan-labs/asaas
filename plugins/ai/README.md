@@ -1,14 +1,5 @@
 # @bunyaan/payload-ai
 
-> **EXPERIMENTAL — NOT FOR PRODUCTION USE (`v0.0.1`)**
->
-> This plugin is under active development and is **not recommended for production environments**.
-> APIs, data structures, and behavior may change without notice between versions.
->
-> **Use at your own risk.** No guarantees are provided regarding stability, security, or data integrity.
-
----
-
 AI-first runtime plugin for **Payload CMS 3.x** and **Next.js 16** — embedded AI Copilot, human-in-the-loop Trust Layer, data-access policies, BYOM (Bring Your Own Model) providers, scheduled tasks, voice input, and external messaging channels.
 
 ---
