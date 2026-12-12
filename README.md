@@ -66,11 +66,11 @@ Each package below has its own isolated README covering installation, configurat
 | **`@bunyaan/payload-gamifications`**   | Stable (`1.0.0`)         | [plugins/gamification/README.md](plugins/gamification/README.md)           |
 | **`@bunyaan/payload-social`**          | Stable (`1.0.0`)         | [plugins/social/README.md](plugins/social/README.md)                       |
 | **`@bunyaan/payload-marketing`**       | Stable (`1.0.0`)         | [plugins/marketing/README.md](plugins/marketing/README.md)                 |
-| **`@bunyaan/payload-multisites`**      | Stable (`0.1.0`)         | [plugins/multisites/README.md](plugins/multisites/README.md)               |
+| **`@bunyaan/payload-multisites`**      | Stable (`1.0.0`)         | [plugins/multisites/README.md](plugins/multisites/README.md)               |
 | **`@bunyaan/payload-realtime`**        | Stable (`1.0.0`)         | [plugins/realtime/README.md](plugins/realtime/README.md)                   |
-| **`@bunyaan/payload-ai`**              | Experimental (`0.0.1`)   | [plugins/ai/README.md](plugins/ai/README.md)                               |
+| **`@bunyaan/payload-ai`**              | Experimental (`1.0.0`)   | [plugins/ai/README.md](plugins/ai/README.md)                               |
 | **`@bunyaan/create-asaas-app`**        | CLI Scaffolder (`1.0.0`) | [packages/create-asaas-app/README.md](packages/create-asaas-app/README.md) |
-| **`@asaas/asaas-demo`**                | Demo Harness (Spoke)     | [dev/asaas-demo/README.md](dev/asaas-demo/README.md)                       |
+| **`@asaas/asaas-demo`**                | Demo Spoke (`port 3040`) | [dev/asaas-demo/README.md](dev/asaas-demo/README.md)                       |
 | **`@asaas/multisites-hub`**            | Demo Hub (`port 3040`)   | [dev/multisites-hub/README.md](dev/multisites-hub/README.md)               |
 
 ---
