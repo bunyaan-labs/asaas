@@ -1339,13 +1339,11 @@
     "@types/topojson-client": "^3.1.4",
     "rimraf": "^5.0.0",
     "tsc-alias": "^1.8.10",
-    "tsup": "^8.0.0",
     "typescript": "5.9.3",
     "vitest": "4.0.18"
   },
   "scripts": {
     "build": "node ../../scripts/build-plugin-esm.mjs --copy-asaas-styles",
-    "build:watch": "tsup --watch",
     "build:types": "echo Types are emitted during build",
     "clean": "rimraf dist",
     "typecheck": "tsc --noEmit",

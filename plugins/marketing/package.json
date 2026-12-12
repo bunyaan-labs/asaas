@@ -165,7 +165,6 @@
   "sideEffects": false,
   "scripts": {
     "build": "node ../../scripts/build-plugin-esm.mjs",
-    "build:watch": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "clean": "rimraf dist",
     "prepublishOnly": "pnpm build"
@@ -206,7 +205,6 @@
     "@bunyaan/payload-categorization": "workspace:*",
     "payload": "3.96.0",
     "rimraf": "^5.0.0",
-    "tsup": "^8.0.0",
     "typescript": "5.9.3"
   },
   "keywords": [
