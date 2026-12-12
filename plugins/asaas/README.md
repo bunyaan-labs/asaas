@@ -59,14 +59,14 @@ pnpm create asaas-app my-app
 ### Option 2: Install into an Existing Payload CMS v3 + Next.js 16 Project
 
 ```bash
-pnpm add @bunyaan/asaas payload@3.93.0 @payloadcms/next@3.93.0 @payloadcms/ui@3.93.0 @payloadcms/db-mongodb@3.93.0 @payloadcms/email-nodemailer@^3.93.0 @payloadcms/richtext-lexical@3.93.0 next@16.4.2 react@19.3.1 react-dom@19.3.1 sharp nodemailer
+pnpm add @bunyaan/asaas payload@3.93.0 @payloadcms/next@3.93.0 @payloadcms/ui@3.93.0 @payloadcms/db-mongodb@3.93.0 @payloadcms/email-nodemailer@^3.93.0 @payloadcms/richtext-lexical@3.93.0 next@16.5.1 react@19.3.1 react-dom@19.3.1 sharp nodemailer
 ```
 
 #### Peer Dependencies (`plugins/asaas/package.json`)
 
 - `payload@^3.93.0`
 - `@payloadcms/ui@^3.93.0`
-- `next@^16.4.2`
+- `next@^16.5.1`
 - `react@^19.3.1`
 - `react-dom@^19.3.1`
 

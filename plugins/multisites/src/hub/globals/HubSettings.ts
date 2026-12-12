@@ -83,7 +83,7 @@ export function createHubSettingsGlobal(options: NormalizedMultisitesOptions): G
           {
             name: 'next',
             type: 'text',
-            defaultValue: '16.4.1',
+            defaultValue: '16.5.1',
             label: { en: 'Minimum Next.js Version', ar: 'أدنى إصدار Next.js' },
             admin: {
               description: {
@@ -95,7 +95,7 @@ export function createHubSettingsGlobal(options: NormalizedMultisitesOptions): G
           {
             name: 'payload',
             type: 'text',
-            defaultValue: '3.94.1',
+            defaultValue: '3.96.0',
             label: { en: 'Minimum Payload CMS Version', ar: 'أدنى إصدار Payload CMS' },
             admin: {
               description: {
@@ -120,7 +120,10 @@ export function createHubSettingsGlobal(options: NormalizedMultisitesOptions): G
             name: 'multisites',
             type: 'text',
             defaultValue: '0.1.0',
-            label: { en: 'Minimum @bunyaan/payload-multisites Version', ar: 'أدنى إصدار إضافة شبكة المواقع' },
+            label: {
+              en: 'Minimum @bunyaan/payload-multisites Version',
+              ar: 'أدنى إصدار إضافة شبكة المواقع',
+            },
             admin: {
               description: {
                 en: 'Expected agent plugin version running on connected spoke sites.',
@@ -192,7 +195,10 @@ export function createHubSettingsGlobal(options: NormalizedMultisitesOptions): G
             type: 'number',
             defaultValue: 1000,
             min: 100,
-            label: { en: 'KPI Coalesce Window (ms)', ar: 'نافذة تجميع تحديثات المؤشرات (مللي ثانية)' },
+            label: {
+              en: 'KPI Coalesce Window (ms)',
+              ar: 'نافذة تجميع تحديثات المؤشرات (مللي ثانية)',
+            },
             admin: {
               description: {
                 en: 'Batches rapid live metric updates per site before broadcasting over WebSockets.',
@@ -248,12 +254,42 @@ export function createHubSettingsGlobal(options: NormalizedMultisitesOptions): G
           },
         },
         fields: [
-          { name: 'notifyOnOffline', type: 'checkbox', defaultValue: true, label: { en: 'Site Goes Offline', ar: 'توقف أحد المواقع' } },
-          { name: 'notifyOnRecovery', type: 'checkbox', defaultValue: true, label: { en: 'Site Recovers', ar: 'عودة موقع للعمل' } },
-          { name: 'notifyOnSslExpiring', type: 'checkbox', defaultValue: true, label: { en: 'SSL Expiring Soon', ar: 'قرب انتهاء شهادة SSL' } },
-          { name: 'notifyOnCriticalIncident', type: 'checkbox', defaultValue: true, label: { en: 'Critical Security Incident', ar: 'حادث أمني حرج' } },
-          { name: 'notifyOnHighIncident', type: 'checkbox', defaultValue: true, label: { en: 'High-Severity Security Incident', ar: 'حادث أمني عالي الخطورة' } },
-          { name: 'notifyOnHighValueOrder', type: 'checkbox', defaultValue: false, label: { en: 'High-Value Order Events', ar: 'طلبات الشراء ذات القيمة المرتفعة' } },
+          {
+            name: 'notifyOnOffline',
+            type: 'checkbox',
+            defaultValue: true,
+            label: { en: 'Site Goes Offline', ar: 'توقف أحد المواقع' },
+          },
+          {
+            name: 'notifyOnRecovery',
+            type: 'checkbox',
+            defaultValue: true,
+            label: { en: 'Site Recovers', ar: 'عودة موقع للعمل' },
+          },
+          {
+            name: 'notifyOnSslExpiring',
+            type: 'checkbox',
+            defaultValue: true,
+            label: { en: 'SSL Expiring Soon', ar: 'قرب انتهاء شهادة SSL' },
+          },
+          {
+            name: 'notifyOnCriticalIncident',
+            type: 'checkbox',
+            defaultValue: true,
+            label: { en: 'Critical Security Incident', ar: 'حادث أمني حرج' },
+          },
+          {
+            name: 'notifyOnHighIncident',
+            type: 'checkbox',
+            defaultValue: true,
+            label: { en: 'High-Severity Security Incident', ar: 'حادث أمني عالي الخطورة' },
+          },
+          {
+            name: 'notifyOnHighValueOrder',
+            type: 'checkbox',
+            defaultValue: false,
+            label: { en: 'High-Value Order Events', ar: 'طلبات الشراء ذات القيمة المرتفعة' },
+          },
           {
             name: 'channels',
             type: 'json',

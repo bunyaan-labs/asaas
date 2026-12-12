@@ -120,7 +120,7 @@ graph TB
         NetOut -->|"HTTPS POST"| SaaSGateway["Bunyaan Managed SaaS Gateway"]
         NetOut -->|"payload.sendEmail()"| SMTP["SMTP / Resend / Nodemailer"]
         NetOut -->|"payload.sendSMS()"| Twilio["Twilio SMS Gateway"]
-        
+
         Apprise -->|"Telegram API"| Telegram["Telegram Bot / Channel"]
         Apprise -->|"WhatsApp API"| WhatsApp["WhatsApp Client"]
         Apprise -->|"Webhook / Push"| Pushover["Pushover / Gotify / Slack"]
@@ -175,6 +175,7 @@ flowchart TD
 ### Frontend Client Decoupling & Tree-Shaking
 
 To prevent server code (Payload CMS Local API, database drivers, Lexical, Node crypto) from leaking into client bundles:
+
 - Client hooks and providers are published under dedicated subpaths: `@bunyaan/payload-realtime/react` and `@bunyaan/payload-realtime/client`.
 - Every client module is built with the `'use client'` directive.
 - Frontend bundles only import React and `pusher-js`.
@@ -211,7 +212,7 @@ npm install @bunyaan/payload-realtime pusher-js
 
 ### Peer Dependencies
 
-- `payload@^3.93.0`, `@payloadcms/next@^3.93.0`, `@payloadcms/ui@^3.93.0`, `next@^16.4.2`, `react@^19.3.1`, `react-dom@^19.3.1`
+- `payload@^3.93.0`, `@payloadcms/next@^3.93.0`, `@payloadcms/ui@^3.93.0`, `next@^16.5.1`, `react@^19.3.1`, `react-dom@^19.3.1`
 
 ---
 
@@ -222,6 +223,7 @@ npm install @bunyaan/payload-realtime pusher-js
 `@bunyaan/payload-realtime` is completely standalone — it has **zero dependency on Asaas** and works in any Payload CMS 3.x + Next.js App Router project.
 
 When added to `payload.config.ts`, the plugin automatically:
+
 - Registers collections & globals under the **Notifications** (`الإشعارات`) sidebar group:
   - **Notification Settings** (`/admin/globals/notification-settings`) — defaults to **Self-Hosted (`self-hosted`)** for Email/SMS/Soketi/Apprise/Web Push, or switch to **Managed Cloud (`saas` — Early Access)** to manage keys/tiers.
   - **Usage & Analytics** (`/admin/globals/notification-analytics` and `/admin/usage-analytics`) — real-time & historical analytics dashboard (enabled for Managed Cloud subscribers).
@@ -295,14 +297,16 @@ export default buildConfig({
 ### 2. Configure Runtime Settings in Admin Panel
 
 Open **Notifications → Notification Settings** in the Payload Admin Panel:
+
 - **Self-Hosted (`self-hosted` — Default, Free & Unlimited)**: Enter your own **Soketi / Sockudo** host & keys, **Apprise URL**, **Telegram Bot Token / Chat ID**, **Resend / SMTP**, **Twilio / Telnyx**, or **VAPID** keys.
-- **Managed Cloud (`saas` — Early Access)** *(Zero-Setup)*: Uses centralized **Soketi** (WebSockets), **Web Push**, and **Apprise** (**Telegram** & **WhatsApp**) out of the box, with plan metering & analytics. You can still attach your own **Resend** / **Payload SMTP** for Email and **Twilio** / **Telnyx** for SMS right in the same panel.
+- **Managed Cloud (`saas` — Early Access)** _(Zero-Setup)_: Uses centralized **Soketi** (WebSockets), **Web Push**, and **Apprise** (**Telegram** & **WhatsApp**) out of the box, with plan metering & analytics. You can still attach your own **Resend** / **Payload SMTP** for Email and **Twilio** / **Telnyx** for SMS right in the same panel.
 
 ### 3. Wrap Frontend in NotificationProvider
 
 You can initialize `<NotificationProvider />` with static environment variables **or** load the active Managed/Self-Hosted WebSocket settings dynamically via `getNotificationClientConfigAction()`:
 
 **Option A — Dynamic Config from Payload Settings (Recommended):**
+
 ```tsx
 // app/(frontend)/layout.tsx (Server Component)
 import { getNotificationClientConfigAction } from '@bunyaan/payload-realtime/actions/alerts'
@@ -322,6 +326,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   )
 }
 ```
+
 ```tsx
 // app/(frontend)/FrontendNotificationsShell.tsx
 'use client'
@@ -357,6 +362,7 @@ export function FrontendNotificationsShell({
 ```
 
 **Option B — Manual Environment Config:**
+
 ```tsx
 // app/(frontend)/layout.tsx
 import { NotificationProvider } from '@bunyaan/payload-realtime/react'
@@ -399,7 +405,9 @@ export function LiveOrdersFeed() {
   return (
     <div className="p-4 border rounded-xl">
       <div className="flex items-center gap-2 mb-4">
-        <span className={`w-3 h-3 rounded-full ${status === 'connected' ? 'bg-green-500' : 'bg-red-500'}`} />
+        <span
+          className={`w-3 h-3 rounded-full ${status === 'connected' ? 'bg-green-500' : 'bg-red-500'}`}
+        />
         <span className="font-semibold text-sm">Status: {status}</span>
       </div>
 
@@ -423,15 +431,15 @@ When calling `notify()` or `sendNotification()`, you tell the plugin **who** sho
 
 ### How Each Channel Resolves Its Target
 
-| Target Channel | Field Checked on `RecipientInfo` | Fallback & Automatic Enrichment |
-| :--- | :--- | :--- |
-| **Email** (`email`) | `email` | If omitted and `userId` is passed, fetched automatically from `users.email`. |
-| **SMS** (`sms`) | `phone` | If omitted and `userId` is passed, fetched from `users.phone \|\| users.phoneNumber`. |
-| **WhatsApp** (`whatsapp`) | `whatsappNumber` or `phone` | If omitted and `userId` is passed, checks `users.whatsappNumber`, `users.phone \|\| users.phoneNumber`, then `notification-preferences.whatsappNumber`. Falls back to `NotificationSettings.whatsappTargetUrl` (or Apprise tag) when no recipient phone is given. |
-| **Telegram** (`telegram`) | `telegramChatId` (or top-level `notify({ telegramChatId })`) | If omitted and `userId` is passed, checks `users.telegramChatId` and `notification-preferences.telegramChatId` (populated automatically when the user links via `<ConnectTelegramButton />`). Falls back to `NotificationSettings.telegramChatId` / `TELEGRAM_CHAT_ID`. |
-| **Web Push** (`push`) | `userId` | Queries active browser endpoints in `push-subscriptions` matching `user: { in: userIds }`. |
-| **In-App Alerts** (`alert`) & **Private Sockets** (`realtime`) | `userId` | Creates persistent `alerts` rows for each `userId` and pushes to `private-user-<userId>` WebSocket channels. |
-| **Apprise Fan-Out** (`apprise`) | `appriseUrls` | Optional dynamic Apprise service URLs merged alongside configured `appriseTags`. |
+| Target Channel                                                 | Field Checked on `RecipientInfo`                             | Fallback & Automatic Enrichment                                                                                                                                                                                                                                         |
+| :------------------------------------------------------------- | :----------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Email** (`email`)                                            | `email`                                                      | If omitted and `userId` is passed, fetched automatically from `users.email`.                                                                                                                                                                                            |
+| **SMS** (`sms`)                                                | `phone`                                                      | If omitted and `userId` is passed, fetched from `users.phone \|\| users.phoneNumber`.                                                                                                                                                                                   |
+| **WhatsApp** (`whatsapp`)                                      | `whatsappNumber` or `phone`                                  | If omitted and `userId` is passed, checks `users.whatsappNumber`, `users.phone \|\| users.phoneNumber`, then `notification-preferences.whatsappNumber`. Falls back to `NotificationSettings.whatsappTargetUrl` (or Apprise tag) when no recipient phone is given.       |
+| **Telegram** (`telegram`)                                      | `telegramChatId` (or top-level `notify({ telegramChatId })`) | If omitted and `userId` is passed, checks `users.telegramChatId` and `notification-preferences.telegramChatId` (populated automatically when the user links via `<ConnectTelegramButton />`). Falls back to `NotificationSettings.telegramChatId` / `TELEGRAM_CHAT_ID`. |
+| **Web Push** (`push`)                                          | `userId`                                                     | Queries active browser endpoints in `push-subscriptions` matching `user: { in: userIds }`.                                                                                                                                                                              |
+| **In-App Alerts** (`alert`) & **Private Sockets** (`realtime`) | `userId`                                                     | Creates persistent `alerts` rows for each `userId` and pushes to `private-user-<userId>` WebSocket channels.                                                                                                                                                            |
+| **Apprise Fan-Out** (`apprise`)                                | `appriseUrls`                                                | Optional dynamic Apprise service URLs merged alongside configured `appriseTags`.                                                                                                                                                                                        |
 
 ### 1. Pass Explicit Targets (Email, Phone Number, WhatsApp & Telegram ID)
 
@@ -445,11 +453,11 @@ await notify({
   event: 'ORDER_PAID',
   channels: ['email', 'sms', 'whatsapp', 'telegram'],
   recipients: {
-    userId: order.customerId,         // Optional: enables Push, In-App Alerts, and DB enrichment
-    email: 'customer@example.com',    // Target Email address
-    phone: '+971501234567',           // Target SMS phone number (also fallback for WhatsApp)
-    whatsappNumber: '+971501234567',  // Explicit WhatsApp number in E.164 format
-    telegramChatId: '987654321',      // Explicit Telegram numeric chat ID
+    userId: order.customerId, // Optional: enables Push, In-App Alerts, and DB enrichment
+    email: 'customer@example.com', // Target Email address
+    phone: '+971501234567', // Target SMS phone number (also fallback for WhatsApp)
+    whatsappNumber: '+971501234567', // Explicit WhatsApp number in E.164 format
+    telegramChatId: '987654321', // Explicit Telegram numeric chat ID
   },
   data: { orderRef: order.orderRef, total: order.total },
   locale: 'en',
@@ -473,12 +481,14 @@ await notify({
 ```
 
 When a `userId` is provided, `notify()` automatically:
+
 1. Reads the user document from your configured `usersCollection` (`email`, `phone || phoneNumber`, `telegramChatId`, `whatsappNumber`).
 2. Reads the user's `notification-preferences` document to fill in linked `telegramChatId` and `whatsappNumber`, check per-event/per-category opt-outs, and enforce quiet hours (unless `critical: true` is passed for security/OTP messages).
 
 ### 3. Shorthand Strings (`normalizeRecipient`)
 
 Passing plain strings inside `recipients` (or `recipients: 'user@example.com'`) automatically maps based on format:
+
 - Contains `@` (`'buyer@example.com'`) → `{ email: 'buyer@example.com' }`
 - Starts with `+` or is 8+ numeric/phone characters (`'+971501234567'`) → `{ phone: '+971501234567' }` (used for **SMS** & **WhatsApp**)
 - Any other string (`'672a1f...'`) → `{ userId: '672a1f...' }` (triggers automatic DB enrichment)
@@ -543,8 +553,18 @@ await sendNotification('ORDER_PAID', ['email', 'sms', 'whatsapp', 'telegram'], {
 // 3. Direct single-channel helpers (bypass templates/preferences):
 await dispatchEmail({ payload, to: 'buyer@example.com', subject: 'Invoice', html: '<p>Paid</p>' })
 await dispatchSMS({ payload, to: '+971501234567', body: 'Your code is 492018' })
-await dispatchWhatsApp({ payload, to: '+971501234567', title: 'Order Paid', body: 'Order #102 confirmed!' })
-await dispatchTelegram({ payload, chatId: '987654321', title: 'Order Paid', body: 'Order #102 confirmed!' })
+await dispatchWhatsApp({
+  payload,
+  to: '+971501234567',
+  title: 'Order Paid',
+  body: 'Order #102 confirmed!',
+})
+await dispatchTelegram({
+  payload,
+  chatId: '987654321',
+  title: 'Order Paid',
+  body: 'Order #102 confirmed!',
+})
 
 // 4. Template-powered single-channel helpers:
 await sendEmailNotification('ORDER_PLACED', 'buyer@example.com', '', payload, { data: order })
@@ -614,7 +634,13 @@ import { sendNotification, notify, dispatchRealtime } from '@bunyaan/payload-rea
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 
-export async function announceOrderPaid(order: { id: string; orderRef: string; email: string; phone: string; userId: string }) {
+export async function announceOrderPaid(order: {
+  id: string
+  orderRef: string
+  email: string
+  phone: string
+  userId: string
+}) {
   const payload = await getPayload({ config: configPromise })
 
   // Option A: Primary developer API — event name + array of channels
@@ -670,7 +696,9 @@ export function NotificationsDrawer({ currentUserId }: { currentUserId: string }
     <div>
       <button onClick={clearMessages}>Clear</button>
       {userAlerts.map((msg, i) => (
-        <p key={i}>{msg.event}: {JSON.stringify(msg.data)}</p>
+        <p key={i}>
+          {msg.event}: {JSON.stringify(msg.data)}
+        </p>
       ))}
     </div>
   )
@@ -709,7 +737,7 @@ await sendAlertForAdmins(
     title: 'New Contact Form Submission: Jane Doe',
     description: 'Inquiry regarding Enterprise License — "We would like to request a demo..."',
     classification: 'info', // 'info' | 'warning' | 'danger'
-    priority: '3',          // '1' (critical) to '5' (low)
+    priority: '3', // '1' (critical) to '5' (low)
     icon: 'Mail',
     url: `/admin/collections/contacts/${contactDoc.id}`,
     alertType: 'CONTACT_SUBMITTED',
@@ -738,14 +766,11 @@ await fetch('/api/admin-alert', {
 The plugin includes a complete database-backed persistent alerts engine (`alerts` collection) paired with UI action buttons, an interactive header bell dropdown with an unseen badge counter, a dedicated `/admin/my-alerts` page, and a dashboard widget.
 
 #### Creating / Dispatching Alerts
+
 You can dispatch alerts programmatically using `addAlert()` (or `dispatchAlert()`), `sendAlertForAdmins()`, or `sendAlertNotification()`:
 
 ```typescript
-import {
-  addAlert,
-  sendAlertForAdmins,
-  sendAlertNotification,
-} from '@bunyaan/payload-realtime'
+import { addAlert, sendAlertForAdmins, sendAlertNotification } from '@bunyaan/payload-realtime'
 
 // 1. Dispatch alert to a specific customer / frontend user:
 await addAlert(payload, {
@@ -753,7 +778,7 @@ await addAlert(payload, {
   title: 'Order Shipped',
   description: 'Your package is on its way via DHL Express.',
   classification: 'info', // 'info' | 'warning' | 'danger'
-  priority: '3',          // '1' (lowest) to '5' (urgent)
+  priority: '3', // '1' (lowest) to '5' (urgent)
   icon: 'Package',
   url: `/account/orders/${orderId}`,
   isDismissible: true,
@@ -787,6 +812,7 @@ await sendAlertForAdmins(
 ```
 
 #### Admin UI Integrations
+
 - **Header Notification Bell (`NotificationBellAction`)**: Injected into `admin.components.actions` by default. Features a live unseen count pill, instant audio chime, popover dropdown with pagination, bottom live toast banner, and mark-all-seen action.
 - **Admin Alerts Page (`AlertsPageView`)**: Custom view accessible at `/admin/my-alerts` for searching, filtering by priority/classification, and batch management.
 - **Admin Dashboard Widget (`AlertsWidget`)**: Overview card displaying unresolved high-priority alerts on the dashboard.
@@ -818,7 +844,10 @@ export function CollaborativeDocument({ docId, currentUser }: { docId: string; c
         <span className="text-sm">{count} active collaborators</span>
         <div className="flex -space-x-2">
           {Object.entries(members).map(([id, info]) => (
-            <div key={id} className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs">
+            <div
+              key={id}
+              className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs"
+            >
               {info.name?.[0] || 'U'}
             </div>
           ))}
@@ -848,13 +877,13 @@ export function CollaborativeDocument({ docId, currentUser }: { docId: string; c
 
 ### Native Web Push vs. Apprise Push
 
-| Feature | Native Web Push (W3C Push API) | Apprise Push Services |
-| :--- | :--- | :--- |
-| **Destination** | Desktop & Mobile Web Browsers (Chrome, Safari, Firefox, Edge, Android/iOS PWA) | Personal & Team Push Apps (Pushover, Gotify, ntfy, Pushbullet) |
-| **Requires App** | ❌ No app required — works natively in the browser | ✅ User must install target app (e.g. Pushover app) |
-| **Target Audience** | **End customers** (e-commerce orders, booking reminders, flight updates) | **Admins & Developers** (server down, high-value order, security alert) |
-| **Delivery Trigger** | Service worker receives push message even when tab/browser is closed | Apprise posts to vendor gateway APIs |
-| **Setup Cost** | Free (browser vendors host push endpoints) | Free (Gotify/ntfy self-hosted) or one-time license (Pushover) |
+| Feature              | Native Web Push (W3C Push API)                                                 | Apprise Push Services                                                   |
+| :------------------- | :----------------------------------------------------------------------------- | :---------------------------------------------------------------------- |
+| **Destination**      | Desktop & Mobile Web Browsers (Chrome, Safari, Firefox, Edge, Android/iOS PWA) | Personal & Team Push Apps (Pushover, Gotify, ntfy, Pushbullet)          |
+| **Requires App**     | ❌ No app required — works natively in the browser                             | ✅ User must install target app (e.g. Pushover app)                     |
+| **Target Audience**  | **End customers** (e-commerce orders, booking reminders, flight updates)       | **Admins & Developers** (server down, high-value order, security alert) |
+| **Delivery Trigger** | Service worker receives push message even when tab/browser is closed           | Apprise posts to vendor gateway APIs                                    |
+| **Setup Cost**       | Free (browser vendors host push endpoints)                                     | Free (Gotify/ntfy self-hosted) or one-time license (Pushover)           |
 
 ### Native Web Push Setup (PWA & Desktop Browsers)
 
@@ -870,6 +899,7 @@ const { publicKey, privateKey } = generateVapidKeys()
 ```
 
 Save them in **Notification Settings** (`vapidPublicKey`, `vapidPrivateKey`, `vapidSubject`, toggle `pushEnabled: true`) or set environment fallbacks:
+
 ```env
 NEXT_PUBLIC_VAPID_PUBLIC_KEY=BLk...
 VAPID_PRIVATE_KEY=y8...
@@ -966,12 +996,12 @@ Now, any event sent through the plugin will automatically trigger mobile push no
 
 `@bunyaan/payload-realtime` lets you centralize email dispatch for your entire application — even in **Managed SaaS Mode** (`Hybrid BYO + SaaS Routing`) — using the **`emailProvider`** field in **Notification Settings**:
 
-| `emailProvider` | Delivery Mechanism | Use Case |
-| :--- | :--- | :--- |
-| `'payload'` *(default)* | Invokes `payload.sendEmail(...)` (auto-falls back to **Resend** if `RESEND_API_KEY` is configured and no Payload adapter exists) | Self-hosted SMTP (`nodemailerAdapter`) or any Payload email adapter |
-| `'resend'` | Calls Resend REST API (`POST https://api.resend.com/emails`) directly with `resendApiKey` / `RESEND_API_KEY` | Zero-adapter Resend BYO account configured right inside the Admin UI |
-| `'apprise'` | Sends HTML payload via configured Apprise URL tagged `email` | Routing transactional email through a self-hosted Apprise stack |
-| `'saas'` | Forwards rendered email to your Managed SaaS Gateway (`/v1/notify`) | Turnkey managed email when infrastructure email is enabled |
+| `emailProvider`         | Delivery Mechanism                                                                                                               | Use Case                                                             |
+| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------- |
+| `'payload'` _(default)_ | Invokes `payload.sendEmail(...)` (auto-falls back to **Resend** if `RESEND_API_KEY` is configured and no Payload adapter exists) | Self-hosted SMTP (`nodemailerAdapter`) or any Payload email adapter  |
+| `'resend'`              | Calls Resend REST API (`POST https://api.resend.com/emails`) directly with `resendApiKey` / `RESEND_API_KEY`                     | Zero-adapter Resend BYO account configured right inside the Admin UI |
+| `'apprise'`             | Sends HTML payload via configured Apprise URL tagged `email`                                                                     | Routing transactional email through a self-hosted Apprise stack      |
+| `'saas'`                | Forwards rendered email to your Managed SaaS Gateway (`/v1/notify`)                                                              | Turnkey managed email when infrastructure email is enabled           |
 
 > **Hybrid BYO + SaaS Routing:** In `mode: 'saas'`, if you configure local SMTP or Resend (`emailProvider: 'payload' | 'resend'`) or Apprise (`'apprise'`), `notify()` executes Email **locally** with your own credentials and sender reputation while routing Real-time Sockets, Telegram, and WhatsApp through the Managed SaaS Hub! Set `emailProvider: 'saas'` when you want the Managed SaaS Hub to send email too.
 
@@ -1024,14 +1054,14 @@ SMTP_ALLOW_INSECURE=false          # Set to "true" only for local dev (e.g. Mail
 
 In the Payload Admin panel under **Notification Settings → Email Channel Settings** (`src/globals/NotificationSettings.ts`), you can select providers and override sender behavior at runtime without restarting the server:
 
-| Field | Key | Default | Behavior |
-| :--- | :--- | :--- | :--- |
-| **Enable Email Channel** | `emailEnabled` | `true` | Enables or disables outgoing notification emails at runtime. |
-| **Email Provider** | `emailProvider` | `'payload'` | Selects `'payload'` (SMTP/Adapter), `'resend'` (HTTP API), `'apprise'`, or `'saas'`. |
-| **Resend API Key (BYO)** | `resendApiKey` | `RESEND_API_KEY` | Used when `emailProvider` is `'resend'` (or when no Payload email adapter is mounted). |
+| Field                             | Key                | Default                       | Behavior                                                                                                                                             |
+| :-------------------------------- | :----------------- | :---------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Enable Email Channel**          | `emailEnabled`     | `true`                        | Enables or disables outgoing notification emails at runtime.                                                                                         |
+| **Email Provider**                | `emailProvider`    | `'payload'`                   | Selects `'payload'` (SMTP/Adapter), `'resend'` (HTTP API), `'apprise'`, or `'saas'`.                                                                 |
+| **Resend API Key (BYO)**          | `resendApiKey`     | `RESEND_API_KEY`              | Used when `emailProvider` is `'resend'` (or when no Payload email adapter is mounted).                                                               |
 | **From Email Address (Override)** | `emailFromAddress` | Resolved `brand.contactEmail` | Optional sender email override (`args.from \|\| settings.emailFromAddress \|\| brand.contactEmail`). Falls back to `SMTP_FROM_EMAIL` / `EMAIL_FROM`. |
-| **From Name (Override)** | `emailFromName` | Resolved `brand.name` | Combined with `emailFromAddress` as `"Name <email@domain.com>"` when both are set. |
-| **Reply-To Email** | `emailReplyTo` | — | Sets `replyTo` / Resend `reply_to` header for customer replies. |
+| **From Name (Override)**          | `emailFromName`    | Resolved `brand.name`         | Combined with `emailFromAddress` as `"Name <email@domain.com>"` when both are set.                                                                   |
+| **Reply-To Email**                | `emailReplyTo`     | —                             | Sets `replyTo` / Resend `reply_to` header for customer replies.                                                                                      |
 
 ### Unified notify() & sendNotification() Email Dispatch
 
@@ -1093,12 +1123,12 @@ await notifyOrderPlaced({
   reference: 'REF-2026-001',
   customerName: 'Ahmad Al-Mansoor',
   customerEmail: 'ahmad@example.com',
-  amount: 249.50,
+  amount: 249.5,
   currency: 'USD',
   paymentMethod: 'Credit Card (Stripe)',
   items: [
-    { title: 'Bunyaan Cloud Subscription', quantity: 1, price: 199.50 },
-    { title: 'Priority Support Addon', quantity: 1, price: 50.00 },
+    { title: 'Bunyaan Cloud Subscription', quantity: 1, price: 199.5 },
+    { title: 'Priority Support Addon', quantity: 1, price: 50.0 },
   ],
   shippingAddress: {
     recipientName: 'Ahmad Al-Mansoor',
@@ -1119,7 +1149,7 @@ await notifyBookingCreated({
   startTime: '2026-11-15T10:00:00Z',
   customerName: 'Sara Smith',
   customerEmail: 'sara@example.com',
-  amountPaid: 150.00,
+  amountPaid: 150.0,
   remainingBalance: 0,
   payload,
 })
@@ -1151,6 +1181,7 @@ if (result.success) {
 ### Template Compilation Engine (EJS + Juice)
 
 The email template pipeline guarantees universal compatibility across email clients (Outlook, Apple Mail, Gmail, Yahoo):
+
 1. **Dynamic Token Interpolation**: EJS injects headlines, localized copy, action buttons, and dynamic metadata.
 2. **Automated CSS Inlining**: [juice](https://github.com/Automattic/juice) parses the `<style>` block and inlines all CSS properties directly onto HTML elements before dispatch.
 3. **Responsive Design**: Includes media queries for mobile devices and high-contrast dark mode support (`prefers-color-scheme: dark`).
@@ -1158,6 +1189,7 @@ The email template pipeline guarantees universal compatibility across email clie
 ### Automatic Brand Identity Resolution from CMS
 
 `@bunyaan/payload-realtime` exposes `resolveBrandIdentity(payload, { locale, req, settings })`, which merges:
+
 1. **`siteInfoResolver`** (passed to `realtimePlugin({ siteInfoResolver })` or registered globally via `registerSiteInfoResolver()`). When using `@bunyaan/asaas`, **`asaasSiteInfoResolver` is automatically registered**, resolving:
    - `brandName` / `siteName` from Website Settings (`brandName`, `siteName`, `siteTitle`)
    - `serverUrl` from `NEXT_PUBLIC_SERVER_URL` / request host and `domain`
@@ -1174,47 +1206,104 @@ Create your branded template file at `src/emails/branded-email.ejs`:
 
 ```html
 <!doctype html>
-<html lang="en" dir="<%= typeof locale !== 'undefined' && locale.startsWith('ar') ? 'rtl' : 'ltr' %>">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= headline %></title>
-  <style type="text/css">
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif; background-color: #f1f5f9; margin: 0; padding: 24px; color: #0f172a; }
-    .email-card { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; }
-    .header-band { background: #0f172a; padding: 32px; text-align: center; }
-    .header-logo { max-height: 44px; width: auto; }
-    .content-area { padding: 36px 32px; }
-    .headline { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 20px; line-height: 1.3; }
-    .body-copy { font-size: 16px; line-height: 1.6; color: #334155; }
-    .action-container { text-align: center; margin: 32px 0; }
-    .action-button { display: inline-block; background-color: #0284c7; color: #ffffff !important; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; }
-    .footer-band { background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 24px 32px; text-align: center; font-size: 13px; color: #64748b; }
-  </style>
-</head>
-<body>
-  <div class="email-card">
-    <div class="header-band">
-      <% if (typeof logoUrl !== 'undefined' && logoUrl) { %>
+<html
+  lang="en"
+  dir="<%= typeof locale !== 'undefined' && locale.startsWith('ar') ? 'rtl' : 'ltr' %>"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= headline %></title>
+    <style type="text/css">
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+        background-color: #f1f5f9;
+        margin: 0;
+        padding: 24px;
+        color: #0f172a;
+      }
+      .email-card {
+        max-width: 600px;
+        margin: 0 auto;
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+      }
+      .header-band {
+        background: #0f172a;
+        padding: 32px;
+        text-align: center;
+      }
+      .header-logo {
+        max-height: 44px;
+        width: auto;
+      }
+      .content-area {
+        padding: 36px 32px;
+      }
+      .headline {
+        font-size: 24px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 20px;
+        line-height: 1.3;
+      }
+      .body-copy {
+        font-size: 16px;
+        line-height: 1.6;
+        color: #334155;
+      }
+      .action-container {
+        text-align: center;
+        margin: 32px 0;
+      }
+      .action-button {
+        display: inline-block;
+        background-color: #0284c7;
+        color: #ffffff !important;
+        padding: 14px 28px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .footer-band {
+        background-color: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+        padding: 24px 32px;
+        text-align: center;
+        font-size: 13px;
+        color: #64748b;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="email-card">
+      <div class="header-band">
+        <% if (typeof logoUrl !== 'undefined' && logoUrl) { %>
         <img src="<%= logoUrl %>" alt="Logo" class="header-logo" />
-      <% } else { %>
-        <h2 style="color: #ffffff; margin: 0;"><%= typeof siteName !== 'undefined' ? siteName : 'My App' %></h2>
-      <% } %>
-    </div>
-    <div class="content-area">
-      <h1 class="headline"><%= headline %></h1>
-      <div class="body-copy"><%- content %></div>
-      <% if (typeof cta !== 'undefined' && cta && cta.url && cta.buttonLabel) { %>
+        <% } else { %>
+        <h2 style="color: #ffffff; margin: 0;">
+          <%= typeof siteName !== 'undefined' ? siteName : 'My App' %>
+        </h2>
+        <% } %>
+      </div>
+      <div class="content-area">
+        <h1 class="headline"><%= headline %></h1>
+        <div class="body-copy"><%- content %></div>
+        <% if (typeof cta !== 'undefined' && cta && cta.url && cta.buttonLabel) { %>
         <div class="action-container">
           <a href="<%= cta.url %>" class="action-button"><%= cta.buttonLabel %></a>
         </div>
-      <% } %>
+        <% } %>
+      </div>
+      <div class="footer-band">
+        © <%= new Date().getFullYear() %> <%= typeof siteName !== 'undefined' ? siteName : '' %>.
+        All rights reserved.
+      </div>
     </div>
-    <div class="footer-band">
-      © <%= new Date().getFullYear() %> <%= typeof siteName !== 'undefined' ? siteName : '' %>. All rights reserved.
-    </div>
-  </div>
-</body>
+  </body>
 </html>
 ```
 
@@ -1306,6 +1395,7 @@ export function AccountNotificationsCard({ userId }: { userId?: string }) {
 ```
 
 How it works under the hood:
+
 - `POST /api/ws/telegram/connect`: Mints a signed HMAC `/start tk_<b64>.<sig>` deep-link URL via the Managed SaaS Gateway (`POST /v1/telegram/connect-link`) or fallback `telegramBotUsername`.
 - `POST /api/ws/webhooks/inbound/telegram`: Receives either SaaS Gateway callbacks (`{ userId, telegramChatId, telegramUsername }`) or direct Telegram Bot API `/start tk_...` updates (verified via `x-telegram-bot-api-secret-token` or `x-bunyaan-signature`) and persists `telegramChatId` / `telegramUsername` onto `notification-preferences`.
 - `notify()` automatically enriches recipients with `telegramChatId` and `whatsappNumber` from `notification-preferences` before dispatching!
@@ -1385,7 +1475,7 @@ Configure `NotificationSettings` Global with `appriseTags: 'telegram'` or dispat
 await notify({
   event: 'NEW_ORDER_ALERT',
   channels: ['realtime'], // Routes via Apprise when self-hosted
-  data: { orderId: '1024', total: 499.00, customer: 'Khalid' },
+  data: { orderId: '1024', total: 499.0, customer: 'Khalid' },
   payload,
 })
 ```
@@ -1537,6 +1627,7 @@ await sendSMSNotification(
 ### What is Soketi?
 
 [Soketi](https://github.com/soketi/soketi) is an open-source, ultra-fast, Pusher-compatible WebSocket server written in Node.js on top of **uWebSockets.js**. It provides:
+
 - Drop-in replacement for Pusher with 100% API compatibility.
 - Extremely low memory footprint and high connection density (50,000+ connections per node).
 - Self-hostable via Docker with zero recurring costs.
@@ -1572,6 +1663,7 @@ services:
 ### Payload Server Configuration & HMAC Signing
 
 In the Payload Admin panel, open **Notification Settings** and enter:
+
 - **Delivery Mode**: `Self-Hosted`
 - **WebSocket Host**: `soketi.example.com` (or IP / localhost)
 - **WebSocket Port**: `6001` (or `443` if behind SSL reverse proxy)
@@ -1580,10 +1672,13 @@ In the Payload Admin panel, open **Notification Settings** and enter:
 - **WebSocket App Secret**: `my-app-secret-super-secure`
 
 #### How Server-to-Server Signing Works:
+
 When Payload CMS dispatches an event, `src/dispatcher/dispatchEvent.ts` computes an **HMAC-SHA256 signature** compliant with the Pusher HTTP REST API v1.0 specification:
+
 ```
 POST\n/apps/:appId/events\nauth_key=...&auth_timestamp=...&auth_version=1.0&body_md5=...
 ```
+
 The request is posted directly to Soketi. Soketi verifies the signature using `appSecret` and broadcasts the event instantly over active WebSocket connections.
 
 ### Frontend Client Connection
@@ -1622,6 +1717,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 When subscribing to private (`private-*`) or presence (`presence-*`) channels, Pusher requires a server authentication handshake. The plugin automatically registers the endpoint `/api/ws/auth`.
 
 When a client calls `client.subscribe('private-user-123')` or `client.subscribe('private-admin-notifications')`:
+
 1. The client browser POSTs `socket_id` and `channel_name` to `/api/ws/auth`.
 2. The endpoint verifies the logged-in user via `req.user` (or `req.payload.auth({ headers })`), ensures `private-user-<id>` matches `user.id`, and validates `private-admin-*` / `presence-admin-*` channels via the configured `isAdmin(user)` predicate.
 3. The endpoint signs the `socket_id:channel_name` with `wsAppSecret` and returns `{ auth: "key:signature" }`.
@@ -1629,6 +1725,7 @@ When a client calls `client.subscribe('private-user-123')` or `client.subscribe(
 ### Webhook Ingestion & Audit Logging
 
 Soketi can post lifecycle events back to Payload CMS at `/api/ws/webhooks`.
+
 - The endpoint verifies the `x-pusher-signature` header using `wsAppSecret`.
 - Events (`channel_occupied`, `channel_vacated`, `member_added`, `member_removed`) are recorded into the read-only `realtime-logs` collection for security and auditing.
 
@@ -1639,6 +1736,7 @@ Soketi can post lifecycle events back to Payload CMS at `/api/ws/webhooks`.
 ### What is Apprise?
 
 [Apprise](https://github.com/caronc/apprise) allows sending notifications to almost every popular messaging platform available today:
+
 - **Chat**: Telegram, WhatsApp, Slack, Discord, Microsoft Teams, Mattermost, Matrix, Rocket.Chat.
 - **Push**: Pushover, Gotify, ntfy, Pushbullet, SimplePush.
 - **Email & SMS**: AWS SES, SendGrid, Twilio, MessageBird, Clickatell.
@@ -1686,6 +1784,7 @@ urls:
 ### Connecting Payload CMS to Apprise
 
 In Payload CMS, open **Notification Settings**:
+
 - **Delivery Mode**: `Self-Hosted`
 - **Apprise Base URL**: `http://localhost:8000` (or `https://apprise.example.com`)
 - **Apprise Config Key**: `apprise` (matches the `/notify/:key` endpoint on your Apprise server)
@@ -1695,6 +1794,7 @@ In Payload CMS, open **Notification Settings**:
 ### Tag-Based Multi-Channel Routing
 
 When an event triggers `dispatchEvent()` or `notify()`:
+
 1. Payload sends an HTTP POST request to `{appriseUrl}/notify/{appriseConfigKey}`:
    ```json
    {
@@ -1712,15 +1812,17 @@ When an event triggers `dispatchEvent()` or `notify()`:
 ### 1. Notification Settings & Billing Management
 
 Open **Notifications → Notification Settings** (`/admin/globals/notification-settings`) in the Payload Admin Panel:
+
 - **Managed Cloud (`saas`)** renders the embedded `NotificationDashboard` component, showing your Tenant ID, active plan (`Free`, `Starter`, `Growth`, `Pro`), live Valkey/Redis quota bars, threshold warnings (`80%` / `100%`), daily/monthly usage history, and in-panel tier controls (`Subscribe`, `Upgrade`, `Downgrade`, `Cancel`, `Resume`, or open the `https://bunyaan.io` Billing Portal).
 - **Hybrid Email & SMS**: Even in `mode: 'saas'`, configuring BYO Resend / Payload SMTP or Twilio / Telnyx routes Email and SMS through your own provider accounts while still metering and displaying them in **Usage & Analytics**.
 
 ### 2. Usage & Analytics Admin View
 
 The plugin injects a dedicated **Usage & Analytics** view in the Payload Admin sidebar under **Notifications** (`/admin/globals/notification-analytics` and `/admin/usage-analytics`):
+
 - **Managed Service Gate**: When **Delivery Mode** is `self-hosted`, unconnected, or canceled, the view displays:
-  > *"This is only available to managed service, subscribe to one of our services to enable tracking usage and analytics in admin panel"*
-  with direct buttons to configure **Notification Settings** or open the billing portal.
+  > _"This is only available to managed service, subscribe to one of our services to enable tracking usage and analytics in admin panel"_
+  > with direct buttons to configure **Notification Settings** or open the billing portal.
 - **Active Analytics Dashboard**: When on an active Managed Cloud subscription (`active` or `trialing`), administrators can inspect:
   - **All 6 Channels**: WebSockets (Soketi), Web Push Notifications, Telegram, WhatsApp, Email, and SMS.
   - **8 Time Windows**: `Live Tracking` (last 5 minutes + real-time Soketi connection & channel counts), `Today`, `Yesterday`, `This Week`, `Last Week`, `This Month`, `This Year`, and `Overall`.
@@ -1767,7 +1869,10 @@ export interface PluginOptions {
   templates?: NotificationTemplatesMap | Record<string, NotificationTemplatesMap>
 
   /** Custom site branding resolver (brandName, siteName, logoUrl, iconUrl, serverUrl, domain, contactEmail) */
-  siteInfoResolver?: (payload: Payload, locale?: string) => Promise<SiteInfoResolution> | SiteInfoResolution
+  siteInfoResolver?: (
+    payload: Payload,
+    locale?: string,
+  ) => Promise<SiteInfoResolution> | SiteInfoResolution
 
   /** Web Push options */
   push?: {
@@ -1776,14 +1881,14 @@ export interface PluginOptions {
     vapidPublicKey?: string
     vapidPrivateKey?: string
     vapidSubject?: string
-    showInAdmin?: boolean      // @default false (hidden behind-the-scenes collection)
+    showInAdmin?: boolean // @default false (hidden behind-the-scenes collection)
   }
 
   /** Persistent In-App Alerts collection, /admin/my-alerts view & header bell */
   alerts?: {
     enabled?: boolean
     relatedCollections?: string[]
-    slug?: string              // @default 'alerts'
+    slug?: string // @default 'alerts'
     view?: boolean | { path?: string; Component?: string }
     bell?: boolean | { Component?: string }
   }
@@ -1797,34 +1902,34 @@ export interface PluginOptions {
 
   /** Control which REST API endpoints are registered */
   endpoints?: {
-    prefix?: string       // @default '/ws'  → /api/ws/auth, /api/ws/connections, etc.
+    prefix?: string // @default '/ws'  → /api/ws/auth, /api/ws/connections, etc.
     connections?: boolean // @default true
-    auth?: boolean        // @default true
-    channels?: boolean    // @default true
-    webhooks?: boolean    // @default true
-    adminAlert?: boolean  // @default true
+    auth?: boolean // @default true
+    channels?: boolean // @default true
+    webhooks?: boolean // @default true
+    adminAlert?: boolean // @default true
   }
 
   /** Control which notification channels are active */
   channels?: {
-    email?: boolean    // @default true
-    sms?: boolean      // @default true
+    email?: boolean // @default true
+    sms?: boolean // @default true
     realtime?: boolean // @default true
-    push?: boolean     // @default true
+    push?: boolean // @default true
     whatsapp?: boolean // @default true
     telegram?: boolean // @default true
-    apprise?: boolean  // @default true
+    apprise?: boolean // @default true
     database?: boolean // @default true
-    alert?: boolean    // @default true
+    alert?: boolean // @default true
   }
 
   /** Control which collections and admin analytics views are injected */
   injectCollections?: {
     notificationPreferences?: boolean // @default true
-    realtimeLogs?: boolean            // @default true
-    alerts?: boolean                  // @default true
-    pushSubscriptions?: boolean       // @default true
-    notificationAnalytics?: boolean   // @default true
+    realtimeLogs?: boolean // @default true
+    alerts?: boolean // @default true
+    pushSubscriptions?: boolean // @default true
+    notificationAnalytics?: boolean // @default true
   }
 }
 ```
@@ -1835,27 +1940,27 @@ export interface PluginOptions {
 
 Endpoints mount under `/api{prefix}` (default prefix: `/ws`):
 
-| Method | Path | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/ws/connections` | Retrieve subscription count and occupied status for a channel |
-| `POST` | `/api/ws/auth` | Authenticate private/presence WebSocket channels (local HMAC in Self-Hosted or SaaS Gateway proxy in SaaS mode) |
-| `GET` | `/api/ws/channels` | List active occupied channels |
-| `POST` | `/api/ws/webhooks` | Receive and verify Pusher/Soketi lifecycle webhooks (HMAC verified) |
-| `POST` | `/api/admin-alert` | Client-to-admin broadcast gateway |
-| `GET` | `/api/ws/alerts/unread-count` | Return `{ unreadCount, criticalCount }` for the current user |
-| `PATCH` | `/api/ws/alerts/mark-all-read` | Bulk-mark unread user alerts as read |
-| `GET` | `/api/ws/push/vapid-public-key` | Return public VAPID key (auto-generated on `onInit` if absent) for browser push subscription |
-| `POST` | `/api/ws/push/subscribe` | Save/update a browser `PushSubscription` in `push-subscriptions` |
-| `DELETE` | `/api/ws/push/unsubscribe` | Deactivate a browser push subscription |
-| `GET` | `/api/ws/telegram/status` | Check whether the current user has a linked `telegramChatId` |
-| `POST` | `/api/ws/telegram/connect` | Mint a signed one-click `https://t.me/<Bot>?start=tk_...` onboarding URL |
-| `DELETE` | `/api/ws/telegram/disconnect` | Unlink the current user's Telegram chat from `notification-preferences` |
-| `POST` | `/api/ws/webhooks/inbound/:source` | HMAC-SHA256 / `x-telegram-bot-api-secret-token` verified inbound webhook listener (Telegram linking, Twilio, Resend, Stripe, etc.) |
-| `GET` | `/api/ws/billing/status` | Admin-only Managed Cloud billing status, monthly usage, warnings, and plan history |
-| `GET` | `/api/ws/billing/analytics` | Admin-only 6-channel / 8-period Usage & Analytics telemetry (returns gate payload when Managed Cloud is inactive) |
-| `POST` | `/api/ws/billing/connect` | Admin-only connect/verify SaaS API key, Secret Key, and Tenant ID with `bunyaan.io` |
-| `POST` | `/api/ws/billing/subscription` | Admin-only subscribe, upgrade, downgrade, cancel, resume, or open Billing Portal session |
-| `POST` | `/api/ws/billing/webhook` | HMAC-signed (`x-bunyaan-billing-signature`) webhook receiver syncing plan upgrades, cancellations & quota alerts |
+| Method   | Path                               | Description                                                                                                                        |
+| :------- | :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/ws/connections`              | Retrieve subscription count and occupied status for a channel                                                                      |
+| `POST`   | `/api/ws/auth`                     | Authenticate private/presence WebSocket channels (local HMAC in Self-Hosted or SaaS Gateway proxy in SaaS mode)                    |
+| `GET`    | `/api/ws/channels`                 | List active occupied channels                                                                                                      |
+| `POST`   | `/api/ws/webhooks`                 | Receive and verify Pusher/Soketi lifecycle webhooks (HMAC verified)                                                                |
+| `POST`   | `/api/admin-alert`                 | Client-to-admin broadcast gateway                                                                                                  |
+| `GET`    | `/api/ws/alerts/unread-count`      | Return `{ unreadCount, criticalCount }` for the current user                                                                       |
+| `PATCH`  | `/api/ws/alerts/mark-all-read`     | Bulk-mark unread user alerts as read                                                                                               |
+| `GET`    | `/api/ws/push/vapid-public-key`    | Return public VAPID key (auto-generated on `onInit` if absent) for browser push subscription                                       |
+| `POST`   | `/api/ws/push/subscribe`           | Save/update a browser `PushSubscription` in `push-subscriptions`                                                                   |
+| `DELETE` | `/api/ws/push/unsubscribe`         | Deactivate a browser push subscription                                                                                             |
+| `GET`    | `/api/ws/telegram/status`          | Check whether the current user has a linked `telegramChatId`                                                                       |
+| `POST`   | `/api/ws/telegram/connect`         | Mint a signed one-click `https://t.me/<Bot>?start=tk_...` onboarding URL                                                           |
+| `DELETE` | `/api/ws/telegram/disconnect`      | Unlink the current user's Telegram chat from `notification-preferences`                                                            |
+| `POST`   | `/api/ws/webhooks/inbound/:source` | HMAC-SHA256 / `x-telegram-bot-api-secret-token` verified inbound webhook listener (Telegram linking, Twilio, Resend, Stripe, etc.) |
+| `GET`    | `/api/ws/billing/status`           | Admin-only Managed Cloud billing status, monthly usage, warnings, and plan history                                                 |
+| `GET`    | `/api/ws/billing/analytics`        | Admin-only 6-channel / 8-period Usage & Analytics telemetry (returns gate payload when Managed Cloud is inactive)                  |
+| `POST`   | `/api/ws/billing/connect`          | Admin-only connect/verify SaaS API key, Secret Key, and Tenant ID with `bunyaan.io`                                                |
+| `POST`   | `/api/ws/billing/subscription`     | Admin-only subscribe, upgrade, downgrade, cancel, resume, or open Billing Portal session                                           |
+| `POST`   | `/api/ws/billing/webhook`          | HMAC-signed (`x-bunyaan-billing-signature`) webhook receiver syncing plan upgrades, cancellations & quota alerts                   |
 
 Legacy routes `/api/soketi/*` are preserved for backward compatibility.
 
@@ -1866,6 +1971,7 @@ Legacy routes `/api/soketi/*` are preserved for backward compatibility.
 ### Notification Preferences
 
 The plugin automatically injects the `notification-preferences` collection. Each user can configure their individual notification preferences across events:
+
 - Relationship to `users` collection.
 - Boolean flags for registered events (`appointmentReminder`, `orderPlaced`, `newsletters`).
 - In `notify()`, if a user has explicitly disabled an event, the dispatcher automatically skips delivery for that recipient.
@@ -1873,6 +1979,7 @@ The plugin automatically injects the `notification-preferences` collection. Each
 ### Realtime Logs Audit Trail
 
 The plugin injects the `realtime-logs` collection:
+
 - Read-only audit log storing all webhook events received from the WebSocket server (`channel_occupied`, `member_added`, `member_removed`).
 - Stores raw JSON payloads, socket IDs, user IDs, and timestamps.
 
@@ -1880,37 +1987,37 @@ The plugin injects the `realtime-logs` collection:
 
 ## Subpath Exports
 
-| Export Subpath | Target Environment | Contents |
-| :--- | :--- | :--- |
-| `@bunyaan/payload-realtime` | Server | Plugin factory (`realtimePlugin`), `sendNotification()`, `notify()`, `resolveBrandIdentity()`, `registerNotificationTemplates()`, `dispatchEvent()`, hook factories, Telegram onboarding helpers, analytics helpers |
-| `@bunyaan/payload-realtime/react` | Client (`'use client'`) | `NotificationProvider`, `useNotifications`, `usePresence`, `useTypingIndicator`, `useConnectionStatus`, `usePushSubscription`, `useTelegramConnection`, `ConnectTelegramButton`, `LiveIndicator` |
-| `@bunyaan/payload-realtime/client` | Client (`'use client'`) | `AdminLiveToast`, `NotificationDashboard`, `NotificationBell`, `NotificationPreferencesForm`, `PushNotificationToggle`, `ConnectTelegramButton`, `useTelegramConnection`, `UsageAnalyticsPageView` |
-| `@bunyaan/payload-realtime/components/ConnectTelegramButton` | Client (`'use client'`) | Standalone `ConnectTelegramButton` component & `useTelegramConnection()` hook |
-| `@bunyaan/payload-realtime/admin` | Client (`'use client'`) | `NotificationBellAction`, `AlertsWidget`, `AlertsPageView`, `AlertsPagination`, `AlertsSkeleton`, `AlertCard`, `UserPickerField`, `UsageAnalyticsPageView` |
-| `@bunyaan/payload-realtime/admin/AlertsPageViewServer` | Server | Payload Admin `<DefaultTemplate>` wrapper for `/admin/my-alerts` |
-| `@bunyaan/payload-realtime/admin/UsageAnalyticsViewServer` | Server | Payload Admin `<DefaultTemplate>` wrapper for `/admin/usage-analytics` |
-| `@bunyaan/payload-realtime/globals/NotificationAnalytics` | Server | `createNotificationAnalyticsGlobal()` sidebar view global (`notification-analytics`) |
-| `@bunyaan/payload-realtime/services/managedQuota` | Server | Valkey/Redis quota & rate-limit metering, `recordManagedChannelOutcome()`, `getManagedUsageAnalytics()`, HMAC signing |
-| `@bunyaan/payload-realtime/channels/push` | Server | Native RFC 8291 Web Push `dispatchPush()`, `generateVapidKeys()` |
-| `@bunyaan/payload-realtime/channels/apprise` | Server | `dispatchApprise()`, `dispatchWhatsApp()`, `dispatchTelegram()` |
-| `@bunyaan/payload-realtime/collections/PushSubscriptions` | Server | `PushSubscriptions` collection config |
-| `@bunyaan/payload-realtime/services/channelRouter` | Server | `resolveAllowedChannels()`, `isWithinQuietHours()` |
-| `@bunyaan/payload-realtime/dispatcher/saasGateway` | Server | `dispatchViaSaasGateway()` |
-| `@bunyaan/payload-realtime/webhooks/outboundWebhook` | Server | HMAC-signed `dispatchOutboundWebhook()` |
-| `@bunyaan/payload-realtime/collections/Alerts` | Server | `Alerts` persistent in-app collection config & `alerts` helpers |
-| `@bunyaan/payload-realtime/channels/alerts` | Server | Persistent in-app alerts dispatcher (`addAlert`, `dispatchAlert`) |
-| `@bunyaan/payload-realtime/actions/alerts` | Server | Alerts & `getNotificationClientConfigAction()` Next.js Server Actions |
-| `@bunyaan/payload-realtime/dispatcher/notify` | Server | Unified `notify()` omnichannel dispatcher |
-| `@bunyaan/payload-realtime/dispatcher/dispatchEvent` | Server | Low-level `dispatchEvent()` & `dispatchEventAsync()` Socket/Apprise dispatcher |
-| `@bunyaan/payload-realtime/channels/email` | Server | Direct `dispatchEmail()` channel dispatcher |
-| `@bunyaan/payload-realtime/channels/sms` | Server | Direct `dispatchSMS()` channel dispatcher (Twilio REST / Telnyx / Payload / Apprise) |
-| `@bunyaan/payload-realtime/channels/realtime` | Server | Direct `dispatchRealtime()` channel dispatcher |
-| `@bunyaan/payload-realtime/channels/database` | Server | Direct `dispatchDatabase()` channel dispatcher |
-| `@bunyaan/payload-realtime/templates/compiler` | Server | `renderEmailTemplate()`, `registerDefaultEmailLayout()`, `registerSiteInfoResolver()` |
-| `@bunyaan/payload-realtime/presets` | Server | Generic helpers: `sendNotification()`, `sendAlertForAdmins()`, `sendEmailForAdmins()`, `escapeHtml()` |
-| `@bunyaan/payload-realtime/utils/config` | Server | `getNotificationsConfig()`, `getUsersCollectionFromPayload()`, `getIsAdminFromPayload()`, `resolveAdminUsers()` |
+| Export Subpath                                               | Target Environment      | Contents                                                                                                                                                                                                            |
+| :----------------------------------------------------------- | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@bunyaan/payload-realtime`                                  | Server                  | Plugin factory (`realtimePlugin`), `sendNotification()`, `notify()`, `resolveBrandIdentity()`, `registerNotificationTemplates()`, `dispatchEvent()`, hook factories, Telegram onboarding helpers, analytics helpers |
+| `@bunyaan/payload-realtime/react`                            | Client (`'use client'`) | `NotificationProvider`, `useNotifications`, `usePresence`, `useTypingIndicator`, `useConnectionStatus`, `usePushSubscription`, `useTelegramConnection`, `ConnectTelegramButton`, `LiveIndicator`                    |
+| `@bunyaan/payload-realtime/client`                           | Client (`'use client'`) | `AdminLiveToast`, `NotificationDashboard`, `NotificationBell`, `NotificationPreferencesForm`, `PushNotificationToggle`, `ConnectTelegramButton`, `useTelegramConnection`, `UsageAnalyticsPageView`                  |
+| `@bunyaan/payload-realtime/components/ConnectTelegramButton` | Client (`'use client'`) | Standalone `ConnectTelegramButton` component & `useTelegramConnection()` hook                                                                                                                                       |
+| `@bunyaan/payload-realtime/admin`                            | Client (`'use client'`) | `NotificationBellAction`, `AlertsWidget`, `AlertsPageView`, `AlertsPagination`, `AlertsSkeleton`, `AlertCard`, `UserPickerField`, `UsageAnalyticsPageView`                                                          |
+| `@bunyaan/payload-realtime/admin/AlertsPageViewServer`       | Server                  | Payload Admin `<DefaultTemplate>` wrapper for `/admin/my-alerts`                                                                                                                                                    |
+| `@bunyaan/payload-realtime/admin/UsageAnalyticsViewServer`   | Server                  | Payload Admin `<DefaultTemplate>` wrapper for `/admin/usage-analytics`                                                                                                                                              |
+| `@bunyaan/payload-realtime/globals/NotificationAnalytics`    | Server                  | `createNotificationAnalyticsGlobal()` sidebar view global (`notification-analytics`)                                                                                                                                |
+| `@bunyaan/payload-realtime/services/managedQuota`            | Server                  | Valkey/Redis quota & rate-limit metering, `recordManagedChannelOutcome()`, `getManagedUsageAnalytics()`, HMAC signing                                                                                               |
+| `@bunyaan/payload-realtime/channels/push`                    | Server                  | Native RFC 8291 Web Push `dispatchPush()`, `generateVapidKeys()`                                                                                                                                                    |
+| `@bunyaan/payload-realtime/channels/apprise`                 | Server                  | `dispatchApprise()`, `dispatchWhatsApp()`, `dispatchTelegram()`                                                                                                                                                     |
+| `@bunyaan/payload-realtime/collections/PushSubscriptions`    | Server                  | `PushSubscriptions` collection config                                                                                                                                                                               |
+| `@bunyaan/payload-realtime/services/channelRouter`           | Server                  | `resolveAllowedChannels()`, `isWithinQuietHours()`                                                                                                                                                                  |
+| `@bunyaan/payload-realtime/dispatcher/saasGateway`           | Server                  | `dispatchViaSaasGateway()`                                                                                                                                                                                          |
+| `@bunyaan/payload-realtime/webhooks/outboundWebhook`         | Server                  | HMAC-signed `dispatchOutboundWebhook()`                                                                                                                                                                             |
+| `@bunyaan/payload-realtime/collections/Alerts`               | Server                  | `Alerts` persistent in-app collection config & `alerts` helpers                                                                                                                                                     |
+| `@bunyaan/payload-realtime/channels/alerts`                  | Server                  | Persistent in-app alerts dispatcher (`addAlert`, `dispatchAlert`)                                                                                                                                                   |
+| `@bunyaan/payload-realtime/actions/alerts`                   | Server                  | Alerts & `getNotificationClientConfigAction()` Next.js Server Actions                                                                                                                                               |
+| `@bunyaan/payload-realtime/dispatcher/notify`                | Server                  | Unified `notify()` omnichannel dispatcher                                                                                                                                                                           |
+| `@bunyaan/payload-realtime/dispatcher/dispatchEvent`         | Server                  | Low-level `dispatchEvent()` & `dispatchEventAsync()` Socket/Apprise dispatcher                                                                                                                                      |
+| `@bunyaan/payload-realtime/channels/email`                   | Server                  | Direct `dispatchEmail()` channel dispatcher                                                                                                                                                                         |
+| `@bunyaan/payload-realtime/channels/sms`                     | Server                  | Direct `dispatchSMS()` channel dispatcher (Twilio REST / Telnyx / Payload / Apprise)                                                                                                                                |
+| `@bunyaan/payload-realtime/channels/realtime`                | Server                  | Direct `dispatchRealtime()` channel dispatcher                                                                                                                                                                      |
+| `@bunyaan/payload-realtime/channels/database`                | Server                  | Direct `dispatchDatabase()` channel dispatcher                                                                                                                                                                      |
+| `@bunyaan/payload-realtime/templates/compiler`               | Server                  | `renderEmailTemplate()`, `registerDefaultEmailLayout()`, `registerSiteInfoResolver()`                                                                                                                               |
+| `@bunyaan/payload-realtime/presets`                          | Server                  | Generic helpers: `sendNotification()`, `sendAlertForAdmins()`, `sendEmailForAdmins()`, `escapeHtml()`                                                                                                               |
+| `@bunyaan/payload-realtime/utils/config`                     | Server                  | `getNotificationsConfig()`, `getUsersCollectionFromPayload()`, `getIsAdminFromPayload()`, `resolveAdminUsers()`                                                                                                     |
 
-> **Collections & Globals Registered**: `notification-preferences`, `realtime-logs`, `alerts`, `push-subscriptions` *(hidden behind-the-scenes collection by default; pass `push: { showInAdmin: true }` to inspect it in Admin)*, `notification-settings` (global), and `notification-analytics` (sidebar global & `/admin/usage-analytics` custom view).
+> **Collections & Globals Registered**: `notification-preferences`, `realtime-logs`, `alerts`, `push-subscriptions` _(hidden behind-the-scenes collection by default; pass `push: { showInAdmin: true }` to inspect it in Admin)_, `notification-settings` (global), and `notification-analytics` (sidebar global & `/admin/usage-analytics` custom view).
 
 ---
 
@@ -1938,4 +2045,3 @@ The plugin injects the `realtime-logs` collection:
 ## License
 
 MIT © [Bunyaan](https://github.com/levantX)
-

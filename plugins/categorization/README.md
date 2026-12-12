@@ -37,15 +37,15 @@ npm install @bunyaan/payload-categorization
 ### Peer Dependencies
 
 - `payload@^3.93.0`, `@payloadcms/ui@^3.93.0`, `react@^19.3.1`, `react-dom@^19.3.1`
-- `next@^16.4.2` *(optional)*
+- `next@^16.5.1` _(optional)_
 
 ### Provided Collections, Views, Fields & Exports
 
-| Primitive | Slug / Subpath | Description |
-| :--- | :--- | :--- |
-| **Collections** | `categories`, `tags` | Hierarchical `categories` collection (`parent`, `rootSlug`, `icon`, `color`) and central `tags` collection |
-| **Admin View & Fields** | `./admin/CategoriesHierarchyView`, `./admin/CategorySelectField`, `./admin/TagField` | Interactive hierarchy manager, visual tree picker, and multi-tag autocomplete UI |
-| **Server / Client Entry** | `@bunyaan/payload-categorization`, `./client` | `categorizationPlugin`, `categoryField()`, `categoryFieldWithRoot()`, `tagField()`, query & tag helpers |
+| Primitive                 | Slug / Subpath                                                                       | Description                                                                                                |
+| :------------------------ | :----------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| **Collections**           | `categories`, `tags`                                                                 | Hierarchical `categories` collection (`parent`, `rootSlug`, `icon`, `color`) and central `tags` collection |
+| **Admin View & Fields**   | `./admin/CategoriesHierarchyView`, `./admin/CategorySelectField`, `./admin/TagField` | Interactive hierarchy manager, visual tree picker, and multi-tag autocomplete UI                           |
+| **Server / Client Entry** | `@bunyaan/payload-categorization`, `./client`                                        | `categorizationPlugin`, `categoryField()`, `categoryFieldWithRoot()`, `tagField()`, query & tag helpers    |
 
 ---
 
@@ -345,13 +345,13 @@ export default buildConfig({
 
 ## Subpath Exports
 
-| Import Path | Contents |
-| :--- | :--- |
-| `@bunyaan/payload-categorization` | `categorizationPlugin`, collection builders, `categoryField()`, `categoryFieldWithRoot()`, `tagField()`, server query & tag helpers, endpoint builders, and types |
-| `@bunyaan/payload-categorization/client` | Client field components and interactive tree/tag helpers |
-| `@bunyaan/payload-categorization/admin/CategoriesHierarchyView` | Admin hierarchy management view |
-| `@bunyaan/payload-categorization/admin/CategorySelectField` | Scoped category tree selector field component |
-| `@bunyaan/payload-categorization/admin/TagField` | Multi-tag autocomplete field component |
+| Import Path                                                     | Contents                                                                                                                                                          |
+| :-------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@bunyaan/payload-categorization`                               | `categorizationPlugin`, collection builders, `categoryField()`, `categoryFieldWithRoot()`, `tagField()`, server query & tag helpers, endpoint builders, and types |
+| `@bunyaan/payload-categorization/client`                        | Client field components and interactive tree/tag helpers                                                                                                          |
+| `@bunyaan/payload-categorization/admin/CategoriesHierarchyView` | Admin hierarchy management view                                                                                                                                   |
+| `@bunyaan/payload-categorization/admin/CategorySelectField`     | Scoped category tree selector field component                                                                                                                     |
+| `@bunyaan/payload-categorization/admin/TagField`                | Multi-tag autocomplete field component                                                                                                                            |
 
 ---
 

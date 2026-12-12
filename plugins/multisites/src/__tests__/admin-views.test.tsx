@@ -35,11 +35,7 @@ import {
   extractSiteIdFromViewProps,
 } from '../admin/views/siteRouteParams'
 import { resolveAdminViewAuthRedirect } from '../admin/views/adminViewAuth'
-import {
-  buildPageNumbers,
-  matchesSiteQuery,
-  paginateItems,
-} from '../admin/views/siteListUtils'
+import { buildPageNumbers, matchesSiteQuery, paginateItems } from '../admin/views/siteListUtils'
 import {
   createSitePreviewEndpoint,
   inlinePreviewStylesheets,
@@ -87,8 +83,8 @@ const SAMPLE_SNAPSHOT: LiveSnapshotData = {
       ssoEnabled: true,
       versionStatus: 'up_to_date',
       installedVersions: {
-        payload: '3.94.1',
-        bunyaanPackages: { '@bunyaan/asaas': '1.0.0' },
+        payload: '3.96.0',
+        bunyaanPackages: { '@bunyaan/asaas': '1.0.3' },
       },
       securityScore: 95,
       openIncidents: 0,
@@ -141,10 +137,14 @@ const SAMPLE_SNAPSHOT: LiveSnapshotData = {
 
 describe('Multisites Admin Components & Bilingual Views (EN / AR RTL)', () => {
   it('renders status badges, gauges, connection pills, tickers, and cloud CTA banner', () => {
-    const onlineEn = renderToStaticMarkup(React.createElement(SiteStatusBadge, { status: 'online', locale: 'en' }))
+    const onlineEn = renderToStaticMarkup(
+      React.createElement(SiteStatusBadge, { status: 'online', locale: 'en' }),
+    )
     expect(onlineEn).toContain('Online')
 
-    const offlineAr = renderToStaticMarkup(React.createElement(SiteStatusBadge, { status: 'offline', locale: 'ar' }))
+    const offlineAr = renderToStaticMarkup(
+      React.createElement(SiteStatusBadge, { status: 'offline', locale: 'ar' }),
+    )
     expect(offlineAr).toContain('غير متصل')
 
     const gauge = renderToStaticMarkup(
@@ -287,7 +287,9 @@ describe('Multisites Admin Components & Bilingual Views (EN / AR RTL)', () => {
   it('mounts NetworkNavLink in beforeNavLinks and renders titled collapsible EN/AR RTL nav groups', () => {
     const hubConfig = multisitesPlugin({ role: 'hub' })({} as any) as any
     expect(hubConfig?.admin?.components?.beforeNavLinks).toContain(MULTISITES_NAV_LINK_PATH)
-    expect(hubConfig?.admin?.components?.afterNavLinks ?? []).not.toContain(MULTISITES_NAV_LINK_PATH)
+    expect(hubConfig?.admin?.components?.afterNavLinks ?? []).not.toContain(
+      MULTISITES_NAV_LINK_PATH,
+    )
 
     const navEn = renderToStaticMarkup(React.createElement(NetworkNavLink, { locale: 'en' }))
     expect(navEn).toContain('nav-group multisites-nav-group')
@@ -318,9 +320,9 @@ describe('Multisites Admin Components & Bilingual Views (EN / AR RTL)', () => {
     expect(widgetDef.label({ i18n: { language: 'en' } })).toBe('Network Hub Overview')
     expect(widgetDef.label({ i18n: { language: 'ar' } })).toBe('نظرة عامة على شبكة المواقع')
 
-    expect(
-      standaloneHub.admin.dashboard.defaultLayout.map((item: any) => item.widgetSlug),
-    ).toEqual([MULTISITES_OVERVIEW_WIDGET_SLUG, 'collections'])
+    expect(standaloneHub.admin.dashboard.defaultLayout.map((item: any) => item.widgetSlug)).toEqual(
+      [MULTISITES_OVERVIEW_WIDGET_SLUG, 'collections'],
+    )
 
     const asaasLikeHub = multisitesPlugin({ role: 'hub' })({
       admin: {
@@ -363,9 +365,7 @@ describe('multisitesPlugin disable & hidden controls', () => {
     expect(disabledByFlag.admin.components.beforeNavLinks).toEqual(['@/existing/Nav'])
     expect(disabledByFlag.admin.dashboard.widgets).toHaveLength(1)
 
-    const disabledByEnabled = multisitesPlugin({ role: 'both', enabled: false })(
-      baseConfig,
-    ) as any
+    const disabledByEnabled = multisitesPlugin({ role: 'both', enabled: false })(baseConfig) as any
     expect(disabledByEnabled.collections).toHaveLength(1)
     expect(disabledByEnabled.globals).toHaveLength(1)
     expect(disabledByEnabled.endpoints).toHaveLength(1)
@@ -392,7 +392,9 @@ describe('multisitesPlugin disable & hidden controls', () => {
     expect(hubSettings?.admin?.hidden).toBe(true)
     expect(hiddenHub.endpoints.length).toBeGreaterThan(0)
     expect(hiddenHub.jobs?.tasks?.length).toBeGreaterThan(0)
-    expect(hiddenHub.admin?.components?.beforeNavLinks ?? []).not.toContain(MULTISITES_NAV_LINK_PATH)
+    expect(hiddenHub.admin?.components?.beforeNavLinks ?? []).not.toContain(
+      MULTISITES_NAV_LINK_PATH,
+    )
     expect(hiddenHub.admin?.dashboard?.widgets ?? []).toEqual([])
     expect(hiddenHub.admin?.components?.views?.multisitesDashboard).toBeUndefined()
     expect(hiddenHub.admin?.components?.views?.multisitesSiteDetail).toBeUndefined()
@@ -588,7 +590,7 @@ describe('Site search, pagination & thumbnail refresh', () => {
     const rawCss = [
       '@charset "UTF-8";',
       '@font-face { src: url(../media/font.woff2) format("woff2"); }',
-      '.hero { background-image: url(\'/images/hero.png\'); }',
+      ".hero { background-image: url('/images/hero.png'); }",
       '.icon { mask-image: url("data:image/svg+xml,%3Csvg%3E%3C/svg%3E"); }',
       '.blob { background: url(blob:https://example.com/123); }',
       '.clip { clip-path: url(#hero-clip); }',
@@ -771,7 +773,9 @@ describe('Site search, pagination & thumbnail refresh', () => {
         pageUrl: 'https://93.184.216.34/',
         allowPrivateNetworks: false,
       })
-      expect(standalone).toContain('<style data-multisites-inlined="1">.badge { font-weight: 700; }</style>')
+      expect(standalone).toContain(
+        '<style data-multisites-inlined="1">.badge { font-weight: 700; }</style>',
+      )
     } finally {
       globalThis.fetch = origFetch
       resetSitePreviewCache()
@@ -811,9 +815,9 @@ describe('Site search, pagination & thumbnail refresh', () => {
     ).toBe('/admin/login?redirect=%2Fadmin%2Fmultisites%2Fsites%2Fs1')
 
     // Unauthenticated via defaultViewPath fallback when params.segments is absent
-    expect(
-      await resolveAdminViewAuthRedirect({ payload: basePayload }, '/multisites/events'),
-    ).toBe('/admin/login?redirect=%2Fadmin%2Fmultisites%2Fevents')
+    expect(await resolveAdminViewAuthRedirect({ payload: basePayload }, '/multisites/events')).toBe(
+      '/admin/login?redirect=%2Fadmin%2Fmultisites%2Fevents',
+    )
 
     // Preserves non-redirect query params while dropping existing redirect params
     expect(
