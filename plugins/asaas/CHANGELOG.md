@@ -1,0 +1,51 @@
+# @bunyaan/asaas
+
+## 1.0.3
+
+### Patch Changes
+
+- updated all payload depencencies to v3.96.0 and next to v16.5.1
+- Updated dependencies
+  - @bunyaan/payload-ai@1.0.3
+  - @bunyaan/payload-categorization@1.0.3
+  - @bunyaan/payload-frontend-editor@1.0.3
+  - @bunyaan/payload-gamifications@1.0.3
+  - @bunyaan/payload-marketing@1.0.3
+  - @bunyaan/payload-multisites@1.0.3
+  - @bunyaan/payload-realtime@1.0.3
+  - @bunyaan/payload-social@1.0.3
+
+## 1.0.2
+
+### Patch Changes
+
+- fixed pacckage versions, properly exprt types from Asaas, fixes to UI blocks and richtext editor blocks
+- Updated dependencies
+  - @bunyaan/payload-ai@1.0.2
+  - @bunyaan/payload-categorization@1.0.2
+  - @bunyaan/payload-gamifications@1.0.2
+  - @bunyaan/payload-marketing@1.0.2
+  - @bunyaan/payload-social@1.0.2
+  - @bunyaan/payload-frontend-editor@1.0.2
+  - @bunyaan/payload-multisites@1.0.2
+  - @bunyaan/payload-realtime@1.0.2
+
+## 1.0.1
+
+### Patch Changes
+
+- separated client and server entry points
+
+  Typescript declarations created
+
+  all peer dependencies standardized
+
+- Updated dependencies
+  - @bunyaan/payload-ai@1.0.1
+  - @bunyaan/payload-categorization@1.0.1
+  - @bunyaan/payload-frontend-editor@1.0.1
+  - @bunyaan/payload-gamifications@1.0.1
+  - @bunyaan/payload-marketing@1.0.1
+  - @bunyaan/payload-multisites@1.0.1
+  - @bunyaan/payload-realtime@1.0.1
+  - @bunyaan/payload-social@1.0.1

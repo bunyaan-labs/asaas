@@ -1,6 +1,6 @@
 {
   "name": "@bunyaan/payload-ai",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "description": "AI-First plugin for Payload CMS — agent runtime, Trust Layer, BYOM providers, voice & channels",
   "license": "MIT",
   "publishConfig": {
