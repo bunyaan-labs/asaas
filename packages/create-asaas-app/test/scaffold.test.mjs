@@ -266,6 +266,38 @@ test('scaffoldProject produces a standalone app with required dependencies and n
       !importMap.includes("'@/") && !importMap.includes('"@/'),
       'importMap.js must not contain monorepo @/ plugin imports',
     )
+
+    const cliPkg = JSON.parse(
+      fs.readFileSync(path.resolve(templateDir, '..', 'package.json'), 'utf8'),
+    )
+    for (const [dep, ver] of Object.entries(pkg.dependencies)) {
+      if (dep.startsWith('@bunyaan/')) {
+        assert.equal(
+          ver,
+          `^${cliPkg.version}`,
+          `${dep} must automatically track @bunyaan/create-asaas-app version (^${cliPkg.version})`,
+        )
+      }
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+})
+
+test('scaffoldProject syncs @bunyaan/* dependencies to an explicit release version', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'create-asaas-app-version-sync-'))
+  try {
+    scaffoldProject({
+      projectName: 'version-sync-site',
+      targetDir: tmpDir,
+      templateDir,
+      bunyaanVersion: '1.0.4',
+    })
+
+    const pkg = JSON.parse(fs.readFileSync(path.join(tmpDir, 'package.json'), 'utf8'))
+    assert.equal(pkg.dependencies['@bunyaan/asaas'], '^1.0.4')
+    assert.equal(pkg.dependencies['@bunyaan/payload-ai'], '^1.0.4')
+    assert.equal(pkg.dependencies['@bunyaan/payload-social'], '^1.0.4')
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true })
   }
