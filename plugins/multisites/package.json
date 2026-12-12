@@ -6,36 +6,36 @@
   "type": "module",
   "publishConfig": {
     "access": "public",
-    "main": "./dist/index.js",
-    "module": "./dist/index.js",
-    "types": "./dist/index.d.ts",
+    "main": "./dist/export/index.js",
+    "module": "./dist/export/index.js",
+    "types": "./dist/export/index.d.ts",
     "exports": {
       ".": {
-        "types": "./dist/index.d.ts",
-        "import": "./dist/index.js",
-        "default": "./dist/index.js"
+        "types": "./dist/export/index.d.ts",
+        "import": "./dist/export/index.js",
+        "default": "./dist/export/index.js"
       },
       "./server": {
-        "types": "./dist/server.d.ts",
-        "import": "./dist/server.js",
-        "default": "./dist/server.js"
+        "types": "./dist/export/server.d.ts",
+        "import": "./dist/export/server.js",
+        "default": "./dist/export/server.js"
       },
       "./client": {
-        "types": "./dist/client.d.ts",
-        "import": "./dist/client.js",
-        "default": "./dist/client.js"
+        "types": "./dist/export/client.d.ts",
+        "import": "./dist/export/client.js",
+        "default": "./dist/export/client.js"
       },
       "./admin": {
-        "types": "./dist/admin.d.ts",
-        "import": "./dist/admin.js",
-        "default": "./dist/admin.js"
+        "types": "./dist/export/admin.d.ts",
+        "import": "./dist/export/admin.js",
+        "default": "./dist/export/admin.js"
       },
       "./testing": {
-        "types": "./dist/testing.d.ts",
-        "import": "./dist/testing.js",
-        "default": "./dist/testing.js"
+        "types": "./dist/export/testing.d.ts",
+        "import": "./dist/export/testing.js",
+        "default": "./dist/export/testing.js"
       },
-      "./multisites.scss": "./src/admin/styles/multisites.scss",
+      "./multisites.scss": "./dist/admin/styles/multisites.scss",
       "./admin/views/NetworkDashboardView": {
         "types": "./dist/admin/views/NetworkDashboardView.d.ts",
         "import": "./dist/admin/views/NetworkDashboardView.js",
@@ -145,7 +145,7 @@
     }
   },
   "scripts": {
-    "build": "tsup",
+    "build": "node ../../scripts/build-plugin-esm.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "prepublishOnly": "pnpm build"

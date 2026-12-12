@@ -195,3 +195,78 @@ test('scaffoldProject configures Spoke (agent) and Hub modes when explicitly req
     fs.rmSync(hubDir, { recursive: true, force: true })
   }
 })
+
+test('scaffoldProject produces a standalone app with required dependencies and no monorepo paths', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'create-asaas-app-standalone-'))
+  try {
+    scaffoldProject({
+      projectName: 'standalone-site',
+      targetDir: tmpDir,
+      templateDir,
+    })
+
+    const pkg = JSON.parse(fs.readFileSync(path.join(tmpDir, 'package.json'), 'utf8'))
+    for (const reqDep of [
+      '@bunyaan/asaas',
+      '@bunyaan/payload-ai',
+      '@bunyaan/payload-categorization',
+      '@bunyaan/payload-frontend-editor',
+      '@bunyaan/payload-gamifications',
+      '@bunyaan/payload-marketing',
+      '@bunyaan/payload-multisites',
+      '@bunyaan/payload-realtime',
+      '@bunyaan/payload-social',
+      '@payloadcms/plugin-import-export',
+    ]) {
+      assert.ok(pkg.dependencies?.[reqDep], `Standalone template must declare dependency ${reqDep}`)
+    }
+    for (const reqDevDep of [
+      '@tailwindcss/postcss',
+      '@tailwindcss/typography',
+      '@types/nodemailer',
+      'tw-animate-css',
+      'sass',
+      'mongodb-memory-server',
+    ]) {
+      assert.ok(
+        pkg.devDependencies?.[reqDevDep],
+        `Standalone template must declare devDependency ${reqDevDep}`,
+      )
+    }
+
+    assert.ok(
+      !fs.existsSync(path.join(tmpDir, 'tsconfig.tsbuildinfo')),
+      'Stale tsconfig.tsbuildinfo must not be copied into scaffolded projects',
+    )
+
+    const nextConfig = fs.readFileSync(path.join(tmpDir, 'next.config.ts'), 'utf8')
+    assert.ok(
+      !nextConfig.includes("path.resolve(dirname, '../../')"),
+      'next.config.ts must not point turbopack.root outside the app directory',
+    )
+    assert.ok(
+      !nextConfig.includes('../../node_modules'),
+      'next.config.ts must not reference monorepo ../../node_modules',
+    )
+
+    for (const relFile of [
+      'tsconfig.json',
+      'vitest.config.mts',
+      path.join('src', 'app', '(frontend)', 'globals.css'),
+    ]) {
+      const content = fs.readFileSync(path.join(tmpDir, relFile), 'utf8')
+      assert.ok(!content.includes('plugins/'), `${relFile} must not reference monorepo plugins/ paths`)
+    }
+
+    const importMap = fs.readFileSync(
+      path.join(tmpDir, 'src', 'app', '(payload)', 'admin', 'importMap.js'),
+      'utf8',
+    )
+    assert.ok(
+      !importMap.includes("'@/") && !importMap.includes('"@/'),
+      'importMap.js must not contain monorepo @/ plugin imports',
+    )
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+})

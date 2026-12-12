@@ -15,19 +15,19 @@
         "default": "./dist/index.js"
       },
       "./client": {
-        "types": "./dist/client.d.ts",
-        "import": "./dist/client.js",
-        "default": "./dist/client.js"
+        "types": "./dist/exports/client.d.ts",
+        "import": "./dist/exports/client.js",
+        "default": "./dist/exports/client.js"
       },
       "./react": {
-        "types": "./dist/react.d.ts",
-        "import": "./dist/react.js",
-        "default": "./dist/react.js"
+        "types": "./dist/exports/react.d.ts",
+        "import": "./dist/exports/react.js",
+        "default": "./dist/exports/react.js"
       },
       "./rsc": {
-        "types": "./dist/rsc.d.ts",
-        "import": "./dist/rsc.js",
-        "default": "./dist/rsc.js"
+        "types": "./dist/exports/rsc.d.ts",
+        "import": "./dist/exports/rsc.js",
+        "default": "./dist/exports/rsc.js"
       },
       "./dispatcher/notify": {
         "types": "./dist/dispatcher/notify.d.ts",
@@ -70,14 +70,14 @@
         "default": "./dist/channels/alerts.js"
       },
       "./actions/alerts": {
-        "types": "./dist/actions/alerts.d.ts",
-        "import": "./dist/actions/alerts.js",
-        "default": "./dist/actions/alerts.js"
+        "types": "./dist/actions/alerts.action.d.ts",
+        "import": "./dist/actions/alerts.action.js",
+        "default": "./dist/actions/alerts.action.js"
       },
       "./admin": {
-        "types": "./dist/admin.d.ts",
-        "import": "./dist/admin.js",
-        "default": "./dist/admin.js"
+        "types": "./dist/exports/admin.d.ts",
+        "import": "./dist/exports/admin.js",
+        "default": "./dist/exports/admin.js"
       },
       "./admin/AlertsWidget": {
         "types": "./dist/admin/AlertsWidget.d.ts",
@@ -422,7 +422,7 @@
     "package.json"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "node ../../scripts/build-plugin-esm.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "prepublishOnly": "pnpm build"

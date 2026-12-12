@@ -5,12 +5,11 @@
     "rootDir": "./src",
     "declaration": true,
     "declarationMap": true,
-    "emitDeclarationOnly": true,
+    "emitDeclarationOnly": false,
     "noEmit": false,
     "skipLibCheck": true,
-    "incremental": true,
-    "tsBuildInfoFile": "./dist/.tsbuildinfo",
-    "noEmitOnError": false
+    "incremental": false,
+    "noEmitOnError": true
   },
   "include": ["src/**/*"],
   "exclude": [

@@ -11,7 +11,7 @@ export { NotificationPreferences } from '../accounts/collections/notificationPre
 export { ProfileMedia } from '../accounts/collections/profileMedia'
 
 // ── Forbidden Usernames Security & Validation ───────────────────────────────
-export { default as defaultForbiddenUsernames } from '../accounts/forbiddenUsernames.json'
+export { default as defaultForbiddenUsernames } from '../accounts/forbiddenUsernames.json' with { type: 'json' }
 export {
   resolveForbiddenUsernames,
   getForbiddenUsernames,

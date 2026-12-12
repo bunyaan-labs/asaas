@@ -19,219 +19,219 @@
         "default": "./dist/index.js"
       },
       "./ai": {
-        "types": "./dist/ai.d.ts",
-        "import": "./dist/ai.js",
-        "default": "./dist/ai.js"
+        "types": "./dist/export/ai.d.ts",
+        "import": "./dist/export/ai.js",
+        "default": "./dist/export/ai.js"
       },
       "./ai/client": {
-        "types": "./dist/ai/client.d.ts",
-        "import": "./dist/ai/client.js",
-        "default": "./dist/ai/client.js"
+        "types": "./dist/export/ai.client.d.ts",
+        "import": "./dist/export/ai.client.js",
+        "default": "./dist/export/ai.client.js"
       },
       "./ai/admin": {
-        "types": "./dist/ai/admin.d.ts",
-        "import": "./dist/ai/admin.js",
-        "default": "./dist/ai/admin.js"
+        "types": "./dist/export/ai.admin.d.ts",
+        "import": "./dist/export/ai.admin.js",
+        "default": "./dist/export/ai.admin.js"
       },
       "./multisites": {
-        "types": "./dist/multisites.d.ts",
-        "import": "./dist/multisites.js",
-        "default": "./dist/multisites.js"
+        "types": "./dist/export/multisites.d.ts",
+        "import": "./dist/export/multisites.js",
+        "default": "./dist/export/multisites.js"
       },
       "./multisites/client": {
-        "types": "./dist/multisites/client.d.ts",
-        "import": "./dist/multisites/client.js",
-        "default": "./dist/multisites/client.js"
+        "types": "./dist/export/multisites.client.d.ts",
+        "import": "./dist/export/multisites.client.js",
+        "default": "./dist/export/multisites.client.js"
       },
       "./multisites/admin": {
-        "types": "./dist/multisites/admin.d.ts",
-        "import": "./dist/multisites/admin.js",
-        "default": "./dist/multisites/admin.js"
+        "types": "./dist/export/multisites.admin.d.ts",
+        "import": "./dist/export/multisites.admin.js",
+        "default": "./dist/export/multisites.admin.js"
       },
       "./core": {
-        "types": "./dist/core.d.ts",
-        "import": "./dist/core.js",
-        "default": "./dist/core.js"
+        "types": "./dist/export/core.d.ts",
+        "import": "./dist/export/core.js",
+        "default": "./dist/export/core.js"
       },
       "./ui": {
-        "types": "./dist/ui.d.ts",
-        "import": "./dist/ui.js",
-        "default": "./dist/ui.js"
+        "types": "./dist/export/ui.d.ts",
+        "import": "./dist/export/ui.js",
+        "default": "./dist/export/ui.js"
       },
       "./admin": {
-        "types": "./dist/admin.d.ts",
-        "import": "./dist/admin.js",
-        "default": "./dist/admin.js"
+        "types": "./dist/export/admin.d.ts",
+        "import": "./dist/export/admin.js",
+        "default": "./dist/export/admin.js"
       },
       "./adminVisibility": {
-        "types": "./dist/adminVisibility.d.ts",
-        "import": "./dist/adminVisibility.js",
-        "default": "./dist/adminVisibility.js"
+        "types": "./dist/export/adminVisibility.d.ts",
+        "import": "./dist/export/adminVisibility.js",
+        "default": "./dist/export/adminVisibility.js"
       },
       "./admin/RelationalMediaPreview": {
-        "types": "./dist/admin/RelationalMediaPreview.d.ts",
-        "import": "./dist/admin/RelationalMediaPreview.js",
-        "default": "./dist/admin/RelationalMediaPreview.js"
+        "types": "./dist/admin/components/RelationalMediaPreview.d.ts",
+        "import": "./dist/admin/components/RelationalMediaPreview.js",
+        "default": "./dist/admin/components/RelationalMediaPreview.js"
       },
       "./admin/ResetPasswordButton": {
-        "types": "./dist/admin/ResetPasswordButton.d.ts",
-        "import": "./dist/admin/ResetPasswordButton.js",
-        "default": "./dist/admin/ResetPasswordButton.js"
+        "types": "./dist/accounts/admin/reset-password-button/ResetPasswordButton.d.ts",
+        "import": "./dist/accounts/admin/reset-password-button/ResetPasswordButton.js",
+        "default": "./dist/accounts/admin/reset-password-button/ResetPasswordButton.js"
       },
       "./admin/RegisterRoleSecurityField": {
-        "types": "./dist/admin/RegisterRoleSecurityField.d.ts",
-        "import": "./dist/admin/RegisterRoleSecurityField.js",
-        "default": "./dist/admin/RegisterRoleSecurityField.js"
+        "types": "./dist/accounts/admin/register-role-field/RegisterRoleSecurityField.d.ts",
+        "import": "./dist/accounts/admin/register-role-field/RegisterRoleSecurityField.js",
+        "default": "./dist/accounts/admin/register-role-field/RegisterRoleSecurityField.js"
       },
       "./admin/FaviconUploader": {
-        "types": "./dist/admin/FaviconUploader.d.ts",
-        "import": "./dist/admin/FaviconUploader.js",
-        "default": "./dist/admin/FaviconUploader.js"
+        "types": "./dist/essentials/admin/FaviconUploader.d.ts",
+        "import": "./dist/essentials/admin/FaviconUploader.js",
+        "default": "./dist/essentials/admin/FaviconUploader.js"
       },
       "./admin/GenerateSitemapButton.client": {
-        "types": "./dist/admin/GenerateSitemapButton.client.d.ts",
-        "import": "./dist/admin/GenerateSitemapButton.client.js",
-        "default": "./dist/admin/GenerateSitemapButton.client.js"
+        "types": "./dist/essentials/admin/GenerateSitemapButton.client.d.ts",
+        "import": "./dist/essentials/admin/GenerateSitemapButton.client.js",
+        "default": "./dist/essentials/admin/GenerateSitemapButton.client.js"
       },
       "./admin/MediaHubView": {
-        "types": "./dist/admin/MediaHubView.d.ts",
-        "import": "./dist/admin/MediaHubView.js",
-        "default": "./dist/admin/MediaHubView.js"
+        "types": "./dist/core/media/MediaHubView.d.ts",
+        "import": "./dist/core/media/MediaHubView.js",
+        "default": "./dist/core/media/MediaHubView.js"
       },
       "./admin/StoreCurrencySelectField": {
-        "types": "./dist/admin/StoreCurrencySelectField.d.ts",
-        "import": "./dist/admin/StoreCurrencySelectField.js",
-        "default": "./dist/admin/StoreCurrencySelectField.js"
+        "types": "./dist/core/admin/StoreCurrencySelectField.d.ts",
+        "import": "./dist/core/admin/StoreCurrencySelectField.js",
+        "default": "./dist/core/admin/StoreCurrencySelectField.js"
       },
       "./admin/PhoneFieldComponent": {
-        "types": "./dist/admin/PhoneFieldComponent.d.ts",
-        "import": "./dist/admin/PhoneFieldComponent.js",
-        "default": "./dist/admin/PhoneFieldComponent.js"
+        "types": "./dist/core/admin/PhoneFieldComponent.d.ts",
+        "import": "./dist/core/admin/PhoneFieldComponent.js",
+        "default": "./dist/core/admin/PhoneFieldComponent.js"
       },
       "./admin/IconNameField": {
-        "types": "./dist/admin/IconNameField.d.ts",
-        "import": "./dist/admin/IconNameField.js",
-        "default": "./dist/admin/IconNameField.js"
+        "types": "./dist/core/admin/IconNameField.d.ts",
+        "import": "./dist/core/admin/IconNameField.js",
+        "default": "./dist/core/admin/IconNameField.js"
       },
       "./admin/PasteTextField": {
-        "types": "./dist/admin/PasteTextField.d.ts",
-        "import": "./dist/admin/PasteTextField.js",
-        "default": "./dist/admin/PasteTextField.js"
+        "types": "./dist/core/admin/PasteTextField.d.ts",
+        "import": "./dist/core/admin/PasteTextField.js",
+        "default": "./dist/core/admin/PasteTextField.js"
       },
       "./admin/ProductPriceCell": {
-        "types": "./dist/admin/ProductPriceCell.d.ts",
-        "import": "./dist/admin/ProductPriceCell.js",
-        "default": "./dist/admin/ProductPriceCell.js"
+        "types": "./dist/ecommerce/admin/ProductPriceCell.d.ts",
+        "import": "./dist/ecommerce/admin/ProductPriceCell.js",
+        "default": "./dist/ecommerce/admin/ProductPriceCell.js"
       },
       "./admin/ProductVariantsField": {
-        "types": "./dist/admin/ProductVariantsField.d.ts",
-        "import": "./dist/admin/ProductVariantsField.js",
-        "default": "./dist/admin/ProductVariantsField.js"
+        "types": "./dist/ecommerce/admin/variants/ProductVariantsField.d.ts",
+        "import": "./dist/ecommerce/admin/variants/ProductVariantsField.js",
+        "default": "./dist/ecommerce/admin/variants/ProductVariantsField.js"
       },
       "./admin/VariantTypeOptionsField": {
-        "types": "./dist/admin/VariantTypeOptionsField.d.ts",
-        "import": "./dist/admin/VariantTypeOptionsField.js",
-        "default": "./dist/admin/VariantTypeOptionsField.js"
+        "types": "./dist/ecommerce/admin/variants/VariantTypeOptionsField.d.ts",
+        "import": "./dist/ecommerce/admin/variants/VariantTypeOptionsField.js",
+        "default": "./dist/ecommerce/admin/variants/VariantTypeOptionsField.js"
       },
       "./admin/CurrencyPricingNotice": {
-        "types": "./dist/admin/CurrencyPricingNotice.d.ts",
-        "import": "./dist/admin/CurrencyPricingNotice.js",
-        "default": "./dist/admin/CurrencyPricingNotice.js"
+        "types": "./dist/ecommerce/admin/CurrencyPricingNotice.d.ts",
+        "import": "./dist/ecommerce/admin/CurrencyPricingNotice.js",
+        "default": "./dist/ecommerce/admin/CurrencyPricingNotice.js"
       },
       "./admin/SellThisProductToggleField": {
-        "types": "./dist/admin/SellThisProductToggleField.d.ts",
-        "import": "./dist/admin/SellThisProductToggleField.js",
-        "default": "./dist/admin/SellThisProductToggleField.js"
+        "types": "./dist/ecommerce/admin/SellThisProductToggleField.d.ts",
+        "import": "./dist/ecommerce/admin/SellThisProductToggleField.js",
+        "default": "./dist/ecommerce/admin/SellThisProductToggleField.js"
       },
       "./admin/ServicePricingCell": {
-        "types": "./dist/admin/ServicePricingCell.d.ts",
-        "import": "./dist/admin/ServicePricingCell.js",
-        "default": "./dist/admin/ServicePricingCell.js"
+        "types": "./dist/reservations/admin/ServicePricingCell.d.ts",
+        "import": "./dist/reservations/admin/ServicePricingCell.js",
+        "default": "./dist/reservations/admin/ServicePricingCell.js"
       },
       "./admin/DepositAmountField": {
-        "types": "./dist/admin/DepositAmountField.d.ts",
-        "import": "./dist/admin/DepositAmountField.js",
-        "default": "./dist/admin/DepositAmountField.js"
+        "types": "./dist/reservations/admin/DepositAmountField.d.ts",
+        "import": "./dist/reservations/admin/DepositAmountField.js",
+        "default": "./dist/reservations/admin/DepositAmountField.js"
       },
       "./admin/MediaPreviewCell": {
-        "types": "./dist/admin/MediaPreviewCell.d.ts",
-        "import": "./dist/admin/MediaPreviewCell.js",
-        "default": "./dist/admin/MediaPreviewCell.js"
+        "types": "./dist/admin/components/media-preview/MediaPreviewCell.d.ts",
+        "import": "./dist/admin/components/media-preview/MediaPreviewCell.js",
+        "default": "./dist/admin/components/media-preview/MediaPreviewCell.js"
       },
       "./admin/MediaFileCell": {
-        "types": "./dist/admin/MediaFileCell.d.ts",
-        "import": "./dist/admin/MediaFileCell.js",
-        "default": "./dist/admin/MediaFileCell.js"
+        "types": "./dist/admin/components/media-preview/MediaFileCell.d.ts",
+        "import": "./dist/admin/components/media-preview/MediaFileCell.js",
+        "default": "./dist/admin/components/media-preview/MediaFileCell.js"
       },
       "./admin/MediaPreviewField": {
-        "types": "./dist/admin/MediaPreviewField.d.ts",
-        "import": "./dist/admin/MediaPreviewField.js",
-        "default": "./dist/admin/MediaPreviewField.js"
+        "types": "./dist/admin/components/media-preview/MediaPreviewField.d.ts",
+        "import": "./dist/admin/components/media-preview/MediaPreviewField.js",
+        "default": "./dist/admin/components/media-preview/MediaPreviewField.js"
       },
       "./admin/MediaPreviewModal": {
-        "types": "./dist/admin/MediaPreviewModal.d.ts",
-        "import": "./dist/admin/MediaPreviewModal.js",
-        "default": "./dist/admin/MediaPreviewModal.js"
+        "types": "./dist/admin/components/media-preview/MediaPreviewModal.d.ts",
+        "import": "./dist/admin/components/media-preview/MediaPreviewModal.js",
+        "default": "./dist/admin/components/media-preview/MediaPreviewModal.js"
       },
       "./admin/OfficeDocumentViewer": {
-        "types": "./dist/admin/OfficeDocumentViewer.d.ts",
-        "import": "./dist/admin/OfficeDocumentViewer.js",
-        "default": "./dist/admin/OfficeDocumentViewer.js"
+        "types": "./dist/admin/components/media-preview/OfficeDocumentViewer.d.ts",
+        "import": "./dist/admin/components/media-preview/OfficeDocumentViewer.js",
+        "default": "./dist/admin/components/media-preview/OfficeDocumentViewer.js"
       },
       "./admin/TextCodeViewer": {
-        "types": "./dist/admin/TextCodeViewer.d.ts",
-        "import": "./dist/admin/TextCodeViewer.js",
-        "default": "./dist/admin/TextCodeViewer.js"
+        "types": "./dist/admin/components/media-preview/TextCodeViewer.d.ts",
+        "import": "./dist/admin/components/media-preview/TextCodeViewer.js",
+        "default": "./dist/admin/components/media-preview/TextCodeViewer.js"
       },
       "./admin/media-preview": {
-        "types": "./dist/admin/media-preview.d.ts",
-        "import": "./dist/admin/media-preview.js",
-        "default": "./dist/admin/media-preview.js"
+        "types": "./dist/admin/components/media-preview/index.d.ts",
+        "import": "./dist/admin/components/media-preview/index.js",
+        "default": "./dist/admin/components/media-preview/index.js"
       },
       "./admin/widgets": {
-        "types": "./dist/admin/widgets.d.ts",
-        "import": "./dist/admin/widgets.js",
-        "default": "./dist/admin/widgets.js"
+        "types": "./dist/admin/widgets/widgetRegistry.d.ts",
+        "import": "./dist/admin/widgets/widgetRegistry.js",
+        "default": "./dist/admin/widgets/widgetRegistry.js"
       },
       "./admin/TwoFactorUserField": {
-        "types": "./dist/admin/TwoFactorUserField.d.ts",
-        "import": "./dist/admin/TwoFactorUserField.js",
-        "default": "./dist/admin/TwoFactorUserField.js"
+        "types": "./dist/auth/admin/TwoFactorUserField.d.ts",
+        "import": "./dist/auth/admin/TwoFactorUserField.js",
+        "default": "./dist/auth/admin/TwoFactorUserField.js"
       },
       "./admin/TwoFactorSettingsField": {
-        "types": "./dist/admin/TwoFactorSettingsField.d.ts",
-        "import": "./dist/admin/TwoFactorSettingsField.js",
-        "default": "./dist/admin/TwoFactorSettingsField.js"
+        "types": "./dist/auth/admin/TwoFactorSettingsField.d.ts",
+        "import": "./dist/auth/admin/TwoFactorSettingsField.js",
+        "default": "./dist/auth/admin/TwoFactorSettingsField.js"
       },
       "./licensing": {
-        "types": "./dist/licensing.d.ts",
-        "import": "./dist/licensing.js",
-        "default": "./dist/licensing.js"
+        "types": "./dist/export/licensing.d.ts",
+        "import": "./dist/export/licensing.js",
+        "default": "./dist/export/licensing.js"
       },
       "./payments": {
-        "types": "./dist/payments.d.ts",
-        "import": "./dist/payments.js",
-        "default": "./dist/payments.js"
+        "types": "./dist/export/payments.d.ts",
+        "import": "./dist/export/payments.js",
+        "default": "./dist/export/payments.js"
       },
       "./analytics": {
-        "types": "./dist/analytics.d.ts",
-        "import": "./dist/analytics.js",
-        "default": "./dist/analytics.js"
+        "types": "./dist/export/analytics.d.ts",
+        "import": "./dist/export/analytics.js",
+        "default": "./dist/export/analytics.js"
       },
       "./reservations": {
-        "types": "./dist/reservations.d.ts",
-        "import": "./dist/reservations.js",
-        "default": "./dist/reservations.js"
+        "types": "./dist/export/reservations.d.ts",
+        "import": "./dist/export/reservations.js",
+        "default": "./dist/export/reservations.js"
       },
       "./ecommerce": {
-        "types": "./dist/ecommerce.d.ts",
-        "import": "./dist/ecommerce.js",
-        "default": "./dist/ecommerce.js"
+        "types": "./dist/export/ecommerce.d.ts",
+        "import": "./dist/export/ecommerce.js",
+        "default": "./dist/export/ecommerce.js"
       },
       "./tax": {
-        "types": "./dist/tax.d.ts",
-        "import": "./dist/tax.js",
-        "default": "./dist/tax.js"
+        "types": "./dist/export/tax.d.ts",
+        "import": "./dist/export/tax.js",
+        "default": "./dist/export/tax.js"
       },
       "./tax/admin/TaxRateRowLabel": {
         "types": "./dist/tax/admin/TaxRateRowLabel.d.ts",
@@ -249,94 +249,94 @@
         "default": "./dist/tax/admin/TaxItemRowLabel.js"
       },
       "./accounts": {
-        "types": "./dist/accounts.d.ts",
-        "import": "./dist/accounts.js",
-        "default": "./dist/accounts.js"
+        "types": "./dist/export/accounts.d.ts",
+        "import": "./dist/export/accounts.js",
+        "default": "./dist/export/accounts.js"
       },
       "./content": {
-        "types": "./dist/content.d.ts",
-        "import": "./dist/content.js",
-        "default": "./dist/content.js"
+        "types": "./dist/export/content.d.ts",
+        "import": "./dist/export/content.js",
+        "default": "./dist/export/content.js"
       },
       "./form-builder": {
-        "types": "./dist/form-builder.d.ts",
-        "import": "./dist/form-builder.js",
-        "default": "./dist/form-builder.js"
+        "types": "./dist/form-builder/index.d.ts",
+        "import": "./dist/form-builder/index.js",
+        "default": "./dist/form-builder/index.js"
       },
       "./essentials": {
-        "types": "./dist/essentials.d.ts",
-        "import": "./dist/essentials.js",
-        "default": "./dist/essentials.js"
+        "types": "./dist/essentials/index.d.ts",
+        "import": "./dist/essentials/index.js",
+        "default": "./dist/essentials/index.js"
       },
       "./theme": {
-        "types": "./dist/theme.d.ts",
-        "import": "./dist/theme.js",
-        "default": "./dist/theme.js"
+        "types": "./dist/export/theme.d.ts",
+        "import": "./dist/export/theme.js",
+        "default": "./dist/export/theme.js"
       },
       "./search": {
-        "types": "./dist/search.d.ts",
-        "import": "./dist/search.js",
-        "default": "./dist/search.js"
+        "types": "./dist/search/index.d.ts",
+        "import": "./dist/search/index.js",
+        "default": "./dist/search/index.js"
       },
       "./collections": {
-        "types": "./dist/collections.d.ts",
-        "import": "./dist/collections.js",
-        "default": "./dist/collections.js"
+        "types": "./dist/export/collections.d.ts",
+        "import": "./dist/export/collections.js",
+        "default": "./dist/export/collections.js"
       },
       "./globals": {
-        "types": "./dist/globals.d.ts",
-        "import": "./dist/globals.js",
-        "default": "./dist/globals.js"
+        "types": "./dist/export/globals.d.ts",
+        "import": "./dist/export/globals.js",
+        "default": "./dist/export/globals.js"
       },
       "./blocks": {
-        "types": "./dist/blocks.d.ts",
-        "import": "./dist/blocks.js",
-        "default": "./dist/blocks.js"
+        "types": "./dist/export/blocks.d.ts",
+        "import": "./dist/export/blocks.js",
+        "default": "./dist/export/blocks.js"
       },
       "./blocks/registry": {
-        "types": "./dist/blocks/registry.d.ts",
-        "import": "./dist/blocks/registry.js",
-        "default": "./dist/blocks/registry.js"
+        "types": "./dist/export/blocksRegistry.d.ts",
+        "import": "./dist/export/blocksRegistry.js",
+        "default": "./dist/export/blocksRegistry.js"
       },
       "./views": {
-        "types": "./dist/views.d.ts",
-        "import": "./dist/views.js",
-        "default": "./dist/views.js"
+        "types": "./dist/export/views.d.ts",
+        "import": "./dist/export/views.js",
+        "default": "./dist/export/views.js"
       },
       "./providers": {
-        "types": "./dist/providers.d.ts",
-        "import": "./dist/providers.js",
-        "default": "./dist/providers.js"
+        "types": "./dist/export/providers.d.ts",
+        "import": "./dist/export/providers.js",
+        "default": "./dist/export/providers.js"
       },
       "./client": {
-        "types": "./dist/client.d.ts",
-        "import": "./dist/client.js",
-        "default": "./dist/client.js"
+        "types": "./dist/export/providers.d.ts",
+        "import": "./dist/export/providers.js",
+        "default": "./dist/export/providers.js"
       },
       "./seed": {
-        "types": "./dist/seed.d.ts",
-        "import": "./dist/seed.js",
-        "default": "./dist/seed.js"
+        "types": "./dist/export/seed.d.ts",
+        "import": "./dist/export/seed.js",
+        "default": "./dist/export/seed.js"
       },
       "./payload-config": {
-        "types": "./dist/payload-config.d.ts",
-        "import": "./dist/payload-config.js",
-        "default": "./dist/payload-config.js"
+        "types": "./dist/export/payloadConfig.d.ts",
+        "import": "./dist/export/payloadConfig.js",
+        "default": "./dist/export/payloadConfig.js"
       },
       "./payloadConfig": {
-        "types": "./dist/payloadConfig.d.ts",
-        "import": "./dist/payloadConfig.js",
-        "default": "./dist/payloadConfig.js"
+        "types": "./dist/export/payloadConfig.d.ts",
+        "import": "./dist/export/payloadConfig.js",
+        "default": "./dist/export/payloadConfig.js"
       },
       "./fields": {
-        "types": "./dist/fields.d.ts",
-        "import": "./dist/fields.js",
-        "default": "./dist/fields.js"
+        "types": "./dist/export/fields/index.d.ts",
+        "import": "./dist/export/fields/index.js",
+        "default": "./dist/export/fields/index.js"
       },
       "./auth": {
-        "types": "./dist/auth.d.ts",
-        "import": "./dist/auth.js",
-        "default": "./dist/auth.js"
+        "types": "./dist/export/auth.d.ts",
+        "import": "./dist/export/auth.js",
+        "default": "./dist/export/auth.js"
       },
       "./proxy": {
         "types": "./dist/proxy.d.ts",
@@ -344,106 +344,284 @@
         "default": "./dist/proxy.js"
       },
       "./utils": {
-        "types": "./dist/utils.d.ts",
-        "import": "./dist/utils.js",
-        "default": "./dist/utils.js"
+        "types": "./dist/export/utils.d.ts",
+        "import": "./dist/export/utils.js",
+        "default": "./dist/export/utils.js"
       },
       "./upload-limits": {
-        "types": "./dist/upload-limits.d.ts",
-        "import": "./dist/upload-limits.js",
-        "default": "./dist/upload-limits.js"
+        "types": "./dist/core/utils/uploadLimits.d.mts",
+        "import": "./dist/core/utils/uploadLimits.mjs",
+        "default": "./dist/core/utils/uploadLimits.mjs"
       },
       "./components": {
-        "types": "./dist/components.d.ts",
-        "import": "./dist/components.js",
-        "default": "./dist/components.js"
+        "types": "./dist/export/components.d.ts",
+        "import": "./dist/export/components.js",
+        "default": "./dist/export/components.js"
       },
       "./plugins": {
-        "types": "./dist/plugins.d.ts",
-        "import": "./dist/plugins.js",
-        "default": "./dist/plugins.js"
+        "types": "./dist/export/plugins/index.d.ts",
+        "import": "./dist/export/plugins/index.js",
+        "default": "./dist/export/plugins/index.js"
       },
       "./categorization": {
-        "types": "./dist/categorization.d.ts",
-        "import": "./dist/categorization.js",
-        "default": "./dist/categorization.js"
+        "types": "./dist/export/categorization.d.ts",
+        "import": "./dist/export/categorization.js",
+        "default": "./dist/export/categorization.js"
       },
       "./pagination": {
-        "types": "./dist/pagination.d.ts",
-        "import": "./dist/pagination.js",
-        "default": "./dist/pagination.js"
+        "types": "./dist/export/pagination/index.d.ts",
+        "import": "./dist/export/pagination/index.js",
+        "default": "./dist/export/pagination/index.js"
       },
       "./social": {
-        "types": "./dist/social.d.ts",
-        "import": "./dist/social.js",
-        "default": "./dist/social.js"
+        "types": "./dist/export/social.d.ts",
+        "import": "./dist/export/social.js",
+        "default": "./dist/export/social.js"
       },
       "./gamification": {
-        "types": "./dist/gamification.d.ts",
-        "import": "./dist/gamification.js",
-        "default": "./dist/gamification.js"
+        "types": "./dist/export/gamifications.d.ts",
+        "import": "./dist/export/gamifications.js",
+        "default": "./dist/export/gamifications.js"
       },
       "./gamifications": {
-        "types": "./dist/gamifications.d.ts",
-        "import": "./dist/gamifications.js",
-        "default": "./dist/gamifications.js"
+        "types": "./dist/export/gamifications.d.ts",
+        "import": "./dist/export/gamifications.js",
+        "default": "./dist/export/gamifications.js"
       },
       "./frontend-editor": {
-        "types": "./dist/frontend-editor.d.ts",
-        "import": "./dist/frontend-editor.js",
-        "default": "./dist/frontend-editor.js"
+        "types": "./dist/export/frontendEditor.d.ts",
+        "import": "./dist/export/frontendEditor.js",
+        "default": "./dist/export/frontendEditor.js"
       },
       "./frontendEditor": {
-        "types": "./dist/frontendEditor.d.ts",
-        "import": "./dist/frontendEditor.js",
-        "default": "./dist/frontendEditor.js"
+        "types": "./dist/export/frontendEditor.d.ts",
+        "import": "./dist/export/frontendEditor.js",
+        "default": "./dist/export/frontendEditor.js"
       },
       "./marketing": {
-        "types": "./dist/marketing.d.ts",
-        "import": "./dist/marketing.js",
-        "default": "./dist/marketing.js"
+        "types": "./dist/export/marketing.d.ts",
+        "import": "./dist/export/marketing.js",
+        "default": "./dist/export/marketing.js"
       },
       "./notifications": {
-        "types": "./dist/notifications.d.ts",
-        "import": "./dist/notifications.js",
-        "default": "./dist/notifications.js"
+        "types": "./dist/export/notifications.d.ts",
+        "import": "./dist/export/notifications.js",
+        "default": "./dist/export/notifications.js"
       },
       "./server": {
-        "node": {
-          "types": "./dist/server.d.ts",
-          "import": "./dist/server.js",
-          "default": "./dist/server.js"
-        }
+        "types": "./dist/export/server.d.ts",
+        "import": "./dist/export/server.js",
+        "default": "./dist/export/server.js"
       },
       "./middleware": {
-        "types": "./dist/middleware.d.ts",
-        "import": "./dist/middleware.js",
-        "default": "./dist/middleware.js"
+        "types": "./dist/core/middleware/index.d.ts",
+        "import": "./dist/core/middleware/index.js",
+        "default": "./dist/core/middleware/index.js"
       },
       "./errors": {
-        "types": "./dist/errors.d.ts",
-        "import": "./dist/errors.js",
-        "default": "./dist/errors.js"
+        "types": "./dist/core/errors/index.d.ts",
+        "import": "./dist/core/errors/index.js",
+        "default": "./dist/core/errors/index.js"
       },
       "./validation": {
-        "types": "./dist/validation.d.ts",
-        "import": "./dist/validation.js",
-        "default": "./dist/validation.js"
+        "types": "./dist/core/validation/optionsSchema.d.ts",
+        "import": "./dist/core/validation/optionsSchema.js",
+        "default": "./dist/core/validation/optionsSchema.js"
       },
       "./security": {
-        "types": "./dist/security.d.ts",
-        "import": "./dist/security.js",
-        "default": "./dist/security.js"
+        "types": "./dist/export/security.d.ts",
+        "import": "./dist/export/security.js",
+        "default": "./dist/export/security.js"
       },
       "./sitemap": {
-        "types": "./dist/sitemap.d.ts",
-        "import": "./dist/sitemap.js",
-        "default": "./dist/sitemap.js"
+        "types": "./dist/export/sitemap.d.ts",
+        "import": "./dist/export/sitemap.js",
+        "default": "./dist/export/sitemap.js"
       },
       "./globals.css": "./dist/globals.css",
       "./admin.scss": "./dist/admin.scss",
-      "./multisites.scss": "./dist/multisites.scss",
-      "./styles/*": "./dist/styles/*"
+      "./multisites.scss": "./dist/theme/multisites.scss",
+      "./styles/*": "./dist/styles/*",
+      "./admin/ColourPickerClearButton": {
+        "types": "./dist/admin/components/ColourPickerClearButton.d.ts",
+        "import": "./dist/admin/components/ColourPickerClearButton.js",
+        "default": "./dist/admin/components/ColourPickerClearButton.js"
+      },
+      "./admin/ColorValueField": {
+        "types": "./dist/admin/components/ColorValueField.d.ts",
+        "import": "./dist/admin/components/ColorValueField.js",
+        "default": "./dist/admin/components/ColorValueField.js"
+      },
+      "./admin/SendReplyButton": {
+        "types": "./dist/content/admin/reply-button/SendReplyButton.d.ts",
+        "import": "./dist/content/admin/reply-button/SendReplyButton.js",
+        "default": "./dist/content/admin/reply-button/SendReplyButton.js"
+      },
+      "./admin/FooterRowLabel": {
+        "types": "./dist/content/globals/footer/RowLabel.d.ts",
+        "import": "./dist/content/globals/footer/RowLabel.js",
+        "default": "./dist/content/globals/footer/RowLabel.js"
+      },
+      "./admin/HeaderRowLabel": {
+        "types": "./dist/content/globals/header/RowLabel.d.ts",
+        "import": "./dist/content/globals/header/RowLabel.js",
+        "default": "./dist/content/globals/header/RowLabel.js"
+      },
+      "./admin/AdminProvider": {
+        "types": "./dist/theme/admin/Admin.provider.d.ts",
+        "import": "./dist/theme/admin/Admin.provider.js",
+        "default": "./dist/theme/admin/Admin.provider.js"
+      },
+      "./admin/LoginView": {
+        "types": "./dist/accounts/admin/login/LoginView.d.ts",
+        "import": "./dist/accounts/admin/login/LoginView.js",
+        "default": "./dist/accounts/admin/login/LoginView.js"
+      },
+      "./admin/AdminLogo": {
+        "types": "./dist/essentials/admin/logo/AdminLogo.d.ts",
+        "import": "./dist/essentials/admin/logo/AdminLogo.js",
+        "default": "./dist/essentials/admin/logo/AdminLogo.js"
+      },
+      "./admin/HomeAction": {
+        "types": "./dist/essentials/admin/header/HomeAction.d.ts",
+        "import": "./dist/essentials/admin/header/HomeAction.js",
+        "default": "./dist/essentials/admin/header/HomeAction.js"
+      },
+      "./admin/LogoutAction": {
+        "types": "./dist/essentials/admin/header/LogoutAction.d.ts",
+        "import": "./dist/essentials/admin/header/LogoutAction.js",
+        "default": "./dist/essentials/admin/header/LogoutAction.js"
+      },
+      "./admin/NavSearch": {
+        "types": "./dist/essentials/admin/navbar/NavSearch.d.ts",
+        "import": "./dist/essentials/admin/navbar/NavSearch.js",
+        "default": "./dist/essentials/admin/navbar/NavSearch.js"
+      },
+      "./admin/PageSlugStatus": {
+        "types": "./dist/essentials/admin/PageSlugStatus.d.ts",
+        "import": "./dist/essentials/admin/PageSlugStatus.js",
+        "default": "./dist/essentials/admin/PageSlugStatus.js"
+      },
+      "./admin/VariantOptionsSelector": {
+        "types": "./dist/ecommerce/admin/variants/VariantOptionsSelector.d.ts",
+        "import": "./dist/ecommerce/admin/variants/VariantOptionsSelector.js",
+        "default": "./dist/ecommerce/admin/variants/VariantOptionsSelector.js"
+      },
+      "./admin/ProductsListActions": {
+        "types": "./dist/ecommerce/admin/ProductsListActions.d.ts",
+        "import": "./dist/ecommerce/admin/ProductsListActions.js",
+        "default": "./dist/ecommerce/admin/ProductsListActions.js"
+      },
+      "./admin/ProductTitleCell": {
+        "types": "./dist/ecommerce/admin/ProductTitleCell.d.ts",
+        "import": "./dist/ecommerce/admin/ProductTitleCell.js",
+        "default": "./dist/ecommerce/admin/ProductTitleCell.js"
+      },
+      "./admin/ProductThumbnailCell": {
+        "types": "./dist/ecommerce/admin/ProductThumbnailCell.d.ts",
+        "import": "./dist/ecommerce/admin/ProductThumbnailCell.js",
+        "default": "./dist/ecommerce/admin/ProductThumbnailCell.js"
+      },
+      "./admin/RefundActionField": {
+        "types": "./dist/payments/admin/RefundActionField.d.ts",
+        "import": "./dist/payments/admin/RefundActionField.js",
+        "default": "./dist/payments/admin/RefundActionField.js"
+      },
+      "./admin/StripeConnectFieldServer": {
+        "types": "./dist/payments/admin/StripeConnectFieldServer.d.ts",
+        "import": "./dist/payments/admin/StripeConnectFieldServer.js",
+        "default": "./dist/payments/admin/StripeConnectFieldServer.js"
+      },
+      "./admin/MollieConnectFieldServer": {
+        "types": "./dist/payments/admin/MollieConnectFieldServer.d.ts",
+        "import": "./dist/payments/admin/MollieConnectFieldServer.js",
+        "default": "./dist/payments/admin/MollieConnectFieldServer.js"
+      },
+      "./admin/ServiceThumbnailCell": {
+        "types": "./dist/reservations/admin/ServiceThumbnailCell.d.ts",
+        "import": "./dist/reservations/admin/ServiceThumbnailCell.js",
+        "default": "./dist/reservations/admin/ServiceThumbnailCell.js"
+      },
+      "./admin/ServiceDurationCell": {
+        "types": "./dist/reservations/admin/ServiceDurationCell.d.ts",
+        "import": "./dist/reservations/admin/ServiceDurationCell.js",
+        "default": "./dist/reservations/admin/ServiceDurationCell.js"
+      },
+      "./admin/ResourceScheduleLinkField": {
+        "types": "./dist/reservations/admin/ResourceScheduleLinkField.d.ts",
+        "import": "./dist/reservations/admin/ResourceScheduleLinkField.js",
+        "default": "./dist/reservations/admin/ResourceScheduleLinkField.js"
+      },
+      "./admin/WeeklyScheduleEditor": {
+        "types": "./dist/reservations/admin/WeeklyScheduleEditor.d.ts",
+        "import": "./dist/reservations/admin/WeeklyScheduleEditor.js",
+        "default": "./dist/reservations/admin/WeeklyScheduleEditor.js"
+      },
+      "./admin/BookingsCalendarView": {
+        "types": "./dist/reservations/admin/BookingsCalendarView.d.ts",
+        "import": "./dist/reservations/admin/BookingsCalendarView.js",
+        "default": "./dist/reservations/admin/BookingsCalendarView.js"
+      },
+      "./admin/PresetPickerField": {
+        "types": "./dist/theme/admin/preset-picker-field/PresetPickerField.d.ts",
+        "import": "./dist/theme/admin/preset-picker-field/PresetPickerField.js",
+        "default": "./dist/theme/admin/preset-picker-field/PresetPickerField.js"
+      },
+      "./admin/widgets/WelcomeWidget": {
+        "types": "./dist/essentials/admin/welcome/Widget.d.ts",
+        "import": "./dist/essentials/admin/welcome/Widget.js",
+        "default": "./dist/essentials/admin/welcome/Widget.js"
+      },
+      "./admin/widgets/QuickStatsWidget": {
+        "types": "./dist/analytics/admin/quick-stats/Widget.d.ts",
+        "import": "./dist/analytics/admin/quick-stats/Widget.js",
+        "default": "./dist/analytics/admin/quick-stats/Widget.js"
+      },
+      "./admin/widgets/QuickActionsWidget": {
+        "types": "./dist/essentials/admin/quick-actions/Widget.d.ts",
+        "import": "./dist/essentials/admin/quick-actions/Widget.js",
+        "default": "./dist/essentials/admin/quick-actions/Widget.js"
+      },
+      "./admin/widgets/RevenueStatsWidget": {
+        "types": "./dist/ecommerce/admin/revenue-stats/Widget.d.ts",
+        "import": "./dist/ecommerce/admin/revenue-stats/Widget.js",
+        "default": "./dist/ecommerce/admin/revenue-stats/Widget.js"
+      },
+      "./admin/widgets/UsersRegisteredWidget": {
+        "types": "./dist/accounts/admin/users-registrations/Widget.d.ts",
+        "import": "./dist/accounts/admin/users-registrations/Widget.js",
+        "default": "./dist/accounts/admin/users-registrations/Widget.js"
+      },
+      "./admin/widgets/HomePageViewsWidget": {
+        "types": "./dist/analytics/admin/home-page-views/Widget.d.ts",
+        "import": "./dist/analytics/admin/home-page-views/Widget.js",
+        "default": "./dist/analytics/admin/home-page-views/Widget.js"
+      },
+      "./admin/widgets/HomePageViewsByCountryWidget": {
+        "types": "./dist/analytics/admin/home-page-views-by-country/Widget.d.ts",
+        "import": "./dist/analytics/admin/home-page-views-by-country/Widget.js",
+        "default": "./dist/analytics/admin/home-page-views-by-country/Widget.js"
+      },
+      "./admin/widgets/HomePageViewsByDeviceWidget": {
+        "types": "./dist/analytics/admin/home-page-views-by-device/Widget.d.ts",
+        "import": "./dist/analytics/admin/home-page-views-by-device/Widget.js",
+        "default": "./dist/analytics/admin/home-page-views-by-device/Widget.js"
+      },
+      "./admin/widgets/HomePageViewsByBrowserWidget": {
+        "types": "./dist/analytics/admin/home-page-views-by-browser/Widget.d.ts",
+        "import": "./dist/analytics/admin/home-page-views-by-browser/Widget.js",
+        "default": "./dist/analytics/admin/home-page-views-by-browser/Widget.js"
+      },
+      "./admin/widgets/LiveVisitorsWidget": {
+        "types": "./dist/analytics/admin/live-visitors/Widget.d.ts",
+        "import": "./dist/analytics/admin/live-visitors/Widget.js",
+        "default": "./dist/analytics/admin/live-visitors/Widget.js"
+      },
+      "./admin/widgets/CollectionsOverviewWidget": {
+        "types": "./dist/essentials/admin/collections-overview/Widget.d.ts",
+        "import": "./dist/essentials/admin/collections-overview/Widget.js",
+        "default": "./dist/essentials/admin/collections-overview/Widget.js"
+      }
     }
   },
   "type": "module",
@@ -879,6 +1057,186 @@
     "./admin.scss": "./src/theme/admin.scss",
     "./multisites.scss": "./src/theme/multisites.scss",
     "./styles/*": "./src/theme/*",
+    "./admin/ColourPickerClearButton": {
+      "types": "./src/admin/components/ColourPickerClearButton.tsx",
+      "import": "./src/admin/components/ColourPickerClearButton.tsx",
+      "default": "./src/admin/components/ColourPickerClearButton.tsx"
+    },
+    "./admin/ColorValueField": {
+      "types": "./src/admin/components/ColorValueField.tsx",
+      "import": "./src/admin/components/ColorValueField.tsx",
+      "default": "./src/admin/components/ColorValueField.tsx"
+    },
+    "./admin/SendReplyButton": {
+      "types": "./src/content/admin/reply-button/SendReplyButton.tsx",
+      "import": "./src/content/admin/reply-button/SendReplyButton.tsx",
+      "default": "./src/content/admin/reply-button/SendReplyButton.tsx"
+    },
+    "./admin/FooterRowLabel": {
+      "types": "./src/content/globals/footer/RowLabel.tsx",
+      "import": "./src/content/globals/footer/RowLabel.tsx",
+      "default": "./src/content/globals/footer/RowLabel.tsx"
+    },
+    "./admin/HeaderRowLabel": {
+      "types": "./src/content/globals/header/RowLabel.tsx",
+      "import": "./src/content/globals/header/RowLabel.tsx",
+      "default": "./src/content/globals/header/RowLabel.tsx"
+    },
+    "./admin/AdminProvider": {
+      "types": "./src/theme/admin/Admin.provider.tsx",
+      "import": "./src/theme/admin/Admin.provider.tsx",
+      "default": "./src/theme/admin/Admin.provider.tsx"
+    },
+    "./admin/LoginView": {
+      "types": "./src/accounts/admin/login/LoginView.tsx",
+      "import": "./src/accounts/admin/login/LoginView.tsx",
+      "default": "./src/accounts/admin/login/LoginView.tsx"
+    },
+    "./admin/AdminLogo": {
+      "types": "./src/essentials/admin/logo/AdminLogo.tsx",
+      "import": "./src/essentials/admin/logo/AdminLogo.tsx",
+      "default": "./src/essentials/admin/logo/AdminLogo.tsx"
+    },
+    "./admin/HomeAction": {
+      "types": "./src/essentials/admin/header/HomeAction.tsx",
+      "import": "./src/essentials/admin/header/HomeAction.tsx",
+      "default": "./src/essentials/admin/header/HomeAction.tsx"
+    },
+    "./admin/LogoutAction": {
+      "types": "./src/essentials/admin/header/LogoutAction.tsx",
+      "import": "./src/essentials/admin/header/LogoutAction.tsx",
+      "default": "./src/essentials/admin/header/LogoutAction.tsx"
+    },
+    "./admin/NavSearch": {
+      "types": "./src/essentials/admin/navbar/NavSearch.tsx",
+      "import": "./src/essentials/admin/navbar/NavSearch.tsx",
+      "default": "./src/essentials/admin/navbar/NavSearch.tsx"
+    },
+    "./admin/PageSlugStatus": {
+      "types": "./src/essentials/admin/PageSlugStatus.tsx",
+      "import": "./src/essentials/admin/PageSlugStatus.tsx",
+      "default": "./src/essentials/admin/PageSlugStatus.tsx"
+    },
+    "./admin/VariantOptionsSelector": {
+      "types": "./src/ecommerce/admin/variants/VariantOptionsSelector.tsx",
+      "import": "./src/ecommerce/admin/variants/VariantOptionsSelector.tsx",
+      "default": "./src/ecommerce/admin/variants/VariantOptionsSelector.tsx"
+    },
+    "./admin/ProductsListActions": {
+      "types": "./src/ecommerce/admin/ProductsListActions.tsx",
+      "import": "./src/ecommerce/admin/ProductsListActions.tsx",
+      "default": "./src/ecommerce/admin/ProductsListActions.tsx"
+    },
+    "./admin/ProductTitleCell": {
+      "types": "./src/ecommerce/admin/ProductTitleCell.tsx",
+      "import": "./src/ecommerce/admin/ProductTitleCell.tsx",
+      "default": "./src/ecommerce/admin/ProductTitleCell.tsx"
+    },
+    "./admin/ProductThumbnailCell": {
+      "types": "./src/ecommerce/admin/ProductThumbnailCell.tsx",
+      "import": "./src/ecommerce/admin/ProductThumbnailCell.tsx",
+      "default": "./src/ecommerce/admin/ProductThumbnailCell.tsx"
+    },
+    "./admin/RefundActionField": {
+      "types": "./src/payments/admin/RefundActionField.tsx",
+      "import": "./src/payments/admin/RefundActionField.tsx",
+      "default": "./src/payments/admin/RefundActionField.tsx"
+    },
+    "./admin/StripeConnectFieldServer": {
+      "types": "./src/payments/admin/StripeConnectFieldServer.tsx",
+      "import": "./src/payments/admin/StripeConnectFieldServer.tsx",
+      "default": "./src/payments/admin/StripeConnectFieldServer.tsx"
+    },
+    "./admin/MollieConnectFieldServer": {
+      "types": "./src/payments/admin/MollieConnectFieldServer.tsx",
+      "import": "./src/payments/admin/MollieConnectFieldServer.tsx",
+      "default": "./src/payments/admin/MollieConnectFieldServer.tsx"
+    },
+    "./admin/ServiceThumbnailCell": {
+      "types": "./src/reservations/admin/ServiceThumbnailCell.tsx",
+      "import": "./src/reservations/admin/ServiceThumbnailCell.tsx",
+      "default": "./src/reservations/admin/ServiceThumbnailCell.tsx"
+    },
+    "./admin/ServiceDurationCell": {
+      "types": "./src/reservations/admin/ServiceDurationCell.tsx",
+      "import": "./src/reservations/admin/ServiceDurationCell.tsx",
+      "default": "./src/reservations/admin/ServiceDurationCell.tsx"
+    },
+    "./admin/ResourceScheduleLinkField": {
+      "types": "./src/reservations/admin/ResourceScheduleLinkField.tsx",
+      "import": "./src/reservations/admin/ResourceScheduleLinkField.tsx",
+      "default": "./src/reservations/admin/ResourceScheduleLinkField.tsx"
+    },
+    "./admin/WeeklyScheduleEditor": {
+      "types": "./src/reservations/admin/WeeklyScheduleEditor.tsx",
+      "import": "./src/reservations/admin/WeeklyScheduleEditor.tsx",
+      "default": "./src/reservations/admin/WeeklyScheduleEditor.tsx"
+    },
+    "./admin/BookingsCalendarView": {
+      "types": "./src/reservations/admin/BookingsCalendarView.tsx",
+      "import": "./src/reservations/admin/BookingsCalendarView.tsx",
+      "default": "./src/reservations/admin/BookingsCalendarView.tsx"
+    },
+    "./admin/PresetPickerField": {
+      "types": "./src/theme/admin/preset-picker-field/PresetPickerField.tsx",
+      "import": "./src/theme/admin/preset-picker-field/PresetPickerField.tsx",
+      "default": "./src/theme/admin/preset-picker-field/PresetPickerField.tsx"
+    },
+    "./admin/widgets/WelcomeWidget": {
+      "types": "./src/essentials/admin/welcome/Widget.tsx",
+      "import": "./src/essentials/admin/welcome/Widget.tsx",
+      "default": "./src/essentials/admin/welcome/Widget.tsx"
+    },
+    "./admin/widgets/QuickStatsWidget": {
+      "types": "./src/analytics/admin/quick-stats/Widget.tsx",
+      "import": "./src/analytics/admin/quick-stats/Widget.tsx",
+      "default": "./src/analytics/admin/quick-stats/Widget.tsx"
+    },
+    "./admin/widgets/QuickActionsWidget": {
+      "types": "./src/essentials/admin/quick-actions/Widget.tsx",
+      "import": "./src/essentials/admin/quick-actions/Widget.tsx",
+      "default": "./src/essentials/admin/quick-actions/Widget.tsx"
+    },
+    "./admin/widgets/RevenueStatsWidget": {
+      "types": "./src/ecommerce/admin/revenue-stats/Widget.tsx",
+      "import": "./src/ecommerce/admin/revenue-stats/Widget.tsx",
+      "default": "./src/ecommerce/admin/revenue-stats/Widget.tsx"
+    },
+    "./admin/widgets/UsersRegisteredWidget": {
+      "types": "./src/accounts/admin/users-registrations/Widget.tsx",
+      "import": "./src/accounts/admin/users-registrations/Widget.tsx",
+      "default": "./src/accounts/admin/users-registrations/Widget.tsx"
+    },
+    "./admin/widgets/HomePageViewsWidget": {
+      "types": "./src/analytics/admin/home-page-views/Widget.tsx",
+      "import": "./src/analytics/admin/home-page-views/Widget.tsx",
+      "default": "./src/analytics/admin/home-page-views/Widget.tsx"
+    },
+    "./admin/widgets/HomePageViewsByCountryWidget": {
+      "types": "./src/analytics/admin/home-page-views-by-country/Widget.tsx",
+      "import": "./src/analytics/admin/home-page-views-by-country/Widget.tsx",
+      "default": "./src/analytics/admin/home-page-views-by-country/Widget.tsx"
+    },
+    "./admin/widgets/HomePageViewsByDeviceWidget": {
+      "types": "./src/analytics/admin/home-page-views-by-device/Widget.tsx",
+      "import": "./src/analytics/admin/home-page-views-by-device/Widget.tsx",
+      "default": "./src/analytics/admin/home-page-views-by-device/Widget.tsx"
+    },
+    "./admin/widgets/HomePageViewsByBrowserWidget": {
+      "types": "./src/analytics/admin/home-page-views-by-browser/Widget.tsx",
+      "import": "./src/analytics/admin/home-page-views-by-browser/Widget.tsx",
+      "default": "./src/analytics/admin/home-page-views-by-browser/Widget.tsx"
+    },
+    "./admin/widgets/LiveVisitorsWidget": {
+      "types": "./src/analytics/admin/live-visitors/Widget.tsx",
+      "import": "./src/analytics/admin/live-visitors/Widget.tsx",
+      "default": "./src/analytics/admin/live-visitors/Widget.tsx"
+    },
+    "./admin/widgets/CollectionsOverviewWidget": {
+      "types": "./src/essentials/admin/collections-overview/Widget.tsx",
+      "import": "./src/essentials/admin/collections-overview/Widget.tsx",
+      "default": "./src/essentials/admin/collections-overview/Widget.tsx"
+    },
     "./*": {
       "types": "./src/*",
       "import": "./src/*",
@@ -986,14 +1344,14 @@
     "vitest": "4.0.18"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "node ../../scripts/build-plugin-esm.mjs --copy-asaas-styles",
     "build:watch": "tsup --watch",
-    "build:types": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "build:types": "echo Types are emitted during build",
     "clean": "rimraf dist",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prepublishOnly": "pnpm clean && pnpm build && pnpm build:types"
+    "prepublishOnly": "pnpm clean && pnpm build"
   },
   "files": [
     "dist",

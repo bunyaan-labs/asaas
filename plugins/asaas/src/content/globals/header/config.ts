@@ -107,7 +107,7 @@ export const headerFields: Field[] = [
           width: '50%',
           initCollapsed: true,
           components: {
-            RowLabel: '@/content/globals/header/RowLabel#RowLabel',
+            RowLabel: '@bunyaan/asaas/admin/HeaderRowLabel#RowLabel',
           },
         },
       },
@@ -146,7 +146,7 @@ export const headerFields: Field[] = [
           width: '50%',
           initCollapsed: true,
           components: {
-            RowLabel: '@/content/globals/header/RowLabel#RowLabel',
+            RowLabel: '@bunyaan/asaas/admin/HeaderRowLabel#RowLabel',
           },
         },
       },

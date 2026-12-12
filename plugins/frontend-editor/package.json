@@ -81,7 +81,7 @@
     "react-dom": "^19.3.1"
   },
   "scripts": {
-    "build": "tsup && node scripts/add-use-client.mjs",
+    "build": "node ../../scripts/build-plugin-esm.mjs",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm build",
     "test": "vitest run",

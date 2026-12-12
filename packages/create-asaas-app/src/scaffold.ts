@@ -31,6 +31,7 @@ const IGNORE_PATTERNS = new Set([
   'test-results',
   'playwright-report',
   '.payload',
+  'tsconfig.tsbuildinfo',
 ])
 
 export function copyDirectoryRecursive(src: string, dest: string): number {
