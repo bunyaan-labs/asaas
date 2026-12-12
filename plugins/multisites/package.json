@@ -157,10 +157,10 @@
   },
   "peerDependencies": {
     "@bunyaan/payload-realtime": "workspace:*",
-    "@payloadcms/next": "^3.94.1",
-    "@payloadcms/ui": "^3.94.1",
+    "@payloadcms/next": "^3.96.0",
+    "@payloadcms/ui": "^3.96.0",
     "next": "^16.5.1",
-    "payload": "^3.94.1",
+    "payload": "^3.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

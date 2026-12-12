@@ -2,7 +2,7 @@
 
 > **Last updated:** December 2026
 >
-> **Current state:** `@bunyaan/asaas` (`v1.0.0`) runs on **Payload CMS `3.94.2`**, **Next.js `16.4.6`**, **React `19.3.1`**, **Tailwind CSS v4**, and **TypeScript `5.9.3`**. It composes all **8** workspace `@bunyaan/*` plugins, **11** official Payload plugins, and **4+** ecosystem plugins (`@delmaredigital/payload-better-auth`, `payload-reserve`, `payload-plugin-related-items`, `collectionActivityPlugin` / `testimonialsPlugin`).
+> **Current state:** `@bunyaan/asaas` (`v1.0.0`) runs on **Payload CMS `3.94.2`**, **Next.js `16.5.1`**, **React `19.3.1`**, **Tailwind CSS v4**, and **TypeScript `5.9.3`**. It composes all **8** workspace `@bunyaan/*` plugins, **11** official Payload plugins, and **4+** ecosystem plugins (`@delmaredigital/payload-better-auth`, `payload-reserve`, `payload-plugin-related-items`, `collectionActivityPlugin` / `testimonialsPlugin`).
 
 > [!IMPORTANT]
 >

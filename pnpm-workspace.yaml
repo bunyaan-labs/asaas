@@ -14,7 +14,7 @@ onlyBuiltDependencies:
 
 # Dependency overrides across the workspace
 overrides:
-  next: '16.4.6'
+  next: '16.5.1'
   kysely: '0.28.17'
   '@types/react': '19.3.0'
   '@types/react-dom': '19.3.0'

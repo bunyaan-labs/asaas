@@ -33,7 +33,7 @@ npm install @bunyaan/payload-frontend-editor
 
 ### Peer Dependencies
 
-- `payload@^3.93.0`, `@payloadcms/ui@^3.93.0`, `next@^16.4.2`, `react@^19.3.1`, `react-dom@^19.3.1`
+- `payload@^3.93.0`, `@payloadcms/ui@^3.93.0`, `next@^16.5.1`, `react@^19.3.1`, `react-dom@^19.3.1`
 
 ---
 
@@ -336,13 +336,13 @@ editableImageField({
 
 ## Subpath Exports & Primitives
 
-| Subpath / Surface | Key Exports | Purpose |
-| :--- | :--- | :--- |
-| `@bunyaan/payload-frontend-editor` | `frontendEditorPlugin`, `EditableText`, `EditableImage`, `EditableBackground`, `FrontendEditProvider`, `FrontendEditToolbar`, `editableImageField`, `isValidFieldPath`, `sanitizeText`, `createRateLimiter` | Full server & client API |
-| `@bunyaan/payload-frontend-editor/client` | `FrontendEditProvider`, `useFrontendEdit`, `FrontendEditToolbar`, `EditableText`, `EditableImage`, `EditableBackground` | Client-only React components & context hook |
-| `@bunyaan/payload-frontend-editor/fields` | `editableImageField` | Field schema builder export |
-| `@bunyaan/payload-frontend-editor/editableImageField` | `editableImageField` | Direct field helper subpath |
-| **Injected Endpoints** | `POST /api/inline-edit`, `POST /api/inline-edit-image` | Authorized inline text & media upload mutations |
+| Subpath / Surface                                     | Key Exports                                                                                                                                                                                                 | Purpose                                         |
+| :---------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------- |
+| `@bunyaan/payload-frontend-editor`                    | `frontendEditorPlugin`, `EditableText`, `EditableImage`, `EditableBackground`, `FrontendEditProvider`, `FrontendEditToolbar`, `editableImageField`, `isValidFieldPath`, `sanitizeText`, `createRateLimiter` | Full server & client API                        |
+| `@bunyaan/payload-frontend-editor/client`             | `FrontendEditProvider`, `useFrontendEdit`, `FrontendEditToolbar`, `EditableText`, `EditableImage`, `EditableBackground`                                                                                     | Client-only React components & context hook     |
+| `@bunyaan/payload-frontend-editor/fields`             | `editableImageField`                                                                                                                                                                                        | Field schema builder export                     |
+| `@bunyaan/payload-frontend-editor/editableImageField` | `editableImageField`                                                                                                                                                                                        | Direct field helper subpath                     |
+| **Injected Endpoints**                                | `POST /api/inline-edit`, `POST /api/inline-edit-image`                                                                                                                                                      | Authorized inline text & media upload mutations |
 
 ---
 

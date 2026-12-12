@@ -44,7 +44,7 @@ pnpm add @bunyaan/payload-marketing @bunyaan/payload-categorization lucide-react
 
 > **Peer Dependencies**:
 >
-> - **Required peers**: `payload@^3.93.0`, `@payloadcms/richtext-lexical@^3.93.0`, `@payloadcms/ui@^3.93.0`, `react@^19.3.1`, `react-dom@^19.3.1` (`next@^16.4.2` optional)
+> - **Required peers**: `payload@^3.93.0`, `@payloadcms/richtext-lexical@^3.93.0`, `@payloadcms/ui@^3.93.0`, `react@^19.3.1`, `react-dom@^19.3.1` (`next@^16.5.1` optional)
 > - **Category Peer Dependency (`@bunyaan/payload-categorization@^1.0.0`)**: Listed as optional in `peerDependenciesMeta`, but **required at runtime whenever `enableCategories !== false`** so newsletters, announcements, and subscribers can attach `categoryField()` taxonomies. Pass `enableCategories: false` to disable categorization completely.
 
 ---
