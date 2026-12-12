@@ -1,5 +1,11 @@
 # @bunyaan/payload-ai
 
+## 1.0.4
+
+### Patch Changes
+
+- fixed asaas plugin exports, fixed ai not connecting in localhost
+
 ## 1.0.3
 
 ### Patch Changes

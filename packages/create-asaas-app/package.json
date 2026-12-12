@@ -1,6 +1,6 @@
 {
   "name": "@bunyaan/create-asaas-app",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Scaffold modern Next.js 16 + Payload CMS v3 apps powered by Asaas Foundation",
   "keywords": [
     "asaas",
