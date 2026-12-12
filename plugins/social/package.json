@@ -217,8 +217,8 @@
     "react-rating": "^2.0.5"
   },
   "peerDependencies": {
-    "@payloadcms/ui": "^3.94.1",
-    "payload": "^3.94.1",
+    "@payloadcms/ui": "^3.96.0",
+    "payload": "^3.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
