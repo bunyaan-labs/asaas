@@ -67,9 +67,10 @@ export function copyDirectoryRecursive(src: string, dest: string): number {
     }
 
     const srcPath = path.join(src, entry.name)
-    // Handle npm's renaming quirks (_gitignore -> .gitignore)
+    // Handle npm's renaming quirks (_gitignore -> .gitignore, _dockerignore -> .dockerignore)
     let destName = entry.name
     if (destName === '_gitignore') destName = '.gitignore'
+    if (destName === '_dockerignore') destName = '.dockerignore'
     if (destName === '_env.example') destName = '.env.example'
 
     const destPath = path.join(dest, destName)

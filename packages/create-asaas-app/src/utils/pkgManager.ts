@@ -36,3 +36,12 @@ export function getRunCommand(pm: PackageManager, script: string): string {
   }
 }
 
+export type SeedFlag = '--pages' | '--all'
+
+export function getSeedCommand(pm: PackageManager, flag?: SeedFlag): string {
+  const base = getRunCommand(pm, 'seed')
+  if (!flag) return base
+  if (pm === 'npm') return `${base} -- ${flag}`
+  return `${base} ${flag}`
+}
+
