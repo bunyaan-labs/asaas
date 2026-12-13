@@ -3151,6 +3151,8 @@ export interface HeroSplitBlockProps {
     image?: (string | null) | PageMedia;
     fit?: ('cover' | 'contain' | 'fill') | null;
   };
+  showRating?: boolean | null;
+  rating?: number | null;
   ratingScore?: string | null;
   trustCountBadge?: string | null;
   trustText?: string | null;
@@ -7105,6 +7107,7 @@ export interface Search {
   content?: string | null;
   contentEn?: string | null;
   contentAr?: string | null;
+  tags?: string | null;
   keywords?: string[] | null;
   updatedAt: string;
   createdAt: string;
@@ -8730,6 +8733,8 @@ export interface HeroSplitBlockPropsSelect<T extends boolean = true> {
         image?: T;
         fit?: T;
       };
+  showRating?: T;
+  rating?: T;
   ratingScore?: T;
   trustCountBadge?: T;
   trustText?: T;
@@ -12044,6 +12049,7 @@ export interface SearchSelect<T extends boolean = true> {
   content?: T;
   contentEn?: T;
   contentAr?: T;
+  tags?: T;
   keywords?: T;
   updatedAt?: T;
   createdAt?: T;
