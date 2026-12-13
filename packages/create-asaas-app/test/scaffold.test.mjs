@@ -525,3 +525,33 @@ test('scaffoldProject includes standalone Docker deployment files with no monore
     fs.rmSync(tmpDir, { recursive: true, force: true })
   }
 })
+
+test('scaffoldProject generates resilient layout.tsx and [...slug]/page.tsx for DB-less builds', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'create-asaas-app-resilience-'))
+  try {
+    scaffoldProject({
+      projectName: 'resilient-site',
+      targetDir: tmpDir,
+      templateDir,
+    })
+
+    const layoutSrc = fs.readFileSync(
+      path.join(tmpDir, 'src', 'app', '(frontend)', 'layout.tsx'),
+      'utf8',
+    )
+    assert.ok(layoutSrc.includes("import { connection } from 'next/server'"))
+    assert.ok(layoutSrc.includes('await connection()'))
+    assert.ok(layoutSrc.includes('return await asaasGenerateMetadata()'))
+    assert.ok(layoutSrc.includes('catch {'))
+
+    const catchAllSrc = fs.readFileSync(
+      path.join(tmpDir, 'src', 'app', '(frontend)', '[...slug]', 'page.tsx'),
+      'utf8',
+    )
+    assert.ok(catchAllSrc.includes('return await asaasCatchAllGenerateStaticParams()'))
+    assert.ok(catchAllSrc.includes('catch (error)'))
+    assert.ok(catchAllSrc.includes('return []'))
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+})
