@@ -9,7 +9,8 @@ PAYLOAD_SECRET=your-random-secret-here
 
 # better auth encrypt token
 BETTER_AUTH_SECRET=your-better-auth-secret-here
-BETTER_AUTH_ALLOWED_HOSTS=*.asaas.bunyaan.io
+# Optional: comma-separated allowed hosts for multi-domain production deployments (e.g. your-domain.com,*.your-domain.com)
+#BETTER_AUTH_ALLOWED_HOSTS=your-domain.com
 
 # Used to configure CORS, format links and more. No trailing slash
 NEXT_PUBLIC_SERVER_URL=http://localhost:3030
@@ -27,28 +28,33 @@ S3_SECRET_KEY=your-secret-access-key
 
 NEXT_PUBLIC_S3_URL=https://your-cdn-domain.com/your-bucket-name
 
-# Maximum upload file size in megabytes / MB (default 20 MB)
-MAX_UPLOAD_FILESIZE_MB=20
+# Maximum upload file size in megabytes / MB (default 64 MB)
+MAX_UPLOAD_FILESIZE_MB=64
 
 # ── Stripe ──────────────────────────────────────────────────────────────────
+# NOTE: Deleting (or commenting out) all Stripe keys enables Stripe Express by
+# default — no Stripe API keys are needed. Simply connect your Stripe account
+# in Admin → Globals → Payment Settings.
+# Uncomment the keys below only if you want Direct Mode or self-hosted Connect Mode.
+#
 # Required in both Direct and Connect mode (your platform/own Stripe account keys)
-STRIPE_SECRET_KEY=sk_test_...
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
+#STRIPE_SECRET_KEY=sk_test_...
+#NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
 
 # ── DIRECT MODE (simple — your own Stripe account) ───────────────────────────
-# Just set STRIPE_SECRET_KEY above + this webhook secret.
+# Uncomment STRIPE_SECRET_KEY above + this webhook secret.
 # Register webhook at: stripe.com/settings/webhooks → <your-domain>/api/stripe-webhook
-STRIPE_WEBHOOK_SECRET=whsec_...
+#STRIPE_WEBHOOK_SECRET=whsec_...
 
-# ── CONNECT MODE (Stripe Express — revenue share SaaS) ───────────────────────
-# Set these IN ADDITION to the keys above to enable Stripe Connect.
-# Merchants connect their own Stripe Express accounts via the admin panel.
+# ── CONNECT MODE (self-hosted marketplace — revenue share SaaS) ──────────────
+# Uncomment these IN ADDITION to the keys above to enable self-hosted Stripe Connect.
+# Merchants connect their own Stripe Express accounts via the frontend.
 # 1. Enable Connect at stripe.com/settings/connect → copy the ca_... client ID
-STRIPE_CONNECT_CLIENT_ID=ca_...
+#STRIPE_CONNECT_CLIENT_ID=ca_...
 # 2. Add a Connect webhook at stripe.com/settings/webhooks
 #    URL: <your-domain>/api/stripe-webhook
 #    Check "Events on connected accounts" ✅
-STRIPE_CONNECT_WEBHOOK_SECRET=whsec_...
+#STRIPE_CONNECT_WEBHOOK_SECRET=whsec_...
 
 # ── Mollie ──────────────────────────────────────────────────────────────────
 # Used to verify the HMAC-SHA256 signature Mollie sends in the

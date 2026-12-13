@@ -743,4 +743,36 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
     )
     expect(matchedUserTpl?.collectionSlug).toBe('users')
   })
+
+  it('seeds home, features, admin-features, and about showcasing frontend and admin panel features', async () => {
+    const mock = createStatefulMockPayload()
+    const result = await seedPages(mock.payload, { silent: true })
+    expect(result.errors).toEqual([])
+
+    const pages = mock.store.pages ?? []
+    const bySlug = new Map(pages.map((p) => [String(p.slug), p]))
+
+    for (const slug of ['home', 'features', 'admin-features', 'about']) {
+      const page = bySlug.get(slug)
+      expect(page, `Expected showcase page "${slug}" to be seeded`).toBeDefined()
+      expect(Array.isArray(page?.layout)).toBe(true)
+      expect((page?.layout as any[]).length).toBeGreaterThanOrEqual(2)
+    }
+
+    const homeCreateCall = mock.create.mock.calls.find(
+      ([args]) => args.collection === 'pages' && args.data?.slug === 'home',
+    )
+    const homeEnText = JSON.stringify(homeCreateCall?.[0]?.data?.layout ?? [])
+    expect(homeEnText).toContain('Frontend Experience & Storefront Features')
+    expect(homeEnText).toContain('Admin Panel & Operations Features')
+
+    const homeArText = JSON.stringify(bySlug.get('home')?.layout ?? [])
+    expect(homeArText).toContain('مميزات الواجهة الأمامية')
+    expect(homeArText).toContain('مميزات لوحة التحكم')
+
+    const headerNav = (mock.globals.header?.navItems ?? []) as Array<{ link?: { url?: string } }>
+    const navUrls = headerNav.map((item) => item.link?.url)
+    expect(navUrls).toContain('/features')
+    expect(navUrls).toContain('/admin-features')
+  })
 })

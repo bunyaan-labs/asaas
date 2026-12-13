@@ -55,8 +55,7 @@
     order: 2 !important;
     display: inline-flex !important;
     align-items: center !important;
-    margin-inline-start: 0.75rem !important;
-    margin-inline-end: auto !important;
+    margin-inline: auto !important;
     position: static !important;
     transform: none !important;
     right: auto !important;
@@ -64,12 +63,24 @@
     top: auto !important;
     padding: 0.35rem 0.65rem !important;
     border-radius: 6px !important;
+    font-size: 0.875rem !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+    color: inherit !important;
+    gap: 0.375rem !important;
     transition:
       background-color 0.18s ease,
       opacity 0.18s ease !important;
 
     &:hover {
       background-color: color-mix(in srgb, currentColor 14%, transparent) !important;
+      opacity: 1 !important;
+    }
+
+    @media (max-width: 560px) {
+      .home-action-text {
+        display: none !important;
+      }
     }
   }
 

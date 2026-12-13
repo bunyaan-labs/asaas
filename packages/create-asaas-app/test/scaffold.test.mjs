@@ -302,3 +302,65 @@ test('scaffoldProject syncs @bunyaan/* dependencies to an explicit release versi
     fs.rmSync(tmpDir, { recursive: true, force: true })
   }
 })
+
+test('scaffoldProject enables Stripe Express by default, sets 64M upload, removes asaas.bunyaan.io, and centers View Site header link', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'create-asaas-app-defaults-'))
+  try {
+    scaffoldProject({
+      projectName: 'defaults-site',
+      targetDir: tmpDir,
+      templateDir,
+    })
+
+    const envContent = fs.readFileSync(path.join(tmpDir, '.env'), 'utf8')
+    assert.ok(
+      !/^\s*#?\s*(?:NEXT_PUBLIC_)?STRIPE_[A-Z0-9_]*=/m.test(envContent),
+      'Generated .env must omit all Stripe key variables so Stripe Express is enabled by default',
+    )
+    assert.ok(
+      !envContent.includes('asaas.bunyaan.io'),
+      'Generated .env must not contain asaas.bunyaan.io',
+    )
+    assert.ok(
+      envContent.includes('MAX_UPLOAD_FILESIZE_MB=64'),
+      'Generated .env must set MAX_UPLOAD_FILESIZE_MB=64',
+    )
+
+    const envExample = fs.readFileSync(path.join(tmpDir, '.env.example'), 'utf8')
+    assert.ok(
+      !envExample.includes('asaas.bunyaan.io'),
+      '.env.example must not contain asaas.bunyaan.io',
+    )
+    assert.ok(
+      envExample.includes('MAX_UPLOAD_FILESIZE_MB=64'),
+      '.env.example must set MAX_UPLOAD_FILESIZE_MB=64',
+    )
+    assert.ok(
+      !/^\s*(?:NEXT_PUBLIC_)?STRIPE_[A-Z0-9_]*=/m.test(envExample),
+      '.env.example must keep all Stripe keys commented out by default',
+    )
+    assert.match(
+      envExample,
+      /Stripe Express/i,
+      '.env.example must document that deleting all Stripe keys enables Stripe Express with no keys needed',
+    )
+
+    const customScss = fs.readFileSync(
+      path.join(tmpDir, 'src', 'app', '(payload)', 'custom.scss'),
+      'utf8',
+    )
+    const homeActionMatch = customScss.match(/\.admin-home-action\s*\{[\s\S]*?\n  \}/)
+    assert.ok(homeActionMatch, 'custom.scss must define .admin-home-action')
+    assert.ok(
+      homeActionMatch[0].includes('margin-inline: auto !important;'),
+      '.admin-home-action must be horizontally centered with margin-inline: auto',
+    )
+    assert.ok(
+      !homeActionMatch[0].includes('margin-inline-start:') &&
+        !homeActionMatch[0].includes('margin-inline-end:'),
+      '.admin-home-action must not override centering with asymmetric inline margins',
+    )
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+})
