@@ -13,6 +13,7 @@ import {
   scaffoldProject,
   updateDocsFiles,
 } from '../dist/index.js'
+import { syncTemplateVersions } from '../../../scripts/sync-template-versions.mjs'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -553,5 +554,100 @@ test('scaffoldProject generates resilient layout.tsx and [...slug]/page.tsx for 
     assert.ok(catchAllSrc.includes('return []'))
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+})
+
+test('syncTemplateVersions syncs @bunyaan/* per workspace package and React/Next/Payload from @bunyaan/asaas', () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'sync-template-versions-'))
+  try {
+    const writeJson = (relPath, data) => {
+      const fullPath = path.join(fixtureRoot, relPath)
+      fs.mkdirSync(path.dirname(fullPath), { recursive: true })
+      fs.writeFileSync(fullPath, JSON.stringify(data, null, 2) + '\n', 'utf8')
+    }
+
+    writeJson('plugins/asaas/package.json', {
+      name: '@bunyaan/asaas',
+      version: '1.2.0',
+      dependencies: {
+        '@payloadcms/plugin-ecommerce': '^4.1.0',
+        'payload-plugin-related-items': '^2.0.1',
+        'payload-reserve': '^5.1.0',
+      },
+      peerDependencies: {
+        next: '^17.0.2',
+        react: '^19.4.0',
+        'react-dom': '^19.4.0',
+      },
+      devDependencies: {
+        payload: '4.1.0',
+        '@types/react': '19.4.1',
+        '@types/react-dom': '19.4.1',
+      },
+    })
+    writeJson('plugins/ai/package.json', { name: '@bunyaan/payload-ai', version: '1.2.1' })
+    writeJson('plugins/social/package.json', { name: '@bunyaan/payload-social', version: '1.3.0' })
+    writeJson('packages/create-asaas-app/template/package.json', {
+      name: 'my-asaas-app',
+      dependencies: {
+        '@bunyaan/asaas': '^1.0.0',
+        '@bunyaan/payload-ai': '^1.0.0',
+        '@bunyaan/payload-social': '^1.0.0',
+        '@payloadcms/db-mongodb': '3.96.0',
+        '@payloadcms/plugin-ecommerce': '3.96.0',
+        next: '16.5.1',
+        payload: '3.96.0',
+        'payload-plugin-related-items': '^1.0.5',
+        'payload-reserve': '^4.4.2',
+        react: '19.3.1',
+        'react-dom': '19.3.1',
+        sharp: '0.35.5',
+      },
+      devDependencies: {
+        '@types/react': '19.3.0',
+        '@types/react-dom': '19.3.0',
+        tailwindcss: '^4.3.3',
+      },
+    })
+
+    const templatePkgPath = path.join(
+      fixtureRoot,
+      'packages/create-asaas-app/template/package.json',
+    )
+
+    // 1. Dry-run reports changes without modifying the file
+    const dryRes = syncTemplateVersions({ repoRoot: fixtureRoot, dryRun: true, silent: true })
+    assert.equal(dryRes.written, false)
+    assert.ok(dryRes.changes.length >= 10)
+    const beforeWrite = JSON.parse(fs.readFileSync(templatePkgPath, 'utf8'))
+    assert.equal(beforeWrite.dependencies['@bunyaan/asaas'], '^1.0.0')
+
+    // 2. Real run writes synced versions cleanly
+    const res = syncTemplateVersions({ repoRoot: fixtureRoot, silent: true })
+    assert.equal(res.written, true)
+    const updated = JSON.parse(fs.readFileSync(templatePkgPath, 'utf8'))
+
+    assert.equal(updated.dependencies['@bunyaan/asaas'], '^1.2.0')
+    assert.equal(updated.dependencies['@bunyaan/payload-ai'], '^1.2.1')
+    assert.equal(updated.dependencies['@bunyaan/payload-social'], '^1.3.0')
+    assert.equal(updated.dependencies['@payloadcms/db-mongodb'], '4.1.0')
+    assert.equal(updated.dependencies['@payloadcms/plugin-ecommerce'], '4.1.0')
+    assert.equal(updated.dependencies.payload, '4.1.0')
+    assert.equal(updated.dependencies['payload-plugin-related-items'], '^2.0.1')
+    assert.equal(updated.dependencies['payload-reserve'], '^5.1.0')
+    assert.equal(updated.dependencies.next, '17.0.2')
+    assert.equal(updated.dependencies.react, '19.4.0')
+    assert.equal(updated.dependencies['react-dom'], '19.4.0')
+    assert.equal(updated.dependencies.sharp, '0.35.5')
+    assert.equal(updated.devDependencies['@types/react'], '19.4.1')
+    assert.equal(updated.devDependencies['@types/react-dom'], '19.4.1')
+    assert.equal(updated.devDependencies.tailwindcss, '^4.3.3')
+
+    // 3. Running again is a no-op
+    const noopRes = syncTemplateVersions({ repoRoot: fixtureRoot, silent: true })
+    assert.equal(noopRes.written, false)
+    assert.equal(noopRes.changes.length, 0)
+  } finally {
+    fs.rmSync(fixtureRoot, { recursive: true, force: true })
   }
 })
