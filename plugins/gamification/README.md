@@ -492,7 +492,7 @@ const UserBadgeProgress = createUserBadgeProgressCollection('customers')
 
 ### Peer Dependencies & Subpath Exports
 
-- **Peer Dependencies**: `payload@^3.93.0`, `@payloadcms/ui@^3.93.0`, `next@^16.5.1`, `react@^19.3.1`, `react-dom@^19.3.1`
+- **Peer Dependencies**: `payload@^3.96.0`, `@payloadcms/ui@^3.96.0`, `next@^16.5.1`, `react@^19.3.1`, `react-dom@^19.3.1`
 - **Exports**:
   - `@bunyaan/payload-gamifications` — `gamificationPlugin`, `GamificationEngine`, `activityKeys`, `getUserGamificationProfile`, `getGamificationConfigFromPayload`, collection factories, and types
   - `@bunyaan/payload-gamifications/client` — client utilities, `dispatch()`, and `<GamificationProgress />`
