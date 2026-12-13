@@ -67,9 +67,10 @@ export function copyDirectoryRecursive(src: string, dest: string): number {
     }
 
     const srcPath = path.join(src, entry.name)
-    // Handle npm's renaming quirks (_gitignore -> .gitignore)
+    // Handle npm's renaming quirks (_gitignore -> .gitignore, _dockerignore -> .dockerignore)
     let destName = entry.name
     if (destName === '_gitignore') destName = '.gitignore'
+    if (destName === '_dockerignore') destName = '.dockerignore'
     if (destName === '_env.example') destName = '.env.example'
 
     const destPath = path.join(dest, destName)
@@ -141,10 +142,22 @@ export function scaffoldProject(options: ScaffoldOptions): void {
       'NEXT_PUBLIC_SERVER_URL=http://localhost:3000',
       'CRON_SECRET=__CRON_SECRET__',
       'PREVIEW_SECRET=__PREVIEW_SECRET__',
+      'MAX_UPLOAD_FILESIZE_MB=64',
       'ASAAS_DEFAULT_CURRENCY=USD',
       '',
     ].join('\n')
   }
+
+  // Keep Stripe Express enabled by default in generated .env by omitting all Stripe keys
+  // (users can consult .env.example to opt into Direct or self-hosted Connect mode).
+  envContent = envContent.replace(
+    /# ── Stripe[\s\S]*?(?=# ── Mollie)/,
+    '# ── Stripe Express (enabled by default — no Stripe keys required; see .env.example for Direct/Connect mode)\n\n',
+  )
+  envContent = envContent.replace(
+    /^[ \t]*#?[ \t]*(?:NEXT_PUBLIC_)?STRIPE_[A-Z0-9_]*=.*(?:\r?\n)?/gm,
+    '',
+  )
 
   // Replace secret placeholders with real crypto keys
   envContent = envContent

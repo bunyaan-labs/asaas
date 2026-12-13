@@ -3,9 +3,16 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { scaffoldProject, updateDocsFiles } from '../dist/index.js'
+import {
+  buildSeedPromptQuestions,
+  getSeedCommand,
+  normalizeSeedMode,
+  resolveSeedModeFromAnswers,
+  scaffoldProject,
+  updateDocsFiles,
+} from '../dist/index.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -298,6 +305,252 @@ test('scaffoldProject syncs @bunyaan/* dependencies to an explicit release versi
     assert.equal(pkg.dependencies['@bunyaan/asaas'], '^1.0.4')
     assert.equal(pkg.dependencies['@bunyaan/payload-ai'], '^1.0.4')
     assert.equal(pkg.dependencies['@bunyaan/payload-social'], '^1.0.4')
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+})
+
+test('scaffoldProject enables Stripe Express by default, sets 64M upload, removes asaas.bunyaan.io, and centers View Site header link', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'create-asaas-app-defaults-'))
+  try {
+    scaffoldProject({
+      projectName: 'defaults-site',
+      targetDir: tmpDir,
+      templateDir,
+    })
+
+    const envContent = fs.readFileSync(path.join(tmpDir, '.env'), 'utf8')
+    assert.ok(
+      !/^\s*#?\s*(?:NEXT_PUBLIC_)?STRIPE_[A-Z0-9_]*=/m.test(envContent),
+      'Generated .env must omit all Stripe key variables so Stripe Express is enabled by default',
+    )
+    assert.ok(
+      !envContent.includes('asaas.bunyaan.io'),
+      'Generated .env must not contain asaas.bunyaan.io',
+    )
+    assert.ok(
+      envContent.includes('MAX_UPLOAD_FILESIZE_MB=64'),
+      'Generated .env must set MAX_UPLOAD_FILESIZE_MB=64',
+    )
+
+    const envExample = fs.readFileSync(path.join(tmpDir, '.env.example'), 'utf8')
+    assert.ok(
+      !envExample.includes('asaas.bunyaan.io'),
+      '.env.example must not contain asaas.bunyaan.io',
+    )
+    assert.ok(
+      envExample.includes('MAX_UPLOAD_FILESIZE_MB=64'),
+      '.env.example must set MAX_UPLOAD_FILESIZE_MB=64',
+    )
+    assert.ok(
+      !/^\s*(?:NEXT_PUBLIC_)?STRIPE_[A-Z0-9_]*=/m.test(envExample),
+      '.env.example must keep all Stripe keys commented out by default',
+    )
+    assert.match(
+      envExample,
+      /Stripe Express/i,
+      '.env.example must document that deleting all Stripe keys enables Stripe Express with no keys needed',
+    )
+
+    const customScss = fs.readFileSync(
+      path.join(tmpDir, 'src', 'app', '(payload)', 'custom.scss'),
+      'utf8',
+    )
+    const homeActionMatch = customScss.match(/\.admin-home-action\s*\{[\s\S]*?\n  \}/)
+    assert.ok(homeActionMatch, 'custom.scss must define .admin-home-action')
+    assert.ok(
+      homeActionMatch[0].includes('margin-inline: auto !important;'),
+      '.admin-home-action must be horizontally centered with margin-inline: auto',
+    )
+    assert.ok(
+      !homeActionMatch[0].includes('margin-inline-start:') &&
+        !homeActionMatch[0].includes('margin-inline-end:'),
+      '.admin-home-action must not override centering with asymmetric inline margins',
+    )
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+})
+
+test('seed prompt helpers and command formatting enforce conditional mock-data prompt', () => {
+  const questions = buildSeedPromptQuestions()
+  assert.equal(questions.length, 2)
+  assert.equal(questions[0].name, 'seedPages')
+  assert.equal(questions[0].message, 'Would you like to seed pages?')
+  assert.equal(questions[1].name, 'seedMockData')
+  assert.equal(typeof questions[1].type, 'function')
+  assert.equal(questions[1].type(false), null, 'Must skip mock data prompt when seedPages is false')
+  assert.equal(questions[1].type(true), 'confirm', 'Must ask mock data prompt when seedPages is true')
+
+  assert.equal(resolveSeedModeFromAnswers({ seedPages: false }), 'none')
+  assert.equal(resolveSeedModeFromAnswers({ seedPages: false, seedMockData: true }), 'none')
+  assert.equal(resolveSeedModeFromAnswers({ seedPages: true, seedMockData: false }), 'pages')
+  assert.equal(resolveSeedModeFromAnswers({ seedPages: true, seedMockData: true }), 'all')
+
+  assert.equal(normalizeSeedMode('none'), 'none')
+  assert.equal(normalizeSeedMode('pages'), 'pages')
+  assert.equal(normalizeSeedMode('all'), 'all')
+  assert.equal(normalizeSeedMode('invalid-value'), null)
+
+  assert.equal(getSeedCommand('pnpm'), 'pnpm seed')
+  assert.equal(getSeedCommand('pnpm', '--pages'), 'pnpm seed --pages')
+  assert.equal(getSeedCommand('pnpm', '--all'), 'pnpm seed --all')
+  assert.equal(getSeedCommand('npm'), 'npm run seed')
+  assert.equal(getSeedCommand('npm', '--pages'), 'npm run seed -- --pages')
+  assert.equal(getSeedCommand('npm', '--all'), 'npm run seed -- --all')
+  assert.equal(getSeedCommand('yarn', '--all'), 'yarn seed --all')
+  assert.equal(getSeedCommand('bun', '--pages'), 'bun run seed --pages')
+})
+
+test('CLI: interactive seed prompts and terminal seed hint behave correctly across choices', async () => {
+  const cliPath = path.resolve(__dirname, '../dist/index.js')
+
+  const runCliWithAnswers = async (name, answers) => {
+    const parentDir = fs.mkdtempSync(path.join(os.tmpdir(), `create-asaas-app-cli-seed-${name}-`))
+    const targetDir = path.join(parentDir, `app-${name}`)
+    try {
+      return await new Promise((resolve, reject) => {
+        const child = spawn(
+          process.execPath,
+          [cliPath, targetDir, '--no-install', '--no-git', '--db', 'mongodb', '--pm', 'pnpm'],
+          { stdio: ['pipe', 'pipe', 'pipe'] },
+        )
+        let stdout = ''
+        let stderr = ''
+        let answeredPages = false
+        let answeredMock = false
+
+        child.stdout.on('data', (chunk) => {
+          stdout += String(chunk)
+          if (!answeredPages && stdout.includes('Would you like to seed pages?')) {
+            answeredPages = true
+            child.stdin.write(`${answers.seedPages ? 'y' : 'n'}\n`)
+            if (!answers.seedPages) {
+              child.stdin.end()
+            }
+          }
+          if (
+            answers.seedPages &&
+            !answeredMock &&
+            stdout.includes('Would you like to seed initial mock data')
+          ) {
+            answeredMock = true
+            child.stdin.write(`${answers.seedMockData ? 'y' : 'n'}\n`)
+            child.stdin.end()
+          }
+        })
+
+        child.stderr.on('data', (chunk) => {
+          stderr += String(chunk)
+        })
+
+        child.on('error', reject)
+        child.on('exit', (status) => {
+          resolve({ status, stdout, stderr })
+        })
+      })
+    } finally {
+      fs.rmSync(parentDir, { recursive: true, force: true })
+    }
+  }
+
+  // 1. Declining pages skips the mock-data question and shows terminal seed hint
+  const declineRes = await runCliWithAnswers('none', { seedPages: false })
+  assert.equal(declineRes.status, 0, declineRes.stderr)
+  assert.ok(declineRes.stdout.includes('Your Asaas Foundation application is ready!'))
+  assert.ok(declineRes.stdout.includes('Would you like to seed pages?'))
+  assert.ok(!declineRes.stdout.includes('Would you like to seed initial mock data'))
+  assert.ok(declineRes.stdout.includes('pnpm seed'))
+  assert.ok(declineRes.stdout.includes('npm run seed'))
+  assert.ok(!declineRes.stdout.includes('pnpm seed --pages'))
+  assert.ok(!declineRes.stdout.includes('pnpm seed --all'))
+
+  // 2. Accepting pages and declining mock data prints `pnpm seed --pages`
+  const pagesRes = await runCliWithAnswers('pages', { seedPages: true, seedMockData: false })
+  assert.equal(pagesRes.status, 0, pagesRes.stderr)
+  assert.ok(pagesRes.stdout.includes('Your Asaas Foundation application is ready!'))
+  assert.ok(pagesRes.stdout.includes('Would you like to seed pages?'))
+  assert.ok(pagesRes.stdout.includes('Would you like to seed initial mock data'))
+  assert.ok(pagesRes.stdout.includes('pnpm seed --pages'))
+  assert.ok(!pagesRes.stdout.includes('pnpm seed --all'))
+  assert.ok(pagesRes.stdout.includes('npm run seed'))
+
+  // 3. Accepting pages and accepting mock data prints `pnpm seed --all`
+  const allRes = await runCliWithAnswers('all', { seedPages: true, seedMockData: true })
+  assert.equal(allRes.status, 0, allRes.stderr)
+  assert.ok(allRes.stdout.includes('Your Asaas Foundation application is ready!'))
+  assert.ok(allRes.stdout.includes('Would you like to seed pages?'))
+  assert.ok(allRes.stdout.includes('Would you like to seed initial mock data'))
+  assert.ok(allRes.stdout.includes('pnpm seed --all'))
+  assert.ok(allRes.stdout.includes('npm run seed'))
+})
+
+test('scaffoldProject includes standalone Docker deployment files with no monorepo references', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'create-asaas-app-docker-'))
+  try {
+    scaffoldProject({
+      projectName: 'docker-site',
+      targetDir: tmpDir,
+      templateDir,
+    })
+
+    const dockerfilePath = path.join(tmpDir, 'Dockerfile')
+    const composePath = path.join(tmpDir, 'docker-compose.yml')
+    const dockerignorePath = path.join(tmpDir, '.dockerignore')
+
+    assert.ok(fs.existsSync(dockerfilePath), 'Dockerfile must exist in scaffolded app')
+    assert.ok(fs.existsSync(composePath), 'docker-compose.yml must exist in scaffolded app')
+    assert.ok(fs.existsSync(dockerignorePath), '.dockerignore must exist in scaffolded app')
+    assert.ok(
+      !fs.existsSync(path.join(tmpDir, '_dockerignore')),
+      '_dockerignore must be renamed to .dockerignore',
+    )
+
+    const dockerfile = fs.readFileSync(dockerfilePath, 'utf8')
+    assert.ok(dockerfile.includes('FROM node:24-alpine AS base'))
+    assert.ok(dockerfile.includes('USER nextjs'))
+    assert.ok(dockerfile.includes('next start'))
+    for (const forbidden of ['dev/asaas-demo', 'pnpm-workspace.yaml', 'turbo.json', 'plugins/']) {
+      assert.ok(!dockerfile.includes(forbidden), `Dockerfile must not reference ${forbidden}`)
+    }
+
+    const compose = fs.readFileSync(composePath, 'utf8')
+    assert.ok(compose.includes('image: mongo:7.0'))
+    assert.ok(compose.includes('DOCKER_DATABASE_URL:-mongodb://mongo:27017/asaas-database'))
+    assert.ok(compose.includes('MAX_UPLOAD_FILESIZE_MB:-64'))
+    assert.ok(!compose.includes('asaas-demo'))
+    assert.ok(!compose.includes('asaas.bunyaan.io'))
+    assert.ok(!compose.includes('STRIPE_SECRET_KEY='))
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+})
+
+test('scaffoldProject generates resilient layout.tsx and [...slug]/page.tsx for DB-less builds', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'create-asaas-app-resilience-'))
+  try {
+    scaffoldProject({
+      projectName: 'resilient-site',
+      targetDir: tmpDir,
+      templateDir,
+    })
+
+    const layoutSrc = fs.readFileSync(
+      path.join(tmpDir, 'src', 'app', '(frontend)', 'layout.tsx'),
+      'utf8',
+    )
+    assert.ok(layoutSrc.includes("import { connection } from 'next/server'"))
+    assert.ok(layoutSrc.includes('await connection()'))
+    assert.ok(layoutSrc.includes('return await asaasGenerateMetadata()'))
+    assert.ok(layoutSrc.includes('catch {'))
+
+    const catchAllSrc = fs.readFileSync(
+      path.join(tmpDir, 'src', 'app', '(frontend)', '[...slug]', 'page.tsx'),
+      'utf8',
+    )
+    assert.ok(catchAllSrc.includes('return await asaasCatchAllGenerateStaticParams()'))
+    assert.ok(catchAllSrc.includes('catch (error)'))
+    assert.ok(catchAllSrc.includes('return []'))
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true })
   }

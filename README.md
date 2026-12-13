@@ -60,16 +60,16 @@ Each package below has its own isolated README covering installation, configurat
 
 | Package                                | Status                   | README                                                                     |
 | :------------------------------------- | :----------------------- | :------------------------------------------------------------------------- |
-| **`@bunyaan/asaas`**                   | Stable (`1.0.3`)         | [plugins/asaas/README.md](plugins/asaas/README.md)                         |
-| **`@bunyaan/payload-categorization`**  | Stable (`1.0.3`)         | [plugins/categorization/README.md](plugins/categorization/README.md)       |
-| **`@bunyaan/payload-frontend-editor`** | Stable (`1.0.3`)         | [plugins/frontend-editor/README.md](plugins/frontend-editor/README.md)     |
-| **`@bunyaan/payload-gamifications`**   | Stable (`1.0.3`)         | [plugins/gamification/README.md](plugins/gamification/README.md)           |
-| **`@bunyaan/payload-social`**          | Stable (`1.0.3`)         | [plugins/social/README.md](plugins/social/README.md)                       |
-| **`@bunyaan/payload-marketing`**       | Stable (`1.0.3`)         | [plugins/marketing/README.md](plugins/marketing/README.md)                 |
-| **`@bunyaan/payload-multisites`**      | Stable (`1.0.3`)         | [plugins/multisites/README.md](plugins/multisites/README.md)               |
-| **`@bunyaan/payload-realtime`**        | Stable (`1.0.3`)         | [plugins/realtime/README.md](plugins/realtime/README.md)                   |
-| **`@bunyaan/payload-ai`**              | Experimental (`1.0.3`)   | [plugins/ai/README.md](plugins/ai/README.md)                               |
-| **`@bunyaan/create-asaas-app`**        | CLI Scaffolder (`1.0.3`) | [packages/create-asaas-app/README.md](packages/create-asaas-app/README.md) |
+| **`@bunyaan/asaas`**                   | Stable (`1.0.5`)         | [plugins/asaas/README.md](plugins/asaas/README.md)                         |
+| **`@bunyaan/payload-categorization`**  | Stable (`1.0.5`)         | [plugins/categorization/README.md](plugins/categorization/README.md)       |
+| **`@bunyaan/payload-frontend-editor`** | Stable (`1.0.5`)         | [plugins/frontend-editor/README.md](plugins/frontend-editor/README.md)     |
+| **`@bunyaan/payload-gamifications`**   | Stable (`1.0.5`)         | [plugins/gamification/README.md](plugins/gamification/README.md)           |
+| **`@bunyaan/payload-social`**          | Stable (`1.0.5`)         | [plugins/social/README.md](plugins/social/README.md)                       |
+| **`@bunyaan/payload-marketing`**       | Stable (`1.0.5`)         | [plugins/marketing/README.md](plugins/marketing/README.md)                 |
+| **`@bunyaan/payload-multisites`**      | Stable (`1.0.5`)         | [plugins/multisites/README.md](plugins/multisites/README.md)               |
+| **`@bunyaan/payload-realtime`**        | Stable (`1.0.5`)         | [plugins/realtime/README.md](plugins/realtime/README.md)                   |
+| **`@bunyaan/payload-ai`**              | Experimental (`1.0.5`)   | [plugins/ai/README.md](plugins/ai/README.md)                               |
+| **`@bunyaan/create-asaas-app`**        | CLI Scaffolder (`1.0.5`) | [packages/create-asaas-app/README.md](packages/create-asaas-app/README.md) |
 | **`@asaas/asaas-demo`**                | Demo Spoke (`port 3030`) | [dev/asaas-demo/README.md](dev/asaas-demo/README.md)                       |
 | **`@asaas/multisites-hub`**            | Demo Hub (`port 3040`)   | [dev/multisites-hub/README.md](dev/multisites-hub/README.md)               |
 
