@@ -1,5 +1,19 @@
 # @bunyaan/asaas
 
+## 1.0.5
+
+### Patch Changes
+
+- add docker image, allow seeding from interactive script, add resilience of static page generations fail
+  - @bunyaan/payload-ai@1.0.5
+  - @bunyaan/payload-categorization@1.0.5
+  - @bunyaan/payload-frontend-editor@1.0.5
+  - @bunyaan/payload-gamifications@1.0.5
+  - @bunyaan/payload-marketing@1.0.5
+  - @bunyaan/payload-multisites@1.0.5
+  - @bunyaan/payload-realtime@1.0.5
+  - @bunyaan/payload-social@1.0.5
+
 ## 1.0.4
 
 ### Patch Changes

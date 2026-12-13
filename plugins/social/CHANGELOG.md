@@ -1,5 +1,11 @@
 # @bunyaan/payload-social
 
+## 1.0.5
+
+### Patch Changes
+
+- @bunyaan/payload-ai@1.0.5
+
 ## 1.0.4
 
 ### Patch Changes

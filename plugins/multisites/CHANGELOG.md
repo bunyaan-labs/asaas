@@ -1,5 +1,11 @@
 # @bunyaan/payload-multisites
 
+## 1.0.5
+
+### Patch Changes
+
+- @bunyaan/payload-realtime@1.0.5
+
 ## 1.0.4
 
 ### Patch Changes
