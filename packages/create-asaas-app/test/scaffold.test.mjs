@@ -509,6 +509,7 @@ test('scaffoldProject includes standalone Docker deployment files with no monore
 
     const dockerfile = fs.readFileSync(dockerfilePath, 'utf8')
     assert.ok(dockerfile.includes('FROM node:24-alpine AS base'))
+    assert.ok(dockerfile.includes('MONGOMS_DISABLE_POSTINSTALL=1'))
     assert.ok(dockerfile.includes('USER nextjs'))
     assert.ok(dockerfile.includes('next start'))
     for (const forbidden of ['dev/asaas-demo', 'pnpm-workspace.yaml', 'turbo.json', 'plugins/']) {
