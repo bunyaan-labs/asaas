@@ -143,8 +143,9 @@ export const BookingWizardBlockComponent: React.FC<BookingWizardBlockComponentPr
       ? allServices.find((s) => String(s.id) === String(defaultService)) || null
       : null)
 
-  // resourceId from URL is only applied when serviceId is also present in the URL
-  const initialResourceId = urlServiceId ? urlResourceId : undefined
+  // resourceId from URL is only applied when serviceId is also present AND resource selection is allowed
+  const initialResourceId =
+    urlServiceId && allowResourceSelection !== false ? urlResourceId : undefined
 
   return (
     <section
@@ -219,7 +220,7 @@ export const BookingWizardBlockComponent: React.FC<BookingWizardBlockComponentPr
         ) : (
           <BookingWizardIcon
             initialService={resolvedDefaultService}
-            lockService={Boolean(lockService && resolvedDefaultService)}
+            lockService={Boolean((lockService && resolvedDefaultService) || resolvedUrlService)}
             allowResourceSelection={allowResourceSelection}
             allServices={allServices}
             allResources={allResources}
