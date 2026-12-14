@@ -17,6 +17,9 @@ WORKDIR /app
 # Copy package manifests and any present lockfile
 COPY package.json pnpm-lock.yaml* package-lock.json* yarn.lock* ./
 
+# Skip mongodb-memory-server binary download on Alpine (not needed in production Docker builds)
+ENV MONGOMS_DISABLE_POSTINSTALL=1
+
 # Install dependencies using whichever lockfile is present
 RUN \
   if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; \
