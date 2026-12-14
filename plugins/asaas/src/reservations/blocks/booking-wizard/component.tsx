@@ -17,6 +17,9 @@ interface BookingWizardBlockComponentProps {
   heading?: string | null
   subheading?: string | null
   defaultService?: any
+  lockService?: boolean
+  allowResourceSelection?: boolean
+  signInCallbackUrl?: string | null
   alternateBgColor?: boolean | null
   pageId?: string | number
   blockId?: string
@@ -28,6 +31,9 @@ export const BookingWizardBlockComponent: React.FC<BookingWizardBlockComponentPr
   heading,
   subheading,
   defaultService,
+  lockService = false,
+  allowResourceSelection = true,
+  signInCallbackUrl,
   alternateBgColor,
   pageId,
   blockId: rawBlockId,
@@ -42,7 +48,12 @@ export const BookingWizardBlockComponent: React.FC<BookingWizardBlockComponentPr
   const { settings } = useAppSettings()
   const enableBookings = settings?.enableEcommerce !== false && settings?.enableBookings !== false
 
-  const [allServices, setAllServices] = useState<ServiceOption[]>([])
+  const initialServiceObj =
+    defaultService && typeof defaultService === 'object' ? (defaultService as ServiceOption) : null
+  const initialServiceId = initialServiceObj?.id ?? null
+  const [allServices, setAllServices] = useState<ServiceOption[]>(
+    initialServiceObj ? [initialServiceObj] : [],
+  )
   const [allResources, setAllResources] = useState<ResourceOption[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -50,16 +61,22 @@ export const BookingWizardBlockComponent: React.FC<BookingWizardBlockComponentPr
     if (!enableBookings) return
     let cancelled = false
     const localeQuery = locale ? `&locale=${encodeURIComponent(locale)}` : ''
-    Promise.all([
-      fetch(`/api/services?limit=100&where[active][equals]=true&depth=2${localeQuery}`)
-        .then((r) => r.json())
-        .catch(() => ({ docs: [] })),
-      fetch(`/api/resources?limit=100&where[active][equals]=true&depth=2${localeQuery}`)
-        .then((r) => r.json())
-        .catch(() => ({ docs: [] })),
-    ]).then(([servicesData, resourcesData]) => {
+    const hasLockedObject = Boolean(lockService && initialServiceObj)
+    const servicesPromise = hasLockedObject
+      ? Promise.resolve({ docs: [initialServiceObj] })
+      : fetch(`/api/services?limit=100&where[active][equals]=true&depth=2${localeQuery}`)
+          .then((r) => r.json())
+          .catch(() => ({ docs: [] }))
+    const resourcesPromise =
+      !allowResourceSelection && hasLockedObject
+        ? Promise.resolve({ docs: [] })
+        : fetch(`/api/resources?limit=100&where[active][equals]=true&depth=2${localeQuery}`)
+            .then((r) => r.json())
+            .catch(() => ({ docs: [] }))
+
+    Promise.all([servicesPromise, resourcesPromise]).then(([servicesData, resourcesData]) => {
       if (!cancelled) {
-        setAllServices(servicesData?.docs || [])
+        setAllServices(servicesData?.docs || (initialServiceObj ? [initialServiceObj] : []))
         setAllResources(resourcesData?.docs || [])
         setLoading(false)
       }
@@ -67,11 +84,18 @@ export const BookingWizardBlockComponent: React.FC<BookingWizardBlockComponentPr
     return () => {
       cancelled = true
     }
-  }, [enableBookings, locale])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by primitive initialServiceId to avoid redundant refetches on parent re-render
+  }, [enableBookings, locale, lockService, allowResourceSelection, initialServiceId])
 
   if (!enableBookings) {
     return null
   }
+
+  const resolvedDefaultService =
+    initialServiceObj ??
+    (defaultService != null
+      ? allServices.find((s) => String(s.id) === String(defaultService)) || null
+      : null)
 
   return (
     <section
@@ -145,12 +169,15 @@ export const BookingWizardBlockComponent: React.FC<BookingWizardBlockComponentPr
           </div>
         ) : (
           <BookingWizardIcon
-            initialService={defaultService || null}
+            initialService={resolvedDefaultService}
+            lockService={Boolean(lockService && resolvedDefaultService)}
+            allowResourceSelection={allowResourceSelection}
             allServices={allServices}
             allResources={allResources}
             locale={locale}
             confirmationSlug={(settings as any)?.orderConfirmationSlug || 'order-confirmation'}
             checkoutSlug={(settings as any)?.checkoutSlug || 'checkout'}
+            signInCallbackUrl={signInCallbackUrl}
           />
         )}
       </div>

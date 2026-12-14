@@ -17,6 +17,7 @@ export interface SingleServiceBlockProps {
   locale?: string
   reviewsEnabled?: boolean
   showReviews?: boolean
+  allowResourceSelection?: boolean | null
   pageId?: string | number
   blockId?: string
   disableInnerContainer?: boolean
@@ -29,6 +30,7 @@ export const SingleServiceBlock: React.FC<SingleServiceBlockProps> = async (prop
     locale: propLocale,
     reviewsEnabled = true,
     showReviews = true,
+    allowResourceSelection = true,
   } = props
 
   const service = document || propService
@@ -107,6 +109,7 @@ export const SingleServiceBlock: React.FC<SingleServiceBlockProps> = async (prop
         service={resolvedService}
         locale={locale}
         reviewsEnabled={showReviews !== false && reviewsEnabled !== false}
+        allowResourceSelection={allowResourceSelection !== false}
       />
     </div>
   )

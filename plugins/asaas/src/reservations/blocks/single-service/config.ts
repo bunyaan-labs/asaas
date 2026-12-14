@@ -25,6 +25,15 @@ export const SingleServiceBlockConfig: Block = {
       defaultValue: true,
       label: singleServiceLocales.labelShowReviews,
     },
+    {
+      name: 'allowResourceSelection',
+      type: 'checkbox',
+      defaultValue: true,
+      label: singleServiceLocales.labelAllowResourceSelection,
+      admin: {
+        description: singleServiceLocales.descriptionAllowResourceSelection,
+      },
+    },
   ],
 }
 
