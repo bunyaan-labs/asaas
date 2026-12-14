@@ -31,6 +31,9 @@ COPY packages/create-asaas-app/package.json ./packages/create-asaas-app/
 COPY dev/asaas-demo/package.json ./dev/asaas-demo/
 COPY dev/multisites-hub/package.json ./dev/multisites-hub/
 
+# Skip mongodb-memory-server binary download on Alpine (not needed in production Docker builds)
+ENV MONGOMS_DISABLE_POSTINSTALL=1
+
 # Install workspace dependencies using frozen lockfile
 RUN pnpm install --frozen-lockfile
 
@@ -41,7 +44,8 @@ WORKDIR /app
 # Copy monorepo configuration files
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.json ./
 
-# Copy source code of all plugins and demo app
+# Copy shared build scripts and source code of all plugins and demo app
+COPY scripts ./scripts
 COPY plugins ./plugins
 COPY dev/asaas-demo ./dev/asaas-demo
 
@@ -77,8 +81,10 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # If Dokploy generated a .env file on the host, copy it to dev/asaas-demo so Next.js build
-# automatically inlines any current or future NEXT_PUBLIC_* variables without needing new Dockerfile ARGs
-RUN if [ -f /app/.env ] && [ ! -f /app/dev/asaas-demo/.env ]; then cp /app/.env /app/dev/asaas-demo/.env; fi
+# automatically inlines any current or future NEXT_PUBLIC_* variables without needing new Dockerfile ARGs.
+# Using a BuildKit bind mount avoids requiring `.env*` to exist when building without a root .env.
+RUN --mount=type=bind,target=/build-context \
+    if [ -f /build-context/.env ] && [ ! -f /app/dev/asaas-demo/.env ]; then cp /build-context/.env /app/dev/asaas-demo/.env; fi
 
 # Compile TypeScript declarations for social plugin, then compile production Next.js / Payload build
 RUN pnpm --filter @bunyaan/payload-social build
