@@ -220,7 +220,7 @@ export const BookingWizardBlockComponent: React.FC<BookingWizardBlockComponentPr
         ) : (
           <BookingWizardIcon
             initialService={resolvedDefaultService}
-            lockService={Boolean((lockService && resolvedDefaultService) || resolvedUrlService)}
+            lockService={Boolean(resolvedDefaultService || resolvedUrlService)}
             allowResourceSelection={allowResourceSelection}
             allServices={allServices}
             allResources={allResources}

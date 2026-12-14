@@ -1024,59 +1024,110 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                     ? t('booking.bookAppointment')
                     : 'Online Booking & Scheduling'}
                 </h1>
-                <p className="text-xs text-muted-foreground font-medium">
-                  {selectedService
-                    ? getLocalizedText(selectedService.name, locale)
-                    : t('booking.selectServiceFirst') !== 'booking.selectServiceFirst'
-                      ? t('booking.selectServiceFirst')
-                      : 'Choose your service to get started'}
-                </p>
+                {/* When a service is locked/pre-selected show a prominent service identity chip;
+                    otherwise show the generic "choose your service" hint */}
+                {isServiceLocked && selectedService ? (
+                  <div className="flex items-center gap-2 mt-1.5">
+                    {selectedService.thumbnail && (
+                      <div className="size-6 shrink-0 overflow-hidden rounded-lg border border-border/60">
+                        <MediaRenderer
+                          src={selectedService.thumbnail}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <span className="text-sm font-extrabold text-foreground">
+                      {getLocalizedText(selectedService.name, locale)}
+                    </span>
+                    {selectedService.duration && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 text-[11px] font-bold">
+                        <ClockIcon className="size-3" />
+                        {selectedService.duration}
+                        {locale === 'ar' ? ' دقيقة' : ' min'}
+                      </span>
+                    )}
+                    {selectedService.badge && (
+                      <span className="inline-flex items-center rounded-full bg-muted/70 text-muted-foreground border border-border/50 px-2 py-0.5 text-[11px] font-bold">
+                        {getLocalizedText(selectedService.badge, locale)}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground font-medium">
+                    {selectedService
+                      ? getLocalizedText(selectedService.name, locale)
+                      : t('booking.selectServiceFirst') !== 'booking.selectServiceFirst'
+                        ? t('booking.selectServiceFirst')
+                        : 'Choose your service to get started'}
+                  </p>
+                )}
               </div>
             </div>
 
-            {/* Price Badge in Header */}
+            {/* Price & Payment Method — prominent when service is selected */}
             {selectedService && (
               <div
                 className={cn(
-                  'flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-black shadow-sm border backdrop-blur-md',
+                  'flex flex-col items-end gap-1.5 rounded-2xl px-4 py-3 border backdrop-blur-md shadow-sm shrink-0',
                   !pricing.currencyAvailable
-                    ? 'bg-amber-500/10 text-amber-800 dark:text-amber-200 border-amber-500/30'
-                    : 'bg-primary/10 text-primary border-primary/20',
+                    ? 'bg-amber-500/10 border-amber-500/30'
+                    : 'bg-primary/5 border-primary/20',
                 )}
               >
-                <CreditCard className="size-4" />
-                <span className={!pricing.currencyAvailable ? undefined : 'text-foreground'}>
-                  {!pricing.currencyAvailable
-                    ? locale === 'ar'
-                      ? `غير متاح بـ ${pricing.currency}`
-                      : `Unavailable (${pricing.currency})`
-                    : pricing.isFree
-                      ? t('booking.free') !== 'booking.free'
-                        ? t('booking.free')
-                        : 'Free'
-                      : `${pricing.currency} ${pricing.fullPrice.toFixed(2)}`}
-                </span>
-                {pricing.currencyAvailable && pricing.isPayOnArrival && (
-                  <span className="rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/25 text-[10px] px-1.5 py-0.5 font-extrabold">
-                    {t('booking.payOnArrival') !== 'booking.payOnArrival'
-                      ? t('booking.payOnArrival')
-                      : locale === 'ar'
+                {/* Price — large and bold */}
+                <div className="flex items-center gap-2">
+                  <CreditCard className="size-4 text-primary shrink-0" />
+                  <span
+                    className={cn(
+                      'text-base font-black leading-none',
+                      !pricing.currencyAvailable
+                        ? 'text-amber-800 dark:text-amber-200'
+                        : 'text-foreground',
+                    )}
+                  >
+                    {!pricing.currencyAvailable
+                      ? locale === 'ar'
+                        ? `غير متاح بـ ${pricing.currency}`
+                        : `Unavailable (${pricing.currency})`
+                      : pricing.isFree
+                        ? t('booking.free') !== 'booking.free'
+                          ? t('booking.free')
+                          : 'Free'
+                        : `${pricing.currency} ${pricing.fullPrice.toFixed(2)}`}
+                  </span>
+                </div>
+
+                {/* Payment method — colour-coded pill */}
+                {pricing.currencyAvailable && (
+                  <span
+                    className={cn(
+                      'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border',
+                      pricing.isPayOnArrival
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-500/25'
+                        : pricing.isDeposit
+                          ? 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/25'
+                          : pricing.isFullPayment
+                            ? 'bg-primary/15 text-primary border-primary/25'
+                            : 'bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/25',
+                    )}
+                  >
+                    {pricing.isPayOnArrival
+                      ? locale === 'ar'
                         ? 'الدفع عند الحضور'
-                        : 'Pay on Arrival'}
-                  </span>
-                )}
-                {pricing.currencyAvailable && pricing.isDeposit && (
-                  <span className="rounded-md bg-primary text-primary-foreground text-[10px] px-1.5 py-0.5 font-extrabold">
-                    {t('booking.deposit') !== 'booking.deposit' ? t('booking.deposit') : 'Deposit'}
-                  </span>
-                )}
-                {pricing.currencyAvailable && pricing.isFullPayment && (
-                  <span className="rounded-md bg-primary/15 text-primary text-[10px] px-1.5 py-0.5 font-extrabold">
-                    {t('booking.payOnline') !== 'booking.payOnline'
-                      ? t('booking.payOnline')
-                      : locale === 'ar'
-                        ? 'الدفع أونلاين'
-                        : 'Pay Online'}
+                        : 'Pay on Arrival'
+                      : pricing.isDeposit
+                        ? t('booking.deposit') !== 'booking.deposit'
+                          ? t('booking.deposit')
+                          : locale === 'ar'
+                            ? 'دفعة مقدمة مطلوبة'
+                            : 'Deposit Required'
+                        : pricing.isFullPayment
+                          ? locale === 'ar'
+                            ? 'الدفع أونلاين'
+                            : 'Pay Online'
+                          : locale === 'ar'
+                            ? 'بدون دفع مسبق'
+                            : 'No Payment Required'}
                   </span>
                 )}
               </div>
