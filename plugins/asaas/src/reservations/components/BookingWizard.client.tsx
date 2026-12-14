@@ -100,6 +100,7 @@ export interface ServiceOption {
     avatar?: any
     title?: string | null
   }> | null
+  category?: { id: string; name?: string | Record<string, string>; slug?: string } | string | null
   [key: string]: unknown
 }
 
@@ -149,6 +150,11 @@ interface BookingInfo {
   phone: string
   guestsCount: number
   notes: string
+}
+
+interface CategoryTab {
+  id: string
+  label: string
 }
 
 // ---------------------------------------------------------------------------
@@ -545,6 +551,53 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     ].filter((p) => p.slots.length > 0)
   }, [availableSlots])
 
+  // Derive unique category tabs from services data
+  const categoryTabs = useMemo((): CategoryTab[] | null => {
+    const categoryMap = new Map<
+      string,
+      { id: string; name?: string | Record<string, string>; slug?: string }
+    >()
+
+    for (const svc of allServices) {
+      const cat = svc.category
+      if (cat && typeof cat === 'object' && 'id' in cat && cat.id) {
+        if (!categoryMap.has(String(cat.id))) {
+          categoryMap.set(
+            String(cat.id),
+            cat as { id: string; name?: string | Record<string, string>; slug?: string },
+          )
+        }
+      }
+    }
+
+    if (categoryMap.size === 0) return null
+
+    const allLabel =
+      t('booking.allCategories') !== 'booking.allCategories' ? t('booking.allCategories') : 'All'
+
+    const tabs: CategoryTab[] = [{ id: 'all', label: allLabel }]
+
+    for (const [id, cat] of categoryMap) {
+      let label = 'Unnamed'
+      if (cat.name) {
+        if (typeof cat.name === 'object') {
+          label =
+            (cat.name as Record<string, string>)[locale] ??
+            (cat.name as Record<string, string>)['en'] ??
+            (cat.name as Record<string, string>)['ar'] ??
+            'Unnamed'
+        } else {
+          label = cat.name
+        }
+      } else if (cat.slug) {
+        label = cat.slug
+      }
+      tabs.push({ id, label })
+    }
+
+    return tabs
+  }, [allServices, locale, t])
+
   // Filter services by search and business type tab
   const filteredServices = useMemo(() => {
     const filterLower = searchFilter.toLowerCase()
@@ -553,7 +606,16 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
       const descStr = getLocalizedText(s.shortDescription, locale).toLowerCase()
       const matchesSearch =
         !searchFilter || nameStr.includes(filterLower) || descStr.includes(filterLower)
-      const matchesCategory = activeCategoryTab === 'all' || s.businessType === activeCategoryTab
+      let matchesCategory = true
+      if (activeCategoryTab !== 'all') {
+        const catId =
+          s.category && typeof s.category === 'object' && 'id' in s.category
+            ? String(s.category.id)
+            : typeof s.category === 'string'
+              ? s.category
+              : null
+        matchesCategory = catId === activeCategoryTab
+      }
       return matchesSearch && matchesCategory
     })
   }, [allServices, searchFilter, activeCategoryTab, locale])
@@ -1081,73 +1143,25 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               </div>
 
               {/* Category Filter Pills */}
-              <div className="flex gap-2 overflow-x-auto pb-1 text-xs scrollbar-none">
-                {[
-                  {
-                    id: 'all',
-                    label:
-                      t('booking.allCategories') !== 'booking.allCategories'
-                        ? t('booking.allCategories')
-                        : 'All Services',
-                  },
-                  {
-                    id: 'clinic',
-                    label:
-                      t('booking.categoryClinic') !== 'booking.categoryClinic'
-                        ? t('booking.categoryClinic')
-                        : 'Clinic & Medical',
-                  },
-                  {
-                    id: 'salon',
-                    label:
-                      t('booking.categorySalon') !== 'booking.categorySalon'
-                        ? t('booking.categorySalon')
-                        : 'Salon & Spa',
-                  },
-                  {
-                    id: 'hotel',
-                    label:
-                      t('booking.categoryHotel') !== 'booking.categoryHotel'
-                        ? t('booking.categoryHotel')
-                        : 'Hospitality',
-                  },
-                  {
-                    id: 'restaurant',
-                    label:
-                      t('booking.categoryRestaurant') !== 'booking.categoryRestaurant'
-                        ? t('booking.categoryRestaurant')
-                        : 'Dining',
-                  },
-                  {
-                    id: 'event',
-                    label:
-                      t('booking.categoryEvent') !== 'booking.categoryEvent'
-                        ? t('booking.categoryEvent')
-                        : 'Events',
-                  },
-                  {
-                    id: 'consultation',
-                    label:
-                      t('booking.categoryConsultation') !== 'booking.categoryConsultation'
-                        ? t('booking.categoryConsultation')
-                        : 'Consultation',
-                  },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveCategoryTab(tab.id)}
-                    className={cn(
-                      'rounded-2xl px-4 py-2 font-extrabold transition-all whitespace-nowrap',
-                      activeCategoryTab === tab.id
-                        ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/25 scale-105'
-                        : 'bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/60',
-                    )}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+              {categoryTabs && categoryTabs.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto pb-1 text-xs scrollbar-none">
+                  {categoryTabs.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveCategoryTab(tab.id)}
+                      className={cn(
+                        'rounded-2xl px-4 py-2 font-extrabold transition-all whitespace-nowrap',
+                        activeCategoryTab === tab.id
+                          ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/25 scale-105'
+                          : 'bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/60',
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {/* Services List Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[480px] overflow-y-auto p-1">

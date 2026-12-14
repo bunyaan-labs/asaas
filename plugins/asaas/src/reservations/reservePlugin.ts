@@ -1,6 +1,7 @@
 import { payloadReserve } from 'payload-reserve'
 import { textToLexicalDescription } from '@/seed/migrateDescriptions'
 import type { CollectionAfterDeleteHook, Config, Field, Plugin } from 'payload'
+import { categoryField } from '@bunyaan/payload-categorization'
 import { deepMerge } from '@/core/utils/deepMerge'
 import { anyone, adminOrEditor, getRoleChecks, generatePreviewPath } from '@/core'
 import {
@@ -185,7 +186,7 @@ export const defaultReservePluginOptions: NonNullable<Parameters<typeof payloadR
                       name: 'businessType',
                       type: 'select',
                       defaultValue: 'general',
-                      label: { en: 'Booking Category / Model', ar: 'نوع الحجز / النشاط' },
+                      label: { en: 'Booking Model', ar: 'نوع الحجز' },
                       admin: {
                         width: '30%',
                       },
@@ -220,6 +221,19 @@ export const defaultReservePluginOptions: NonNullable<Parameters<typeof payloadR
                         { label: { en: 'General Appointment', ar: 'موعد عام' }, value: 'general' },
                       ],
                     } as Field,
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    categoryField({
+                      rootSlug: 'services',
+                      name: 'category',
+                      hasMany: false,
+                      required: false,
+                      label: { en: 'Category', ar: 'التصنيف' },
+                      admin: { width: '35%' },
+                    }) as Field,
                   ],
                 },
                 {
