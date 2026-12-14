@@ -118,8 +118,8 @@ importers:
         specifier: ^1.0.5
         version: 1.0.5(@payloadcms/ui@3.96.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       payload-reserve:
-        specifier: ^4.4.2
-        version: 4.4.2(@payloadcms/translations@3.96.0)(@payloadcms/ui@3.96.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))
+        specifier: ^4.4.3
+        version: 4.5.0(@payloadcms/translations@3.96.0)(@payloadcms/ui@3.96.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -287,8 +287,8 @@ importers:
         specifier: ^1.0.5
         version: 1.0.5(@payloadcms/ui@3.96.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       payload-reserve:
-        specifier: ^4.4.2
-        version: 4.4.2(@payloadcms/translations@3.96.0)(@payloadcms/ui@3.96.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))
+        specifier: ^4.4.3
+        version: 4.5.0(@payloadcms/translations@3.96.0)(@payloadcms/ui@3.96.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -639,8 +639,8 @@ importers:
         specifier: ^1.0.5
         version: 1.0.5(@payloadcms/ui@3.96.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       payload-reserve:
-        specifier: ^4.4.2
-        version: 4.4.2(@payloadcms/translations@3.96.0)(@payloadcms/ui@3.96.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))
+        specifier: ^4.4.3
+        version: 4.5.0(@payloadcms/translations@3.96.0)(@payloadcms/ui@3.96.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))
       prism-react-renderer:
         specifier: ^2.3.1
         version: 2.4.1(react@19.3.1)
@@ -8670,8 +8670,8 @@ packages:
       react-dom:
         optional: true
 
-  payload-reserve@4.4.2:
-    resolution: {integrity: sha512-PhRbfV7Mg2NL3WVVr9odjLjCZveEdDOTuW9fbjQGrWZtOStm8Z8yd0z5/pNsI/DoRZgdr870kwTzh0HKEzv2Hg==}
+  payload-reserve@4.5.0:
+    resolution: {integrity: sha512-+gEjI2HZJdL2gLfVNDRuXjHIFWsu5tsdTRyOPZQ7gmIJdxzuu/yvErmVQTz2q3TE4BgUvmzuQGSYP+7Z/ywceQ==}
     engines: {node: ^18.20.2 || >=20.9.0, pnpm: ^9 || ^10}
     peerDependencies:
       '@payloadcms/translations': ^3.86.0
@@ -18999,7 +18999,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  payload-reserve@4.4.2(@payloadcms/translations@3.96.0)(@payloadcms/ui@3.96.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3)):
+  payload-reserve@4.5.0(@payloadcms/translations@3.96.0)(@payloadcms/ui@3.96.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3)):
     dependencies:
       '@payloadcms/translations': 3.96.0
       '@payloadcms/ui': 3.96.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.96.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
