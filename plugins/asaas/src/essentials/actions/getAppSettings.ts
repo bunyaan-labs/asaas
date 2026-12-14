@@ -6,6 +6,7 @@ import type { Page, Setting } from '../../payload-types'
 import type { RoundingMode } from '../../core/utils/currency'
 import { resolveActiveCurrency } from '../../core/utils/getActiveCurrency'
 import { sanitizeAppSettings } from '../globals/settings/sanitizeAppSettings'
+import { withPublishedWhereIfDrafts } from '../../content/utils/drafts'
 
 async function getResolvedPayload() {
   const configModule = await import('@payload-config')
@@ -159,9 +160,14 @@ export async function getAppSettings(): Promise<PublicAppSettings | null> {
   try {
     const templatesRes = await payload.find({
       collection: 'page-templates' as any,
-      where: {
-        isDefault: { equals: true },
-      },
+      where: withPublishedWhereIfDrafts(
+        payload,
+        'page-templates',
+        {
+          isDefault: { equals: true },
+        },
+        false,
+      ),
       limit: 100,
       overrideAccess: true,
     })

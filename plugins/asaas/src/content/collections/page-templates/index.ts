@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field } from 'payload'
+import type { CollectionConfig, Field, Where } from 'payload'
 import {
   adminOrEditor,
   authenticatedOrPublished,
@@ -212,6 +212,148 @@ export const pageTemplatesFields: Field[] = [
   },
 ]
 
+function isQueryFlagTruthy(value: unknown): boolean {
+  return value === true || value === 'true'
+}
+
+/**
+ * Resolves the ID of the template document being updated inside a Payload
+ * collection hook (`originalDoc.id` is populated even when `data.id` is omitted).
+ */
+export function resolvePageTemplateDocId({
+  data,
+  originalDoc,
+  req,
+}: {
+  data?: Record<string, any> | null
+  originalDoc?: Record<string, any> | null
+  req?: any
+}): string | number | undefined {
+  return originalDoc?.id ?? data?.id ?? req?.id ?? req?.routeParams?.id ?? undefined
+}
+
+/**
+ * Returns `true` only when a `page-templates` write is publishing live changes
+ * rather than saving an autosave or draft version.
+ */
+export function isPublishingPageTemplateWrite({
+  data,
+  req,
+}: {
+  data?: Record<string, any> | null
+  req?: any
+}): boolean {
+  if (!data || typeof data !== 'object') return false
+  if (isQueryFlagTruthy(req?.query?.autosave) || isQueryFlagTruthy(req?.autosave)) {
+    return false
+  }
+  return data._status === 'published'
+}
+
+/**
+ * Clears `isDefault` on any other template for the same collection without
+ * reverting `_status` to `'draft'` or prematurely publishing unfinished drafts.
+ */
+async function demoteOtherDefaultTemplate({
+  doc,
+  req,
+}: {
+  doc: Record<string, any>
+  req: any
+}): Promise<void> {
+  const payload = req?.payload
+  if (!payload || !doc?.id) return
+
+  if (doc._status === 'draft') {
+    await payload.update({
+      collection: 'page-templates' as any,
+      id: doc.id,
+      data: {
+        isDefault: false,
+        _status: 'draft',
+      },
+      draft: true,
+      overrideAccess: true,
+      context: {
+        ...(req?.context || {}),
+        skipPageTemplateDefaultSync: true,
+      },
+      req,
+    })
+    return
+  }
+
+  // Prefer targeted DB update on published docs so Payload's updateByID
+  // `getLatestCollectionVersion` fallback never copies `_status: 'draft'` (or
+  // unrelated WIP draft fields) from an existing autosave onto the live doc.
+  if (typeof payload.db?.updateOne === 'function') {
+    await payload.db.updateOne({
+      collection: 'page-templates',
+      id: doc.id,
+      data: {
+        isDefault: false,
+      },
+      req,
+    })
+
+    if (
+      typeof payload.db?.findVersions === 'function' &&
+      typeof payload.db?.updateVersion === 'function'
+    ) {
+      const versionsRes = await payload.db.findVersions({
+        collection: 'page-templates',
+        where: {
+          and: [{ parent: { equals: doc.id } }, { latest: { equals: true } }],
+        },
+        limit: 1,
+        locale: 'all',
+        pagination: false,
+        req,
+      })
+      const latestVersion = versionsRes?.docs?.[0]
+      if (
+        latestVersion?.id &&
+        latestVersion.version &&
+        latestVersion.version._status !== 'draft' &&
+        latestVersion.version.isDefault
+      ) {
+        await payload.db.updateVersion({
+          id: latestVersion.id,
+          collection: 'page-templates',
+          versionData: {
+            createdAt: latestVersion.createdAt,
+            latest: true,
+            parent: doc.id,
+            updatedAt: new Date().toISOString(),
+            version: {
+              ...latestVersion.version,
+              isDefault: false,
+            },
+          },
+          req,
+        })
+      }
+    }
+    return
+  }
+
+  await payload.update({
+    collection: 'page-templates' as any,
+    id: doc.id,
+    data: {
+      isDefault: false,
+      _status: 'published',
+    },
+    draft: false,
+    overrideAccess: true,
+    context: {
+      ...(req?.context || {}),
+      skipPageTemplateDefaultSync: true,
+    },
+    req,
+  })
+}
+
 export const PageTemplates: CollectionConfig = {
   slug: 'page-templates',
   labels: {
@@ -243,7 +385,7 @@ export const PageTemplates: CollectionConfig = {
   hooks: {
     beforeChange: [
       populatePublishedAt,
-      async ({ data, req, operation }) => {
+      async ({ data, originalDoc, req, context }) => {
         if (!data) return data
 
         if (data.collectionSlug && typeof data.collectionSlug === 'string') {
@@ -254,18 +396,29 @@ export const PageTemplates: CollectionConfig = {
           data.onSlug = data.onSlug.trim()
         }
 
+        const currentId = resolvePageTemplateDocId({ data, originalDoc, req })
+
         // Validate slug field consistency: all templates for the same collection must use the same onSlug field
         if (data.collectionSlug) {
           const normalizedCollection = String(data.collectionSlug).trim().toLowerCase()
-          const currentId = (data as any)?.id || (req as any)?.id
 
           try {
+            const whereClause: Where = currentId
+              ? {
+                  and: [
+                    { collectionSlug: { equals: normalizedCollection } },
+                    { id: { not_equals: currentId } },
+                  ],
+                }
+              : {
+                  collectionSlug: { equals: normalizedCollection },
+                }
+
             const existingTemplates = await req.payload.find({
               collection: 'page-templates' as any,
-              where: {
-                collectionSlug: { equals: normalizedCollection },
-              },
-              limit: 1,
+              where: whereClause,
+              limit: 50,
+              depth: 0,
               overrideAccess: true,
               req,
             })
@@ -301,38 +454,39 @@ export const PageTemplates: CollectionConfig = {
           }
         }
 
-        // If this template is marked as isDefault, unset isDefault on any other templates for the same collectionSlug
-        if (data.isDefault && data.collectionSlug) {
+        // Only unset isDefault on other templates when actually publishing (never during autosave or draft saves)
+        if (
+          data.isDefault &&
+          data.collectionSlug &&
+          isPublishingPageTemplateWrite({ data, req }) &&
+          !(context?.skipPageTemplateDefaultSync || req?.context?.skipPageTemplateDefaultSync)
+        ) {
           try {
             const normalizedCollection = String(data.collectionSlug).trim().toLowerCase()
             data.collectionSlug = normalizedCollection
 
+            const defaultsAnd: Where[] = [
+              { collectionSlug: { equals: normalizedCollection } },
+              { isDefault: { equals: true } },
+            ]
+            if (currentId) {
+              defaultsAnd.push({ id: { not_equals: currentId } })
+            }
+
             const existingDefaults = await req.payload.find({
               collection: 'page-templates' as any,
               where: {
-                and: [
-                  { collectionSlug: { equals: normalizedCollection } },
-                  { isDefault: { equals: true } },
-                ],
+                and: defaultsAnd,
               },
               limit: 50,
+              depth: 0,
               overrideAccess: true,
               req,
             })
 
-            const currentId = (data as any)?.id || (req as any)?.id
-
             for (const doc of existingDefaults.docs) {
               if (currentId && String(doc.id) === String(currentId)) continue
-              await req.payload.update({
-                collection: 'page-templates' as any,
-                id: doc.id,
-                data: {
-                  isDefault: false,
-                },
-                overrideAccess: true,
-                req,
-              })
+              await demoteOtherDefaultTemplate({ doc, req })
             }
           } catch (e) {
             // Silently continue if collection not yet initialized in database

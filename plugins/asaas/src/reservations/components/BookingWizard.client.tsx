@@ -124,6 +124,8 @@ export interface BookingWizardStepLabels {
 interface BookingWizardProps {
   initialService?: ServiceOption | null
   initialResourceId?: string | null
+  lockService?: boolean
+  allowResourceSelection?: boolean
   allServices: ServiceOption[]
   allResources?: ResourceOption[]
   locale: string
@@ -134,6 +136,8 @@ interface BookingWizardProps {
   confirmationSlug?: string | null
   /** Slug of the checkout page for paid bookings (default: 'checkout') */
   checkoutSlug?: string | null
+  /** Optional path to return to after signing in when guest booking is disabled */
+  signInCallbackUrl?: string | null
   className?: string
 }
 
@@ -154,6 +158,7 @@ interface BookingInfo {
 const STEPS: WizardStep[] = ['service', 'resource', 'datetime', 'info', 'confirm']
 
 function StepIndicator({
+  steps,
   currentStep,
   t,
   stepLabels,
@@ -161,6 +166,7 @@ function StepIndicator({
   blockId,
   locale,
 }: {
+  steps: WizardStep[]
   currentStep: WizardStep
   t: (k: string) => string
   stepLabels?: BookingWizardStepLabels | null
@@ -223,7 +229,7 @@ function StepIndicator({
     },
   }
 
-  const currentIdx = STEPS.indexOf(currentStep)
+  const currentIdx = steps.indexOf(currentStep)
 
   return (
     <nav
@@ -231,7 +237,7 @@ function StepIndicator({
       aria-label="Booking steps"
     >
       <div className="flex items-center justify-between w-full">
-        {STEPS.map((step, idx) => {
+        {steps.map((step, idx) => {
           const isDone = idx < currentIdx
           const isActive = idx === currentIdx
           const editableMeta = stepFieldMap[step]
@@ -278,7 +284,7 @@ function StepIndicator({
                 </span>
               </div>
 
-              {idx < STEPS.length - 1 && (
+              {idx < steps.length - 1 && (
                 <div
                   className={cn(
                     'h-0.5 flex-1 mx-1.5 sm:mx-3 rounded-full transition-all duration-500',
@@ -316,6 +322,8 @@ function StepIndicator({
 export const BookingWizard: React.FC<BookingWizardProps> = ({
   initialService = null,
   initialResourceId = null,
+  lockService = false,
+  allowResourceSelection = true,
   allServices,
   allResources = [],
   locale,
@@ -324,6 +332,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   blockId = '',
   confirmationSlug = 'order-confirmation',
   checkoutSlug = 'checkout',
+  signInCallbackUrl,
   className,
 }) => {
   const { t, dir } = useLocale()
@@ -334,7 +343,13 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const { startCheckout, addToCart, replaceCartItems } = useCheckout()
   const isRtl = dir === 'rtl'
 
-  const [step, setStep] = useState<WizardStep>(initialService ? 'resource' : 'service')
+  const activeSteps = useMemo<WizardStep[]>(
+    () => (allowResourceSelection ? STEPS : STEPS.filter((s) => s !== 'resource')),
+    [allowResourceSelection],
+  )
+  const initialUnlockedStep: WizardStep = allowResourceSelection ? 'resource' : 'datetime'
+
+  const [step, setStep] = useState<WizardStep>(initialService ? initialUnlockedStep : 'service')
   const [selectedService, setSelectedService] = useState<ServiceOption | null>(initialService)
   const [selectedResource, setSelectedResource] = useState<ResourceOption | null>(
     initialResourceId
@@ -376,6 +391,19 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     selectedService?.allowGuestBooking === 'disabled' && !sessionData?.user
   const loginPath = `/${(appSettings?.loginSlug || 'login').trim().replace(/^\/+/, '')}`
   const bookingPagePath = `/${(appSettings?.bookingSlug || 'booking').trim().replace(/^\/+/, '')}`
+  const signInCallbackPath = signInCallbackUrl || bookingPagePath
+  const isServiceLocked = Boolean(lockService && (initialService || selectedService))
+  const minStepIndex = isServiceLocked ? activeSteps.indexOf(initialUnlockedStep) : 0
+
+  useEffect(() => {
+    if (!allowResourceSelection) {
+      setSelectedResource((prev) => (prev ? null : prev))
+      setStep((curr) => (curr === 'resource' ? 'datetime' : curr))
+    }
+    if (!initialService) return
+    setSelectedService((prev) => (prev && String(prev.id) === String(initialService.id) ? prev : initialService))
+    setStep((curr) => (curr === 'service' ? initialUnlockedStep : curr))
+  }, [initialService, allowResourceSelection, initialUnlockedStep])
   const nowForUtc = new Date()
   const utcToday = new Date(
     nowForUtc.getUTCFullYear(),
@@ -546,14 +574,18 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   ])
 
   const goNext = useCallback(() => {
-    const idx = STEPS.indexOf(step)
-    if (idx < STEPS.length - 1) setStep(STEPS[idx + 1] as WizardStep)
-  }, [step])
+    const idx = activeSteps.indexOf(step)
+    if (idx !== -1 && idx < activeSteps.length - 1) {
+      setStep(activeSteps[idx + 1] as WizardStep)
+    }
+  }, [activeSteps, step])
 
   const goBack = useCallback(() => {
-    const idx = STEPS.indexOf(step)
-    if (idx > 0) setStep(STEPS[idx - 1] as WizardStep)
-  }, [step])
+    const idx = activeSteps.indexOf(step)
+    if (idx > minStepIndex) {
+      setStep(activeSteps[idx - 1] as WizardStep)
+    }
+  }, [activeSteps, step, minStepIndex])
 
   // Final Action: Process booking or initiate direct payment checkout
   const handleConfirm = useCallback(async () => {
@@ -940,6 +972,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           </div>
 
           <StepIndicator
+            steps={activeSteps}
             currentStep={step}
             t={t}
             stepLabels={stepLabels}
@@ -1201,7 +1234,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           )}
 
           {/* ── STEP 2: Resource / Staff Selection ─────────────────── */}
-          {step === 'resource' && (
+          {allowResourceSelection && step === 'resource' && (
             <div className="p-6 sm:p-8 flex flex-col gap-6 relative z-10">
               <div>
                 <h2 className="text-xl font-heading font-extrabold text-foreground tracking-tight">
@@ -1312,7 +1345,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 <h2 className="text-xl font-heading font-extrabold text-foreground tracking-tight">
                   {t('booking.selectDateTime') !== 'booking.selectDateTime'
                     ? t('booking.selectDateTime')
-                    : '3. Pick Date & Time Slot'}
+                    : `${activeSteps.indexOf('datetime') + 1}. Pick Date & Time Slot`}
                 </h2>
                 <p className="text-xs text-muted-foreground mt-1">
                   {t('booking.selectDateTimeDesc') !== 'booking.selectDateTimeDesc'
@@ -1531,7 +1564,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 <h2 className="text-xl font-heading font-extrabold text-foreground tracking-tight">
                   {t('booking.yourDetails') !== 'booking.yourDetails'
                     ? t('booking.yourDetails')
-                    : '4. Your Contact Details'}
+                    : `${activeSteps.indexOf('info') + 1}. Your Contact Details`}
                 </h2>
                 <p className="text-xs text-muted-foreground mt-1">
                   {t('booking.yourDetailsDesc') !== 'booking.yourDetailsDesc'
@@ -1551,7 +1584,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                     </span>
                   </div>
                   <AsaasButton
-                    href={`${loginPath}?callbackUrl=${encodeURIComponent(bookingPagePath)}`}
+                    href={`${loginPath}?callbackUrl=${encodeURIComponent(signInCallbackPath)}`}
                     variant="primary"
                     size="small"
                     label={locale === 'ar' ? 'تسجيل الدخول' : 'Sign In'}
@@ -1682,7 +1715,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 <h2 className="text-xl font-heading font-extrabold text-foreground tracking-tight">
                   {t('booking.reviewBooking') !== 'booking.reviewBooking'
                     ? t('booking.reviewBooking')
-                    : '5. Review & Confirm Booking'}
+                    : `${activeSteps.indexOf('confirm') + 1}. Review & Confirm Booking`}
                 </h2>
                 <p className="text-xs text-muted-foreground mt-1">
                   {t('booking.reviewBookingDesc') !== 'booking.reviewBookingDesc'
@@ -1718,31 +1751,33 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 </div>
 
                 {/* Staff / Resource */}
-                <div className="p-4 sm:p-5 flex items-center justify-between">
-                  <div className="flex items-center gap-3.5">
-                    <div className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20 shadow-sm shrink-0">
-                      <UserIcon className="size-6 text-primary" />
+                {allowResourceSelection && (
+                  <div className="p-4 sm:p-5 flex items-center justify-between">
+                    <div className="flex items-center gap-3.5">
+                      <div className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20 shadow-sm shrink-0">
+                        <UserIcon className="size-6 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground font-semibold">
+                          {t('booking.assignedStaff') !== 'booking.assignedStaff'
+                            ? t('booking.assignedStaff')
+                            : 'Specialist'}
+                        </p>
+                        <p className="font-heading font-extrabold text-sm sm:text-base text-foreground">
+                          {getLocalizedText(selectedResource?.name, locale) ||
+                            (t('booking.anyAvailableStaff') !== 'booking.anyAvailableStaff'
+                              ? t('booking.anyAvailableStaff')
+                              : 'Any Available Specialist')}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground font-semibold">
-                        {t('booking.assignedStaff') !== 'booking.assignedStaff'
-                          ? t('booking.assignedStaff')
-                          : 'Specialist'}
-                      </p>
-                      <p className="font-heading font-extrabold text-sm sm:text-base text-foreground">
-                        {getLocalizedText(selectedResource?.name, locale) ||
-                          (t('booking.anyAvailableStaff') !== 'booking.anyAvailableStaff'
-                            ? t('booking.anyAvailableStaff')
-                            : 'Any Available Specialist')}
-                      </p>
-                    </div>
+                    {selectedResource?.title && (
+                      <span className="text-xs text-primary font-extrabold">
+                        {getLocalizedText(selectedResource.title, locale)}
+                      </span>
+                    )}
                   </div>
-                  {selectedResource?.title && (
-                    <span className="text-xs text-primary font-extrabold">
-                      {getLocalizedText(selectedResource.title, locale)}
-                    </span>
-                  )}
-                </div>
+                )}
 
                 {/* Date & Time */}
                 <div className="p-4 sm:p-5 flex items-center justify-between">
@@ -1907,7 +1942,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                     </span>
                   </div>
                   <AsaasButton
-                    href={`${loginPath}?callbackUrl=${encodeURIComponent(bookingPagePath)}`}
+                    href={`${loginPath}?callbackUrl=${encodeURIComponent(signInCallbackPath)}`}
                     variant="primary"
                     size="small"
                     label={locale === 'ar' ? 'تسجيل الدخول' : 'Sign In'}
@@ -1927,15 +1962,19 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           {/* ── Currency Unavailability Guard (Intermediate Steps) ─── */}
           {step !== 'service' && step !== 'confirm' && selectedService && !pricing.currencyAvailable && (
             <div className="mx-6 sm:mx-8 mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-semibold text-amber-800 dark:text-amber-200 relative z-10">
-              {locale === 'ar'
-                ? `هذه الخدمة غير مسعّرة بعملة ${pricing.currency} حالياً. يرجى تغيير العملة من القائمة أو العودة لاختيار خدمة أخرى.`
-                : `This service is not priced in ${pricing.currency}. Please switch your currency or go back to choose another service.`}
+              {isServiceLocked
+                ? locale === 'ar'
+                  ? `هذه الخدمة غير مسعّرة بعملة ${pricing.currency} حالياً. يرجى تغيير العملة من القائمة للمتابعة.`
+                  : `This service is not priced in ${pricing.currency}. Please switch your currency to continue.`
+                : locale === 'ar'
+                  ? `هذه الخدمة غير مسعّرة بعملة ${pricing.currency} حالياً. يرجى تغيير العملة من القائمة أو العودة لاختيار خدمة أخرى.`
+                  : `This service is not priced in ${pricing.currency}. Please switch your currency or go back to choose another service.`}
             </div>
           )}
 
           {/* ── Wizard Navigation Footer ───────────────────────────── */}
           <div className="flex items-center justify-between border-t border-border/60 bg-card/60 backdrop-blur-md px-6 sm:px-8 py-5">
-            {step !== 'service' ? (
+            {activeSteps.indexOf(step) > minStepIndex ? (
               <button
                 type="button"
                 onClick={goBack}

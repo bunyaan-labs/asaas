@@ -22,6 +22,15 @@ describe('resolveSourcePage', () => {
       await resolveSourcePage({
         payload,
         collection: 'courses',
+        assignedPage: { id: 'tpl_draft_populated', _status: 'draft', layout: [{ blockType: 'singlePost' }] },
+        draft: false,
+      }),
+    ).toBeNull()
+
+    expect(
+      await resolveSourcePage({
+        payload,
+        collection: 'courses',
         assignedPage: 'tpl_draft',
         draft: false,
       }),

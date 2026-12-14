@@ -156,6 +156,7 @@ export async function seedDefaultPageTemplates(
               id: primaryDoc.id,
               data: {
                 title: tpl.title.ar,
+                _status: 'published',
               } as any,
               locale: 'ar',
               overrideAccess: true,
@@ -192,6 +193,7 @@ export async function seedDefaultPageTemplates(
             id: createdDoc.id,
             data: {
               title: tpl.title.ar,
+              _status: 'published',
             } as any,
             locale: 'ar',
             overrideAccess: true,

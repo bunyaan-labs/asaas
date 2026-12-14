@@ -1,8 +1,9 @@
 'use client'
 
 import React, { useState } from 'react'
-import { MediaRenderer, AsaasButton, Price } from '@/ui'
+import { MediaRenderer, Price } from '@/ui'
 import RichTextRenderer from '@/content/blocks/richtext/RichTextRenderer'
+import { BookingWizardBlockComponent } from '@/reservations/blocks/booking-wizard/component'
 import {
   CalendarCheck as CalendarCheckIcon,
   Clock as ClockIcon,
@@ -52,6 +53,7 @@ interface ServiceDetailClientProps {
   }
   locale: string
   reviewsEnabled?: boolean
+  allowResourceSelection?: boolean
 }
 
 // ---------------------------------------------------------------------------
@@ -83,13 +85,13 @@ export const ServiceDetailClient: React.FC<ServiceDetailClientProps> = ({
   service,
   locale,
   reviewsEnabled = true,
+  allowResourceSelection = true,
 }) => {
   const { t, dir } = useLocale()
   const currencyCtx = useOptionalCurrency()
   const { settings } = useAppSettings()
   const enableBookings = settings?.enableEcommerce !== false && settings?.enableBookings !== false
   const isRtl = dir === 'rtl'
-  const bookingBase = `/${String(settings?.bookingSlug || 'booking').replace(/^\/+/, '')}`
   const servicesBase = `/${String(settings?.servicesSlug || 'services').replace(/^\/+/, '')}`
 
   const {
@@ -451,28 +453,12 @@ export const ServiceDetailClient: React.FC<ServiceDetailClientProps> = ({
               </div>
 
               {enableBookings ? (
-                active !== false ? (
-                  servicePricing.currencyAvailable ? (
-                    <AsaasButton
-                      href={`${bookingBase}?serviceId=${id}`}
-                      variant="primary"
-                      size="large"
-                      label={
-                        t('booking.bookNow') ??
-                        (locale === 'ar' ? 'احجز هذه الخدمة' : 'Book This Service')
-                      }
-                      icon={<CalendarCheckIcon className="size-5" />}
-                      iconPosition="left"
-                      className="w-full justify-center"
-                      dir={dir}
-                    />
-                  ) : null
-                ) : (
+                active === false ? (
                   <div className="rounded-xl bg-muted/60 px-4 py-3 text-center text-sm font-medium text-muted-foreground">
                     {t('booking.currentlyUnavailable') ??
                       (locale === 'ar' ? 'غير متاح حالياً' : 'Currently unavailable')}
                   </div>
-                )
+                ) : null
               ) : (
                 <div className="rounded-xl bg-muted/60 px-4 py-3 text-center text-sm font-medium text-muted-foreground">
                   {locale === 'ar' ? 'الحجز غير متاح حالياً' : 'Bookings are currently paused'}
@@ -530,10 +516,35 @@ export const ServiceDetailClient: React.FC<ServiceDetailClientProps> = ({
             )}
           </div>
         )}
+      </div>
 
-        {/* ── Reviews & Ratings Section ──────────────────────────────── */}
-        {reviewsEnabled !== false && (
-          <div className="mt-12 pt-10 border-t border-border">
+      {/* ── Inline Service Booking Form ──────────────────────────── */}
+      {enableBookings && active !== false && servicePricing.currencyAvailable && (
+        <div id="service-booking-form" className="border-t border-border">
+          <BookingWizardBlockComponent
+            defaultService={service}
+            lockService
+            allowResourceSelection={allowResourceSelection}
+            heading={locale === 'ar' ? 'احجز موعدك' : 'Book Your Appointment'}
+            subheading={
+              locale === 'ar'
+                ? allowResourceSelection
+                  ? 'اختر الأخصائي والموعد المناسب لإتمام حجزك لهذه الخدمة مباشرة.'
+                  : 'اختر الموعد المناسب وأكمل حجزك لهذه الخدمة مباشرة.'
+                : allowResourceSelection
+                  ? 'Choose your preferred specialist and time slot to book this service online instantly.'
+                  : 'Choose your preferred date and time slot to book this service online instantly.'
+            }
+            signInCallbackUrl={`${servicesBase}/${service.slug || id}`}
+            locale={locale}
+          />
+        </div>
+      )}
+
+      {/* ── Reviews & Ratings Section ──────────────────────────────── */}
+      {reviewsEnabled !== false && (
+        <div className="container mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+          <div className="pt-10 border-t border-border">
             <h2 className="text-xl font-bold mb-6 text-foreground">
               {locale === 'ar' ? 'التقييمات والآراء' : 'Reviews & Ratings'}
             </h2>
@@ -553,8 +564,8 @@ export const ServiceDetailClient: React.FC<ServiceDetailClientProps> = ({
               </div>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -805,4 +805,159 @@ describe('BookingWizard free booking flow', () => {
       mockCurrencyState.unavailableCurrencies = new Set()
     }
   })
+
+  it('locks service selection on Single Service inline form by hiding Back on resource step while keeping Back on later steps', () => {
+    const svc = {
+      id: 'svc_locked',
+      name: 'Consultation',
+      duration: 45,
+      paymentRequirement: 'free' as const,
+    }
+
+    // Resource step with lockService=true -> no Back button
+    hookHarness.slots = [
+      'resource',
+      svc,
+      null,
+      undefined,
+      null,
+      { name: '', email: '', phone: '', guestsCount: 1, notes: '' },
+      false,
+      null,
+      '',
+      'all',
+      [],
+      false,
+    ]
+    hookHarness.index = 0
+    const resourceTree = (BookingWizard as any)({
+      initialService: svc,
+      lockService: true,
+      allServices: [svc],
+      allResources: [],
+      locale: 'en',
+    })
+    const backOnResource = findElement(
+      resourceTree,
+      (el) => el.type === 'button' && JSON.stringify(el.props?.children).includes('Back'),
+    )
+    expect(backOnResource).toBeNull()
+
+    // Datetime step with lockService=true -> Back button returns to resource step
+    hookHarness.slots[0] = 'datetime'
+    hookHarness.index = 0
+    const datetimeTree = (BookingWizard as any)({
+      initialService: svc,
+      lockService: true,
+      allServices: [svc],
+      allResources: [],
+      locale: 'en',
+    })
+    const backOnDatetime = findElement(
+      datetimeTree,
+      (el) => el.type === 'button' && JSON.stringify(el.props?.children).includes('Back'),
+    )
+    expect(backOnDatetime).not.toBeNull()
+    backOnDatetime?.props.onClick()
+    expect(hookHarness.slots[0]).toBe('resource')
+  })
+
+  it('skips staff/resource step, hides it from StepIndicator & summary, and starts on datetime when allowResourceSelection is false', () => {
+    const svc = {
+      id: 'svc_no_staff',
+      name: 'Express Consultation',
+      duration: 30,
+      paymentRequirement: 'free' as const,
+    }
+
+    // Fresh hook slots (empty) with initialService + lockService + allowResourceSelection=false
+    hookHarness.slots = []
+    hookHarness.index = 0
+    const initialTree = (BookingWizard as any)({
+      initialService: svc,
+      lockService: true,
+      allowResourceSelection: false,
+      allServices: [svc],
+      allResources: [],
+      locale: 'en',
+    })
+
+    // Step state initialized directly to 'datetime'
+    expect(hookHarness.slots[0]).toBe('datetime')
+
+    const initialJson = JSON.stringify(initialTree)
+    expect(initialJson).toContain('2. Pick Date &amp; Time Slot'.replace('&amp;', '&'))
+    expect(initialJson).not.toContain('booking.stepStaff')
+    expect(initialJson).not.toContain('Select Specialist or Resource')
+
+    // Back button hidden on initial 'datetime' step when lockService=true and allowResourceSelection=false
+    const backOnDatetime = findElement(
+      initialTree,
+      (el) => el.type === 'button' && JSON.stringify(el.props?.children).includes('Back'),
+    )
+    expect(backOnDatetime).toBeNull()
+
+    // Confirm step omits Specialist row when allowResourceSelection=false, and Back returns from info to datetime
+    hookHarness.slots = [
+      'info',
+      svc,
+      null,
+      new Date(2026, 10, 29),
+      '12:00',
+      { name: 'Sara', email: 'sara@example.com', phone: '+44', guestsCount: 1, notes: '' },
+      false,
+      null,
+      '',
+      'all',
+      [],
+      false,
+    ]
+    hookHarness.index = 0
+    const infoTree = (BookingWizard as any)({
+      initialService: svc,
+      lockService: true,
+      allowResourceSelection: false,
+      allServices: [svc],
+      allResources: [],
+      locale: 'en',
+    })
+    const backOnInfo = findElement(
+      infoTree,
+      (el) => el.type === 'button' && JSON.stringify(el.props?.children).includes('Back'),
+    )
+    expect(backOnInfo).not.toBeNull()
+    backOnInfo?.props.onClick()
+    expect(hookHarness.slots[0]).toBe('datetime')
+
+    hookHarness.slots[0] = 'confirm'
+    hookHarness.index = 0
+    const confirmTree = (BookingWizard as any)({
+      initialService: svc,
+      lockService: true,
+      allowResourceSelection: false,
+      allServices: [svc],
+      allResources: [],
+      locale: 'en',
+    })
+    const confirmJson = JSON.stringify(confirmTree)
+    expect(confirmJson).not.toContain('Any Available Specialist')
+    expect(confirmJson).not.toContain('booking.assignedStaff')
+
+    // Multi-service mode (lockService=false) with allowResourceSelection=false jumps from service -> datetime
+    hookHarness.slots[0] = 'service'
+    hookHarness.index = 0
+    const serviceTree = (BookingWizard as any)({
+      allowResourceSelection: false,
+      allServices: [svc],
+      allResources: [],
+      locale: 'en',
+    })
+    const continueBtn = findElement(
+      serviceTree,
+      (el) => el.props?.['data-asaas-button'] === 'Continue',
+    )
+    expect(continueBtn).not.toBeNull()
+    continueBtn?.props.onClick()
+    expect(hookHarness.slots[0]).toBe('datetime')
+  })
 })

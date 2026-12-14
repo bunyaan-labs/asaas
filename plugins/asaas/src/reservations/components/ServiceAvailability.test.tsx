@@ -64,6 +64,15 @@ vi.mock('@/essentials/providers/AppSettings.provider', () => ({
   }),
 }))
 
+vi.mock('@bunyaan/payload-frontend-editor/client', () => ({
+  useFrontendEdit: () => ({ canEdit: false, isEditModeActive: false, editModeActive: false }),
+  EditableText: ({ value, placeholder }: any) => <span>{value || placeholder || ''}</span>,
+}))
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+}))
+
 vi.mock('@/ui', () => ({
   AsaasButton: ({ href, label, disabled, className }: any) =>
     href && !disabled ? (
@@ -75,12 +84,14 @@ vi.mock('@/ui', () => ({
         {label}
       </button>
     ),
+  AsaasInput: (props: any) => <input {...props} />,
   MediaRenderer: () => <div data-testid="media-renderer" />,
   Price: ({ doc }: any) => <span data-testid="price">{doc?.priceInUSD ? '$120.00' : '—'}</span>,
 }))
 
 import { ServiceCard } from './ServiceCard'
 import { ServiceDetailClient } from './ServiceDetail.client'
+import { SingleServiceBlockConfig } from '../blocks/single-service/config'
 
 describe('Service currency availability guards (ServiceCard & ServiceDetail)', () => {
   const usdOnlyService = {
@@ -131,7 +142,7 @@ describe('Service currency availability guards (ServiceCard & ServiceDetail)', (
     expect(html).not.toContain('Unavailable in USD')
   })
 
-  it('blocks booking on ServiceDetailClient and hides booking button when currency is unavailable', () => {
+  it('blocks booking on ServiceDetailClient and hides booking form when currency is unavailable', () => {
     const html = renderToStaticMarkup(
       <CurrencyProvider
         initialCurrency="GBP"
@@ -148,11 +159,13 @@ describe('Service currency availability guards (ServiceCard & ServiceDetail)', (
     expect(html).not.toContain('Full Payment Required Online')
     expect(html).not.toContain('href="/booking?serviceId=svc_troubleshooting"')
     expect(html).not.toContain('Book Now')
+    expect(html).not.toContain('service-booking-form')
   })
 
-  it('allows booking on ServiceDetailClient when GBP price is later added by admin', () => {
+  it('renders inline service booking form underneath description (without Book Now link) when GBP price is available', () => {
     const gbpEnabledService = {
       ...usdOnlyService,
+      description: 'Detailed diagnostic and repair service.',
       priceInGBP: 9500,
       priceInGBPEnabled: true,
     }
@@ -168,8 +181,52 @@ describe('Service currency availability guards (ServiceCard & ServiceDetail)', (
       </CurrencyProvider>,
     )
 
-    expect(html).toContain('href="/booking?serviceId=svc_troubleshooting"')
-    expect(html).toContain('Book Now')
     expect(html).not.toContain('Unavailable in GBP')
+    expect(html).not.toContain('href="/booking?serviceId=svc_troubleshooting"')
+    expect(html).not.toContain('Book Now')
+    expect(html).toContain('id="service-booking-form"')
+    expect(html).toContain('Book Your Appointment')
+
+    const aboutIdx = html.indexOf('Detailed diagnostic and repair service.')
+    const bookingIdx = html.indexOf('id="service-booking-form"')
+    const reviewsIdx = html.indexOf('id="service-social-reviews"')
+    expect(aboutIdx).toBeGreaterThan(-1)
+    expect(bookingIdx).toBeGreaterThan(aboutIdx)
+    expect(reviewsIdx).toBeGreaterThan(bookingIdx)
+  })
+
+  it('exposes allowResourceSelection option in SingleService block config and adjusts inline form copy when disabled', () => {
+    const field = (SingleServiceBlockConfig.fields as any[]).find(
+      (f) => f?.name === 'allowResourceSelection',
+    )
+    expect(field).toBeDefined()
+    expect(field.type).toBe('checkbox')
+    expect(field.defaultValue).toBe(true)
+
+    const gbpEnabledService = {
+      ...usdOnlyService,
+      description: 'Detailed diagnostic and repair service.',
+      priceInGBP: 9500,
+      priceInGBPEnabled: true,
+    }
+
+    const html = renderToStaticMarkup(
+      <CurrencyProvider
+        initialCurrency="GBP"
+        defaultCurrency="GBP"
+        supportedCurrencies={['GBP', 'USD', 'EUR']}
+        conversionMode="manual"
+      >
+        <ServiceDetailClient
+          service={gbpEnabledService}
+          locale="en"
+          allowResourceSelection={false}
+        />
+      </CurrencyProvider>,
+    )
+
+    expect(html).toContain('id="service-booking-form"')
+    expect(html).toContain('Choose your preferred date and time slot')
+    expect(html).not.toContain('Choose your preferred specialist and time slot')
   })
 })
