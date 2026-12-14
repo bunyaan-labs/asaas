@@ -1,6 +1,6 @@
 import { payloadReserve } from 'payload-reserve'
 import { textToLexicalDescription } from '@/seed/migrateDescriptions'
-import type { Config, Field, Plugin } from 'payload'
+import type { CollectionAfterDeleteHook, Config, Field, Plugin } from 'payload'
 import { deepMerge } from '@/core/utils/deepMerge'
 import { anyone, adminOrEditor, getRoleChecks, generatePreviewPath } from '@/core'
 import {
@@ -14,6 +14,12 @@ import {
   buildCurrencyTriadForceSelect,
 } from '@/payments/fields/payableFields'
 import { normalizeServicePaymentMode } from './utils/servicePayment'
+import {
+  invalidateCacheOnHoldChange,
+  invalidateCacheOnReservationChange,
+  invalidateCacheOnScheduleChange,
+  invalidateCacheOnServiceChange,
+} from './hooks/invalidateAvailabilityCache'
 
 /**
  * payload-reserve configuration for the Asaas Foundation.
@@ -1030,6 +1036,10 @@ export const defaultReservePluginOptions: NonNullable<Parameters<typeof payloadR
         group: ADMIN_GROUP,
         defaultColumns: ['name', 'resource', 'scheduleType', 'active', 'updatedAt'],
       },
+      hooks: {
+        afterChange: [invalidateCacheOnScheduleChange],
+        afterDelete: [invalidateCacheOnScheduleChange as unknown as CollectionAfterDeleteHook],
+      },
       fields: () => [
         {
           type: 'tabs',
@@ -1308,6 +1318,10 @@ export const defaultReservePluginOptions: NonNullable<Parameters<typeof payloadR
           },
         },
       },
+      hooks: {
+        afterChange: [invalidateCacheOnReservationChange],
+        afterDelete: [invalidateCacheOnReservationChange as unknown as CollectionAfterDeleteHook],
+      },
       fields: ({ defaultFields }: { defaultFields: Field[] }) => [
         ...defaultFields,
         {
@@ -1400,9 +1414,8 @@ export const defaultReservePluginOptions: NonNullable<Parameters<typeof payloadR
     afterBookingCreate: [
       async ({ doc, req }) => {
         try {
-          const { recordBookingGamification } = await import(
-            './services/bookingGamification.service'
-          )
+          const { recordBookingGamification } =
+            await import('./services/bookingGamification.service')
           await recordBookingGamification({
             doc: doc as any,
             payload: req.payload,
@@ -1456,6 +1469,21 @@ export type ReservePluginConfig =
 function applyServicesForceSelect(nextConfig: Config): Config {
   if (Array.isArray(nextConfig.collections)) {
     nextConfig.collections = nextConfig.collections.map((col) => {
+      // ── reservation-holds: append cache-invalidation hooks ──────────────
+      if (col.slug === 'reservation-holds') {
+        return {
+          ...col,
+          hooks: {
+            ...(col.hooks || {}),
+            afterChange: [...((col.hooks as any)?.afterChange || []), invalidateCacheOnHoldChange],
+            afterDelete: [
+              ...((col.hooks as any)?.afterDelete || []),
+              invalidateCacheOnHoldChange as unknown as CollectionAfterDeleteHook,
+            ],
+          },
+        }
+      }
+
       if (col.slug !== 'services') return col
       return {
         ...col,
@@ -1505,6 +1533,7 @@ function applyServicesForceSelect(nextConfig: Config): Config {
             ...((col.hooks as any)?.afterRead || []),
             populatePricing,
           ],
+          afterChange: [...((col.hooks as any)?.afterChange || []), invalidateCacheOnServiceChange],
         },
         fields: [
           ...(col.fields || []),

@@ -199,7 +199,11 @@ function StepIndicator({
   const stepFieldMap: Partial<
     Record<
       WizardStep,
-      { field: `stepLabels.${keyof BookingWizardStepLabels}`; raw?: string | null; fallback: string }
+      {
+        field: `stepLabels.${keyof BookingWizardStepLabels}`
+        raw?: string | null
+        fallback: string
+      }
     >
   > = {
     service: {
@@ -358,6 +362,11 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   )
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
   const [selectedTime, setSelectedTime] = useState<string | null>(null)
+  const [monthAvailability, setMonthAvailability] = useState<Record<
+    string,
+    { available: boolean }
+  > | null>(null)
+  const [loadingMonthAvailability, setLoadingMonthAvailability] = useState(false)
   const [bookingInfo, setBookingInfo] = useState<BookingInfo>({
     name: '',
     email: '',
@@ -372,6 +381,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const [availableSlots, setAvailableSlots] = useState<PublicSlotItem[]>([])
   const [loadingSlots, setLoadingSlots] = useState(false)
   const [slotRefreshKey, setSlotRefreshKey] = useState(0)
+  const [displayedMonth, setDisplayedMonth] = useState<Date>(() => new Date())
 
   // Release any leftover uncommitted hold from an abandoned/backed-out checkout
   // so the same customer is never locked out of re-booking their own selected slot.
@@ -401,7 +411,9 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
       setStep((curr) => (curr === 'resource' ? 'datetime' : curr))
     }
     if (!initialService) return
-    setSelectedService((prev) => (prev && String(prev.id) === String(initialService.id) ? prev : initialService))
+    setSelectedService((prev) =>
+      prev && String(prev.id) === String(initialService.id) ? prev : initialService,
+    )
     setStep((curr) => (curr === 'service' ? initialUnlockedStep : curr))
   }, [initialService, allowResourceSelection, initialUnlockedStep])
   const nowForUtc = new Date()
@@ -465,6 +477,34 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     selectedService?.duration,
     slotRefreshKey,
   ])
+
+  // Monthly availability fetch: marks calendar days as available/unavailable
+  useEffect(() => {
+    if (!selectedService?.id) {
+      setMonthAvailability(null)
+      return
+    }
+    const controller = new AbortController()
+    setLoadingMonthAvailability(true)
+
+    const year = displayedMonth.getFullYear()
+    const month = String(displayedMonth.getMonth() + 1).padStart(2, '0')
+    const monthStr = `${year}-${month}`
+
+    const params = new URLSearchParams({ serviceId: String(selectedService.id), month: monthStr })
+    if (selectedResource?.id) params.set('resourceId', String(selectedResource.id))
+    if (locale) params.set('locale', locale)
+
+    fetch(`/api/availability/monthly?${params.toString()}`, { signal: controller.signal })
+      .then((res) => res.json())
+      .then((data: any) => {
+        if (data?.success) setMonthAvailability(data.days)
+      })
+      .catch(() => setMonthAvailability(null))
+      .finally(() => setLoadingMonthAvailability(false))
+
+    return () => controller.abort()
+  }, [selectedService?.id, selectedResource?.id, displayedMonth, locale])
 
   // Dynamically group only available slots into Morning, Afternoon, Evening
   const activePeriods = useMemo(() => {
@@ -573,6 +613,19 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     guestBookingDisabled,
   ])
 
+  const disabledDays = useMemo(() => {
+    const matchers: (Date | { before: Date })[] = [{ before: utcToday }]
+    if (monthAvailability) {
+      for (const [dateStr, { available }] of Object.entries(monthAvailability)) {
+        if (!available) {
+          const [y, m, d] = dateStr.split('-').map(Number)
+          matchers.push(new Date(y, m - 1, d))
+        }
+      }
+    }
+    return matchers
+  }, [monthAvailability, utcToday])
+
   const goNext = useCallback(() => {
     const idx = activeSteps.indexOf(step)
     if (idx !== -1 && idx < activeSteps.length - 1) {
@@ -645,9 +698,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
         })
 
         if (!result || !result.success) {
-          throw new Error(
-            result?.message || 'Could not complete reservation. Please try again.',
-          )
+          throw new Error(result?.message || 'Could not complete reservation. Please try again.')
         }
 
         const resId = result.reservationId || 'CONFIRMED'
@@ -675,8 +726,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 status: 'confirmed',
                 paymentMode: pricing.mode,
                 paymentStatus:
-                  result.reservation?.paymentStatus ||
-                  (pricing.isPayOnArrival ? 'unpaid' : 'free'),
+                  result.reservation?.paymentStatus || (pricing.isPayOnArrival ? 'unpaid' : 'free'),
                 amountPaid: result.reservation?.amountPaid ?? 0,
                 remainingBalance: result.reservation?.remainingBalance ?? pricing.balanceDue,
                 currency: pricing.currency,
@@ -1356,12 +1406,19 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 {/* Calendar Container */}
-                <div className="lg:col-span-6 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-md p-6 flex flex-col items-center shadow-lg">
+                <div className="relative lg:col-span-6 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-md p-6 flex flex-col items-center shadow-lg">
+                  {loadingMonthAvailability && (
+                    <div className="absolute top-3 end-3 flex items-center justify-center rounded-full bg-primary/10 border border-primary/20 p-1.5 shadow-sm z-10">
+                      <LoaderIcon className="size-4 animate-spin text-primary" />
+                    </div>
+                  )}
                   <DayPicker
                     mode="single"
                     selected={selectedDate}
                     onSelect={setSelectedDate}
-                    disabled={{ before: utcToday }}
+                    onMonthChange={setDisplayedMonth}
+                    month={displayedMonth}
+                    disabled={disabledDays}
                     className="rdp-asaas"
                   />
                 </div>
@@ -1960,17 +2017,20 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           )}
 
           {/* ── Currency Unavailability Guard (Intermediate Steps) ─── */}
-          {step !== 'service' && step !== 'confirm' && selectedService && !pricing.currencyAvailable && (
-            <div className="mx-6 sm:mx-8 mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-semibold text-amber-800 dark:text-amber-200 relative z-10">
-              {isServiceLocked
-                ? locale === 'ar'
-                  ? `هذه الخدمة غير مسعّرة بعملة ${pricing.currency} حالياً. يرجى تغيير العملة من القائمة للمتابعة.`
-                  : `This service is not priced in ${pricing.currency}. Please switch your currency to continue.`
-                : locale === 'ar'
-                  ? `هذه الخدمة غير مسعّرة بعملة ${pricing.currency} حالياً. يرجى تغيير العملة من القائمة أو العودة لاختيار خدمة أخرى.`
-                  : `This service is not priced in ${pricing.currency}. Please switch your currency or go back to choose another service.`}
-            </div>
-          )}
+          {step !== 'service' &&
+            step !== 'confirm' &&
+            selectedService &&
+            !pricing.currencyAvailable && (
+              <div className="mx-6 sm:mx-8 mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-semibold text-amber-800 dark:text-amber-200 relative z-10">
+                {isServiceLocked
+                  ? locale === 'ar'
+                    ? `هذه الخدمة غير مسعّرة بعملة ${pricing.currency} حالياً. يرجى تغيير العملة من القائمة للمتابعة.`
+                    : `This service is not priced in ${pricing.currency}. Please switch your currency to continue.`
+                  : locale === 'ar'
+                    ? `هذه الخدمة غير مسعّرة بعملة ${pricing.currency} حالياً. يرجى تغيير العملة من القائمة أو العودة لاختيار خدمة أخرى.`
+                    : `This service is not priced in ${pricing.currency}. Please switch your currency or go back to choose another service.`}
+              </div>
+            )}
 
           {/* ── Wizard Navigation Footer ───────────────────────────── */}
           <div className="flex items-center justify-between border-t border-border/60 bg-card/60 backdrop-blur-md px-6 sm:px-8 py-5">
