@@ -1,5 +1,19 @@
 # @bunyaan/payload-social
 
+## 1.0.5
+
+### Patch Changes
+
+- @bunyaan/payload-ai@1.0.5
+
+## 1.0.4
+
+### Patch Changes
+
+- fixed asaas plugin exports, fixed ai not connecting in localhost
+- Updated dependencies
+  - @bunyaan/payload-ai@1.0.4
+
 ## 1.0.3
 
 ### Patch Changes

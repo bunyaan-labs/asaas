@@ -1,5 +1,17 @@
 # @bunyaan/create-asaas-app
 
+## 1.0.5
+
+### Patch Changes
+
+- add docker image, allow seeding from interactive script, add resilience of static page generations fail
+
+## 1.0.4
+
+### Patch Changes
+
+- fixed asaas plugin exports, fixed ai not connecting in localhost
+
 ## 1.0.3
 
 ### Patch Changes
