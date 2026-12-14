@@ -298,14 +298,13 @@ import { OrderHistoryBlock } from '../../ecommerce/blocks/order-history/Componen
 import { FavouriteProductsBlock } from '../../ecommerce/blocks/favourite-products/Component'
 import { BookingDetailBlock } from '../../reservations/blocks/booking-detail/Component'
 import { BookingHistoryBlock } from '../../reservations/blocks/booking-history/Component'
-import { BookingWizardPageBlock } from '../../reservations/blocks/booking-wizard-page/Component'
 import { FeaturedPost as FeaturedPostConfig } from './featured-post/config'
 import { SearchResults as SearchResultsConfig } from '../../search/blocks/search-results/config'
 import { ProductsList as ProductsListConfig } from '../../ecommerce/blocks/products-list/config'
 import { ServicesList as ServicesListConfig } from '../../reservations/blocks/services-list/config'
-import { BookingWizardPage as BookingWizardPageConfig } from '../../reservations/blocks/booking-wizard-page/config'
 
-const NESTED_ACTION_BUTTON_REGEX = /<button[^>]*data-asaas-action-button[^>]*>(?:(?!<\/button>)[\s\S])*?<button/
+const NESTED_ACTION_BUTTON_REGEX =
+  /<button[^>]*data-asaas-action-button[^>]*>(?:(?!<\/button>)[\s\S])*?<button/
 
 describe('Asaas Blocks — Frontend Editor Coverage Audit', () => {
   beforeEach(() => {
@@ -777,21 +776,6 @@ describe('Asaas Blocks — Frontend Editor Coverage Audit', () => {
     const ctaImage = findField(ctaBanner.fields, 'ctaImage')
     expect(ctaImage?.type).toBe('group')
     expect(findField(ctaImage.fields, 'image')?.relationTo).toBe('page-media')
-
-    const tabsField = (BookingWizardPageConfig.fields as any[]).find((f) => f?.type === 'tabs')
-    const allWizardFields = tabsField
-      ? tabsField.tabs.flatMap((tab: any) => tab.fields || [])
-      : (BookingWizardPageConfig.fields as any[])
-    expect(findField(allWizardFields, 'wizardHero')).toBeUndefined()
-    const stepLabelsField = findField(allWizardFields, 'stepLabels')
-    expect(stepLabelsField?.type).toBe('group')
-    expect(stepLabelsField.fields.map((f: any) => f.name)).toEqual([
-      'service',
-      'dateTime',
-      'details',
-      'payment',
-      'summary',
-    ])
   })
 
   it('FeatureSpotlightBlock omits browser-style header bar, placeholder banner text, and mediaCaption chrome', () => {
@@ -834,37 +818,5 @@ describe('Asaas Blocks — Frontend Editor Coverage Audit', () => {
     expect(emptyEditorHtml).toContain('data-editable-image-field="media"')
     expect(emptyEditorHtml).not.toContain('Feature Preview Placeholder')
     mockFrontendEditState.editModeActive = false
-  })
-
-  it('BookingWizardPageBlock omits the top hero image banner even in edit mode or with legacy wizardHero data', () => {
-    mockFrontendEditState.editModeActive = true
-    const editHtml = renderToStaticMarkup(
-      <BookingWizardPageBlock
-        id="blk_wizard_page_edit"
-        pageId="page_1"
-        title="Schedule Your Visit"
-        subtitle="Pick a time that works for you"
-      />,
-    )
-    expect(editHtml).toContain('data-editable-text-field="title"')
-    expect(editHtml).toContain('data-editable-text-field="subtitle"')
-    expect(editHtml).not.toContain('data-media-renderer="true"')
-    expect(editHtml).not.toContain('data-editable-image-field="wizardHero"')
-
-    mockFrontendEditState.editModeActive = false
-    const visitorWithLegacyHeroHtml = renderToStaticMarkup(
-      <BookingWizardPageBlock
-        id="blk_wizard_page_visitor"
-        pageId="page_1"
-        title="Schedule Your Visit"
-        subtitle="Pick a time that works for you"
-        {...({ wizardHero: { image: { url: '/media/legacy-hero.png' } } } as any)}
-      />,
-    )
-    expect(visitorWithLegacyHeroHtml).toContain('Schedule Your Visit')
-    expect(visitorWithLegacyHeroHtml).toContain('Pick a time that works for you')
-    expect(visitorWithLegacyHeroHtml).not.toContain('data-media-renderer="true"')
-    expect(visitorWithLegacyHeroHtml).not.toContain('/media/legacy-hero.png')
-    expect(visitorWithLegacyHeroHtml).not.toContain('aspect-[21/9]')
   })
 })

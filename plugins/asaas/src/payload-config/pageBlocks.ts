@@ -49,7 +49,6 @@ import { BookingDetailBlockConfig as BookingDetail } from '@/reservations/blocks
 import { ServicesList } from '@/reservations/blocks/services-list/config'
 import { SearchResults } from '@/search/blocks/search-results/config'
 import { SubmitTestimonialBlock } from '@/testimonials/blocks/submit-testimonial/config'
-import { BookingWizardPage } from '@/reservations/blocks/booking-wizard-page/config'
 import { OrderConfirmation } from '@/ecommerce/blocks/order-confirmation/config'
 
 import { HeroSplit } from '@/content/blocks/hero-split/config'
@@ -128,7 +127,6 @@ const rawPageBlocks: Block[] = [
   ServicesList,
   SearchResults,
   SubmitTestimonialBlock,
-  BookingWizardPage,
   OrderConfirmation,
   AdsenseBlock,
   SubscriptionBlock,

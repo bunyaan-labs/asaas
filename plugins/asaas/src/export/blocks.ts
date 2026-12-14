@@ -57,7 +57,6 @@ export { BookingDetailBlockConfig } from '@/reservations/blocks/booking-detail/c
 export { ServicesList as ServicesListBlockConfig } from '@/reservations/blocks/services-list/config'
 export { SearchResults as SearchResultsBlockConfig } from '@/search/blocks/search-results/config'
 export { SubmitTestimonialBlock as SubmitTestimonialBlockConfig } from '@/testimonials/blocks/submit-testimonial/config'
-export { BookingWizardPage as BookingWizardPageBlockConfig } from '@/reservations/blocks/booking-wizard-page/config'
 export { OrderConfirmation as OrderConfirmationBlockConfig } from '@/ecommerce/blocks/order-confirmation/config'
 export { HeroSplit } from '@/content/blocks/hero-split/config'
 export { StatsBlock as StatsBlockConfig } from '@/content/blocks/stats-block/config'
@@ -168,7 +167,6 @@ export {
   type SearchResultsViewProps,
   type SearchResultCardProps,
 } from '@/search/blocks/search-results/Component'
-export { BookingWizardPageBlock } from '@/reservations/blocks/booking-wizard-page/Component'
 export { OrderConfirmationBlock } from '@/ecommerce/blocks/order-confirmation/Component'
 export { SubmitTestimonialBlock } from '@/testimonials/blocks/submit-testimonial/Component'
 export {

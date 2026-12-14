@@ -85,8 +85,6 @@ export const DEFAULT_BLOCK_GROUPS: Record<string, string> = {
   service: 'Reservations',
   servicesList: 'Reservations',
   'services-list': 'Reservations',
-  bookingWizardPage: 'Reservations',
-  'booking-wizard-page': 'Reservations',
   bookingHistory: 'Reservations',
   'booking-history': 'Reservations',
   bookingDetail: 'Reservations',
@@ -345,11 +343,6 @@ export interface AsaasComponentOverrides {
    */
   submitTestimonial?: React.ComponentType<any>
   'submit-testimonial'?: React.ComponentType<any>
-  /**
-   * Custom Booking Wizard (Full Page) block component.
-   */
-  bookingWizardPage?: React.ComponentType<any>
-  'booking-wizard-page'?: React.ComponentType<any>
   /**
    * Custom Booking History (Appointments) block component.
    */
@@ -774,8 +767,6 @@ export const BLOCK_SLUG_ALIASES: Record<string, string[]> = {
   singleService: ['singleService', 'single-service', 'service'],
   'single-service': ['singleService', 'single-service', 'service'],
   service: ['singleService', 'single-service', 'service'],
-  bookingWizardPage: ['bookingWizardPage', 'booking-wizard-page', 'booking'],
-  'booking-wizard-page': ['bookingWizardPage', 'booking-wizard-page', 'booking'],
   bookingHistory: ['bookingHistory', 'booking-history', 'appointments', 'my-appointments'],
   'booking-history': ['bookingHistory', 'booking-history', 'appointments', 'my-appointments'],
   appointments: ['bookingHistory', 'booking-history', 'appointments', 'my-appointments'],
