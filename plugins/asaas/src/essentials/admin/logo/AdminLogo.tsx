@@ -1,6 +1,5 @@
 'use client'
 
-import Image from 'next/image'
 import React from 'react'
 import { House } from 'lucide-react'
 import { usePayloadAPI } from '@payloadcms/ui'
@@ -13,15 +12,15 @@ type AdminLogoProps = {
 
 const sizeConfig = {
   large: {
-    logoHeight: 32,
-    logoMaxWidth: 120,
+    logoHeight: 36,
+    logoMaxWidth: 160,
     fontSize: '1.375rem',
     gap: '0.625rem',
     iconSize: 22,
   },
   small: {
-    logoHeight: 22,
-    logoMaxWidth: 80,
+    logoHeight: 28,
+    logoMaxWidth: 120,
     fontSize: '0.95rem',
     gap: '0.5rem',
     iconSize: 16,
@@ -50,23 +49,21 @@ export const AdminLogo: React.FC<AdminLogoProps> = ({ size = 'large', className,
       }}
     >
       {logoSrc ? (
-        <Image
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
           alt={logo?.alt || siteName}
           loading="eager"
-          priority
           src={logoSrc}
           style={{
             display: 'block',
-            height: `${config.logoHeight}px`,
+            height: 'auto',
             maxHeight: `${config.logoHeight}px`,
             maxWidth: `${config.logoMaxWidth}px`,
             width: 'auto',
+            aspectRatio: 'auto',
             objectFit: 'contain',
             flexShrink: 0,
           }}
-          unoptimized
-          width={config.logoMaxWidth}
-          height={config.logoHeight}
         />
       ) : (
         <House size={config.iconSize} style={{ color: 'var(--theme-text)', flexShrink: 0 }} />
