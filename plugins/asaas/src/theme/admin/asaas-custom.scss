@@ -1788,9 +1788,11 @@ table.table thead tr th:first-child {
 }
 
 /* ── 24. Aside / Nav Menu ── */
+.template-default__nav,
 .nav {
   background: var(--theme-elevation-0, #fff) !important;
   border-right: 1px solid var(--theme-border-color, #dde2ee) !important;
+  z-index: 60 !important;
 
   &__scroll {
     padding: 1.5rem 0 !important;
