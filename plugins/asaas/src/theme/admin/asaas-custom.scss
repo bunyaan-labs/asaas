@@ -1485,6 +1485,65 @@ table.table {
   font-size: 1.0625rem !important;
 }
 
+/* ── Product Media & Upload Filename Truncation ── */
+.file-details__main-detail,
+.file-meta,
+.file-meta__url,
+.file-details-draggable,
+.thumbnail-card {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.file-meta__url {
+  overflow: hidden !important;
+
+  a,
+  span {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    display: block !important;
+  }
+}
+
+.file-meta__size-type,
+.thumbnail-card__label {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.file-details-draggable {
+  overflow: hidden !important;
+
+  a,
+  .file-details-draggable__filename {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+}
+
+.cell-filename,
+td.cell-filename a,
+td.cell-filename span {
+  max-width: 220px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+
+  @media (max-width: 640px) {
+    max-width: 140px !important;
+  }
+}
+
 /* ── 13. Toast / Notifications ── */
 .toast {
   border-radius: var(--radius-m) !important;
