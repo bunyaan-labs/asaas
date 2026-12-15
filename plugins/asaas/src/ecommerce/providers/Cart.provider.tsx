@@ -299,7 +299,7 @@ export interface ValidateCartResult {
   newSubtotal: number
 }
 
-interface CartContextType {
+export interface CartContextType {
   items: CartItem[]
   totalCount: number
   subtotal: number

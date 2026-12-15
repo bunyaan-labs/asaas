@@ -10,6 +10,9 @@
 
 ## 🆕 Recent Updates
 
+### Custom UI & Headless Storefront SDK (`@bunyaan/asaas/sdk`)
+Developers building custom blocks, replacing built-in flows (like Booking Wizard or Storefront Grids), or authoring custom Headers & Footers can import everything from three runtime-safe SDK subpaths: `@bunyaan/asaas/sdk` (`useAsaas()`, `asaas`, `useBookingFlow`, `useCatalog`, `useSocialEngagement`, `useUserPortal`), `@bunyaan/asaas/sdk/server` (`asaasServer`), and `@bunyaan/asaas/sdk/schema` (`defineBlock`, `commonBlockFields`). See [2.12 Custom Blocks, Headers & Footers SDK](./2.12-custom-blocks-headers-footers-sdk.md).
+
 ### Multi-Currency Services (P0 ✅)
 Services now use the same canonical pricing triad (`priceInUSD`, `priceInSAR`, `priceInAED`) as Products. The legacy scalar `price` + `currency` fields have been removed. All checkout flows share the unified `resolvePrice()` utility.
 
@@ -29,7 +32,7 @@ E.164 phone validation, URL protocol enforcement, extracted channel dispatchers,
 
 ```mermaid
 flowchart TD
-    P1["Part 1: Foundations & Setup\n(1.0 – 1.3)"] --> P2["Part 2: Content, Design, Media & Admin\n(2.0 – 2.10)"]
+    P1["Part 1: Foundations & Setup\n(1.0 – 1.3)"] --> P2["Part 2: Content, Design, Media & Admin\n(2.0 – 2.12)"]
     P2 --> P3["Part 3: Identity, Security & API Layer\n(3.0 – 3.2)"]
     P3 --> P4["Part 4: Money, Commerce, Shipping, Payments & Bookings\n(4.0 – 4.6)"]
     P4 --> P5["Part 5: Taxonomy, Social, Gamification, Marketing & Inline Edit\n(5.0 – 5.4)"]
@@ -41,14 +44,14 @@ flowchart TD
 
 | Role | Focus | Essential Guides |
 | :--- | :--- | :--- |
-| **App Developers & Architects** | Installing `@bunyaan/asaas`, wiring Payload/Next.js layouts, writing custom collections/blocks/actions, and configuring `plugins.*`. | [1.0](./1.0-project-setup-guide.md), [1.1](./1.1-architecture.md), [1.2](./1.2-plugin-ecosystem-controls.md), [2.0](./2.0-cms-pages-and-routing.md), [2.3](./2.3-custom-fields-reference.md), [2.9](./2.9-custom-header-and-footer.md), [2.10](./2.10-custom-fields-ui-components-and-utils.md), [3.2](./3.2-api-routes-and-server-actions.md), [7.3](./7.3-official-and-third-party-plugins.md) |
+| **App Developers & Architects** | Installing `@bunyaan/asaas`, wiring Payload/Next.js layouts, writing custom collections/blocks/actions, and configuring `plugins.*`. | [1.0](./1.0-project-setup-guide.md), [1.1](./1.1-architecture.md), [1.2](./1.2-plugin-ecosystem-controls.md), [2.0](./2.0-cms-pages-and-routing.md), [2.3](./2.3-custom-fields-reference.md), [2.8](./2.8-block-development-guide.md), [2.9](./2.9-custom-header-and-footer.md), [2.10](./2.10-custom-fields-ui-components-and-utils.md), [2.12](./2.12-custom-blocks-headers-footers-sdk.md), [3.2](./3.2-api-routes-and-server-actions.md), [7.3](./7.3-official-and-third-party-plugins.md) |
 | **CMS Admins & Content Editors** | Managing dynamic pages, localized content, inline frontend edits, media assets, categories/tags, campaigns, newsletters, and bookings. | [2.0](./2.0-cms-pages-and-routing.md), [2.2](./2.2-admin-panel-and-components.md), [2.4](./2.4-theme-system.md), [2.5](./2.5-locale-and-i18n-system.md), [2.6](./2.6-media-storage.md), [5.0](./5.0-categories-and-tags.md), [5.3](./5.3-marketing-and-newsletters.md), [5.4](./5.4-frontend-inline-editing.md) |
 | **Store Managers & Operators** | Multi-currency pricing, catalog imports, bulk spreadsheets, regional shipping zones, payment gateways, refunds, and booking calendars. | [4.0](./4.0-money-contract.md), [4.1](./4.1-currency-system.md), [4.2](./4.2-ecommerce-system.md), [4.3](./4.3-shipping-system.md), [4.4](./4.4-payment-system.md), [4.5](./4.5-payment-architecture.md), [4.6](./4.6-reservations-and-bookings.md) |
 | **Security, Realtime & AI Engineers** | RBAC roles, WebAuthn passkeys, reCAPTCHA/Turnstile + AES encryption, Soketi/Apprise deployment, and AI Copilot Trust Layer & knowledge indexing. | [1.3](./1.3-deployment-dokploy-guide.md), [3.0](./3.0-authentication-and-rbac.md), [3.1](./3.1-captcha-security.md), [6.0](./6.0-notifications-and-alerts.md), [6.1](./6.1-realtime-architecture.md), [6.3](./6.3-realtime-deployment.md), [7.0](./7.0-ai-copilot-integration.md), [7.1](./7.1-ai-knowledge-base.md) |
 
 ---
 
-## 📚 Complete Serialized Library (37 Guides)
+## 📚 Complete Serialized Library (39 Guides)
 
 ### Part 1: Foundations & Setup (`1.0` – `1.3`)
 
@@ -60,7 +63,7 @@ flowchart TD
 
 ---
 
-### Part 2: Content, Design, Media & Admin Experience (`2.0` – `2.10`)
+### Part 2: Content, Design, Media & Admin Experience (`2.0` – `2.12`)
 
 - **[2.0 Database-First Pages, Page Templates & Routing](./2.0-cms-pages-and-routing.md)** — Database-first page principle (`pages` and `page-templates` collections), zero-boilerplate `[...slug]` dynamic routing, `usePageDocument()`, feature-specific `Website Settings` slugs + `seedPages`, code-level block hiding/extensibility, and the hard-coded Next.js App Router escape hatch.
 - **[2.1 Interactive Blocks & Client Services](./2.1-interactive-blocks-and-services.md)** — Stateful client blocks, analytics wrappers, contact forms, interactive portals, and Content Editor block configuration options.
@@ -73,6 +76,8 @@ flowchart TD
 - **[2.8 Block Development Guide](./2.8-block-development-guide.md)** — End-to-end guide for building decoupled, dynamic Payload blocks: backend decoupling, Asaas UI primitives (`AsaasButton`, `AsaasInput`, `AsaasField*`), light/dark semantic themes, Locale (`useLocale`/RTL/LTR), Frontend Editor (`@bunyaan/payload-frontend-editor`), custom fields/hooks/utils, `Website Settings` slugs + `seedPages`, and code-level block hiding/registration.
 - **[2.9 Custom Header & Footer Guide](./2.9-custom-header-and-footer.md)** — Replacing Asaas Header & Footer globals and UI by passing app-local config & component references, automatic cache revalidation, and full Asaas ecosystem compatibility (theme, locale/RTL, Website Settings, dynamic page URLs, currency, cart, auth, search & notifications).
 - **[2.10 Asaas Custom Fields, UI Components & Utilities Complete Reference](./2.10-custom-fields-ui-components-and-utils.md)** — Unified catalog of all custom Payload CMS fields exported from Asaas & its bundled plugin ecosystem, all Asaas UI / Shadcn / domain / Admin components, React providers & hooks, and every utility, validator, access helper, and server service across all subpaths.
+- **[2.11 Rich Text Blocks & Customization](./2.11-richtext-blocks-and-customization.md)** — Extending Lexical editor blocks, inline blocks, and frontend JSX converters.
+- **[2.12 Building Custom Blocks, Headers & Footers with the Asaas SDK](./2.12-custom-blocks-headers-footers-sdk.md)** — Dedicated end-to-end guide for custom UIs: `@bunyaan/asaas/sdk` (`useAsaas()`, `asaas`, `useBookingFlow`, `useCatalog`, `useSocialEngagement`, `useUserPortal`), `@bunyaan/asaas/sdk/server` (`asaasServer`), `@bunyaan/asaas/sdk/schema` (`defineBlock`, `commonBlockFields`), custom Headers & Footers, replacing generic blocks, and Asaas's 10 block design principles.
 
 ---
 
@@ -144,6 +149,7 @@ flowchart TD
 | Currencies & `PayableItem` | [4.1 Currency System](./4.1-currency-system.md) | 31 Currencies, FX Modes, Pricing Cells |
 | Custom Schema Fields | [2.3 Custom Fields Reference](./2.3-custom-fields-reference.md) | `@bunyaan/asaas/fields` Builders |
 | Custom Fields, UI Components & Utilities (Complete Catalog) | [2.10 Custom Fields, UI Components & Utilities](./2.10-custom-fields-ui-components-and-utils.md) | Ecosystem Fields, `@bunyaan/asaas/ui`, Hooks & Utils |
+| Custom UI SDK (`@bunyaan/asaas/sdk*`) | [2.12 Custom Blocks, Headers & Footers SDK](./2.12-custom-blocks-headers-footers-sdk.md) | `useAsaas`, `asaasServer`, `defineBlock`, `useBookingFlow`, Headers/Footers |
 | Delivery & Shipping Zones | [4.3 Shipping & Delivery Zones](./4.3-shipping-system.md) | Zones, Strategies, Product Exclusions |
 | Deployment (Dokploy & Docker) | [1.3 Production Deployment](./1.3-deployment-dokploy-guide.md) | Standalone Builds, Storage, Secrets |
 | eCommerce, Catalogs & Order Emails | [4.2 eCommerce System](./4.2-ecommerce-system.md) | Storefront, Importer, Bulk Editor |
