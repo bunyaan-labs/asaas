@@ -4,6 +4,7 @@ import React, { useMemo } from 'react'
 import PageClient from './CheckoutFlow.client'
 import { usePaymentSettings } from '@/payments/PaymentSettings.provider'
 import type { AdapterRegistryConfig } from '@/payments/client'
+import { getComponentOverride } from '@/core/extensibility'
 
 import { EditableText, useFrontendEdit } from '@bunyaan/payload-frontend-editor/client'
 
@@ -16,6 +17,7 @@ export interface CheckoutBlockProps {
 }
 
 export const CheckoutBlock: React.FC<CheckoutBlockProps> = (props) => {
+  const FlowOverride = getComponentOverride('CheckoutFlow')
   const { title, pageId, blockId: rawBlockId, locale, id } = props
   const blockId = rawBlockId || id
   const { canEdit, isEditModeActive } = useFrontendEdit()
@@ -79,8 +81,11 @@ export const CheckoutBlock: React.FC<CheckoutBlockProps> = (props) => {
     }
   }, [settings])
 
+  const FlowComponent = FlowOverride ?? PageClient
+
   return (
-    <PageClient
+    <FlowComponent
+      {...props}
       gatewayConfig={gatewayConfig}
       title={title ? renderedTitle : editModeActive ? renderedTitle : undefined}
     />

@@ -18,6 +18,8 @@ import { useCurrency } from '@/essentials/providers/Currency.provider'
 import { useAppSettings } from '@/essentials/providers/AppSettings.provider'
 import { Price } from '@/ui/components/Price/Price'
 import { computeServiceBookingPricing } from '@/reservations/utils/servicePayment'
+import { getComponentOverride } from '@/core/extensibility'
+import { findBlockComponent } from '@/export/blocksRegistry'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -85,10 +87,12 @@ function getLocalizedText(value: unknown, currentLocale: string = 'en'): string 
   return ''
 }
 
-export const ServiceCard: React.FC<{
+export interface ServiceCardComponentProps {
   service: ServiceCardData
   className?: string
-}> = ({ service, className }) => {
+}
+
+const DefaultServiceCard: React.FC<ServiceCardComponentProps> = ({ service, className }) => {
   const { t, dir, locale } = useLocale()
   const { currency: activeCurrency, resolvePrice } = useCurrency()
   const { settings } = useAppSettings()
@@ -381,6 +385,17 @@ export const ServiceCard: React.FC<{
       </div>
     </article>
   )
+}
+
+export const ServiceCard: React.FC<ServiceCardComponentProps> = (props) => {
+  const Override =
+    getComponentOverride('ServiceCard') ??
+    getComponentOverride('serviceCard') ??
+    findBlockComponent('serviceCard')
+  if (Override) {
+    return <Override {...props} />
+  }
+  return <DefaultServiceCard {...props} />
 }
 
 export default ServiceCard

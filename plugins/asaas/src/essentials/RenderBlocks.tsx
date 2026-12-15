@@ -75,7 +75,9 @@ import { NotificationsListBlock } from '@/accounts/blocks/notifications-list/Com
 import { BookingsListBlock } from '@/accounts/blocks/bookings-list/Component'
 import { FavouritesListBlock } from '@/accounts/blocks/favourites-list/Component'
 import { ReviewsListBlock } from '@/accounts/blocks/reviews-list/Component'
+import { GiftCardsListBlock } from '@/accounts/blocks/gift-cards-list/Component'
 import { NewsletterUnsubscribeBlock } from '@/content/blocks/newsletter-unsubscribe/Component'
+import { TaxBreakdownBlock } from '@/tax/blocks/tax-breakdown/Component'
 
 import {
   findBlockComponent,
@@ -208,8 +210,12 @@ export const defaultBlockComponents: Record<string, React.ComponentType<any>> = 
   'favourites-list': FavouritesListBlock,
   reviewsList: ReviewsListBlock,
   'reviews-list': ReviewsListBlock,
+  giftCardsList: GiftCardsListBlock,
+  'gift-cards-list': GiftCardsListBlock,
   newsletterUnsubscribe: NewsletterUnsubscribeBlock,
   'newsletter-unsubscribe': NewsletterUnsubscribeBlock,
+  taxBreakdown: TaxBreakdownBlock,
+  'tax-breakdown': TaxBreakdownBlock,
 }
 
 const blockComponents = defaultBlockComponents

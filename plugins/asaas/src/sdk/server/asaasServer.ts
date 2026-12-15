@@ -311,6 +311,93 @@ export function createAsaasServer(options?: { payload?: Payload }) {
     },
   }
 
+  const profiles = {
+    /**
+     * Loads sanitized public profile data and unlocked badges for `/u/[userId]` without exposing private email PII.
+     */
+    async getPublic(
+      userId: string | number,
+      opts?: { locale?: string; includeBadges?: boolean },
+    ): Promise<{
+      user: {
+        id: string
+        name?: string | null
+        createdAt?: string | null
+        role?: string | null
+      } | null
+      profile: Record<string, any> | null
+      badges: Array<{ id: string; name: string }>
+    }> {
+      const payload = await resolvePayload()
+      const locale = await resolveLocaleSafe(opts?.locale)
+      const loc = (locale === 'ar' ? 'ar' : 'en') as 'en' | 'ar'
+      const cleanId = String(userId)
+
+      const [foundUser, foundProfiles] = await Promise.all([
+        payload
+          .findByID({
+            collection: 'users' as any,
+            id: cleanId,
+            depth: 0,
+            locale: locale as any,
+            overrideAccess: true,
+          })
+          .catch(() => null),
+        payload
+          .find({
+            collection: 'profiles' as any,
+            where: { user: { equals: cleanId } },
+            limit: 1,
+            depth: 1,
+            locale: locale as any,
+            overrideAccess: true,
+          })
+          .catch(() => ({ docs: [] })),
+      ])
+
+      if (!foundUser) {
+        return { user: null, profile: null, badges: [] }
+      }
+
+      let badges: Array<{ id: string; name: string }> = []
+      if (opts?.includeBadges !== false) {
+        const badgeRes = await payload
+          .find({
+            collection: 'user-badge-progress' as any,
+            where: {
+              and: [{ user: { equals: cleanId } }, { unlocked: { equals: true } }],
+            },
+            depth: 1,
+            limit: 20,
+            overrideAccess: true,
+          })
+          .catch(() => ({ docs: [] }))
+
+        badges = (badgeRes?.docs ?? [])
+          .map((entry: any) => {
+            const badgeDoc = typeof entry.badge === 'object' ? entry.badge : null
+            const label =
+              typeof badgeDoc?.name === 'string'
+                ? badgeDoc.name
+                : badgeDoc?.name?.[loc] || badgeDoc?.name?.en || null
+            return label ? { id: String(entry.id), name: String(label) } : null
+          })
+          .filter((b): b is { id: string; name: string } => Boolean(b))
+      }
+
+      return {
+        user: {
+          id: String((foundUser as any).id),
+          name: (foundUser as any).name ?? null,
+          createdAt: (foundUser as any).createdAt ?? null,
+          role: (foundUser as any).role ?? null,
+        },
+        profile: (foundProfiles?.docs?.[0] as Record<string, any>) ?? null,
+        badges,
+      }
+    },
+  }
+
   return {
     context,
     header: <THeader = any>(opts?: GetHeaderDataOptions): Promise<AsaasHeaderData<THeader>> =>
@@ -338,6 +425,7 @@ export function createAsaasServer(options?: { payload?: Payload }) {
     posts,
     faqs,
     categories,
+    profiles,
   }
 }
 

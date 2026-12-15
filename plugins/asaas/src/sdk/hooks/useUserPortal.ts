@@ -5,14 +5,14 @@ import { useSession } from '@/auth/client'
 import { asaasClient } from '../client/createAsaasClient'
 
 export interface UseUserPortalOptions {
-  /** Automatically fetch initial customer orders, bookings, addresses & unseen alert count. */
+  /** Automatically fetch initial customer orders, bookings, addresses, alerts, reviews, gift cards & subscriptions. */
   autoFetch?: boolean
 }
 
 /**
- * Unified headless customer portal hook giving custom Account / Dashboard blocks
- * one clean React interface to manage orders, bookings, addresses, favourites,
- * profile updates, and in-app alerts.
+ * Unified headless customer portal hook giving custom Account / Dashboard / Settings
+ * blocks one clean React interface to manage orders, bookings, addresses, favourites,
+ * reviews, gift cards, subscriptions, profile updates, alerts & notification preferences.
  */
 export function useUserPortal(options?: UseUserPortalOptions) {
   const { autoFetch = false } = options ?? {}
@@ -23,6 +23,10 @@ export function useUserPortal(options?: UseUserPortalOptions) {
   const [bookings, setBookings] = useState<any[]>([])
   const [addresses, setAddresses] = useState<any[]>([])
   const [favourites, setFavourites] = useState<any[]>([])
+  const [reviews, setReviews] = useState<any[]>([])
+  const [giftCards, setGiftCards] = useState<any[]>([])
+  const [subscriptions, setSubscriptions] = useState<any[]>([])
+  const [notificationPreferences, setNotificationPreferences] = useState<any | null>(null)
   const [profile, setProfile] = useState<any | null>(null)
   const [alerts, setAlerts] = useState<any[]>([])
   const [unseenAlertsCount, setUnseenAlertsCount] = useState(0)
@@ -63,6 +67,36 @@ export function useUserPortal(options?: UseUserPortalOptions) {
     return res
   }, [])
 
+  const loadReviews = useCallback(async () => {
+    if (!userId) return { docs: [] }
+    const res = await asaasClient.account.listMyReviews(userId).catch(() => ({ docs: [] }))
+    setReviews(res.docs || [])
+    return res
+  }, [userId])
+
+  const loadGiftCards = useCallback(async () => {
+    if (!userId) return []
+    const res = await asaasClient.commerce.listMyGiftCards(userId).catch(() => null)
+    const cards = Array.isArray(res?.vouchers)
+      ? res.vouchers
+      : Array.isArray(res?.giftCards)
+        ? res.giftCards
+        : Array.isArray(res)
+          ? res
+          : []
+    setGiftCards(cards)
+    return cards
+  }, [userId])
+
+  const loadSubscriptions = useCallback(async () => {
+    if (!userId) return { docs: [] }
+    const res = await asaasClient.commerce
+      .listMySubscriptions(userId)
+      .catch(() => ({ docs: [] }))
+    setSubscriptions(res.docs || [])
+    return res
+  }, [userId])
+
   const loadProfile = useCallback(async () => {
     if (!userId) return null
     const doc = await asaasClient.account.getProfile(userId)
@@ -80,6 +114,13 @@ export function useUserPortal(options?: UseUserPortalOptions) {
     return { alerts: list, unseenCount: count }
   }, [])
 
+  const loadNotificationPreferences = useCallback(async () => {
+    if (!userId) return null
+    const prefs = await asaasClient.notifications.getPreferences(userId).catch(() => null)
+    setNotificationPreferences(prefs)
+    return prefs
+  }, [userId])
+
   const refreshAll = useCallback(async () => {
     if (!userId) return
     setIsLoading(true)
@@ -90,15 +131,31 @@ export function useUserPortal(options?: UseUserPortalOptions) {
         loadBookings(),
         loadAddresses(),
         loadFavourites(),
+        loadReviews(),
+        loadGiftCards(),
+        loadSubscriptions(),
         loadProfile(),
         loadAlerts(),
+        loadNotificationPreferences(),
       ])
     } catch (err: any) {
       setError(err?.message || 'Failed to load portal data.')
     } finally {
       setIsLoading(false)
     }
-  }, [userId, loadOrders, loadBookings, loadAddresses, loadFavourites, loadProfile, loadAlerts])
+  }, [
+    userId,
+    loadOrders,
+    loadBookings,
+    loadAddresses,
+    loadFavourites,
+    loadReviews,
+    loadGiftCards,
+    loadSubscriptions,
+    loadProfile,
+    loadAlerts,
+    loadNotificationPreferences,
+  ])
 
   useEffect(() => {
     if (autoFetch && userId) {
@@ -113,6 +170,10 @@ export function useUserPortal(options?: UseUserPortalOptions) {
     bookings,
     addresses,
     favourites,
+    reviews,
+    giftCards,
+    subscriptions,
+    notificationPreferences,
     profile,
     alerts,
     unseenAlertsCount,
@@ -123,23 +184,32 @@ export function useUserPortal(options?: UseUserPortalOptions) {
     loadBookings,
     loadAddresses,
     loadFavourites,
+    loadReviews,
+    loadGiftCards,
+    loadSubscriptions,
     loadProfile,
     loadAlerts,
+    loadNotificationPreferences,
     actions: {
+      getOrder: asaasClient.commerce.getMyOrder,
       cancelOrder: asaasClient.commerce.cancelOrder,
       raiseOrderIssue: asaasClient.commerce.raiseOrderIssue,
       requestRefund: asaasClient.commerce.requestRefund,
       claimGuestOrder: asaasClient.commerce.claimGuestOrder,
+      openBillingPortal: asaasClient.commerce.openBillingPortal,
+      cancelSubscription: asaasClient.commerce.cancelSubscription,
       saveAddress: asaasClient.commerce.saveAddress,
       deleteAddress: asaasClient.commerce.deleteAddress,
       cancelBooking: asaasClient.bookings.cancelMyBooking,
       rescheduleBooking: asaasClient.bookings.rescheduleMyBooking,
       saveProfile: asaasClient.account.saveProfile,
+      deleteReview: asaasClient.account.deleteMyReview,
       setPassword: asaasClient.account.setPassword,
       deleteAccount: asaasClient.account.deleteAccount,
       markAlertAsSeen: asaasClient.notifications.markAsSeen,
       markAllAlertsAsSeen: asaasClient.notifications.markAllAsSeen,
       dismissAlert: asaasClient.notifications.dismissAlert,
+      updateNotificationPreferences: asaasClient.notifications.updatePreferences,
     },
   }
 }

@@ -28,6 +28,12 @@ vi.mock('@/auth/client', () => ({
   signIn: vi.fn(),
   signOut: vi.fn(),
   signUp: vi.fn(),
+  requestPasswordReset: vi.fn(),
+  resetPassword: vi.fn(),
+  sendVerificationEmail: vi.fn(),
+  emailOtp: { sendVerificationOtp: vi.fn() },
+  phoneNumber: { sendOtp: vi.fn() },
+  twoFactor: { verifyTotp: vi.fn() },
 }))
 
 vi.mock('@bunyaan/payload-frontend-editor/client', () => ({
@@ -62,6 +68,9 @@ describe('useAsaas()', () => {
     expect(captured!.theme.tokens.card).toContain('bg-card')
     expect(captured!.routing.urls.checkout).toBe('/checkout')
     expect(captured!.auth.isAuthenticated).toBe(true)
+    expect(typeof captured!.auth.requestPasswordReset).toBe('function')
+    expect(typeof captured!.auth.resetPassword).toBe('function')
+    expect(typeof captured!.auth.sendVerificationEmail).toBe('function')
     expect(captured!.editor.isActive).toBe(true)
   })
 

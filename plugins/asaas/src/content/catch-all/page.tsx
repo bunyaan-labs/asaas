@@ -10,13 +10,6 @@ import AsaasPage, {
 import SinglePage from '@/content/views/pages/slug/SinglePage'
 import { RenderBlocks } from '@/essentials/RenderBlocks'
 import { getPageUrls } from '@/core/services/pageUrls.service'
-import { OrderListBlock } from '@/accounts/blocks/order-list/Component'
-import { AddressListBlock } from '@/accounts/blocks/address-list/Component'
-import { NotificationsListBlock } from '@/accounts/blocks/notifications-list/Component'
-import { BookingsListBlock } from '@/accounts/blocks/bookings-list/Component'
-import { FavouritesListBlock } from '@/accounts/blocks/favourites-list/Component'
-import { ReviewsListBlock } from '@/accounts/blocks/reviews-list/Component'
-import { NewsletterUnsubscribeBlock } from '@/content/blocks/newsletter-unsubscribe/Component'
 import { getServerSideURL, getRequestLocale, generateMeta } from '@/core'
 import { appSettingsCache } from '@/essentials/actions/getAppSettings'
 import { resolvePageTemplate } from '@/content/services/resolvePageTemplate.service'
@@ -71,10 +64,25 @@ function resolveTemplateCollectionSlug(prefix: string, settings: any): string {
   return normalizedPrefix
 }
 
+type DynamicFallbackBlockType =
+  | 'two-factor'
+  | 'two-factor-setup'
+  | 'accountSecurity'
+  | 'account'
+  | 'orderList'
+  | 'addressList'
+  | 'notificationsList'
+  | 'bookingsList'
+  | 'favouritesList'
+  | 'reviewsList'
+  | 'giftCardsList'
+  | 'newsletterUnsubscribe'
+
 function renderDynamicFallbackBlock(
-  blockType: 'two-factor' | 'two-factor-setup' | 'accountSecurity' | 'account',
+  blockType: DynamicFallbackBlockType,
   props: AsaasCatchAllPageProps,
   locale?: string,
+  searchParams?: Record<string, string | string[] | undefined>,
 ) {
   return (
     <main className="w-full flex-1">
@@ -84,6 +92,7 @@ function renderDynamicFallbackBlock(
         locale={locale}
         components={props.components}
         fallback={props.fallback}
+        searchParams={searchParams}
       />
     </main>
   )
@@ -263,18 +272,31 @@ export default async function AsaasCatchAllPage(props: AsaasCatchAllPageProps) {
     }
 
     // 3. Fallbacks for configured account sub-pages, unsubscribe route, and 2FA pages before seedPages runs
-    if (url === pageUrls.accountOrders) return <OrderListBlock />
-    if (url === pageUrls.accountAddresses) return <AddressListBlock />
-    if (url === pageUrls.accountNotifications) return <NotificationsListBlock />
-    if (url === pageUrls.accountBookings) return <BookingsListBlock />
-    if (url === pageUrls.accountFavourites) return <FavouritesListBlock />
-    if (url === pageUrls.accountReviews) return <ReviewsListBlock />
+    if (url === pageUrls.accountOrders)
+      return renderDynamicFallbackBlock('orderList', props, locale, resolvedSearchParams)
+    if (url === pageUrls.accountAddresses)
+      return renderDynamicFallbackBlock('addressList', props, locale, resolvedSearchParams)
+    if (url === pageUrls.accountNotifications)
+      return renderDynamicFallbackBlock('notificationsList', props, locale, resolvedSearchParams)
+    if (url === pageUrls.accountBookings)
+      return renderDynamicFallbackBlock('bookingsList', props, locale, resolvedSearchParams)
+    if (url === pageUrls.accountFavourites)
+      return renderDynamicFallbackBlock('favouritesList', props, locale, resolvedSearchParams)
+    if (url === pageUrls.accountReviews)
+      return renderDynamicFallbackBlock('reviewsList', props, locale, resolvedSearchParams)
+    if (url === pageUrls.accountGiftCards)
+      return renderDynamicFallbackBlock('giftCardsList', props, locale, resolvedSearchParams)
 
     if (
       url === pageUrls.newsletterUnsubscribe ||
       (prefix === 'newsletter' && identifier === 'unsubscribe')
     ) {
-      return <NewsletterUnsubscribeBlock locale={locale} searchParams={resolvedSearchParams} />
+      return renderDynamicFallbackBlock(
+        'newsletterUnsubscribe',
+        props,
+        locale,
+        resolvedSearchParams,
+      )
     }
 
     const multiFallbackBlock = resolveTwoFactorFallbackBlockType(url, pageUrls)
@@ -378,6 +400,9 @@ export async function asaasCatchAllGenerateMetadata(
     if (url === pageUrls.accountBookings) return { title: catchAllLocales.titleBookings[loc] }
     if (url === pageUrls.accountFavourites) return { title: catchAllLocales.titleFavourites[loc] }
     if (url === pageUrls.accountReviews) return { title: catchAllLocales.titleReviews[loc] }
+    if (url === pageUrls.accountGiftCards) {
+      return { title: loc === 'ar' ? 'بطاقات الهدايا' : 'Gift Cards' }
+    }
 
     // Try resolving from page-templates for dynamic collection items
     try {

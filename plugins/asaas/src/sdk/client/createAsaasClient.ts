@@ -32,6 +32,14 @@ import {
 import { getProductFiltersAction } from '@/ecommerce/actions/getProductFilters.action'
 import { getDeliveryOptionsAction } from '@/ecommerce/actions/getDeliveryOptions.action'
 import { processOfflineCheckout } from '@/payments/adapters/offlineCheckout.action'
+import {
+  createStripePortalSession,
+  type CreatePortalSessionInput,
+} from '@/payments/adapters/stripe/createPortalSession.action'
+import {
+  cancelSubscription as cancelStripeSubscriptionAction,
+  type CancelSubscriptionInput,
+} from '@/payments/adapters/stripe/cancelSubscription.action'
 import { getUserOrdersAction } from '@/ecommerce/actions/userOrders.action'
 import { cancelOrderAction } from '@/ecommerce/actions/cancelOrder.action'
 import { raiseOrderIssueAction } from '@/ecommerce/actions/orderIssue.action'
@@ -533,6 +541,48 @@ export function createAsaasClient(config?: AsaasClientConfig) {
       return getUserOrdersAction()
     },
 
+    async getMyOrder(orderId: string) {
+      const res = await getUserOrdersAction()
+      if (!res.success) {
+        return { success: false, order: null, error: res.error }
+      }
+      const order =
+        (res.orders || []).find(
+          (o: any) =>
+            String(o.id) === String(orderId) ||
+            (o.reference != null && String(o.reference) === String(orderId)),
+        ) ?? null
+      return { success: true, order }
+    },
+
+    listMyGiftCards(userId: string, signal?: AbortSignal) {
+      return transport.request<{ vouchers?: any[]; giftCards?: any[] }>(
+        `/api/vouchers/user/${encodeURIComponent(userId)}`,
+        {
+          method: 'GET',
+          signal,
+        },
+      )
+    },
+
+    listMySubscriptions(userId: string, options?: CollectionQueryOptions) {
+      const userWhere = { user: { equals: userId } }
+      return collections.find('subscriptions', {
+        sort: '-createdAt',
+        limit: 50,
+        ...options,
+        where: options?.where ? { and: [userWhere, options.where] } : userWhere,
+      })
+    },
+
+    openBillingPortal(input: CreatePortalSessionInput) {
+      return createStripePortalSession(input)
+    },
+
+    cancelSubscription(input: CancelSubscriptionInput) {
+      return cancelStripeSubscriptionAction(input)
+    },
+
     cancelOrder(params: { orderId: string; reason?: string; notes?: string }) {
       return cancelOrderAction(params)
     },
@@ -706,6 +756,30 @@ export function createAsaasClient(config?: AsaasClientConfig) {
 
     deleteMyReview(reviewId: string) {
       return deleteUserReviewAction({ reviewId })
+    },
+
+    listMyReviews(userId: string, options?: CollectionQueryOptions) {
+      const userWhere = { user: { equals: userId } }
+      return collections.find('social-reviews', {
+        sort: '-createdAt',
+        limit: 50,
+        ...options,
+        where: options?.where ? { and: [userWhere, options.where] } : userWhere,
+      })
+    },
+
+    async getPublicProfile<T = any>(
+      userId: string,
+      options?: { locale?: string; signal?: AbortSignal },
+    ): Promise<T | null> {
+      const res = await collections.find<T>('profiles', {
+        where: { user: { equals: userId } },
+        limit: 1,
+        depth: 1,
+        locale: options?.locale,
+        signal: options?.signal,
+      })
+      return res.docs?.[0] ?? null
     },
 
     getTwoFactorStatus(signal?: AbortSignal) {
@@ -947,6 +1021,34 @@ export function createAsaasClient(config?: AsaasClientConfig) {
 
     dismissAlert(alertId: string | number) {
       return dismissAlertAction(alertId)
+    },
+
+    async getPreferences(userId?: string, signal?: AbortSignal) {
+      const res = await collections.find('notification-preferences', {
+        where: userId ? { user: { equals: userId } } : undefined,
+        limit: 1,
+        signal,
+      })
+      return res.docs?.[0] ?? null
+    },
+
+    updatePreferences(params: {
+      docId?: string | null
+      userId?: string
+      categories: any[]
+      quietHours?: any
+    }) {
+      const body: Record<string, unknown> = {
+        categories: params.categories,
+        ...(params.quietHours !== undefined ? { quietHours: params.quietHours } : {}),
+      }
+      if (!params.docId && params.userId) {
+        body.user = params.userId
+      }
+      if (params.docId) {
+        return collections.update('notification-preferences', params.docId, body)
+      }
+      return collections.create('notification-preferences', body)
     },
   }
 

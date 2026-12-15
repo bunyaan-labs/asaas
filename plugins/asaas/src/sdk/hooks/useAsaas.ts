@@ -18,7 +18,18 @@ import {
 } from '@/ecommerce/providers/Cart.provider'
 import { useOptionalCheckout } from '@/ecommerce/providers/Checkout.provider'
 import { usePageDocument } from '@/essentials/providers/PageDocument.client'
-import { useSession, signIn, signOut, signUp } from '@/auth/client'
+import {
+  useSession,
+  signIn,
+  signOut,
+  signUp,
+  requestPasswordReset,
+  resetPassword,
+  sendVerificationEmail,
+  emailOtp,
+  phoneNumber,
+  twoFactor,
+} from '@/auth/client'
 import { useRedirectAfterLogin } from '@/accounts/utils/redirect'
 import {
   getSupportedLocales,
@@ -365,6 +376,12 @@ export function useAsaas() {
         signIn,
         signUp,
         signOut,
+        requestPasswordReset,
+        resetPassword,
+        sendVerificationEmail,
+        emailOtp,
+        phoneNumber,
+        twoFactor,
         refetch: sessionResult?.refetch,
       },
 

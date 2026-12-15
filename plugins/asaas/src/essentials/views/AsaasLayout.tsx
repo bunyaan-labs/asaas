@@ -30,6 +30,7 @@ import { getPaymentSettingsCache } from '@/payments'
 import { AnnouncementBar } from '@bunyaan/payload-marketing/client'
 import { getRoleChecks, canAccessAdmin } from '@/auth/roleChecks'
 import { findBlockComponent, type AsaasComponentOverrides } from '@/export/blocksRegistry'
+import { getComponentOverride } from '@/core/extensibility'
 import { FloatingCartDrawer } from '@/ecommerce/components/cart/FloatingCartDrawer'
 import { LivePresenceTracker } from '@/analytics'
 import { PageUrlsProvider } from '@/core/providers/PageUrlsProvider'
@@ -119,6 +120,24 @@ export interface AsaasLayoutProps {
    * Defaults to CMS appSettings.enableEcommerce.
    */
   enableFloatingCart?: boolean
+  /**
+   * Custom Cart Drawer element to render instead of the default FloatingCartDrawer.
+   * Pass `null` to suppress the drawer.
+   */
+  cartDrawer?: React.ReactNode | null
+  /**
+   * Custom Cart Drawer React component to render instead of the default FloatingCartDrawer.
+   */
+  cartDrawerComponent?: React.ComponentType<any>
+  /**
+   * Custom Cookie Consent Banner element to render instead of the default CookieBannerWrapper.
+   * Pass `null` to suppress the banner.
+   */
+  cookieBanner?: React.ReactNode | null
+  /**
+   * Custom Cookie Consent Banner component receiving `{ consentData }`.
+   */
+  cookieBannerComponent?: React.ComponentType<{ consentData: CookieConsentGlobalData | null }>
 }
 
 export async function AsaasLayout({
@@ -131,6 +150,10 @@ export async function AsaasLayout({
   announcementComponent,
   countdownComponent,
   counterComponent,
+  cartDrawer,
+  cartDrawerComponent,
+  cookieBanner,
+  cookieBannerComponent,
   hideHeader = false,
   hideFooter = false,
   hideAnnouncement = false,
@@ -393,9 +416,40 @@ export async function AsaasLayout({
                       <Footer />
                     )
                   })())}
-            {isFloatingCartActive && <FloatingCartDrawer />}
+            {isFloatingCartActive &&
+              cartDrawer !== null &&
+              (cartDrawer !== undefined
+                ? cartDrawer
+                : (() => {
+                    const CustomCartDrawer =
+                      cartDrawerComponent ||
+                      components?.cartDrawer ||
+                      components?.['cart-drawer'] ||
+                      components?.CartDrawer ||
+                      findBlockComponent('cartDrawer') ||
+                      getComponentOverride('CartDrawer') ||
+                      getComponentOverride('cartDrawer')
+                    return CustomCartDrawer ? <CustomCartDrawer /> : <FloatingCartDrawer />
+                  })())}
             <FrontendEditToolbar />
-            <CookieBannerWrapper consentData={cookieConsentData} />
+            {cookieBanner !== null &&
+              (cookieBanner !== undefined
+                ? cookieBanner
+                : (() => {
+                    const CustomCookieBanner =
+                      cookieBannerComponent ||
+                      components?.cookieBanner ||
+                      components?.['cookie-banner'] ||
+                      components?.CookieBanner ||
+                      findBlockComponent('cookieBanner') ||
+                      getComponentOverride('CookieBanner') ||
+                      getComponentOverride('cookieBanner')
+                    return CustomCookieBanner ? (
+                      <CustomCookieBanner consentData={cookieConsentData} />
+                    ) : (
+                      <CookieBannerWrapper consentData={cookieConsentData} />
+                    )
+                  })())}
           </Providers>
         </PageUrlsProvider>
       </body>
