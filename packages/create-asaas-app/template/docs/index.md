@@ -11,7 +11,7 @@
 ## 🆕 Recent Updates
 
 ### Custom UI & Headless Storefront SDK (`@bunyaan/asaas/sdk`)
-Developers building custom blocks, replacing built-in flows (like Booking Wizard or Storefront Grids), or authoring custom Headers & Footers can import everything from three runtime-safe SDK subpaths: `@bunyaan/asaas/sdk` (`useAsaas()`, `asaas`, `useBookingFlow`, `useCatalog`, `useSocialEngagement`, `useUserPortal`), `@bunyaan/asaas/sdk/server` (`asaasServer`), and `@bunyaan/asaas/sdk/schema` (`defineBlock`, `commonBlockFields`). See [2.12 Custom Blocks, Headers & Footers SDK](./2.12-custom-blocks-headers-footers-sdk.md).
+Developers building custom blocks, replacing built-in flows (Booking Wizard, Cart, Cart Drawer, Checkout, Order Confirmation, Account Portal & Security/2FA, Profile, Cookie Banner, or 404/Offline pages), or authoring custom Headers & Footers can import everything from three runtime-safe SDK subpaths: `@bunyaan/asaas/sdk` (`useAsaas()`, `asaas`, `useBookingFlow`, `useCheckoutFlow`, `useOrderConfirmation`, `useAccountSecurity`, `useCatalog`, `useSocialEngagement`, `useUserPortal`, `NotificationPreferencesForm`, `getCountriesList`), `@bunyaan/asaas/sdk/server` (`asaasServer`), and `@bunyaan/asaas/sdk/schema` (`defineBlock`, `commonBlockFields`). See [2.12 Custom Blocks, Headers & Footers SDK](./2.12-custom-blocks-headers-footers-sdk.md).
 
 ### Multi-Currency Services (P0 ✅)
 Services now use the same canonical pricing triad (`priceInUSD`, `priceInSAR`, `priceInAED`) as Products. The legacy scalar `price` + `currency` fields have been removed. All checkout flows share the unified `resolvePrice()` utility.

@@ -1,5 +1,6 @@
 import { AsaasNotFoundPage } from '@bunyaan/asaas/views'
+import { customBlockComponents } from '@/blocks/components'
 
 export default function NotFound() {
-  return <AsaasNotFoundPage />
+  return <AsaasNotFoundPage components={customBlockComponents} />
 }

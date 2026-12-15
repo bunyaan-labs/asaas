@@ -52,7 +52,16 @@ The master platform plugin provides clean, tree-shakeable subpath exports. Alway
 
 ```ts
 import { asaasPlugin } from '@bunyaan/asaas'
-import { useAsaas, asaas, useBookingFlow, useCatalog } from '@bunyaan/asaas/sdk'
+import {
+  useAsaas,
+  asaas,
+  useBookingFlow,
+  useCheckoutFlow,
+  useOrderConfirmation,
+  useAccountSecurity,
+  useCatalog,
+  useUserPortal,
+} from '@bunyaan/asaas/sdk'
 import { asaasServer } from '@bunyaan/asaas/sdk/server'
 import { defineBlock, commonBlockFields } from '@bunyaan/asaas/sdk/schema'
 import { AsaasButton, ImageMedia, SearchBar, Pagination } from '@bunyaan/asaas/ui'
