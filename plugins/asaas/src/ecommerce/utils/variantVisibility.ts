@@ -1041,3 +1041,72 @@ export function computeRemainingVariantCombinations(
     combinations,
   }
 }
+
+export type PrimaryVariantPreviewDisplayType = 'color' | 'size' | 'text' | 'number' | 'image'
+
+export interface PrimaryVariantTypePreview<
+  TType extends Record<string, any> = Record<string, any>,
+  TOption extends Record<string, any> = Record<string, any>,
+> {
+  /** The first selected variation type in the product's admin-configured order */
+  variantType: TType
+  /** All populated options for the first variation type, sorted by Values Definition order */
+  options: TOption[]
+  /** Sliced options to display in compact card previews */
+  visibleOptions: TOption[]
+  /** Number of additional options beyond `visibleOptions` */
+  extraCount: number
+  /** Resolved swatch display type (`dropdown` / unset safely mapped to `'text'` for swatch previews) */
+  displayType: PrimaryVariantPreviewDisplayType
+}
+
+/**
+ * Resolves the FIRST selected variation type on a product (preserving the exact
+ * admin priority order stored in `product.variantTypes`) along with its sorted
+ * populated options and compact preview slice.
+ *
+ * Designed for use in built-in and custom storefront product cards.
+ */
+export function getPrimaryVariantTypePreview<
+  TType extends Record<string, any> = Record<string, any>,
+  TOption extends Record<string, any> = Record<string, any>,
+>(
+  variantTypes: readonly TType[] | { docs?: readonly TType[] | null } | null | undefined,
+  options?: { maxOptions?: number },
+): PrimaryVariantTypePreview<TType, TOption> | null {
+  const populatedTypes = normalizeDocsList<unknown>(variantTypes as any).filter(
+    (vt): vt is TType => Boolean(vt && typeof vt === 'object'),
+  )
+  const primaryType = populatedTypes[0]
+  if (!primaryType) return null
+
+  const sortedOptions = sortVariantOptionsByDefinitionOrder(
+    extractPopulatedVariantOptions<TOption>((primaryType as Record<string, any>).options),
+  )
+
+  const maxOptions =
+    typeof options?.maxOptions === 'number' && options.maxOptions >= 0
+      ? Math.floor(options.maxOptions)
+      : 4
+
+  const visibleOptions = sortedOptions.slice(0, maxOptions)
+  const extraCount = Math.max(0, sortedOptions.length - visibleOptions.length)
+
+  const rawDisplayType = (primaryType as Record<string, unknown>).displayType
+  const displayType: PrimaryVariantPreviewDisplayType =
+    rawDisplayType === 'color' ||
+    rawDisplayType === 'size' ||
+    rawDisplayType === 'text' ||
+    rawDisplayType === 'number' ||
+    rawDisplayType === 'image'
+      ? rawDisplayType
+      : 'text'
+
+  return {
+    variantType: primaryType,
+    options: sortedOptions,
+    visibleOptions,
+    extraCount,
+    displayType,
+  }
+}
