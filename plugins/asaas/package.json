@@ -1299,7 +1299,7 @@
     "nodemailer": "9.0.1",
     "only-server": "^0.0.1",
     "payload-plugin-related-items": "^1.0.5",
-    "payload-reserve": "^4.4.2",
+    "payload-reserve": "^4.4.3",
     "prism-react-renderer": "^2.3.1",
     "qrcode.react": "^4.2.0",
     "radix-ui": "^1.4.3",

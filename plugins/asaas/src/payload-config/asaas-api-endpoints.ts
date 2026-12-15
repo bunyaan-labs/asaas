@@ -21,6 +21,7 @@ import {
   asaasThumbnailsEndpoint,
 } from '../admin/endpoints/thumbnailsEndpoint'
 import { healthEndpoint } from '../essentials/endpoints/healthEndpoint'
+import { monthlyAvailabilityEndpoint } from '../reservations/endpoints/monthlyAvailabilityEndpoint'
 import { maintenanceStatusEndpoint } from '../essentials/endpoints/maintenanceStatusEndpoint'
 import { twoFactorStatusEndpoint } from '../auth/endpoints/twoFactorStatusEndpoint'
 import { twoFactorAdminEndpoints } from '../auth/endpoints/twoFactorAdminEndpoint'
@@ -69,4 +70,5 @@ export const asaasApiEndpoints: Omit<Endpoint, 'root'>[] = [
   // on the `products` collection so Payload resolves `POST /api/products/populate-variants`.
   adminThumbnailsEndpoint,
   asaasThumbnailsEndpoint,
+  monthlyAvailabilityEndpoint,
 ]

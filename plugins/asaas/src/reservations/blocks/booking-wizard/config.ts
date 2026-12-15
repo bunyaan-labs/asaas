@@ -41,6 +41,21 @@ export const BookingWizardBlock: Block = {
         'Choose your preferred service, specialist, and time slot to book online instantly.',
     },
     {
+      name: 'allowResourceSelection',
+      type: 'checkbox',
+      defaultValue: true,
+      label: {
+        en: 'Allow Resource / Staff Selection',
+        ar: 'السماح باختيار المتخصص / المورد',
+      },
+      admin: {
+        description: {
+          en: 'When unchecked, the specialist/resource step is hidden and any available resource is assigned automatically.',
+          ar: 'عند إلغاء التحديد، يتم إخفاء خطوة اختيار المتخصص وتعيين أي مورد متاح تلقائياً.',
+        },
+      },
+    },
+    {
       name: 'defaultService',
       type: 'relationship',
       relationTo: 'services' as any,

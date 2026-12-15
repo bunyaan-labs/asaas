@@ -48,7 +48,6 @@ import { BookingDetailBlock } from '@/reservations/blocks/booking-detail/Compone
 import { ServicesListBlock } from '@/reservations/blocks/services-list/Component'
 import { SearchResultsBlock } from '@/search/blocks/search-results/Component'
 import { SubmitTestimonialBlock } from '@/testimonials/blocks/submit-testimonial/Component'
-import { BookingWizardPageBlock } from '@/reservations/blocks/booking-wizard-page/Component'
 import { OrderConfirmationBlock } from '@/ecommerce/blocks/order-confirmation/Component'
 import { HeroSplitBlock } from '@/content/blocks/hero-split/HeroSplitBlock'
 import { StatsBlock } from '@/content/blocks/stats-block/StatsBlock'
@@ -158,7 +157,6 @@ export const defaultBlockComponents: Record<string, React.ComponentType<any>> = 
   searchResults: SearchResultsBlock,
   submitTestimonial: SubmitTestimonialBlock,
   'submit-testimonial': SubmitTestimonialBlock,
-  bookingWizardPage: BookingWizardPageBlock,
   orderConfirmation: OrderConfirmationBlock,
   'order-confirmation': OrderConfirmationBlock,
   bookingHistory: BookingHistoryBlock,

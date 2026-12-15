@@ -121,7 +121,7 @@ flowchart TD
 - **[7.0 AI Copilot Integration Guide](./7.0-ai-copilot-integration.md)** — `@bunyaan/payload-ai` (*Experimental Preview v0.0.1*): Trust Layer proposals & undo window, BYOM 8-adapter provider routing, `AISettings` slots, `defineAITool`, `buildMcpPluginOptions`, `CopilotPanel`, and `AIReviewQueueView`.
 - **[7.1 AI Knowledge Base & Custom Context](./7.1-ai-knowledge-base.md)** — `registerKnowledgeSource(config, { id, label, content })`, flat `*.md` & bilingual `en/`/`ar/` ingestion, automatic synthetic schema indexing via `MiniSearch`, and `searchKnowledge` / `ingestKnowledge`.
 - **[7.2 Search & Related Items](./7.2-search-and-related-items.md)** — `@payloadcms/plugin-search` + `payload-plugin-related-items`: title & tags search prioritization, dynamic custom-collection discovery (`getSearchableCollections`), non-destructive `backfillSearchTags`, `beforeSyncWithSearch`, BM25/Jaccard scoring, `WordCloud`, and `<RelatedPosts />` / `getRelated()`.
-- **[7.3 Official & Third-Party Plugins Reference](./7.3-official-and-third-party-plugins.md)** — How `@bunyaan/asaas` wraps Payload official plugins (`@3.96.0`) alongside `payload-reserve@^4.4.2`, `@delmaredigital/payload-better-auth@^0.13.2`, `payload-plugin-related-items@^1.0.5`, and `@bunyaan/asaas/fields`.
+- **[7.3 Official & Third-Party Plugins Reference](./7.3-official-and-third-party-plugins.md)** — How `@bunyaan/asaas` wraps Payload official plugins (`@3.96.0`) alongside `payload-reserve@^4.4.3`, `@delmaredigital/payload-better-auth@^0.13.2`, `payload-plugin-related-items@^1.0.5`, and `@bunyaan/asaas/fields`.
 
 ---
 

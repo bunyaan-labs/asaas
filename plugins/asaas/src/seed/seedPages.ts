@@ -427,7 +427,8 @@ export async function seedPages(
           blockType: 'featureCardsGrid',
           alternateBgColor: false,
           title: 'Content, Design & Discovery',
-          subtitle: 'Modular storefront building blocks designed for speed, accessibility, and localization',
+          subtitle:
+            'Modular storefront building blocks designed for speed, accessibility, and localization',
           columns: '3',
           variant: 'elevated',
           items: [
@@ -474,7 +475,8 @@ export async function seedPages(
           blockType: 'featureCardsGrid',
           alternateBgColor: true,
           title: 'Commerce, Bookings & Customer Experience',
-          subtitle: 'End-to-end transactional and community journeys wired directly to Payload collections',
+          subtitle:
+            'End-to-end transactional and community journeys wired directly to Payload collections',
           columns: '3',
           variant: 'bordered',
           items: [
@@ -523,7 +525,8 @@ export async function seedPages(
         {
           blockType: 'ctaBanner',
           title: 'Want to See How You Manage All of This?',
-          subtitle: 'Explore every operational tool, AI copilot workflow, and configuration screen inside the Admin Panel.',
+          subtitle:
+            'Explore every operational tool, AI copilot workflow, and configuration screen inside the Admin Panel.',
           variant: 'gradient',
           primaryButton: {
             link: { type: 'custom', url: '/admin-features', label: 'Explore Admin Panel Features' },
@@ -740,7 +743,8 @@ export async function seedPages(
           blockType: 'featureCardsGrid',
           alternateBgColor: true,
           title: 'Payments, Analytics, Alerts & Governance',
-          subtitle: 'Enterprise operational visibility and payment controls without touching server config',
+          subtitle:
+            'Enterprise operational visibility and payment controls without touching server config',
           columns: '3',
           variant: 'bordered',
           items: [
@@ -785,7 +789,8 @@ export async function seedPages(
         {
           blockType: 'ctaBanner',
           title: 'Launch Your Admin Workspace Now',
-          subtitle: 'Sign in to /admin to customize your site theme, test the AI Copilot, and connect Stripe Express.',
+          subtitle:
+            'Sign in to /admin to customize your site theme, test the AI Copilot, and connect Stripe Express.',
           variant: 'gradient',
           primaryButton: {
             link: { type: 'custom', url: '/admin', label: 'Go to /admin' },
@@ -911,7 +916,8 @@ export async function seedPages(
         {
           blockType: 'ctaBanner',
           title: 'ابدأ العمل من لوحة التحكم الآن',
-          subtitle: 'سجّل الدخول إلى /admin لتخصيص مظهر موقعك وتجربة المساعد الذكي وربط Stripe Express.',
+          subtitle:
+            'سجّل الدخول إلى /admin لتخصيص مظهر موقعك وتجربة المساعد الذكي وربط Stripe Express.',
           variant: 'gradient',
           primaryButton: {
             link: { type: 'custom', url: '/admin', label: 'الانتقال إلى /admin' },
@@ -1256,8 +1262,7 @@ export async function seedPages(
         {
           blockType: 'two-factor-setup',
           title: 'إعداد تطبيق المصادقة',
-          subtitle:
-            'احمِ حسابك بربط تطبيق مصادقة مثل Google Authenticator أو 1Password.',
+          subtitle: 'احمِ حسابك بربط تطبيق مصادقة مثل Google Authenticator أو 1Password.',
           continueButtonLabel: 'متابعة',
           variant: 'centered',
           showBackupCodesWarning: true,
@@ -1365,22 +1370,18 @@ export async function seedPages(
       slug: 'booking',
       layout: [
         {
-          blockType: 'bookingWizardPage',
-          title: 'Schedule Your Visit',
-          subtitle: "Choose a service, pick your time, and we'll take care of the rest",
-          allowServiceSelection: true,
-          showStepIndicator: true,
-          showSummaryPanel: true,
+          blockType: 'booking-wizard',
+          heading: 'Schedule Your Visit',
+          subheading: "Choose a service, pick your time, and we'll take care of the rest",
+          allowResourceSelection: true,
         },
       ],
       layoutAr: [
         {
-          blockType: 'bookingWizardPage',
-          title: 'حدد موعد زيارتك',
-          subtitle: 'اختر الخدمة المناسبة، حدد الوقت المناسب، وسنتولى الباقي',
-          allowServiceSelection: true,
-          showStepIndicator: true,
-          showSummaryPanel: true,
+          blockType: 'booking-wizard',
+          heading: 'حدد موعد زيارتك',
+          subheading: 'اختر الخدمة المناسبة، حدد الوقت المناسب، وسنتولى الباقي',
+          allowResourceSelection: true,
         },
       ],
     },
