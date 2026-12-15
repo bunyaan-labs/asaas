@@ -1334,13 +1334,91 @@ table.table {
   }
 }
 
-/* ── 12. Modals ── */
-.modal-item,
+/* ── 12. Modals & Drawers ── */
+.drawer {
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+}
+
+.drawer__content {
+  height: 100% !important;
+  max-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+}
+
+.drawer__content-children {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+}
+
+.payload__modal-container,
+.modal-container {
+  touch-action: pan-y !important;
+}
+
+.modal-item:not(.drawer),
 .modal__content {
   background: var(--theme-elevation-0) !important;
   border-radius: var(--radius-xl) !important;
   box-shadow: var(--shadow-raised) !important;
   border: 1px solid var(--theme-border-color) !important;
+  max-height: 100dvh !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+}
+
+@media (max-width: 640px) {
+  .payload__modal-container,
+  .modal-container {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0.75rem !important;
+  }
+
+  .drawer {
+    justify-content: center !important;
+    align-items: center !important;
+    inset: 0 !important;
+    width: 100% !important;
+    padding: 0.75rem !important;
+    box-sizing: border-box !important;
+  }
+
+  .drawer__close {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 1 !important;
+  }
+
+  .drawer__content {
+    width: 100% !important;
+    max-width: calc(100vw - 1.5rem) !important;
+    max-height: calc(100dvh - 1.5rem) !important;
+    margin: auto !important;
+    border-radius: var(--radius-xl, 12px) !important;
+    z-index: 2 !important;
+  }
+
+  .modal-item:not(.drawer),
+  .confirmation-modal__wrapper {
+    max-width: calc(100vw - 1.5rem) !important;
+    max-height: calc(100dvh - 1.5rem) !important;
+    margin: auto !important;
+  }
 }
 
 .items-drawer__item .thumbnail-card {

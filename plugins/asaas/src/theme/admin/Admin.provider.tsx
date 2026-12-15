@@ -5,6 +5,7 @@ import { LocaleProvider } from '@/essentials/providers/Locale.provider'
 import { ThemeProvider } from '@/theme/providers/Theme.provider'
 import { settingsCache } from '@/essentials/actions/getAppSettings'
 import { NavScrollRestoration } from '@/essentials/admin/NavScrollRestoration'
+import { ModalMobileScrollFix } from '@/essentials/admin/ModalMobileScrollFix'
 import { DocHeaderBackButton } from '@/essentials/admin/DocHeaderBackButton'
 import { AdminDateDisplayProvider } from '@/essentials/admin/AdminDateDisplay.provider'
 import {
@@ -30,6 +31,7 @@ export async function AdminProvider({ children }: { children: React.ReactNode })
       <AdminThemeVariables />
       <AdminCustomIcons />
       <NavScrollRestoration />
+      <ModalMobileScrollFix />
       <DocHeaderBackButton />
       <AdminDateDisplayProvider initialPreference={initialDatePref}>
         <LocaleProvider initialLocale={locale}>
