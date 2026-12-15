@@ -31,6 +31,7 @@ import {
 } from '@/reservations/utils/servicePayment'
 import { getProductFiltersAction } from '@/ecommerce/actions/getProductFilters.action'
 import { getDeliveryOptionsAction } from '@/ecommerce/actions/getDeliveryOptions.action'
+import { processOfflineCheckout } from '@/payments/adapters/offlineCheckout.action'
 import { getUserOrdersAction } from '@/ecommerce/actions/userOrders.action'
 import { cancelOrderAction } from '@/ecommerce/actions/cancelOrder.action'
 import { raiseOrderIssueAction } from '@/ecommerce/actions/orderIssue.action'
@@ -512,8 +513,12 @@ export function createAsaasClient(config?: AsaasClientConfig) {
       return transport.request<{
         valid: boolean
         id?: string
+        voucherId?: string
         code?: string
+        applicableAmount?: number
         appliedAmount?: number
+        initialValue?: number
+        newBalance?: number
         remainingBalance?: number
         error?: string
       }>('/api/vouchers/validate', {
@@ -521,6 +526,8 @@ export function createAsaasClient(config?: AsaasClientConfig) {
         body: JSON.stringify(params),
       })
     },
+
+    processOfflineCheckout,
 
     listMyOrders() {
       return getUserOrdersAction()

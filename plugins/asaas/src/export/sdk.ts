@@ -52,6 +52,15 @@ export {
   useUserPortal,
   type UseUserPortalOptions,
 } from '../sdk/hooks/useUserPortal'
+export {
+  useCheckoutFlow,
+  readPendingBookingSnapshot,
+  buildCheckoutGatewayConfig,
+  buildCheckoutMetadata,
+  type PendingBookingSnapshot,
+  type UseCheckoutFlowOptions,
+  type UseCheckoutFlowReturn,
+} from '../sdk/hooks/useCheckoutFlow'
 
 // ── Unified Imperative Client API & REST Transport ──────────────────────────
 export {
@@ -134,6 +143,22 @@ export {
   analyzeCartComposition,
   type CartItem,
 } from '../ecommerce/providers/Cart.provider'
+export {
+  PaymentMethodTabs,
+  type PaymentMethodTabsProps,
+  registerAdapters,
+  type PaymentAdapter,
+  type AdapterRegistryConfig,
+  type PaymentGateway,
+  type PaymentMethod,
+} from '../payments/client'
+export {
+  PENDING_BOOKING_STORAGE_KEY,
+  CONFIRMED_BOOKING_STORAGE_KEY,
+  releaseHoldByToken,
+  releasePendingBookingHold,
+} from '../reservations/utils/slotHold'
+export { fromSmallestUnit, toSmallestUnit } from '../core/utils/currency'
 
 // ── Custom Block Registration & Overrides ───────────────────────────────────
 export {

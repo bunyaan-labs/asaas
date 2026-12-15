@@ -14,6 +14,7 @@ import { Projects } from './collections/Projects'
 import { ProjectsMedia } from './collections/ProjectsMedia'
 import { Courses } from './collections/Courses'
 import { CourseEnrollments } from './collections/CourseEnrollments'
+import { demoExtraBlocks } from './blocks/config'
 import { defaultIsAdmin, defaultIsEditor } from '@bunyaan/asaas/auth'
 
 const filename = fileURLToPath(import.meta.url)
@@ -70,6 +71,7 @@ export default (async () => {
           analytics: true,
           reservations: true,
         },
+        extraBlocks: demoExtraBlocks,
         collections: [Projects, ProjectsMedia, Courses, CourseEnrollments],
         uploadCollections: [ProjectsMedia],
         // Polymorphic PayableItem Developer Showcase:

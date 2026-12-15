@@ -8,7 +8,7 @@
 
 | Subpath | Environment | Import Here For |
 | :--- | :--- | :--- |
-| **`@bunyaan/asaas/sdk`** | Client (`'use client'`) | `useAsaas()`, `asaas` / `asaasClient`, `createAsaasClient()`, headless hooks (`useBookingFlow`, `useCatalog`, `useSocialEngagement`, `useContactForm`, `useNewsletterSubscription`, `useSiteSearch`, `useUserPortal`), `EditableText`, `EditableImage`, `EditableBackground`, `ASAAS_THEME_TOKENS`, `registerBlockComponent(s)`, `extendAsaasPlugin` |
+| **`@bunyaan/asaas/sdk`** | Client (`'use client'`) | `useAsaas()`, `asaas` / `asaasClient`, `createAsaasClient()`, headless hooks (`useBookingFlow`, `useCheckoutFlow`, `useCatalog`, `useSocialEngagement`, `useContactForm`, `useNewsletterSubscription`, `useSiteSearch`, `useUserPortal`), `PaymentMethodTabs`, `registerAdapters`, `EditableText`, `EditableImage`, `EditableBackground`, `ASAAS_THEME_TOKENS`, `registerBlockComponent(s)`, `extendAsaasPlugin` |
 | **`@bunyaan/asaas/sdk/server`** | RSC / Server-Only | `asaasServer` (`context`, `header`, `footer`, `settings`, `theme`, `urls`, `pricing`, `collections`, `globals`, `products`, `services`, `posts`, `faqs`, `categories`), plus `getHeaderData`, `getFooterData`, `getPageUrls`, `appSettingsCache`, `getRequestLocale`, `getItemPrice` |
 | **`@bunyaan/asaas/sdk/schema`** | `payload.config.ts` / Block `config.ts` / CLI | `defineBlock()`, `createBlockLocales()`, `commonBlockFields` (`alternateBgColor`, `sectionHeader`, `mediaImage`, `ctaButton`), all `@bunyaan/asaas/fields` factories, `hideBlock`, `registerBlock`, `DEFAULT_BLOCK_GROUPS` |
 | **`@bunyaan/asaas/ui`** | Client / Shared | Pre-styled Asaas UI primitives (`AsaasButton`, `AsaasInput`, `AsaasField*`, `AsaasSelect`, `AsaasModal`, `MediaRenderer`, `MultilineText`, `Price`, `Pagination`, `HeaderSearch`, `HeaderCartButton`, `HeaderNotificationBell`, `LanguageSwitcher`, `ThemeToggle`) |
@@ -23,7 +23,8 @@
 
 | What You Are Building / Replacing | Server Layer (`@bunyaan/asaas/sdk/server`) | Client Hook / API (`@bunyaan/asaas/sdk`) |
 | :--- | :--- | :--- |
-| **Custom Booking Wizard / Service Booking Form** | `asaasServer.services.list()` | `useBookingFlow({ initialService, lockService, allowResourceSelection })` + `useAsaas()` |
+| **Custom Booking Wizard / Service Booking Form** | `asaasServer.services.list()` | `useBookingFlow({ initialService, lockService, allowResourceSelection, checkoutSlug })` + `useAsaas()` |
+| **Custom Checkout / Payment Replacement** | — | `useCheckoutFlow({ returnBookingSlug, confirmationSlug })` + `PaymentMethodTabs` + `useAsaas()` |
 | **Custom Products / Services / Posts Listing** | `asaasServer.products.list()`, `asaasServer.services.list()`, `asaasServer.posts.list()` | `useCatalog({ collection, includeFilters: true })` + `useAsaas()` |
 | **Custom Single Service / Product / Post Template** | `asaasServer.pricing.resolve(doc)` | `useAsaas().page.document` + `asaas.currency.resolve()` + `useSocialEngagement()` |
 | **Custom Likes / Favourites / Reviews / Share UI** | — | `useSocialEngagement({ collection, id, includeDistribution: true })` |

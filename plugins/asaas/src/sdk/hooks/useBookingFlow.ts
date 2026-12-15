@@ -492,6 +492,18 @@ export function useBookingFlow(options: UseBookingFlowOptions = {}) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Pre-fill authenticated member contact details without clobbering manual input
+  useEffect(() => {
+    const sessionUser = sessionData?.user as { name?: string | null; email?: string | null } | undefined
+    if (!sessionUser) return
+    setCustomerInfo((prev) => {
+      const nextName = prev.name || sessionUser.name || ''
+      const nextEmail = prev.email || sessionUser.email || ''
+      if (nextName === prev.name && nextEmail === prev.email) return prev
+      return { ...prev, name: nextName, email: nextEmail }
+    })
+  }, [sessionData?.user])
+
   const initialServiceId = initialService?.id ?? null
 
   // Fetch catalog when needed
