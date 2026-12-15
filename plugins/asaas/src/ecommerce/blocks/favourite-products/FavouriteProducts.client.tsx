@@ -18,16 +18,9 @@ import { isProductSellable } from '@/ecommerce/utils/sellable'
 import { getMaxPurchasableQuantity } from '@/ecommerce/utils/inventory'
 import { usePageUrl } from '@/core/hooks/usePageUrls'
 import { resolveRenderableMedia } from '@/ecommerce/utils/productGallery'
-import { SwatchButton } from '@/ecommerce/components/variants/SwatchButton'
+import { PrimaryVariantPreview } from '@/ecommerce/components/variants/PrimaryVariantPreview'
 import { formatAmount } from '@/core/utils/formatPrice'
-import type {
-  VariantOptionData,
-  VariantTypeData,
-} from '@/ecommerce/components/VariantAttributeSelector'
-import {
-  extractPopulatedVariantOptions,
-  sortVariantOptionsByDefinitionOrder,
-} from '@/ecommerce/utils/variantVisibility'
+import type { VariantTypeData } from '@/ecommerce/components/VariantAttributeSelector'
 
 export interface FavouriteProductsClientProps {
   bannerNode?: React.ReactNode
@@ -195,22 +188,14 @@ export const FavouriteProductsClient: React.FC<FavouriteProductsClientProps> = (
       pricingCurrency === activeCurrency.toUpperCase() &&
       isAvailableInCurrency
 
-    // Color swatch preview (read-only, up to 4 swatches).
-    // ⚠️ DEV NOTE: swatches render only when variantTypes are populated (query depth >= 1).
+    // First variation type preview (read-only, up to 4 options).
+    // ⚠️ DEV NOTE: options render only when variantTypes are populated (query depth >= 1).
     // userFavourites.service.ts currently uses depth: 2 ✓
     const variantTypesArr: VariantTypeData[] = Array.isArray((product as any).variantTypes)
       ? (product as any).variantTypes
       : Array.isArray((product as any).variantTypes?.docs)
         ? (product as any).variantTypes.docs
         : []
-    const colorType = variantTypesArr.find((vt) => vt.displayType === 'color')
-    const colorOptsArr: VariantOptionData[] = colorType
-      ? sortVariantOptionsByDefinitionOrder(
-          extractPopulatedVariantOptions<VariantOptionData>(colorType.options),
-        )
-      : []
-    const displayColorOpts = colorOptsArr.slice(0, 4)
-    const extraColorCount = colorOptsArr.length - displayColorOpts.length
 
     return {
       productUrl,
@@ -222,8 +207,7 @@ export const FavouriteProductsClient: React.FC<FavouriteProductsClientProps> = (
       minPriceSmallest,
       pricingCurrency,
       showFromPrice,
-      displayColorOpts,
-      extraColorCount,
+      variantTypesArr,
     }
   }
 
@@ -334,8 +318,7 @@ export const FavouriteProductsClient: React.FC<FavouriteProductsClientProps> = (
                 minPriceSmallest,
                 pricingCurrency,
                 showFromPrice,
-                displayColorOpts,
-                extraColorCount,
+                variantTypesArr,
               } = deriveProductMeta(product)
 
               return (
@@ -380,28 +363,12 @@ export const FavouriteProductsClient: React.FC<FavouriteProductsClientProps> = (
                           {product.shortDescription}
                         </p>
                       )}
-                      {/* Color swatch preview — read-only, up to 4 swatches */}
-                      {displayColorOpts.length > 0 && (
-                        <div className="flex items-center gap-1.5 mt-1.5">
-                          {displayColorOpts.map((opt) => (
-                            <SwatchButton
-                              key={opt.id}
-                              option={opt}
-                              displayType="color"
-                              selected={false}
-                              onClick={() => {}}
-                              size="sm"
-                            />
-                          ))}
-                          {extraColorCount > 0 && (
-                            <span className="text-xs text-muted-foreground font-medium">
-                              {locale === 'ar'
-                                ? `+${extraColorCount} المزيد`
-                                : `+${extraColorCount} more`}
-                            </span>
-                          )}
-                        </div>
-                      )}
+                      {/* First variation type preview — read-only, up to 4 options */}
+                      <PrimaryVariantPreview
+                        variantTypes={variantTypesArr}
+                        moreLabel={(count) => (locale === 'ar' ? `+${count} المزيد` : `+${count} more`)}
+                        className="mt-1.5"
+                      />
                       <div className="mt-1.5 flex items-center gap-2">
                         {showFromPrice ? (
                           <div className="inline-flex flex-wrap items-baseline gap-1">
@@ -501,8 +468,7 @@ export const FavouriteProductsClient: React.FC<FavouriteProductsClientProps> = (
                 minPriceSmallest,
                 pricingCurrency,
                 showFromPrice,
-                displayColorOpts,
-                extraColorCount,
+                variantTypesArr,
               } = deriveProductMeta(product)
 
               return (
@@ -577,28 +543,12 @@ export const FavouriteProductsClient: React.FC<FavouriteProductsClientProps> = (
                         {product.title}
                       </Link>
 
-                      {/* Color swatch preview — read-only, up to 4 swatches */}
-                      {displayColorOpts.length > 0 && (
-                        <div className="flex items-center gap-1.5 mt-1.5">
-                          {displayColorOpts.map((opt) => (
-                            <SwatchButton
-                              key={opt.id}
-                              option={opt}
-                              displayType="color"
-                              selected={false}
-                              onClick={() => {}}
-                              size="sm"
-                            />
-                          ))}
-                          {extraColorCount > 0 && (
-                            <span className="text-xs text-muted-foreground font-medium">
-                              {locale === 'ar'
-                                ? `+${extraColorCount} المزيد`
-                                : `+${extraColorCount} more`}
-                            </span>
-                          )}
-                        </div>
-                      )}
+                      {/* First variation type preview — read-only, up to 4 options */}
+                      <PrimaryVariantPreview
+                        variantTypes={variantTypesArr}
+                        moreLabel={(count) => (locale === 'ar' ? `+${count} المزيد` : `+${count} more`)}
+                        className="mt-1.5"
+                      />
 
                       {product.shortDescription && (
                         <p className="mt-1 text-xs text-muted-foreground line-clamp-2 leading-relaxed whitespace-pre-wrap">

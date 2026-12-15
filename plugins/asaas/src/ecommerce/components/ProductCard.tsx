@@ -44,6 +44,7 @@ import { isProductSellable } from '@/ecommerce/utils/sellable'
 import { usePageUrl } from '@/core/hooks/usePageUrls'
 import { resolveRenderableMedia } from '@/ecommerce/utils/productGallery'
 import { SwatchButton } from '@/ecommerce/components/variants/SwatchButton'
+import { PrimaryVariantPreview } from '@/ecommerce/components/variants/PrimaryVariantPreview'
 import { VariantAttributeSelector } from '@/ecommerce/components/VariantAttributeSelector'
 import type {
   VariantOptionData,
@@ -146,7 +147,9 @@ function StarRating({ average, count }: { average?: number | null; count?: numbe
 export const ProductCard: React.FC<{
   product: ProductCardData
   className?: string
-}> = ({ product, className }) => {
+  /** Max preview swatches/chips shown for the first variation type on multi-variation cards (default: 4) */
+  maxPreviewOptions?: number
+}> = ({ product, className, maxPreviewOptions = 4 }) => {
   const { slug, title, categories, meta, inventory, social, thumbnail, shortDescription } = product
 
   const { settings } = useAppSettings()
@@ -293,18 +296,6 @@ export const ProductCard: React.FC<{
       })
     }) ?? null
 
-  // ── Color swatch preview (for 2+ variation products) ──────────────────────
-  const colorOptions: VariantOptionData[] = useMemo(() => {
-    const colorType = variantTypesArr.find((vt) => vt.displayType === 'color')
-    if (!colorType) return []
-    return sortVariantOptionsByDefinitionOrder(
-      extractPopulatedVariantOptions<VariantOptionData>(colorType.options),
-    )
-  }, [variantTypesArr])
-
-  const displayColorOpts = colorOptions.slice(0, 4)
-  const extraColorCount = colorOptions.length - displayColorOpts.length
-
   // ── Variant-aware "From" pricing ──────────────────────────────────────────
   const pricingMeta = product.pricing
   const minPriceSmallest: number | null =
@@ -320,8 +311,19 @@ export const ProductCard: React.FC<{
     pricingCurrency === activeCurrency.toUpperCase() &&
     isAvailableInCurrency
 
+  const selectedSingleOption = useMemo(() => {
+    if (!singleVariantType || !selectedVariant) return null
+    return (
+      singleTypeOptions.find((opt) => {
+        const m = matchVariantForOption(opt)
+        return m && String(m.id) === String(selectedVariant.id)
+      }) ?? null
+    )
+  }, [singleVariantType, selectedVariant, singleTypeOptions, variantDocs])
+
   const displayThumbnail = resolveRenderableMedia(
     selectedVariant?.image,
+    selectedSingleOption?.swatchImage,
     thumbnail,
     (product as any).gallery,
     (product as any).images,
@@ -528,7 +530,7 @@ export const ProductCard: React.FC<{
           />
         )}
 
-        {/* Variation Selector: interactive when 1 variation axis, preview swatches for 2+ axes */}
+        {/* Variation Selector: interactive when 1 variation axis, first-type preview for 2+ axes */}
         {isSingleVariationProduct ? (
           <div
             className={cn(
@@ -612,7 +614,8 @@ export const ProductCard: React.FC<{
                           option={opt}
                           displayType={singleVariantType.displayType || 'text'}
                           selected={isSel}
-                          disabled={!vInStock}
+                          disabled={!matched}
+                          outOfStock={matched != null && !vInStock}
                           onClick={() => {
                             if (matched) handleToggleVariant(matched.id)
                           }}
@@ -667,29 +670,13 @@ export const ProductCard: React.FC<{
             )}
           </div>
         ) : (
-          isMultiVariationProduct &&
-          displayColorOpts.length > 0 && (
-            <div className="flex items-center gap-1.5">
-              {displayColorOpts.map((opt, idx) => (
-                <SwatchButton
-                  key={
-                    opt.id != null
-                      ? `${String(opt.id)}-${idx}`
-                      : `${String(opt.value ?? 'color')}-${idx}`
-                  }
-                  option={opt}
-                  displayType="color"
-                  selected={false}
-                  onClick={() => {}}
-                  size="sm"
-                />
-              ))}
-              {extraColorCount > 0 && (
-                <span className="text-xs text-muted-foreground font-medium">
-                  +{extraColorCount} more
-                </span>
-              )}
-            </div>
+          isMultiVariationProduct && (
+            <PrimaryVariantPreview
+              variantTypes={variantTypesArr}
+              maxOptions={maxPreviewOptions}
+              onOptionClick={variantDocs.length > 0 ? () => setOptionsDialogOpen(true) : undefined}
+              moreLabel={(count) => (locale === 'ar' ? `+${count} المزيد` : `+${count} more`)}
+            />
           )
         )}
 
@@ -878,7 +865,10 @@ export const ProductCard: React.FC<{
                   onClick={handleAddToCart}
                   variant={inCartQty > 0 ? 'secondary' : 'primary'}
                   size="small"
-                  disabled={Boolean((selectedVariant || dialogSelectionUnavailable) && !dialogInStock)}
+                  disabled={
+                    variantDocs.length === 0 ||
+                    Boolean((selectedVariant || dialogSelectionUnavailable) && !dialogInStock)
+                  }
                   label={
                     (selectedVariant || dialogSelectionUnavailable) && !dialogInStock
                       ? t('products.outOfStock') || (locale === 'ar' ? 'غير متوفر' : 'Out of Stock')
