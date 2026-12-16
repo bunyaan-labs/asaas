@@ -24,6 +24,11 @@ const SHOWCASE_FALLBACK_BLOCKS: Record<
     titleEn: 'Platform Checkout',
     titleAr: 'دفع المنصة',
   },
+  'learning-hero': {
+    blockType: 'learningHero',
+    titleEn: 'Learning Hero Showcase',
+    titleAr: 'عرض الواجهة التعليمية',
+  },
 }
 
 export async function generateStaticParams() {

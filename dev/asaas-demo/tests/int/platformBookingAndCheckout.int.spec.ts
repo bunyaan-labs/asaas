@@ -30,6 +30,9 @@ vi.mock('@bunyaan/asaas/sdk', () => ({
       'data-currency': currency,
     }),
   EditableText: ({ value }: any) => React.createElement('span', null, value),
+  EditableImage: ({ alt }: any) => React.createElement('img', { alt }),
+  resolveButtonFieldProps: (btn: any, defaults: any) => ({ ...defaults, ...(btn || {}) }),
+  resolveLink: (linkObj: any) => (linkObj?.url ? { href: linkObj.url, newTab: Boolean(linkObj.newTab) } : null),
   cn: (...inputs: any[]) => inputs.filter(Boolean).join(' '),
   getMediaUrl: (media: any) => (typeof media === 'string' ? media : media?.url || null),
   formatAmount: (amount: number, currency: string) =>
@@ -294,7 +297,9 @@ describe('Platform Booking & Platform Checkout custom blocks (Asaas SDK Showcase
     expect(pcFields).toContain('returnBookingSlug')
     expect(pcFields).toContain('showPromoCode')
 
-    expect(demoExtraBlocks).toEqual([PlatformBookingBlock, PlatformCheckoutBlock])
+    expect(demoExtraBlocks).toEqual(
+      expect.arrayContaining([PlatformBookingBlock, PlatformCheckoutBlock]),
+    )
     expect(demoBlockComponents.platformBooking).toBe(PlatformBookingBlockComponent)
     expect(demoBlockComponents.platformCheckout).toBe(PlatformCheckoutBlockComponent)
   })

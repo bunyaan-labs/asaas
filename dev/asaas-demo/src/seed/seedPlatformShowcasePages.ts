@@ -71,11 +71,92 @@ const SHOWCASE_PAGES: ShowcasePageSeedSpec[] = [
       },
     ],
   },
+  {
+    slug: 'learning-hero',
+    enTitle: 'Learning Hero Showcase',
+    arTitle: 'عرض الواجهة التعليمية',
+    enLayout: [
+      {
+        blockType: 'learningHero',
+        alternateBgColor: false,
+        headline: 'Investing in\nKnowledge and',
+        headlineAccent: 'Your Future',
+        subtitle:
+          'Our e-learning programs have been developed to be a vehicle of delivering multimedia learning solutions for your business.',
+        ctaButton: {
+          variant: 'primary',
+          size: 'large',
+          link: {
+            type: 'custom',
+            url: '/contact',
+            label: 'Contact',
+          },
+        },
+        primaryStatValue: '50+',
+        primaryStatLabel: 'Career Courses',
+        secondaryStatValue: '1M+',
+        secondaryStatLabel: 'Our Students',
+        floatingStatValue: '175K',
+        floatingStatLabel: 'Assisted Students',
+        showChartCard: true,
+        chartTitle: 'Learning Chart',
+        chartScaleTop: '20k',
+        chartScaleMid: '10k',
+        chartScaleLow: '1k',
+        chartBars: [
+          { label: 'Foundations', percentage: '54' },
+          { label: 'Video Labs', percentage: '72' },
+          { label: 'Workshops', percentage: '60' },
+          { label: 'Quizzes', percentage: '42' },
+          { label: 'Projects', percentage: '82' },
+          { label: 'Mentorship', percentage: '94' },
+        ],
+      },
+    ],
+    arLayout: [
+      {
+        blockType: 'learningHero',
+        alternateBgColor: false,
+        headline: 'استثمر في المعرفة\nوابنِ',
+        headlineAccent: 'مستقبلك المهني',
+        subtitle:
+          'صُمّمت برامجنا التعليمية الرقمية لتقديم حلول تدريب تفاعلية ومتعددة الوسائط تواكب طموحات فريقك وأعمالك.',
+        ctaButton: {
+          variant: 'primary',
+          size: 'large',
+          link: {
+            type: 'custom',
+            url: '/contact',
+            label: 'تواصل معنا',
+          },
+        },
+        primaryStatValue: '+50',
+        primaryStatLabel: 'دورة مهنية متخصصة',
+        secondaryStatValue: '+1M',
+        secondaryStatLabel: 'طالب وطالبة',
+        floatingStatValue: '175 ألف',
+        floatingStatLabel: 'متعلم مستفيد',
+        showChartCard: true,
+        chartTitle: 'مؤشر التعلّم',
+        chartScaleTop: '20 ألف',
+        chartScaleMid: '10 آلاف',
+        chartScaleLow: '1 ألف',
+        chartBars: [
+          { label: 'الأساسيات', percentage: '54' },
+          { label: 'المعامل المرئية', percentage: '72' },
+          { label: 'ورش العمل', percentage: '60' },
+          { label: 'الاختبارات', percentage: '42' },
+          { label: 'المشاريع', percentage: '82' },
+          { label: 'الإرشاد', percentage: '94' },
+        ],
+      },
+    ],
+  },
 ]
 
 /**
- * Seeds published bilingual (EN + AR) CMS pages for `/platform-booking` and `/platform-checkout`
- * idempotently, preserving created block IDs across locales so inline editing works seamlessly.
+ * Seeds published bilingual (EN + AR) CMS pages for `/platform-booking`, `/platform-checkout`,
+ * and `/learning-hero` idempotently, preserving created block IDs across locales so inline editing works seamlessly.
  */
 export async function seedPlatformShowcasePages(
   payload: Payload,
