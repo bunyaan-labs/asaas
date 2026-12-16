@@ -203,9 +203,12 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
 }) => {
   const [user, setUser] = useState<EditableUser | null>(null)
   const [editModeActive, setEditModeActive] = useState(false)
-  const [activeLocale, setActiveLocale] = useState<string>(() => {
-    return localeProp || detectClientLocale()
-  })
+  // Use a stable server-safe default to prevent SSR hydration mismatches.
+  // `detectClientLocale()` reads `document.lang` which exists only in the browser,
+  // so calling it inside useState would return 'en' on the server but 'ar' on the
+  // client — causing React to unmount the entire page on locale switch.
+  // The useEffect below syncs the actual locale after hydration.
+  const [activeLocale, setActiveLocale] = useState<string>(localeProp || 'en')
 
   // Synchronize locale from prop or observe DOM lang/dir changes
   useEffect(() => {
