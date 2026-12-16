@@ -55,7 +55,7 @@ flowchart TD
 
 ### Part 1: Foundations & Setup (`1.0` – `1.3`)
 
-- **[The Master Prompt (AI Project Builder Template)](./the-master-prompt.md)** — Reusable, customizable master prompt to give AI coding models right after `create-asaas-app` so they build natively on Asaas themes, auth, globals, custom fields, upload factories, bundled plugins, and database-first `pages` / `page-templates`.
+- **[The Master Prompt (AI Project Builder Template)](./the-master-prompt.md)** — Reusable, customizable master prompt to give AI coding models right after `create-asaas-app` so they build natively on the **Asaas SDK (`@bunyaan/asaas/sdk*`)**, themes, auth, globals, custom fields, upload factories, bundled plugins, and database-first `pages` / `page-templates`.
 - **[1.0 Project Setup Guide](./1.0-project-setup-guide.md)** — Scaffolding via `npx create-asaas-app` or manual Payload v3 setup, `AsaasLayout`, `proxy.ts`, catch-all routing, seeding (`pnpm seed`), and initial Administrator onboarding.
 - **[1.1 System Architecture](./1.1-architecture.md)** — Design philosophy, `@bunyaan/asaas` subpath exports (`./core`, `./ui`, `./payments`, `./views`, etc.), curried plugin composition, core vs. user-land separation, and Admin visibility controls.
 - **[1.2 Plugin Ecosystem Controls](./1.2-plugin-ecosystem-controls.md)** — Controlling official, bundled, and ecosystem plugins (`boolean | object | (defaults) => options`), `extraCollections`, module feature flags, and granular RBAC overrides (`collectionAccess` / `globalAccess`).
