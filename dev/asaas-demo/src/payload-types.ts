@@ -713,6 +713,9 @@ export interface PageTemplate {
         | PublicProfileBlockProps
         | TaxBreakdownBlockProps
         | NewsletterUnsubscribeBlockProps
+        | PlatformBookingBlockProps
+        | PlatformCheckoutBlockProps
+        | LearningHeroBlockProps
       )[]
     | null;
   updatedAt: string;
@@ -2903,6 +2906,9 @@ export interface Page {
         | PublicProfileBlockProps
         | TaxBreakdownBlockProps
         | NewsletterUnsubscribeBlockProps
+        | PlatformBookingBlockProps
+        | PlatformCheckoutBlockProps
+        | LearningHeroBlockProps
       )[]
     | null;
   meta?: {
@@ -5059,6 +5065,125 @@ export interface NewsletterUnsubscribeBlockProps {
   id?: string | null;
   blockName?: string | null;
   blockType: 'newsletterUnsubscribe';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PlatformBookingBlockProps".
+ */
+export interface PlatformBookingBlockProps {
+  alternateBgColor?: boolean | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  subtitle?: string | null;
+  /**
+   * Optionally lock or preselect a featured service when this block loads.
+   */
+  defaultService?: (string | null) | Service;
+  /**
+   * When unchecked, the specialist selector is hidden and availability automatically picks the best match.
+   */
+  allowResourceSelection?: boolean | null;
+  showSearchFilter?: boolean | null;
+  /**
+   * Custom or built-in checkout route slug for paid bookings (defaults to "platform-checkout").
+   */
+  checkoutSlug?: string | null;
+  /**
+   * Overrides the Website Settings order confirmation slug for instant/free bookings.
+   */
+  confirmationSlug?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'platformBooking';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PlatformCheckoutBlockProps".
+ */
+export interface PlatformCheckoutBlockProps {
+  alternateBgColor?: boolean | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  subtitle?: string | null;
+  /**
+   * Where users are sent when cancelling a pending booking checkout (defaults to "platform-booking").
+   */
+  returnBookingSlug?: string | null;
+  confirmationSlug?: string | null;
+  showPromoCode?: boolean | null;
+  showTrustStrip?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'platformCheckout';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LearningHeroBlockProps".
+ */
+export interface LearningHeroBlockProps {
+  alternateBgColor?: boolean | null;
+  /**
+   * Main display title shown above the highlighted accent line. Supports line breaks and live inline editing.
+   */
+  headline?: string | null;
+  headlineAccent?: string | null;
+  subtitle?: string | null;
+  ctaButton?: {
+    link?: {
+      type?: ('reference' | 'custom') | null;
+      newTab?: boolean | null;
+      reference?:
+        | ({
+            relationTo: 'pages';
+            value: string | Page;
+          } | null)
+        | ({
+            relationTo: 'posts';
+            value: string | Post;
+          } | null);
+      url?: string | null;
+      label?: string | null;
+    };
+    variant?: ('primary' | 'secondary' | 'outline' | 'link') | null;
+    size?: ('default' | 'sm' | 'lg' | 'icon') | null;
+    bgColour?: string | null;
+    textColour?: string | null;
+    icon?: {
+      /**
+       * Enter a Lucide React icon name (from lucide.dev/icons), e.g. ArrowRight, Sparkles, ExternalLink, Download, Rocket, Check, Star, Zap (PascalCase or kebab-case like arrow-right).
+       */
+      name?: string | null;
+    };
+    iconPosition?: ('left' | 'right') | null;
+  };
+  primaryStatValue?: string | null;
+  primaryStatLabel?: string | null;
+  secondaryStatValue?: string | null;
+  secondaryStatLabel?: string | null;
+  /**
+   * Supports independent EN and AR images via Frontend Editor (<EditableImage locale={...} />).
+   */
+  heroImage?: {
+    image?: (string | null) | PageMedia;
+    fit?: ('cover' | 'contain' | 'fill') | null;
+  };
+  floatingStatValue?: string | null;
+  floatingStatLabel?: string | null;
+  showChartCard?: boolean | null;
+  chartTitle?: string | null;
+  chartScaleTop?: string | null;
+  chartScaleMid?: string | null;
+  chartScaleLow?: string | null;
+  chartBars?:
+    | {
+        label?: string | null;
+        percentage?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'learningHero';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -8887,6 +9012,9 @@ export interface PagesSelect<T extends boolean = true> {
         publicProfile?: T | PublicProfileBlockPropsSelect<T>;
         taxBreakdown?: T | TaxBreakdownBlockPropsSelect<T>;
         newsletterUnsubscribe?: T | NewsletterUnsubscribeBlockPropsSelect<T>;
+        platformBooking?: T | PlatformBookingBlockPropsSelect<T>;
+        platformCheckout?: T | PlatformCheckoutBlockPropsSelect<T>;
+        learningHero?: T | LearningHeroBlockPropsSelect<T>;
       };
   meta?:
     | T
@@ -10682,6 +10810,98 @@ export interface NewsletterUnsubscribeBlockPropsSelect<T extends boolean = true>
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PlatformBookingBlockProps_select".
+ */
+export interface PlatformBookingBlockPropsSelect<T extends boolean = true> {
+  alternateBgColor?: T;
+  eyebrow?: T;
+  heading?: T;
+  subtitle?: T;
+  defaultService?: T;
+  allowResourceSelection?: T;
+  showSearchFilter?: T;
+  checkoutSlug?: T;
+  confirmationSlug?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PlatformCheckoutBlockProps_select".
+ */
+export interface PlatformCheckoutBlockPropsSelect<T extends boolean = true> {
+  alternateBgColor?: T;
+  eyebrow?: T;
+  heading?: T;
+  subtitle?: T;
+  returnBookingSlug?: T;
+  confirmationSlug?: T;
+  showPromoCode?: T;
+  showTrustStrip?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LearningHeroBlockProps_select".
+ */
+export interface LearningHeroBlockPropsSelect<T extends boolean = true> {
+  alternateBgColor?: T;
+  headline?: T;
+  headlineAccent?: T;
+  subtitle?: T;
+  ctaButton?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        variant?: T;
+        size?: T;
+        bgColour?: T;
+        textColour?: T;
+        icon?:
+          | T
+          | {
+              name?: T;
+            };
+        iconPosition?: T;
+      };
+  primaryStatValue?: T;
+  primaryStatLabel?: T;
+  secondaryStatValue?: T;
+  secondaryStatLabel?: T;
+  heroImage?:
+    | T
+    | {
+        image?: T;
+        fit?: T;
+      };
+  floatingStatValue?: T;
+  floatingStatLabel?: T;
+  showChartCard?: T;
+  chartTitle?: T;
+  chartScaleTop?: T;
+  chartScaleMid?: T;
+  chartScaleLow?: T;
+  chartBars?:
+    | T
+    | {
+        label?: T;
+        percentage?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "page-templates_select".
  */
 export interface PageTemplatesSelect<T extends boolean = true> {
@@ -10808,6 +11028,9 @@ export interface PageTemplatesSelect<T extends boolean = true> {
         publicProfile?: T | PublicProfileBlockPropsSelect<T>;
         taxBreakdown?: T | TaxBreakdownBlockPropsSelect<T>;
         newsletterUnsubscribe?: T | NewsletterUnsubscribeBlockPropsSelect<T>;
+        platformBooking?: T | PlatformBookingBlockPropsSelect<T>;
+        platformCheckout?: T | PlatformCheckoutBlockPropsSelect<T>;
+        learningHero?: T | LearningHeroBlockPropsSelect<T>;
       };
   updatedAt?: T;
   createdAt?: T;
