@@ -75,7 +75,7 @@ export async function findInlineEditPage(
     const page = await req.payload.findByID({
       collection: feConfig.collections.pages as 'pages',
       id: pageId,
-      locale: targetLocale as 'en',
+      locale: targetLocale as string,
       depth: 0,
     })
     return (page as unknown as Record<string, unknown> | null) ?? null
@@ -148,7 +148,7 @@ export async function persistInlineBlockUpdate({
   await req.payload.update({
     collection: feConfig.collections.pages as 'pages',
     id: pageId,
-    locale: targetLocale as 'en',
+    locale: targetLocale as string,
     draft: isDraft,
     req,
     overrideAccess: true,

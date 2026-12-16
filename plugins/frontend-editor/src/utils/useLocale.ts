@@ -1,50 +1,11 @@
 'use client'
 
 import React from 'react'
+import { detectClientLocale, isRtlLocale } from '@bunyaan/locale-utils'
 import { FrontendEditContext } from '../FrontendEdit.provider'
 
-/**
- * Accurately detects the active frontend locale from the client environment.
- * Checks in order:
- * 1. `<html lang="...">` attribute (e.g. 'ar' or 'ar-SA' -> 'ar')
- * 2. `<html dir="rtl">` attribute (implies 'ar')
- * 3. Standard cookies: 'language', 'NEXT_LOCALE', 'locale', 'payload-lng'
- * 4. Fallback: 'en'
- */
-export function detectClientLocale(): string {
-  if (typeof document === 'undefined') return 'en'
-
-  // 1. Check document.documentElement.lang
-  const htmlLang = document.documentElement?.lang?.trim().toLowerCase()
-  if (htmlLang) {
-    if (htmlLang === 'ar' || htmlLang.startsWith('ar-') || htmlLang.startsWith('ar_')) return 'ar'
-    if (htmlLang === 'en' || htmlLang.startsWith('en-') || htmlLang.startsWith('en_')) return 'en'
-    const code = htmlLang.split('-')[0].split('_')[0]
-    if (code) return code
-  }
-
-  // 2. Check document.documentElement.dir
-  if (document.documentElement?.dir?.toLowerCase() === 'rtl') {
-    return 'ar'
-  }
-
-  // 3. Check cookies: language, NEXT_LOCALE, locale, payload-lng
-  try {
-    const cookies = document.cookie || ''
-    const match = cookies.match(/(?:^|;\s*)(?:language|NEXT_LOCALE|locale|payload-lng)=([^;]+)/i)
-    if (match && match[1]) {
-      const val = decodeURIComponent(match[1]).trim().toLowerCase()
-      if (val === 'ar' || val.startsWith('ar-') || val.startsWith('ar_')) return 'ar'
-      if (val === 'en' || val.startsWith('en-') || val.startsWith('en_')) return 'en'
-      const code = val.split('-')[0].split('_')[0]
-      if (code) return code
-    }
-  } catch {
-    // Ignore cookie read error
-  }
-
-  return 'en'
-}
+// Re-export for backward compatibility with other plugin files that import detectClientLocale from here
+export { detectClientLocale } from '@bunyaan/locale-utils'
 
 /**
  * Hook for resolving the active frontend locale for frontend editing.
@@ -90,13 +51,7 @@ export function useLocale(overrideLocale?: string) {
     }
   }, [contextLocale])
 
-  const isRtl =
-    locale === 'ar' ||
-    ['fa', 'he', 'ur', 'arc', 'dv', 'ps', 'ku', 'ug', 'syr', 'yi'].includes(
-      locale.split(/[-_]/)[0],
-    ) ||
-    (typeof document !== 'undefined' &&
-      document.documentElement?.dir?.toLowerCase() === 'rtl')
+  const isRtl = isRtlLocale(locale)
 
   return {
     locale,

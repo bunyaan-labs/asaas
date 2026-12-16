@@ -20,6 +20,7 @@ import { createPortal } from 'react-dom'
 import type { PageMedia } from '../types'
 import { useFrontendEdit } from '../FrontendEdit.provider'
 import { useLocale, detectClientLocale } from '../utils/useLocale'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 import { resolveMediaUrl } from '../utils/media'
 import { useRouter } from 'next/navigation'
 import { EDIT_BUTTON_Z_INDEX, POPOVER_Z_INDEX } from '../utils/constants'
@@ -80,10 +81,7 @@ export const EditableBackground: React.FC<EditableBackgroundProps> = ({
   const { canEdit, editModeActive, locale: contextLocale } = useFrontendEdit()
   const { locale: activeLocale } = useLocale(editable?.locale || contextLocale)
   const effectiveLocale = editable?.locale || contextLocale || activeLocale || 'en'
-  const isArabic =
-    effectiveLocale === 'ar' ||
-    effectiveLocale.startsWith('ar-') ||
-    effectiveLocale.startsWith('ar_')
+  const isArabic = isRtlLocale(effectiveLocale)
   const router = useRouter()
   const primary = 'var(--primary, #3b82f6)'
   const accent = 'var(--accent, #8b5cf6)'
@@ -158,12 +156,11 @@ export const EditableBackground: React.FC<EditableBackgroundProps> = ({
     !('url' in src || 'filename' in src || 'mimeType' in src || 'id' in src),
   )
 
-  const effectiveUploadField =
-    editable?.field.endsWith('.image')
-      ? editable.field
-      : isGroup
-        ? `${editable?.field}.image`
-        : (editable?.field ?? '')
+  const effectiveUploadField = editable?.field.endsWith('.image')
+    ? editable.field
+    : isGroup
+      ? `${editable?.field}.image`
+      : (editable?.field ?? '')
 
   const effectiveFitField =
     editable?.fitField || (isGroup && editable ? `${editable.field}.fit` : undefined)
@@ -513,7 +510,12 @@ export const EditableBackground: React.FC<EditableBackgroundProps> = ({
             aria-label={isArabic ? 'إغلاق' : 'Close'}
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -539,9 +541,13 @@ export const EditableBackground: React.FC<EditableBackgroundProps> = ({
                 onChange={(e) => setVariantDraft(e.target.value)}
                 className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground outline-none focus:ring-2 focus:ring-primary/50 transition-all cursor-pointer"
               >
-                <option value="simple">{isArabic ? 'لون موحد (Solid Color)' : 'Solid Color'}</option>
+                <option value="simple">
+                  {isArabic ? 'لون موحد (Solid Color)' : 'Solid Color'}
+                </option>
                 <option value="gradient">{isArabic ? 'تدرج لوني (Gradient)' : 'Gradient'}</option>
-                <option value="image">{isArabic ? 'صورة / فيديو (Image / Video)' : 'Image / Video'}</option>
+                <option value="image">
+                  {isArabic ? 'صورة / فيديو (Image / Video)' : 'Image / Video'}
+                </option>
               </select>
             </div>
           )}
@@ -576,7 +582,12 @@ export const EditableBackground: React.FC<EditableBackgroundProps> = ({
                     className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 px-3 py-2.5 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors cursor-pointer"
                   >
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 4v16m8-8H4"
+                      />
                     </svg>
                     <span>{isArabic ? 'اختيار صورة من الجهاز' : 'Choose image from device'}</span>
                   </button>
@@ -607,7 +618,9 @@ export const EditableBackground: React.FC<EditableBackgroundProps> = ({
                   htmlFor="popover-bg-fit"
                   className="block text-[11px] font-semibold text-muted-foreground mb-1.5"
                 >
-                  {isArabic ? 'موضع وملاءمة الصورة (Cover, Fit, Contain)' : 'Image Position / Fit (Cover, Contain, Fill)'}
+                  {isArabic
+                    ? 'موضع وملاءمة الصورة (Cover, Fit, Contain)'
+                    : 'Image Position / Fit (Cover, Contain, Fill)'}
                 </label>
                 <select
                   id="popover-bg-fit"
@@ -615,9 +628,17 @@ export const EditableBackground: React.FC<EditableBackgroundProps> = ({
                   onChange={(e) => setFitDraft(e.target.value)}
                   className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground outline-none focus:ring-2 focus:ring-primary/50 transition-all cursor-pointer"
                 >
-                  <option value="cover">{isArabic ? 'تغطية (Cover — ملء كامل)' : 'Cover (fill container)'}</option>
-                  <option value="contain">{isArabic ? 'احتواء (Fit / Contain — احتواء كامل)' : 'Fit / Contain (fit entirely)'}</option>
-                  <option value="fill">{isArabic ? 'تمديد (Fill — تمديد 100%)' : 'Fill (stretch 100%)'}</option>
+                  <option value="cover">
+                    {isArabic ? 'تغطية (Cover — ملء كامل)' : 'Cover (fill container)'}
+                  </option>
+                  <option value="contain">
+                    {isArabic
+                      ? 'احتواء (Fit / Contain — احتواء كامل)'
+                      : 'Fit / Contain (fit entirely)'}
+                  </option>
+                  <option value="fill">
+                    {isArabic ? 'تمديد (Fill — تمديد 100%)' : 'Fill (stretch 100%)'}
+                  </option>
                 </select>
               </div>
             </>
@@ -641,12 +662,24 @@ export const EditableBackground: React.FC<EditableBackgroundProps> = ({
             >
               {loading ? (
                 <svg className="h-3 w-3 animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                 </svg>
               ) : (
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M5 13l4 4L19 7"
+                  />
                 </svg>
               )}
               <span>
@@ -717,7 +750,12 @@ export const EditableBackground: React.FC<EditableBackgroundProps> = ({
         >
           {isEditing ? (
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           ) : (
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

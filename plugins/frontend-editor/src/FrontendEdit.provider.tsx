@@ -27,6 +27,10 @@ export interface FrontendEditContextValue {
   toggleEditMode: () => void
   /** Currently active frontend locale code (e.g. 'en', 'ar') */
   locale: string
+  /** Available locales for the frontend locale switcher */
+  availableLocales: LocaleConfig[]
+  /** Text direction derived from the active locale */
+  dir: LocaleDirection
 }
 
 export const FrontendEditContext = createContext<FrontendEditContextValue>({
@@ -35,7 +39,12 @@ export const FrontendEditContext = createContext<FrontendEditContextValue>({
   editModeActive: false,
   isEditModeActive: false,
   toggleEditMode: () => {},
-  locale: 'en',
+  locale: detectClientLocale(),
+  availableLocales: [
+    { code: 'en', label: 'English' },
+    { code: 'ar', label: 'العربية', rtl: true },
+  ],
+  dir: 'ltr',
 })
 
 export const useFrontendEdit = () => useContext(FrontendEditContext)
@@ -58,6 +67,11 @@ export interface FrontendEditProviderProps {
    * If omitted, will be auto-detected from <html> attributes (lang, dir) and cookies.
    */
   locale?: string
+  /**
+   * Available locales for the frontend locale switcher.
+   * @default [{ code: 'en', label: 'English' }, { code: 'ar', label: 'العربية', rtl: true }]
+   */
+  availableLocales?: LocaleConfig[]
 }
 
 /**
@@ -88,7 +102,13 @@ function extractUser(data: unknown): EditableUser | null {
   }
 }
 
-import { detectClientLocale } from './utils/useLocale'
+import {
+  detectClientLocale,
+  isRtlLocale,
+  getLocaleDirection,
+  LocaleConfig,
+  LocaleDirection,
+} from '@bunyaan/locale-utils'
 
 // Module-level flag: the editor CSS is static and only needs to be injected once per browser session.
 // Subsequent remounts (e.g. navigation) skip re-injection since the style element persists in <head>.
@@ -173,6 +193,10 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
   allowedRoles = ['admin', 'editor'],
   meEndpoint = '/api/users/me',
   locale: localeProp,
+  availableLocales = [
+    { code: 'en', label: 'English' },
+    { code: 'ar', label: 'العربية', rtl: true },
+  ],
 }) => {
   const [user, setUser] = useState<EditableUser | null>(null)
   const [editModeActive, setEditModeActive] = useState(false)
@@ -310,6 +334,8 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
         isEditModeActive: editModeActive,
         toggleEditMode,
         locale: activeLocale,
+        availableLocales,
+        dir: getLocaleDirection(activeLocale),
       }}
     >
       {children}
