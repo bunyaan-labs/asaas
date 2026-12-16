@@ -75,7 +75,10 @@ export async function findInlineEditPage(
     const page = await req.payload.findByID({
       collection: feConfig.collections.pages as 'pages',
       id: pageId,
-      locale: targetLocale as 'en',
+      // Cast to `any` — Payload's locale type is generated from the host
+      // project's locale config (e.g. 'en' | 'ar'), but this plugin must work
+      // with any locale the developer registers.
+      locale: targetLocale as any,
       depth: 0,
     })
     return (page as unknown as Record<string, unknown> | null) ?? null
@@ -148,7 +151,9 @@ export async function persistInlineBlockUpdate({
   await req.payload.update({
     collection: feConfig.collections.pages as 'pages',
     id: pageId,
-    locale: targetLocale as 'en',
+    // Cast to `any` — same reason as findByID above: generated locale types
+    // are host-project-specific, this plugin must handle any registered locale.
+    locale: targetLocale as any,
     draft: isDraft,
     req,
     overrideAccess: true,

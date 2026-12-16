@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 import {
   FieldDescription,
   FieldError,
@@ -155,8 +156,8 @@ const VoucherCodeFieldBase: React.FC<React.ComponentProps<TextFieldClientCompone
   const [status, setStatus] = useState<GenerateStatus>('idle')
 
   const translation = useTranslation?.()
-  const uiLang: 'en' | 'ar' = translation?.i18n?.language?.startsWith('ar') ? 'ar' : 'en'
-  const msg = LABELS[uiLang]
+  const uiLang: string = translation?.i18n?.language?.startsWith('ar') ? 'ar' : 'en'
+  const msg = (LABELS as unknown as Record<string, typeof LABELS.en>)[uiLang] ?? LABELS.en
 
   const memoizedValidate = useCallback(
     (val: unknown, options: any) => {
@@ -222,7 +223,7 @@ const VoucherCodeFieldBase: React.FC<React.ComponentProps<TextFieldClientCompone
         ? ((placeholder as Record<string, string>)[uiLang] ??
           (placeholder as Record<string, string>).en ??
           '')
-        : uiLang === 'ar'
+        : isRtlLocale(uiLang)
           ? 'مثال: ABCD1234'
           : 'e.g., ABCD1234'
 

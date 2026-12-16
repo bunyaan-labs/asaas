@@ -388,6 +388,12 @@ importers:
         specifier: ^5.7.0
         version: 5.9.3
 
+  packages/locale-utils:
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   plugins/ai:
     dependencies:
       '@ai-sdk/anthropic':
@@ -411,6 +417,9 @@ importers:
       '@ai-sdk/react':
         specifier: ^2
         version: 2.0.275(react@19.3.1)(zod@4.6.7)
+      '@bunyaan/locale-utils':
+        specifier: workspace:*
+        version: link:../../packages/locale-utils
       '@date-fns/tz':
         specifier: ^1
         version: 1.5.0
@@ -787,6 +796,9 @@ importers:
 
   plugins/frontend-editor:
     dependencies:
+      '@bunyaan/locale-utils':
+        specifier: workspace:*
+        version: link:../../packages/locale-utils
       lucide-react:
         specifier: ^1.16.0
         version: 1.38.0(react@19.3.1)
@@ -870,6 +882,9 @@ importers:
 
   plugins/marketing:
     dependencies:
+      '@bunyaan/locale-utils':
+        specifier: workspace:*
+        version: link:../../packages/locale-utils
       '@bunyaan/payload-ai':
         specifier: workspace:*
         version: link:../ai
@@ -990,6 +1005,9 @@ importers:
 
   plugins/realtime:
     dependencies:
+      '@bunyaan/locale-utils':
+        specifier: workspace:*
+        version: link:../../packages/locale-utils
       ejs:
         specifier: ^3.1.10
         version: 3.1.10

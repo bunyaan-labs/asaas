@@ -3,6 +3,7 @@ import type { ProposalView } from './types'
 import { format } from 'date-fns'
 import { TZDate } from '@date-fns/tz'
 import { formatAIDate } from '../utils/dateDisplay'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 
 // ---------------------------------------------------------------------------
 // i18n helper
@@ -50,8 +51,8 @@ function interpolate(template: string, vars: Record<string, unknown>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(vars[key] ?? `{${key}}`))
 }
 
-export function i18n(locale: 'en' | 'ar'): I18nFn {
-  const strings = locale === 'ar' ? AR_STRINGS : EN_STRINGS
+export function i18n(locale: string): I18nFn {
+  const strings = isRtlLocale(locale) ? AR_STRINGS : EN_STRINGS
   return (key: string, vars?: Record<string, unknown>): string => {
     const template = strings[key] ?? key
     return vars ? interpolate(template, vars) : template
@@ -95,7 +96,7 @@ export function formatInZone(
 
 export function renderProposalSummary(
   proposal: ProposalView,
-  opts: { locale: 'en' | 'ar'; timezone: string; maxItems?: number },
+  opts: { locale: string; timezone: string; maxItems?: number },
 ): string {
   const t = i18n(opts.locale)
   const maxItems = opts.maxItems ?? 5

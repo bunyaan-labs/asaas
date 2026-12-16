@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useFrontendEdit } from '../FrontendEdit.provider'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 
 /**
  * FrontendEditToolbar
@@ -25,7 +26,7 @@ export const FrontendEditToolbar: React.FC = () => {
 
   if (!canEdit || !mounted || typeof document === 'undefined') return null
 
-  const isArabic = locale === 'ar' || locale?.startsWith('ar-') || locale?.startsWith('ar_')
+  const isArabic = isRtlLocale(locale)
 
   const toolbarNode = (
     <div

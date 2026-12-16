@@ -1,5 +1,9 @@
 'use client'
 
+export {
+  MarketingLocaleProvider,
+  type MarketingLocaleProviderProps,
+} from './utils/useLocale'
 export { AnnouncementBar, type AnnouncementBarProps } from './components/AnnouncementBar'
 export { CountdownTimer, type CountdownTimerProps } from './components/CountdownTimer'
 export { SubscriptionBlock } from './blocks/subscription-block/SubscriptionBlock'

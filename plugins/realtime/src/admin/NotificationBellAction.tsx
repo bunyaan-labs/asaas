@@ -8,10 +8,7 @@ import {
   markAlertsAsSeenAction,
   dismissAlertAction,
 } from '../actions/alerts.action'
-import {
-  RealtimeToastListener,
-  type DropdownAlertItem,
-} from '../components/RealtimeToastListener'
+import { RealtimeToastListener, type DropdownAlertItem } from '../components/RealtimeToastListener'
 
 // Re-export type for backward compatibility
 export type { DropdownAlertItem }
@@ -81,6 +78,7 @@ const TRANSLATIONS = {
 }
 
 import { PRIORITY_META, resolveAdminLocale } from './constants'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 import { useRealtimeDateFormat } from './useRealtimeDateFormat'
 
 function formatRelativeTime(
@@ -141,7 +139,7 @@ export const NotificationBellAction: React.FC<NotificationBellActionProps> = ({
     setLocale(resolveAdminLocale())
   }, [])
 
-  const isArabic = locale.toLowerCase().startsWith('ar')
+  const isArabic = isRtlLocale(locale)
   const t = isArabic ? TRANSLATIONS.ar : TRANSLATIONS.en
   const { formatDate: formatAdminDate } = useRealtimeDateFormat(locale)
 
@@ -169,9 +167,7 @@ export const NotificationBellAction: React.FC<NotificationBellActionProps> = ({
         }
         if (detail.ids && detail.ids.length > 0) {
           const idSet = new Set(detail.ids.map(String))
-          setAlerts((prev) =>
-            prev.map((a) => (idSet.has(String(a.id)) ? { ...a, seen: true } : a)),
-          )
+          setAlerts((prev) => prev.map((a) => (idSet.has(String(a.id)) ? { ...a, seen: true } : a)))
         }
       }
     }
@@ -201,9 +197,7 @@ export const NotificationBellAction: React.FC<NotificationBellActionProps> = ({
       if (unseenDocs.length > 0) {
         const unseenIds = unseenDocs.map((d) => d.id)
         setUnseenCount((prev) => Math.max(0, prev - unseenIds.length))
-        setAlerts((prev) =>
-          prev.map((a) => (unseenIds.includes(a.id) ? { ...a, seen: true } : a)),
-        )
+        setAlerts((prev) => prev.map((a) => (unseenIds.includes(a.id) ? { ...a, seen: true } : a)))
         markAlertsAsSeenAction(unseenIds).catch((err) =>
           console.error('[NotificationBell] Failed to mark alerts as seen:', err),
         )
@@ -251,9 +245,7 @@ export const NotificationBellAction: React.FC<NotificationBellActionProps> = ({
       if (newUnseen.length > 0) {
         const unseenIds = newUnseen.map((d) => d.id)
         setUnseenCount((prev) => Math.max(0, prev - unseenIds.length))
-        setAlerts((prev) =>
-          prev.map((a) => (unseenIds.includes(a.id) ? { ...a, seen: true } : a)),
-        )
+        setAlerts((prev) => prev.map((a) => (unseenIds.includes(a.id) ? { ...a, seen: true } : a)))
         markAlertsAsSeenAction(unseenIds).catch((err) =>
           console.error('[NotificationBell] Failed to mark more alerts as seen:', err),
         )
@@ -321,7 +313,6 @@ export const NotificationBellAction: React.FC<NotificationBellActionProps> = ({
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [isOpen])
-
 
   // Synchronize state when an alert is received by RealtimeToastListener
   const handleAlertReceived = useCallback((incomingAlert: DropdownAlertItem) => {
@@ -1110,10 +1101,7 @@ export const NotificationBellAction: React.FC<NotificationBellActionProps> = ({
         }
       `}</style>
       {/* ── Realtime Live Toast & WebSocket Listener ─────────────────────── */}
-      <RealtimeToastListener
-        locale={locale}
-        onAlertReceived={handleAlertReceived}
-      />
+      <RealtimeToastListener locale={locale} onAlertReceived={handleAlertReceived} />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useCallback } from 'react'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 import { dismissAlertAction, markAlertsAsSeenAction } from '../actions/alerts.action'
 import { useRealtimeDateFormat } from './useRealtimeDateFormat'
 
@@ -109,7 +110,7 @@ export const AlertCard: React.FC<AlertCardProps> = ({
   const [isHovered, setIsHovered] = useState(false)
   const { formatDateTime } = useRealtimeDateFormat(locale)
 
-  const isArabic = locale.toLowerCase().startsWith('ar')
+  const isArabic = isRtlLocale(locale)
   const isUnseen = !alert.seen
 
   const pStyle = PRIORITY_STYLES[alert.priority] || PRIORITY_STYLES['3']

@@ -123,13 +123,17 @@ function formatComplexValue(val: unknown): string {
       .map((item) => {
         if (item && typeof item === 'object') {
           const rec = item as Record<string, unknown>
-          return String(rec['title'] ?? rec['name'] ?? rec['label'] ?? rec['id'] ?? JSON.stringify(item))
+          return String(
+            rec['title'] ?? rec['name'] ?? rec['label'] ?? rec['id'] ?? JSON.stringify(item),
+          )
         }
         return String(item)
       })
       .join(', ')
     const suffix = val.length > 3 ? ` (+${val.length - 3} more)` : ''
-    return truncateDisplay(`[${val.length} item${val.length === 1 ? '' : 's'}] ${previews}${suffix}`)
+    return truncateDisplay(
+      `[${val.length} item${val.length === 1 ? '' : 's'}] ${previews}${suffix}`,
+    )
   }
 
   if (typeof val === 'object' && val !== null) {
@@ -167,7 +171,9 @@ export function formatValue(val: unknown, field: Field, locale: string): string 
       const opts =
         (field as { options?: Array<{ label: unknown; value: string } | string> }).options ?? []
       if (Array.isArray(val)) {
-        return val.map((v) => formatValue(v, { ...field, type: 'select' } as Field, locale)).join(', ')
+        return val
+          .map((v) => formatValue(v, { ...field, type: 'select' } as Field, locale))
+          .join(', ')
       }
       for (const opt of opts) {
         if (typeof opt === 'object' && opt.value === String(val)) {
@@ -242,7 +248,7 @@ export function computeItemDiff(args: {
   before: Record<string, unknown> | null
   patch: Record<string, unknown>
   fields: FieldLookup
-  locale: 'en' | 'ar'
+  locale: string
 }): FieldChange[] {
   const { before, patch, fields, locale } = args
   const changes: FieldChange[] = []

@@ -1,6 +1,7 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 import { z } from 'zod'
 import type { UIMessage } from 'ai'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 import { getAIPluginOptions } from '../plugin/options'
 import { createAgentContext } from '../agent/context'
 import { runAgent } from '../agent/runAgent.service'
@@ -57,7 +58,8 @@ const handler = async (req: PayloadRequest): Promise<Response> => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const user = req.user as unknown as AuthenticatedUser
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const locale: 'en' | 'ar' = (req as any).locale === 'ar' ? 'ar' : 'en'
+    const locale: string = (req as any).locale ?? 'en'
+    // Use isRtlLocale(locale) where text-direction matters rather than locale === 'ar'
     const timezone = 'UTC'
 
     const conv = await getOrCreateAdminConversation(req.payload, user.id, locale, timezone)

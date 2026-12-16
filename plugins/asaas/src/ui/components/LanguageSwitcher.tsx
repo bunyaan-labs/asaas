@@ -112,10 +112,14 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
     if (normalized === currentLocale) return
 
     onSelect?.(normalized)
-    setLocale(normalized as AppLocale)
-
     if (reload) {
+      // When reloading, skip setLocale() — it triggers a React re-render that
+      // gets immediately interrupted by window.location.reload(), which can
+      // cause hydration mismatches on the next page load.
+      // switchLocale writes the same cookies and reloads directly.
       switchLocale(normalized, { reload: true })
+    } else {
+      setLocale(normalized as AppLocale)
     }
   }
 

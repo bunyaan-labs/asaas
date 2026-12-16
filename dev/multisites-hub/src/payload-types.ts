@@ -830,8 +830,6 @@ export interface PostMedia {
     };
     [k: string]: unknown;
   } | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -942,8 +940,6 @@ export interface PageMedia {
     };
     [k: string]: unknown;
   } | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -980,8 +976,6 @@ export interface ContactMedia {
     [k: string]: unknown;
   } | null;
   user?: (string | null) | User;
-  prefix?: string | null;
-  _objectKey?: string | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -1018,8 +1012,6 @@ export interface ProfileMedia {
     [k: string]: unknown;
   } | null;
   user?: (string | null) | User;
-  prefix?: string | null;
-  _objectKey?: string | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -1055,8 +1047,6 @@ export interface RichtextMedia {
     };
     [k: string]: unknown;
   } | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -1078,8 +1068,6 @@ export interface IconMedia {
   id: string;
   alt?: string | null;
   caption?: string | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -1115,8 +1103,6 @@ export interface ProductMedia {
     };
     [k: string]: unknown;
   } | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -1138,8 +1124,6 @@ export interface BadgeMedia {
   id: string;
   alt?: string | null;
   user?: (string | null) | User;
-  prefix?: string | null;
-  _objectKey?: string | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -1176,8 +1160,6 @@ export interface ReviewMedia {
     [k: string]: unknown;
   } | null;
   user?: (string | null) | User;
-  prefix?: string | null;
-  _objectKey?: string | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -1213,8 +1195,6 @@ export interface ServiceMedia {
     };
     [k: string]: unknown;
   } | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -10360,8 +10340,6 @@ export interface AnnouncementsSelect<T extends boolean = true> {
 export interface PageMediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
-  prefix?: T;
-  _objectKey?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -10383,8 +10361,6 @@ export interface ContactMediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
   user?: T;
-  prefix?: T;
-  _objectKey?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -10405,8 +10381,6 @@ export interface ContactMediaSelect<T extends boolean = true> {
 export interface PostMediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
-  prefix?: T;
-  _objectKey?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -10428,8 +10402,6 @@ export interface ProfileMediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
   user?: T;
-  prefix?: T;
-  _objectKey?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -10450,8 +10422,6 @@ export interface ProfileMediaSelect<T extends boolean = true> {
 export interface RichtextMediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
-  prefix?: T;
-  _objectKey?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -10472,8 +10442,6 @@ export interface RichtextMediaSelect<T extends boolean = true> {
 export interface IconMediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
-  prefix?: T;
-  _objectKey?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -10494,8 +10462,6 @@ export interface IconMediaSelect<T extends boolean = true> {
 export interface ProductMediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
-  prefix?: T;
-  _objectKey?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -10613,8 +10579,6 @@ export interface SubscribersSelect<T extends boolean = true> {
 export interface BadgeMediaSelect<T extends boolean = true> {
   alt?: T;
   user?: T;
-  prefix?: T;
-  _objectKey?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -10691,8 +10655,6 @@ export interface ReviewMediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
   user?: T;
-  prefix?: T;
-  _objectKey?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -10713,8 +10675,6 @@ export interface ReviewMediaSelect<T extends boolean = true> {
 export interface ServiceMediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
-  prefix?: T;
-  _objectKey?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
