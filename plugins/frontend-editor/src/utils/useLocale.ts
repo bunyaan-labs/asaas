@@ -19,7 +19,7 @@ export function useLocale(overrideLocale?: string) {
   const contextLocale = overrideLocale || feContext?.locale
 
   const [locale, setLocale] = React.useState<string>(() => {
-    return contextLocale || detectClientLocale()
+    return contextLocale || 'en'
   })
 
   React.useEffect(() => {

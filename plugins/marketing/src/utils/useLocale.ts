@@ -4,24 +4,60 @@ import React from 'react'
 import { detectClientLocale, isRtlLocale } from '@bunyaan/locale-utils'
 import { marketingI18n } from '../i18n'
 
+const MarketingLocaleContext = React.createContext<string | undefined>(undefined)
+
+export interface MarketingLocaleProviderProps {
+  locale?: string
+  children: React.ReactNode
+}
+
+/**
+ * Provides the SSR-resolved locale (e.g. from cookies/headers) to all
+ * `@bunyaan/payload-marketing` client components so Server Render and initial
+ * Client Hydration always agree on `locale` and `dir`.
+ */
+export function MarketingLocaleProvider({ locale, children }: MarketingLocaleProviderProps) {
+  return React.createElement(MarketingLocaleContext.Provider, { value: locale }, children)
+}
+
 /**
  * Hook for locale-aware translations in the marketing plugin.
  *
- * @returns Object with locale, text direction, and translation function
- *
- * @example
- * ```tsx
- * const { locale, dir, t } = useLocale()
- * // Use dot notation for nested keys
- * const title = t('subscription.title')
- * ```
+ * Hydration-safe: initialises strictly from `explicitLocale` or `MarketingLocaleProvider`
+ * (falling back to `'en'` during SSR / initial hydration render) and only inspects
+ * `document` / cookies inside `useEffect`.
  */
-export function useLocale() {
-  const [locale, setLocale] = React.useState<string>(detectClientLocale)
+export function useLocale(explicitLocale?: string) {
+  const ctxLocale = React.useContext(MarketingLocaleContext)
+  const resolvedOverride = explicitLocale || ctxLocale
+  const [locale, setLocale] = React.useState<string>(() => resolvedOverride || 'en')
 
   React.useEffect(() => {
-    setLocale(detectClientLocale())
-  }, [])
+    if (resolvedOverride) {
+      setLocale(resolvedOverride)
+      return
+    }
+
+    const sync = () => {
+      const detected = detectClientLocale()
+      setLocale((prev) => (prev !== detected ? detected : prev))
+    }
+
+    sync()
+
+    if (
+      typeof MutationObserver !== 'undefined' &&
+      typeof document !== 'undefined' &&
+      document.documentElement
+    ) {
+      const observer = new MutationObserver(sync)
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['lang', 'dir'],
+      })
+      return () => observer.disconnect()
+    }
+  }, [resolvedOverride])
 
   /**
    * Helper to look up a dot-separated path in an object

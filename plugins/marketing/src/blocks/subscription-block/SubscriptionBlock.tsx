@@ -13,6 +13,7 @@ export const SubscriptionBlock: React.FC<SubscriptionBlockProps & { alternateBgC
     title,
     description,
     alternateBgColor,
+    locale,
     enableNameField,
     enableCategorySelection,
     categories,
@@ -21,7 +22,7 @@ export const SubscriptionBlock: React.FC<SubscriptionBlockProps & { alternateBgC
     buttonText,
     successMessage,
   } = props
-  const { dir = 'ltr' } = useLocale()
+  const { dir = 'ltr' } = useLocale(locale)
 
   return (
     <section
@@ -51,6 +52,7 @@ export const SubscriptionBlock: React.FC<SubscriptionBlockProps & { alternateBgC
           </div>
 
           <SubscriptionForm
+            locale={locale}
             enableNameField={Boolean(enableNameField)}
             enableCategorySelection={Boolean(enableCategorySelection)}
             defaultCategories={categories ?? undefined}

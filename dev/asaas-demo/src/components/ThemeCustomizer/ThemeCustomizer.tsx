@@ -210,13 +210,8 @@ export const ThemeCustomizer: React.FC<ThemeCustomizerProps> = ({ presets }) => 
     }
   }, [])
 
-  const initScript = `(function(){try{var c=localStorage.getItem('${THEME_CSS_STORAGE_KEY}');if(c){var s=document.getElementById('${THEME_OVERRIDE_STYLE_ID}');if(!s){s=document.createElement('style');s.id='${THEME_OVERRIDE_STYLE_ID}';document.head.appendChild(s);}s.textContent=c;}}catch(e){}})();`
-
   return (
     <>
-      {/* Prevent flash of default theme on initial load when user has a saved preset */}
-      <script dangerouslySetInnerHTML={{ __html: initScript }} />
-
       {/* Floating "Try another theme" Trigger Button (opposite side from Admin Edit & Cart, above the floating cookie consent button) */}
       <div className={`fixed bottom-20 z-40 ${isRtl ? 'right-6' : 'left-6'}`} dir={dir}>
         <button
