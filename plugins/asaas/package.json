@@ -438,6 +438,21 @@
         "import": "./dist/export/sitemap.js",
         "default": "./dist/export/sitemap.js"
       },
+      "./sdk": {
+        "types": "./dist/export/sdk.d.ts",
+        "import": "./dist/export/sdk.js",
+        "default": "./dist/export/sdk.js"
+      },
+      "./sdk/server": {
+        "types": "./dist/export/sdkServer.d.ts",
+        "import": "./dist/export/sdkServer.js",
+        "default": "./dist/export/sdkServer.js"
+      },
+      "./sdk/schema": {
+        "types": "./dist/export/sdkSchema.d.ts",
+        "import": "./dist/export/sdkSchema.js",
+        "default": "./dist/export/sdkSchema.js"
+      },
       "./globals.css": "./dist/globals.css",
       "./admin.scss": "./dist/admin.scss",
       "./multisites.scss": "./dist/theme/multisites.scss",
@@ -1052,6 +1067,21 @@
       "types": "./src/export/sitemap.ts",
       "import": "./src/export/sitemap.ts",
       "default": "./src/export/sitemap.ts"
+    },
+    "./sdk": {
+      "types": "./src/export/sdk.ts",
+      "import": "./src/export/sdk.ts",
+      "default": "./src/export/sdk.ts"
+    },
+    "./sdk/server": {
+      "types": "./src/export/sdkServer.ts",
+      "import": "./src/export/sdkServer.ts",
+      "default": "./src/export/sdkServer.ts"
+    },
+    "./sdk/schema": {
+      "types": "./src/export/sdkSchema.ts",
+      "import": "./src/export/sdkSchema.ts",
+      "default": "./src/export/sdkSchema.ts"
     },
     "./globals.css": "./src/theme/asaas-globals.css",
     "./admin.scss": "./src/theme/admin.scss",

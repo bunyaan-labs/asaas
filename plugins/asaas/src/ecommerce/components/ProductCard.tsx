@@ -43,6 +43,8 @@ import {
 import { isProductSellable } from '@/ecommerce/utils/sellable'
 import { usePageUrl } from '@/core/hooks/usePageUrls'
 import { resolveRenderableMedia } from '@/ecommerce/utils/productGallery'
+import { getComponentOverride } from '@/core/extensibility'
+import { findBlockComponent } from '@/export/blocksRegistry'
 import { SwatchButton } from '@/ecommerce/components/variants/SwatchButton'
 import { PrimaryVariantPreview } from '@/ecommerce/components/variants/PrimaryVariantPreview'
 import { VariantAttributeSelector } from '@/ecommerce/components/VariantAttributeSelector'
@@ -144,12 +146,18 @@ function StarRating({ average, count }: { average?: number | null; count?: numbe
 // Component
 // ---------------------------------------------------------------------------
 
-export const ProductCard: React.FC<{
+export interface ProductCardComponentProps {
   product: ProductCardData
   className?: string
   /** Max preview swatches/chips shown for the first variation type on multi-variation cards (default: 4) */
   maxPreviewOptions?: number
-}> = ({ product, className, maxPreviewOptions = 4 }) => {
+}
+
+const DefaultProductCard: React.FC<ProductCardComponentProps> = ({
+  product,
+  className,
+  maxPreviewOptions = 4,
+}) => {
   const { slug, title, categories, meta, inventory, social, thumbnail, shortDescription } = product
 
   const { settings } = useAppSettings()
@@ -896,6 +904,17 @@ export const ProductCard: React.FC<{
       )}
     </article>
   )
+}
+
+export const ProductCard: React.FC<ProductCardComponentProps> = (props) => {
+  const Override =
+    getComponentOverride('ProductCard') ??
+    getComponentOverride('productCard') ??
+    findBlockComponent('productCard')
+  if (Override) {
+    return <Override {...props} />
+  }
+  return <DefaultProductCard {...props} />
 }
 
 export default ProductCard

@@ -2,7 +2,9 @@ import {
   AsaasCatchAllPage,
   asaasCatchAllGenerateMetadata as generateMetadata,
   asaasCatchAllGenerateStaticParams,
+  type AsaasCatchAllPageProps,
 } from '@bunyaan/asaas/views'
+import { customBlockComponents } from '@/blocks/components'
 
 export async function generateStaticParams() {
   try {
@@ -13,5 +15,8 @@ export async function generateStaticParams() {
   }
 }
 
-export default AsaasCatchAllPage
+export default function DynamicPage(props: AsaasCatchAllPageProps) {
+  return <AsaasCatchAllPage {...props} components={customBlockComponents} />
+}
+
 export { generateMetadata }

@@ -4,6 +4,8 @@
 
 ---
 
+> **Unified SDK Shortcut (`@bunyaan/asaas/sdk`):** For consumer apps building custom brand blocks or replacing built-in flows, you can access **everything in one place** via `@bunyaan/asaas/sdk` (`useAsaas()`, `asaas`, `useBookingFlow`, `useCatalog`, `useSocialEngagement`, `EditableText`, `ASAAS_THEME_TOKENS`), `@bunyaan/asaas/sdk/server` (`asaasServer`), and `@bunyaan/asaas/sdk/schema` (`defineBlock()`, `createBlockLocales()`, `commonBlockFields`). See `.agents/skills/custom-ui-sdk/SKILL.md` and `docs/2.12-custom-blocks-headers-footers-sdk.md`.
+
 ## Block Creation Rules (MANDATORY)
 
 When creating a new block for Asaas, you **MUST** follow ALL of these rules:
@@ -364,6 +366,8 @@ extendAsaasPlugin({
 ```
 
 ---
+
+> **Full block development guide**: See [2.8 Block Development Guide](../docs/2.8-block-development-guide.md), [2.12 Custom Blocks, Headers & Footers SDK](../docs/2.12-custom-blocks-headers-footers-sdk.md), and `skills/custom-ui-sdk/SKILL.md` for complete SDK examples and custom block templates.
 
 ## Checklist
 

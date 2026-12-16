@@ -458,6 +458,32 @@ export interface AsaasComponentOverrides {
   'tax-breakdown'?: React.ComponentType<any>
 
   /**
+   * Custom Gift Cards List block component.
+   */
+  giftCardsList?: React.ComponentType<any>
+  'gift-cards-list'?: React.ComponentType<any>
+
+  /**
+   * Custom Floating Cart Drawer & Cookie Banner shell components.
+   */
+  cartDrawer?: React.ComponentType<any>
+  'cart-drawer'?: React.ComponentType<any>
+  CartDrawer?: React.ComponentType<any>
+  cookieBanner?: React.ComponentType<any>
+  'cookie-banner'?: React.ComponentType<any>
+  CookieBanner?: React.ComponentType<any>
+
+  /**
+   * Custom Product & Service card components.
+   */
+  productCard?: React.ComponentType<any>
+  'product-card'?: React.ComponentType<any>
+  ProductCard?: React.ComponentType<any>
+  serviceCard?: React.ComponentType<any>
+  'service-card'?: React.ComponentType<any>
+  ServiceCard?: React.ComponentType<any>
+
+  /**
    * Any additional arbitrary custom block components.
    */
   [slug: string]: React.ComponentType<any> | undefined
@@ -830,6 +856,24 @@ export const BLOCK_SLUG_ALIASES: Record<string, string[]> = {
   // Tax & VAT Blocks
   taxBreakdown: ['taxBreakdown', 'tax-breakdown'],
   'tax-breakdown': ['taxBreakdown', 'tax-breakdown'],
+
+  // Gift Cards & Loyalty
+  giftCardsList: ['giftCardsList', 'gift-cards-list'],
+  'gift-cards-list': ['giftCardsList', 'gift-cards-list'],
+
+  // Shell Drawers & Reusable Cards
+  cartDrawer: ['cartDrawer', 'cart-drawer', 'CartDrawer'],
+  'cart-drawer': ['cartDrawer', 'cart-drawer', 'CartDrawer'],
+  CartDrawer: ['cartDrawer', 'cart-drawer', 'CartDrawer'],
+  cookieBanner: ['cookieBanner', 'cookie-banner', 'CookieBanner'],
+  'cookie-banner': ['cookieBanner', 'cookie-banner', 'CookieBanner'],
+  CookieBanner: ['cookieBanner', 'cookie-banner', 'CookieBanner'],
+  productCard: ['productCard', 'product-card', 'ProductCard'],
+  'product-card': ['productCard', 'product-card', 'ProductCard'],
+  ProductCard: ['productCard', 'product-card', 'ProductCard'],
+  serviceCard: ['serviceCard', 'service-card', 'ServiceCard'],
+  'service-card': ['serviceCard', 'service-card', 'ServiceCard'],
+  ServiceCard: ['serviceCard', 'service-card', 'ServiceCard'],
 }
 
 /**

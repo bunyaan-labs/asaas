@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url'
 import { asaasPlugin } from '@bunyaan/asaas'
 import { getServerSideURL, resolvePayloadUploadConfig } from '@bunyaan/asaas/utils'
 import { defaultIsAdmin, defaultIsEditor } from '@bunyaan/asaas/auth'
+import { customBlocks } from './blocks/config'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -65,6 +66,7 @@ export default (async () => {
           analytics: true,
           reservations: true,
         },
+        extraBlocks: customBlocks,
         plugins: {
           // Reservations buffer time
           reservations: {
