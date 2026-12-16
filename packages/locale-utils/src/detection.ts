@@ -1,4 +1,4 @@
-import { getLocaleCookie } from './cookies.js'
+import { getLocaleCookie } from './cookies'
 
 /** Detect the active locale from the DOM and cookies. Only call in browser contexts. Falls back to 'en'. */
 export function detectClientLocale(): string {
@@ -28,8 +28,6 @@ export function resolveLocale(
 ): string {
   if (!input) return fallback
   const normalized = input.toLowerCase().split('-')[0] ?? ''
-  const found = supportedLocales.find(
-    (l) => l.code.toLowerCase() === normalized,
-  )
+  const found = supportedLocales.find((l) => l.code.toLowerCase() === normalized)
   return found ? found.code : fallback
 }
