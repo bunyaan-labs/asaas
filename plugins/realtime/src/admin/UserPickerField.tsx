@@ -15,6 +15,7 @@ import {
   useListDrawer,
   useTranslation,
 } from '@payloadcms/ui'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 import { resolveAdminLocale } from './constants'
 
 export type UserPickerFieldProps = RelationshipFieldClientProps
@@ -203,7 +204,7 @@ export const UserPickerField: React.FC<UserPickerFieldProps> = (props) => {
   const { i18n } = useTranslation()
 
   const localeCode = resolveAdminLocale(i18n?.language)
-  const isArabic = localeCode.startsWith('ar')
+  const isArabic = isRtlLocale(localeCode)
   const t = isArabic ? COPY.ar : COPY.en
 
   const { customComponents, disabled, path, setValue, showError, value } = useField<unknown>({
@@ -600,9 +601,7 @@ export const UserPickerField: React.FC<UserPickerFieldProps> = (props) => {
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {loadingSelected && !selectedUser
-                      ? t.loadingSelected
-                      : selectedDisplayName}
+                    {loadingSelected && !selectedUser ? t.loadingSelected : selectedDisplayName}
                   </span>
 
                   {selectedUser?.role && (
@@ -885,9 +884,7 @@ export const UserPickerField: React.FC<UserPickerFieldProps> = (props) => {
                       }}
                     >
                       <div>{t.noResults}</div>
-                      <div style={{ marginTop: '0.25rem', fontSize: '0.75rem' }}>
-                        {t.emptyHint}
-                      </div>
+                      <div style={{ marginTop: '0.25rem', fontSize: '0.75rem' }}>{t.emptyHint}</div>
                     </div>
                   )}
 

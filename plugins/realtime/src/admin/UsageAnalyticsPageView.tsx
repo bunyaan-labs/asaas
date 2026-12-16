@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 import { Gutter, useStepNav } from '@payloadcms/ui'
 import { MANAGED_BILLING_PORTAL_URL } from '../constants/managedPublic'
 import type {
@@ -15,7 +16,7 @@ import type {
 export interface UsageAnalyticsPageViewProps {
   /** Base API path prefix for notifications endpoints. @default '/api/ws' */
   apiBase?: string
-  /** Preferred locale ('en' | 'ar'). Auto-detected from Payload cookie / html lang if omitted. */
+  /** Preferred locale code (e.g. 'en', 'ar'). Auto-detected from Payload cookie / html lang if omitted. */
   locale?: string
   /** Optional query parameters passed from Payload Server View. */
   searchParams?: Record<string, any>
@@ -33,10 +34,7 @@ const CHANNEL_ORDER: readonly AnalyticsChannelKey[] = [
   'sms',
 ]
 
-const CHANNEL_META: Record<
-  AnalyticsChannelKey,
-  { color: string; en: string; ar: string }
-> = {
+const CHANNEL_META: Record<AnalyticsChannelKey, { color: string; en: string; ar: string }> = {
   websocket: { color: '#3b82f6', en: 'WebSockets (Soketi)', ar: 'مقابس الويب (WebSockets)' },
   push: { color: '#8b5cf6', en: 'Web Push Notifications', ar: 'إشعارات الدفع للويب' },
   telegram: { color: '#0ea5e9', en: 'Telegram', ar: 'تيليجرام' },
@@ -58,12 +56,12 @@ const PERIOD_LABELS: Array<{ key: AnalyticsPeriodKey; en: string; ar: string }> 
 
 // ─── Locale Helpers ───────────────────────────────────────────────────────────
 
-function resolveLocale(propLocale?: string): 'en' | 'ar' {
-  if (propLocale && propLocale.toLowerCase().startsWith('ar')) return 'ar'
+function resolveLocale(propLocale?: string): string {
+  if (propLocale) return propLocale
   if (typeof document !== 'undefined') {
     const cookieMatch = document.cookie.match(/(?:^|;\s*)payload-lng=([^;]+)/)
-    if (cookieMatch?.[1]?.toLowerCase().startsWith('ar')) return 'ar'
-    if (document.documentElement.lang?.toLowerCase().startsWith('ar')) return 'ar'
+    if (cookieMatch?.[1]) return cookieMatch[1]
+    if (document.documentElement.lang) return document.documentElement.lang
   }
   return 'en'
 }
@@ -80,11 +78,7 @@ interface DailyStackedChartProps {
   isArabic: boolean
 }
 
-const DailyStackedChart: React.FC<DailyStackedChartProps> = ({
-  points,
-  metricMode,
-  isArabic,
-}) => {
+const DailyStackedChart: React.FC<DailyStackedChartProps> = ({ points, metricMode, isArabic }) => {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
   const width = 760
   const height = 220
@@ -472,7 +466,9 @@ const ChannelDistributionDonut: React.FC<ChannelDonutProps> = ({
         </text>
       </svg>
 
-      <div style={{ flex: 1, minWidth: '180px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <div
+        style={{ flex: 1, minWidth: '180px', display: 'flex', flexDirection: 'column', gap: '8px' }}
+      >
         {CHANNEL_ORDER.map((ch) => {
           const val = channels[ch]?.sent || 0
           const pct = totalSent > 0 ? Math.round((val / totalSent) * 100) : 0
@@ -531,7 +527,7 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
   apiBase = '/api/ws',
   locale: propLocale,
 }) => {
-  const isArabic = resolveLocale(propLocale) === 'ar'
+  const isArabic = isRtlLocale(resolveLocale(propLocale))
   const normalizedBase = apiBase.replace(/\/+$/, '')
 
   let setStepNav: ((steps: Array<{ label: string; url?: string }>) => void) | undefined
@@ -673,9 +669,7 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
                   padding: '6px 12px',
                   borderRadius: '6px',
                   border: '1px solid var(--theme-elevation-200, #d1d5db)',
-                  background: autoRefresh
-                    ? 'var(--theme-elevation-800, #1f2937)'
-                    : 'transparent',
+                  background: autoRefresh ? 'var(--theme-elevation-800, #1f2937)' : 'transparent',
                   color: autoRefresh ? '#fff' : 'inherit',
                   fontSize: '12px',
                   cursor: 'pointer',
@@ -724,7 +718,9 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
         {/* Loading State */}
         {loading && !data && (
           <div style={{ ...cardStyle, textAlign: 'center', padding: '48px 20px' }}>
-            {isArabic ? 'جاري تحميل بيانات الاستخدام والتحليلات...' : 'Loading usage & analytics telemetry...'}
+            {isArabic
+              ? 'جاري تحميل بيانات الاستخدام والتحليلات...'
+              : 'Loading usage & analytics telemetry...'}
           </div>
         )}
 
@@ -738,7 +734,8 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
               color: '#dc2626',
             }}
           >
-            <strong>{isArabic ? 'تعذر تحميل التحليلات:' : 'Failed to load analytics:'}</strong> {error}
+            <strong>{isArabic ? 'تعذر تحميل التحليلات:' : 'Failed to load analytics:'}</strong>{' '}
+            {error}
           </div>
         )}
 
@@ -800,9 +797,8 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
               </p>
             )}
             <div style={{ fontSize: '12px', color: 'var(--theme-elevation-500, #6b7280)' }}>
-              {isArabic ? 'الوضع الحالي:' : 'Current Mode:'}{' '}
-              <strong>{data.mode}</strong> · {isArabic ? 'الحالة:' : 'Status:'}{' '}
-              <strong>{data.status}</strong>
+              {isArabic ? 'الوضع الحالي:' : 'Current Mode:'} <strong>{data.mode}</strong> ·{' '}
+              {isArabic ? 'الحالة:' : 'Status:'} <strong>{data.status}</strong>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '6px' }}>
               <a
@@ -817,7 +813,9 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
                   fontSize: '0.9rem',
                 }}
               >
-                {isArabic ? 'الذهاب إلى إعدادات الإشعارات والاشتراك' : 'Subscribe / Configure Managed Service'}
+                {isArabic
+                  ? 'الذهاب إلى إعدادات الإشعارات والاشتراك'
+                  : 'Subscribe / Configure Managed Service'}
               </a>
               <a
                 href={data.billingPortalUrl || MANAGED_BILLING_PORTAL_URL}
@@ -854,9 +852,7 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
                         padding: '10px 14px',
                         borderRadius: '8px',
                         border: `1px solid ${isCrit ? 'rgba(239,68,68,0.4)' : 'rgba(245,158,11,0.4)'}`,
-                        background: isCrit
-                          ? 'rgba(239,68,68,0.08)'
-                          : 'rgba(245,158,11,0.09)',
+                        background: isCrit ? 'rgba(239,68,68,0.08)' : 'rgba(245,158,11,0.09)',
                         color: isCrit ? '#dc2626' : '#b45309',
                         fontSize: '13px',
                         display: 'flex',
@@ -894,9 +890,7 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
                       padding: '8px 14px',
                       borderRadius: '8px',
                       border: '1px solid var(--theme-elevation-200, #d1d5db)',
-                      background: isActive
-                        ? '#2563eb'
-                        : 'var(--theme-elevation-50, #ffffff)',
+                      background: isActive ? '#2563eb' : 'var(--theme-elevation-50, #ffffff)',
                       color: isActive ? '#ffffff' : 'inherit',
                       fontWeight: isActive ? 700 : 500,
                       fontSize: '13px',
@@ -950,12 +944,18 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
                 <div style={{ fontSize: '12px', color: 'var(--theme-elevation-500, #6b7280)' }}>
                   {isArabic ? 'تم التسليم بنجاح' : 'Delivered'}
                 </div>
-                <div style={{ fontSize: '1.65rem', fontWeight: 700, margin: '6px 0 4px', color: '#10b981' }}>
+                <div
+                  style={{
+                    fontSize: '1.65rem',
+                    fontWeight: 700,
+                    margin: '6px 0 4px',
+                    color: '#10b981',
+                  }}
+                >
                   {fmt(activePeriodData.totalDelivered)}
                 </div>
                 <div style={{ fontSize: '12px', color: '#059669' }}>
-                  {activePeriodData.deliveryRate}%{' '}
-                  {isArabic ? 'نسبة التسليم' : 'delivery rate'}
+                  {activePeriodData.deliveryRate}% {isArabic ? 'نسبة التسليم' : 'delivery rate'}
                 </div>
               </div>
 
@@ -1016,9 +1016,7 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
                   {isArabic ? 'حسابات الدردشة المرتبطة' : 'Linked Chat Subscribers'}
                 </div>
                 <div style={{ fontSize: '1.65rem', fontWeight: 700, margin: '6px 0 4px' }}>
-                  {fmt(
-                    data.resources.linkedTelegramUsers + data.resources.linkedWhatsAppUsers,
-                  )}
+                  {fmt(data.resources.linkedTelegramUsers + data.resources.linkedWhatsAppUsers)}
                 </div>
                 <div style={{ fontSize: '12px', color: 'var(--theme-elevation-500, #6b7280)' }}>
                   TG: {fmt(data.resources.linkedTelegramUsers)} · WA:{' '}
@@ -1034,8 +1032,7 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
                   {fmt(data.resources.activeAlertsCount)}
                 </div>
                 <div style={{ fontSize: '12px', color: '#2563eb' }}>
-                  {fmt(data.resources.unreadAlertsCount)}{' '}
-                  {isArabic ? 'غير مقروءة' : 'unread'}
+                  {fmt(data.resources.unreadAlertsCount)} {isArabic ? 'غير مقروءة' : 'unread'}
                 </div>
               </div>
             </div>
@@ -1054,9 +1051,7 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
               >
                 <div>
                   <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>
-                    {isArabic
-                      ? 'النشاط اليومي خلال آخر 30 يوماً'
-                      : '30-Day Multi-Channel Activity'}
+                    {isArabic ? 'النشاط اليومي خلال آخر 30 يوماً' : '30-Day Multi-Channel Activity'}
                   </h3>
                   <p
                     style={{
@@ -1140,15 +1135,36 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
                 ) : (
                   <>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                      <span style={{ width: '9px', height: '9px', background: '#10b981', display: 'inline-block' }} />
+                      <span
+                        style={{
+                          width: '9px',
+                          height: '9px',
+                          background: '#10b981',
+                          display: 'inline-block',
+                        }}
+                      />
                       {isArabic ? 'تم التسليم' : 'Delivered'}
                     </span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                      <span style={{ width: '9px', height: '9px', background: '#ef4444', display: 'inline-block' }} />
+                      <span
+                        style={{
+                          width: '9px',
+                          height: '9px',
+                          background: '#ef4444',
+                          display: 'inline-block',
+                        }}
+                      />
                       {isArabic ? 'فشل' : 'Failed'}
                     </span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                      <span style={{ width: '9px', height: '9px', background: '#f59e0b', display: 'inline-block' }} />
+                      <span
+                        style={{
+                          width: '9px',
+                          height: '9px',
+                          background: '#f59e0b',
+                          display: 'inline-block',
+                        }}
+                      />
                       {isArabic ? 'مقيد' : 'Throttled'}
                     </span>
                   </>
@@ -1209,21 +1225,11 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
                         textAlign: isArabic ? 'right' : 'left',
                       }}
                     >
-                      <th style={{ padding: '10px 8px' }}>
-                        {isArabic ? 'القناة' : 'Channel'}
-                      </th>
-                      <th style={{ padding: '10px 8px' }}>
-                        {isArabic ? 'مرسل' : 'Sent'}
-                      </th>
-                      <th style={{ padding: '10px 8px' }}>
-                        {isArabic ? 'مسلّم' : 'Delivered'}
-                      </th>
-                      <th style={{ padding: '10px 8px' }}>
-                        {isArabic ? 'فاشل' : 'Failed'}
-                      </th>
-                      <th style={{ padding: '10px 8px' }}>
-                        {isArabic ? 'مقيّد' : 'Throttled'}
-                      </th>
+                      <th style={{ padding: '10px 8px' }}>{isArabic ? 'القناة' : 'Channel'}</th>
+                      <th style={{ padding: '10px 8px' }}>{isArabic ? 'مرسل' : 'Sent'}</th>
+                      <th style={{ padding: '10px 8px' }}>{isArabic ? 'مسلّم' : 'Delivered'}</th>
+                      <th style={{ padding: '10px 8px' }}>{isArabic ? 'فاشل' : 'Failed'}</th>
+                      <th style={{ padding: '10px 8px' }}>{isArabic ? 'مقيّد' : 'Throttled'}</th>
                       <th style={{ padding: '10px 8px' }}>
                         {isArabic ? 'نسبة التسليم' : 'Delivery Rate'}
                       </th>
@@ -1244,11 +1250,17 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
                             : meta.color
 
                       let extraBadge: string | null = null
-                      if (summary.channel === 'websocket' && summary.activeConnections !== undefined) {
+                      if (
+                        summary.channel === 'websocket' &&
+                        summary.activeConnections !== undefined
+                      ) {
                         extraBadge = isArabic
                           ? `${fmt(summary.activeConnections)} اتصال نشط`
                           : `${fmt(summary.activeConnections)} live conn`
-                      } else if (summary.channel === 'push' && summary.registeredDevices !== undefined) {
+                      } else if (
+                        summary.channel === 'push' &&
+                        summary.registeredDevices !== undefined
+                      ) {
                         extraBadge = isArabic
                           ? `${fmt(summary.registeredDevices)} جهاز`
                           : `${fmt(summary.registeredDevices)} devices`
@@ -1269,7 +1281,14 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
                           }}
                         >
                           <td style={{ padding: '10px 8px', fontWeight: 600 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                flexWrap: 'wrap',
+                              }}
+                            >
                               <span
                                 style={{
                                   width: '10px',
@@ -1320,7 +1339,9 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
                             {fmt(periodChannel?.throttled)}
                           </td>
                           <td style={{ padding: '10px 8px' }}>
-                            {(periodChannel?.sent || 0) > 0 ? `${periodChannel.deliveryRate}%` : '—'}
+                            {(periodChannel?.sent || 0) > 0
+                              ? `${periodChannel.deliveryRate}%`
+                              : '—'}
                           </td>
                           <td style={{ padding: '10px 8px' }}>
                             {summary.quotaLimit > 0 ? (
@@ -1356,7 +1377,12 @@ export const UsageAnalyticsPageView: React.FC<UsageAnalyticsPageViewProps> = ({
                                 </div>
                               </div>
                             ) : (
-                              <span style={{ fontSize: '12px', color: 'var(--theme-elevation-500, #6b7280)' }}>
+                              <span
+                                style={{
+                                  fontSize: '12px',
+                                  color: 'var(--theme-elevation-500, #6b7280)',
+                                }}
+                              >
                                 {isArabic
                                   ? `${fmt(summary.quotaUsed)} (مزود خارجي)`
                                   : `${fmt(summary.quotaUsed)} (BYO / Unmetered)`}

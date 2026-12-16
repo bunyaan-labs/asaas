@@ -73,7 +73,8 @@ export const CLASSIFICATION_ICONS: Record<string, string> = {
 }
 
 /**
- * Resolves current admin language ('ar' or 'en') from cookies or HTML lang.
+ * Resolves the current admin locale from prop, cookie, or HTML lang attribute.
+ * Returns the locale string as-is; defaults to 'en'.
  */
 export function resolveAdminLocale(propLocale?: string): string {
   if (propLocale) return propLocale

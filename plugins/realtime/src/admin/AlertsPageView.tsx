@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 import { Gutter, useStepNav } from '@payloadcms/ui'
 import { AlertCard, type AlertCardData } from './AlertCard'
 import { AlertsSkeleton } from './AlertsSkeleton'
@@ -16,7 +17,7 @@ import {
 export interface AlertsPageViewProps {
   /** Optional initial alerts passed down from a parent or server component. */
   initialAlerts?: AlertCardData[]
-  /** Explicit locale code ('en', 'ar'). Defaults to cookie or 'en'. */
+  /** Explicit locale code (e.g. 'en', 'ar'). Defaults to cookie or 'en'. */
   locale?: string
   /** Payload custom admin view props if mounted via admin.components.views */
   initPageResult?: any
@@ -128,7 +129,7 @@ export const AlertsPageView: React.FC<AlertsPageViewProps> = ({
     setResolvedLocale(resolveLocale(propLocale))
   }, [propLocale])
 
-  const isArabic = resolvedLocale.toLowerCase().startsWith('ar')
+  const isArabic = isRtlLocale(resolvedLocale)
   const t = isArabic ? PAGE_TRANSLATIONS.ar : PAGE_TRANSLATIONS.en
 
   useEffect(() => {
@@ -156,9 +157,7 @@ export const AlertsPageView: React.FC<AlertsPageViewProps> = ({
         markAlertsAsSeenAction(unseenIds).catch((err) =>
           console.error('[AlertsPageView] Failed to mark alerts as seen:', err),
         )
-        setAlerts((prev) =>
-          prev.map((a) => (unseenIds.includes(a.id) ? { ...a, seen: true } : a)),
-        )
+        setAlerts((prev) => prev.map((a) => (unseenIds.includes(a.id) ? { ...a, seen: true } : a)))
         if (typeof window !== 'undefined') {
           window.dispatchEvent(
             new CustomEvent('asaas:alerts:seen', {
@@ -184,9 +183,7 @@ export const AlertsPageView: React.FC<AlertsPageViewProps> = ({
         markAlertsAsSeenAction(unseenIds).catch((err) =>
           console.error('[AlertsPageView] Failed to mark initial alerts as seen:', err),
         )
-        setAlerts((prev) =>
-          prev.map((a) => (unseenIds.includes(a.id) ? { ...a, seen: true } : a)),
-        )
+        setAlerts((prev) => prev.map((a) => (unseenIds.includes(a.id) ? { ...a, seen: true } : a)))
         if (typeof window !== 'undefined') {
           window.dispatchEvent(
             new CustomEvent('asaas:alerts:seen', {
@@ -199,9 +196,7 @@ export const AlertsPageView: React.FC<AlertsPageViewProps> = ({
   }, [initialAlerts, fetchAlerts])
 
   const handleMarkSeen = useCallback(async (id: string | number) => {
-    setAlerts((prev) =>
-      prev.map((a) => (String(a.id) === String(id) ? { ...a, seen: true } : a)),
-    )
+    setAlerts((prev) => prev.map((a) => (String(a.id) === String(id) ? { ...a, seen: true } : a)))
     try {
       await markAlertsAsSeenAction([id])
     } catch (err) {
@@ -604,9 +599,7 @@ export const AlertsPageView: React.FC<AlertsPageViewProps> = ({
                   color: 'var(--theme-text, #0f172a)',
                 }}
               >
-                {searchQuery || priorityFilter !== 'all'
-                  ? t.empty.filteredTitle
-                  : t.empty.allTitle}
+                {searchQuery || priorityFilter !== 'all' ? t.empty.filteredTitle : t.empty.allTitle}
               </h3>
               <p
                 style={{
@@ -617,9 +610,7 @@ export const AlertsPageView: React.FC<AlertsPageViewProps> = ({
                   lineHeight: 1.5,
                 }}
               >
-                {searchQuery || priorityFilter !== 'all'
-                  ? t.empty.filtered
-                  : t.empty.all}
+                {searchQuery || priorityFilter !== 'all' ? t.empty.filtered : t.empty.all}
               </p>
             </div>
           ) : (
