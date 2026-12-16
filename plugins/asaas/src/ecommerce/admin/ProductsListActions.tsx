@@ -16,7 +16,7 @@ export const ProductsListActions: React.FC = () => {
         margin: '12px 0 16px 0',
         padding: '0 4px',
         position: 'relative',
-        zIndex: 40,
+        zIndex: 10,
       }}
     >
       <BulkEditProductsButton />
