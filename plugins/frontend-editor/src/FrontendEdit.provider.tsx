@@ -27,6 +27,8 @@ export interface FrontendEditContextValue {
   toggleEditMode: () => void
   /** Currently active frontend locale code (e.g. 'en', 'ar') */
   locale: string
+  /** Set the active frontend locale */
+  setLocale: (code: string) => void
   /** Available locales for the frontend locale switcher */
   availableLocales: LocaleConfig[]
   /** Text direction derived from the active locale */
@@ -40,6 +42,7 @@ export const FrontendEditContext = createContext<FrontendEditContextValue>({
   isEditModeActive: false,
   toggleEditMode: () => {},
   locale: detectClientLocale(),
+  setLocale: () => {},
   availableLocales: [
     { code: 'en', label: 'English' },
     { code: 'ar', label: 'العربية', rtl: true },
@@ -334,6 +337,7 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
         isEditModeActive: editModeActive,
         toggleEditMode,
         locale: activeLocale,
+        setLocale: (code: string) => setActiveLocale(code),
         availableLocales,
         dir: getLocaleDirection(activeLocale),
       }}

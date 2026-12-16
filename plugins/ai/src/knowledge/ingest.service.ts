@@ -86,8 +86,17 @@ async function readMarkdownDir(
  *
  * Called automatically from retrieve.service.ts on first search, and manually
  * from the `aiIngestKnowledge` scheduled task.
+ *
+ * @param locales - locale codes whose subdirectories are scanned for markdown
+ *   knowledge files. Defaults to `['en', 'ar']` to preserve existing behaviour.
+ *   The first entry is the primary locale: its subdir falls back to the source
+ *   root when no matching subdir exists.
+ *   // TODO: Pass getSupportedLocales().map(l => l.code) from the caller once circular dep to @bunyaan/asaas is resolved
  */
-export async function ingestKnowledge(payload: Payload): Promise<void> {
+export async function ingestKnowledge(
+  payload: Payload,
+  locales: string[] = ['en', 'ar'],
+): Promise<void> {
   const sources = getKnowledgeSources(payload)
   const allEntries: IngestEntry[] = []
 
@@ -98,30 +107,24 @@ export async function ingestKnowledge(payload: Payload): Promise<void> {
         allEntries.push(entry as IngestEntry)
       }
     } else {
-      // Directory path — look for en/ and ar/ subdirs; fall back to root.
+      // Directory path — look for locale subdirs; fall back to root for the first locale.
       const dir = source.content
-      const enDir = join(dir, 'en')
-      const arDir = join(dir, 'ar')
 
-      let enEntries: KnowledgeEntry[] = []
-      let arEntries: KnowledgeEntry[] = []
-
-      try {
-        await readdir(enDir)
-        enEntries = await readMarkdownDir(enDir, 'en', source.id)
-      } catch {
-        // No en/ subdir — scan the root dir directly as English.
-        enEntries = await readMarkdownDir(dir, 'en', source.id)
+      for (const locale of locales) {
+        const localeDir = join(dir, locale)
+        try {
+          await readdir(localeDir)
+          const entries = await readMarkdownDir(localeDir, locale, source.id)
+          allEntries.push(...(entries as IngestEntry[]))
+        } catch {
+          if (locale === locales[0]) {
+            // No subdir for primary locale — scan the root dir directly.
+            const entries = await readMarkdownDir(dir, locale, source.id)
+            allEntries.push(...(entries as IngestEntry[]))
+          }
+          // Non-primary locales: nothing to add if subdir is missing.
+        }
       }
-
-      try {
-        await readdir(arDir)
-        arEntries = await readMarkdownDir(arDir, 'ar', source.id)
-      } catch {
-        // No ar/ subdir — nothing to add.
-      }
-
-      allEntries.push(...(enEntries as IngestEntry[]), ...(arEntries as IngestEntry[]))
     }
   }
 

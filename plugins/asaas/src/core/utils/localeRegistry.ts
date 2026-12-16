@@ -83,7 +83,8 @@ for (const loc of DEFAULT_LOCALES) {
 export function isRtlLocale(locale?: string | null): boolean {
   if (!locale) return false
   const cleanCode = locale.trim().toLowerCase().split(/[-_]/)[0]
-  const registered = activeLocalesMap.get(cleanCode) || activeLocalesMap.get(locale.trim().toLowerCase())
+  const registered =
+    activeLocalesMap.get(cleanCode) || activeLocalesMap.get(locale.trim().toLowerCase())
   if (registered && typeof registered.rtl === 'boolean') {
     return registered.rtl
   }
@@ -146,9 +147,7 @@ export function normalizeLocaleConfig(input: string | LocaleConfig): LocaleConfi
  * ])
  * ```
  */
-export function registerLocales(
-  locales: (string | LocaleConfig)[],
-): LocaleConfig[] {
+export function registerLocales(locales: (string | LocaleConfig)[]): LocaleConfig[] {
   for (const item of locales) {
     if (!item) continue
     const config = normalizeLocaleConfig(item)
@@ -162,6 +161,28 @@ export function registerLocales(
  */
 export function getSupportedLocales(): LocaleConfig[] {
   return Array.from(activeLocalesMap.values())
+}
+
+/**
+ * Developer-registered custom locale aliases (e.g. 'en-US' -> 'en', 'fa-IR' -> 'fa').
+ * Populated by `registerLocaleAliases()`.
+ */
+const customAliasesMap = new Map<string, string>()
+
+/**
+ * Register custom locale aliases so that variant tags resolve to their base codes.
+ * E.g., `registerLocaleAliases({ 'en-US': 'en', 'fa-IR': 'fa' })` causes
+ * `normalizeToLocaleCode('fa-IR')` to return `'fa'`.
+ *
+ * @example
+ * ```ts
+ * registerLocaleAliases({ 'en-US': 'en', 'pt-BR': 'pt', 'fa-IR': 'fa' })
+ * ```
+ */
+export function registerLocaleAliases(aliases: Record<string, string>): void {
+  for (const [from, to] of Object.entries(aliases)) {
+    customAliasesMap.set(from.trim().toLowerCase(), to.trim().toLowerCase())
+  }
 }
 
 /** Common aliases and translations mapping language names in English to ISO codes */
@@ -204,6 +225,12 @@ export function getLocaleConfig(codeOrName?: string | null): LocaleConfig | unde
   const clean = codeOrName.trim().toLowerCase()
   const direct = activeLocalesMap.get(clean) || activeLocalesMap.get(clean.split(/[-_]/)[0])
   if (direct) return direct
+
+  // Check developer-registered custom aliases (e.g. 'en-US' -> 'en', 'fa-IR' -> 'fa')
+  const customAlias = customAliasesMap.get(clean)
+  if (customAlias) {
+    return activeLocalesMap.get(customAlias) || normalizeLocaleConfig(customAlias)
+  }
 
   // Check common language aliases (e.g. 'arabic' -> 'ar', 'english' -> 'en')
   if (LANGUAGE_ALIASES[clean]) {
@@ -255,10 +282,7 @@ export function normalizeToLocaleCode(input?: string | null): string {
  * @param options.reload Whether to reload the page to refresh server components (default: true)
  * @returns The normalized ISO locale code that was set
  */
-export function switchLocale(
-  next: string,
-  options?: { reload?: boolean },
-): string {
+export function switchLocale(next: string, options?: { reload?: boolean }): string {
   const clean = normalizeToLocaleCode(next)
   if (typeof document !== 'undefined') {
     const maxAge = 60 * 60 * 24 * 365
@@ -339,10 +363,8 @@ export function getLocaleLabel(
     }
   }
 
-
   return fallback || clean.toUpperCase()
 }
-
 
 /**
  * Get options array formatted for Payload CMS select fields (e.g. Settings.languages).
@@ -355,6 +377,28 @@ export function getLanguageSelectOptions(): { label: string; value: string }[] {
 }
 
 /**
+ * Resolve a locale input (code, name, or BCP-47 tag) to a registered `LocaleConfig`.
+ * Unlike `getLocaleConfig`, this always returns a config — falling back to `'en'`
+ * when the input cannot be matched to a registered locale.
+ *
+ * @example
+ * ```ts
+ * resolveLocale('fa')     // -> { code: 'fa', label: 'فارسی', rtl: true }
+ * resolveLocale('Arabic') // -> { code: 'ar', label: 'العربية', rtl: true }
+ * resolveLocale()         // -> { code: 'en', label: 'English', rtl: false }
+ * ```
+ */
+export function resolveLocale(input?: string | null): LocaleConfig {
+  if (!input) {
+    return activeLocalesMap.get('en') || DEFAULT_LOCALES[0]
+  }
+  const config = getLocaleConfig(input)
+  if (config) return config
+  const code = normalizeToLocaleCode(input)
+  return activeLocalesMap.get(code) || normalizeLocaleConfig(code)
+}
+
+/**
  * Reset registered locales back to default 'en' and 'ar' (for testing).
  */
 export function resetLocales(): void {
@@ -362,5 +406,5 @@ export function resetLocales(): void {
   for (const def of DEFAULT_LOCALES) {
     activeLocalesMap.set(def.code, def)
   }
+  customAliasesMap.clear()
 }
-

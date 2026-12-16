@@ -428,6 +428,7 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
+    "@bunyaan/locale-utils": "workspace:*",
     "ejs": "^3.1.10",
     "juice": "^11.1.1",
     "only-server": "^0.0.1",

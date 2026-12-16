@@ -23,7 +23,7 @@ export interface ProposalContext {
   readonly user: AuthenticatedUser
   readonly channel: string
   readonly conversationId: string
-  readonly locale: 'en' | 'ar'
+  readonly locale: string
   readonly timezone: string
   readonly read: {
     findByID(args: {

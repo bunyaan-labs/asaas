@@ -58,7 +58,7 @@ export interface AggregateContext {
   payload: Payload
   policyMap: Map<string, EffectivePolicy>
   timezone: string
-  locale: 'en' | 'ar'
+  locale: string
   req?: { user?: unknown }
 }
 
@@ -76,7 +76,9 @@ function validateFieldNotExcluded(
     throw new ToolUserError(`Field '${fieldPath}' is excluded from AI access`)
   }
   if (piiExcludes.includes(fieldPath) || piiExcludes.includes(topLevel)) {
-    throw new ToolUserError(`Field '${fieldPath}' is PII-excluded and cannot be used in aggregations`)
+    throw new ToolUserError(
+      `Field '${fieldPath}' is PII-excluded and cannot be used in aggregations`,
+    )
   }
 }
 
@@ -236,8 +238,7 @@ async function resolveRelationshipLabels(
 
   // Find the useAsTitle field for the related collection
   const col = payload.config.collections.find((c) => c.slug === relationTo)
-  const useAsTitle =
-    typeof col?.admin?.useAsTitle === 'string' ? col.admin.useAsTitle : 'id'
+  const useAsTitle = typeof col?.admin?.useAsTitle === 'string' ? col.admin.useAsTitle : 'id'
 
   try {
     const result = await payload.find({

@@ -1,5 +1,6 @@
 import type { Block, Field } from 'payload'
 import { categoryField } from '@bunyaan/payload-categorization'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 import { subscriptionblockLocales } from './config.locales'
 
 export interface SubscriptionBlockOptions {
@@ -26,7 +27,7 @@ export function createSubscriptionBlock(options: SubscriptionBlockOptions = {}):
       label: subscriptionblockLocales.labelTitle,
       localized: true,
       defaultValue: ({ locale }: any) =>
-        locale === 'ar' ? 'اشترك في النشرة البريدية' : 'Stay Updated! 🚀',
+        isRtlLocale(locale) ? 'اشترك في النشرة البريدية' : 'Stay Updated! 🚀',
     },
     {
       name: 'description',
@@ -34,7 +35,7 @@ export function createSubscriptionBlock(options: SubscriptionBlockOptions = {}):
       label: subscriptionblockLocales.labelDescription,
       localized: true,
       defaultValue: ({ locale }: any) =>
-        locale === 'ar'
+        isRtlLocale(locale)
           ? 'اشترك لتصلك أحدث العروض والأخبار أولاً بأول'
           : 'Be the first to know about our latest news and updates.',
     },

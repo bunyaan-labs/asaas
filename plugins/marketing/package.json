@@ -170,6 +170,7 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
+    "@bunyaan/locale-utils": "workspace:*",
     "@bunyaan/payload-ai": "workspace:*",
     "@hookform/resolvers": "^5.9.2",
     "clsx": "^2.1.1",

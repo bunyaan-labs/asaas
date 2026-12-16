@@ -25,6 +25,7 @@ async function renderNewsletterHtml(
   contentHtml: string,
   serverUrl: string,
   readEmailTemplateFn?: ((args: any) => Promise<string | null | undefined>) | null,
+  locale: string = 'en',
 ): Promise<string> {
   // headline is plain text; escape it before placing it in HTML
   const safeHeadline = htmlEscape(headline)
@@ -50,7 +51,7 @@ async function renderNewsletterHtml(
 
   return `
     <!DOCTYPE html>
-    <html lang="en">
+    <html lang="${locale}">
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -126,10 +127,7 @@ export const sendNewsletterToSubscribers = async (
     const whereClause: any =
       newsletterCategoryIds.length > 0
         ? {
-            and: [
-              { status: { equals: 'active' } },
-              { categories: { in: newsletterCategoryIds } },
-            ],
+            and: [{ status: { equals: 'active' } }, { categories: { in: newsletterCategoryIds } }],
           }
         : {
             status: { equals: 'active' },
@@ -152,9 +150,7 @@ export const sendNewsletterToSubscribers = async (
         : '/newsletter/unsubscribe'
     // Strip all leading/trailing slashes first so protocol-relative paths like //evil.com cannot pass through
     const strippedUnsubPath = rawUnsubPath.replace(/^\/+|\/+$/g, '')
-    const cleanUnsubPath = strippedUnsubPath
-      ? `/${strippedUnsubPath}`
-      : '/newsletter/unsubscribe'
+    const cleanUnsubPath = strippedUnsubPath ? `/${strippedUnsubPath}` : '/newsletter/unsubscribe'
 
     // Paginate and dispatch in BATCH_SIZE chunks so large lists do not exhaust memory or spike concurrency
     let page = 1

@@ -11,7 +11,7 @@ import { ChartSpec as ChartSpecSchema } from './chartSpec'
 
 export interface BuildChartSpecOptions {
   timezone: string
-  locale: 'en' | 'ar'
+  locale: string
   source?: 'query' | 'domain' | 'model'
   tool?: string
 }

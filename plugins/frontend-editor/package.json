@@ -60,6 +60,7 @@
     "README.md"
   ],
   "dependencies": {
+    "@bunyaan/locale-utils": "workspace:*",
     "lucide-react": "^1.16.0",
     "react-icons": "^5.5.0",
     "sonner": "^2.0.1"

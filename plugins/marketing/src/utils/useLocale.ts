@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { detectClientLocale, isRtlLocale } from '@bunyaan/locale-utils'
 import { marketingI18n } from '../i18n'
 
 /**
@@ -16,35 +17,10 @@ import { marketingI18n } from '../i18n'
  * ```
  */
 export function useLocale() {
-  const [locale, setLocale] = React.useState<string>('en')
+  const [locale, setLocale] = React.useState<string>(detectClientLocale)
 
   React.useEffect(() => {
-    if (typeof document !== 'undefined') {
-      // 1. Check document.documentElement.lang
-      const htmlLang = document.documentElement.lang?.trim().toLowerCase()
-      if (htmlLang) {
-        const base = htmlLang.split(/[-_]/)[0]
-        setLocale(base || htmlLang)
-        return
-      }
-
-      // 2. Check document.documentElement.dir
-      if (document.documentElement.dir === 'rtl') {
-        setLocale('ar')
-        return
-      }
-
-      // 3. Check cookies: NEXT_LOCALE, language, locale, payload-lng
-      const match = document.cookie.match(
-        /(?:^|;\s*)(?:language|NEXT_LOCALE|locale|payload-lng)=([^;]+)/i,
-      )
-      if (match && match[1]) {
-        const cookieLocale = decodeURIComponent(match[1]).trim().toLowerCase()
-        const base = cookieLocale.split(/[-_]/)[0]
-        setLocale(base || cookieLocale)
-        return
-      }
-    }
+    setLocale(detectClientLocale())
   }, [])
 
   /**
@@ -106,13 +82,7 @@ export function useLocale() {
     [locale],
   )
 
-  const isRtl =
-    locale === 'ar' ||
-    ['fa', 'he', 'ur', 'arc', 'dv', 'ps', 'ku', 'ug', 'syr', 'yi'].includes(
-      locale.split(/[-_]/)[0],
-    ) ||
-    (typeof document !== 'undefined' &&
-      document.documentElement?.dir?.toLowerCase() === 'rtl')
+  const isRtl = isRtlLocale(locale)
 
   return {
     locale,
