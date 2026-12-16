@@ -3,74 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useFrontendEdit } from '../FrontendEdit.provider'
-import { isRtlLocale, LocaleConfig } from '@bunyaan/locale-utils'
-
-/**
- * LocaleIndicator
- *
- * Renders inside the floating toolbar:
- * - Nothing when only English is configured (single-locale English default)
- * - A read-only uppercase locale badge when a single non-English locale is active
- * - A minimal native <select> switcher when multiple locales are available,
- *   showing each locale's label; calls setLocale(code) on change
- */
-const LocaleIndicator: React.FC = () => {
-  const { availableLocales, locale, setLocale, editModeActive } = useFrontendEdit()
-
-  // Single English-only configuration — no indicator needed
-  if (availableLocales.length <= 1 && (availableLocales[0]?.code ?? 'en') === 'en') {
-    return null
-  }
-
-  const textStyle: React.CSSProperties = {
-    color: editModeActive ? 'var(--surface)' : 'var(--primary)',
-  }
-
-  // Single non-English locale — read-only badge (no switching possible)
-  if (availableLocales.length <= 1) {
-    return (
-      <>
-        <span
-          aria-hidden="true"
-          className="h-4 w-px shrink-0 opacity-40"
-          style={{ background: 'currentColor' }}
-        />
-        <span
-          className="text-xs font-bold tracking-wider"
-          style={textStyle}
-          title={availableLocales[0]?.label}
-          aria-label={`Current locale: ${availableLocales[0]?.label ?? locale}`}
-        >
-          {locale.toUpperCase()}
-        </span>
-      </>
-    )
-  }
-
-  // Multiple locales — inline switcher
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className="h-4 w-px shrink-0 opacity-40"
-        style={{ background: 'currentColor' }}
-      />
-      <select
-        value={locale}
-        onChange={(e) => setLocale(e.target.value)}
-        className="text-xs font-semibold cursor-pointer bg-transparent border-0 outline-none focus:outline-none appearance-none"
-        style={textStyle}
-        aria-label="Switch locale"
-      >
-        {availableLocales.map((l: LocaleConfig) => (
-          <option key={l.code} value={l.code}>
-            {l.label}
-          </option>
-        ))}
-      </select>
-    </>
-  )
-}
+import { isRtlLocale } from '@bunyaan/locale-utils'
 
 /**
  * FrontendEditToolbar
@@ -170,9 +103,6 @@ export const FrontendEditToolbar: React.FC = () => {
           className="h-2.5 w-2.5 shrink-0 rounded-full bg-current opacity-90 animate-pulse"
         />
       )}
-
-      {/* Locale indicator / switcher */}
-      <LocaleIndicator />
     </div>
   )
 
