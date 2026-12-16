@@ -3573,7 +3573,7 @@ export const asaasPlugin =
           const currencyConfig = createAsaasVoucherCurrencyConfig(payload, baseCurrency)
           configureVoucherCurrency(currencyConfig)
 
-          if (process.env.NODE_ENV === 'development') {
+          if (process.env.ASAAS_DEBUG === 'true') {
             console.log('[Asaas] Voucher currency configured:', {
               baseCurrency,
               hasExchangeRatesProvider: !!currencyConfig.getExchangeRates,

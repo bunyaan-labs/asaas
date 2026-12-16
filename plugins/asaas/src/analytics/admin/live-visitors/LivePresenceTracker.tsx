@@ -40,6 +40,12 @@ function getBrowserName(): string {
   return 'Browser'
 }
 
+const HEARTBEAT_INTERVAL_MS = 60_000
+const HEARTBEAT_DEDUP_MS = 5_000
+
+let lastHeartbeatPath = ''
+let lastHeartbeatAt = 0
+
 export const LivePresenceTracker: React.FC<{ enabled?: boolean }> = ({ enabled = true }) => {
   const pathname = usePathname()
   const sessionIdRef = useRef<string>('')
@@ -53,15 +59,22 @@ export const LivePresenceTracker: React.FC<{ enabled?: boolean }> = ({ enabled =
     deviceTypeRef.current = getDeviceType()
     browserRef.current = getBrowserName()
 
-    const sendHeartbeat = async (pathOverride?: string) => {
+    const sendHeartbeat = async (pathOverride?: string, force = false) => {
       if (!sessionIdRef.current) return
+      const targetPath = pathOverride || window.location.pathname
+      const now = Date.now()
+      if (!force && lastHeartbeatPath === targetPath && now - lastHeartbeatAt < HEARTBEAT_DEDUP_MS) {
+        return
+      }
+      lastHeartbeatPath = targetPath
+      lastHeartbeatAt = now
       try {
         await fetch('/api/analytics/live-heartbeat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             sessionId: sessionIdRef.current,
-            currentPath: pathOverride || window.location.pathname,
+            currentPath: targetPath,
             deviceType: deviceTypeRef.current,
             browser: browserRef.current,
           }),
@@ -75,12 +88,12 @@ export const LivePresenceTracker: React.FC<{ enabled?: boolean }> = ({ enabled =
     // 1. Send initial heartbeat on mount
     sendHeartbeat(pathname)
 
-    // 2. Setup periodic heartbeat (every 25 seconds)
+    // 2. Setup periodic heartbeat (every 60s — well within the 180s server sliding window)
     const interval = setInterval(() => {
       if (document.visibilityState === 'visible') {
-        sendHeartbeat(window.location.pathname)
+        sendHeartbeat(window.location.pathname, true)
       }
-    }, 25000)
+    }, HEARTBEAT_INTERVAL_MS)
 
     // 3. Send heartbeat when tab becomes visible again
     const handleVisibilityChange = () => {

@@ -100,6 +100,7 @@ const ALWAYS_ALLOWED_API_PREFIXES = [
   '/api/two-factor/',
   '/api/maintenance-status',
   '/api/health',
+  '/api/ws/auth',
   '/api/admin/thumbnails',
   '/api/users/me',
   '/api/users/refresh-token',
@@ -118,7 +119,90 @@ const PUBLIC_READONLY_API_PREFIXES = [
   '/api/categories',
   '/api/globals',
   '/api/search',
+  '/api/social/status',
+  '/api/social/rating-distribution',
+  '/api/social/interactions',
+  '/api/social/testimonials',
+  '/api/faqs',
+  '/api/tags',
+  '/api/announcements',
+  '/api/page-media',
+  '/api/product-media',
+  '/api/service-media',
+  '/api/post-media',
+  '/api/profile-media',
+  '/api/badge-media',
+  '/api/contact-media',
+  '/api/richtext-media',
 ]
+
+const DEFAULT_STATUS_CACHE_TTL_MS = 15_000
+const MAX_STATUS_CACHE_ENTRIES = 200
+const AUTH_TRANSITION_PATHS = [
+  '/login',
+  '/sign-in',
+  '/logout',
+  '/register',
+  '/password-reset',
+  '/two-factor',
+  '/two-factor/setup',
+  '/admin/account',
+]
+
+interface CachedSystemStatusEntry {
+  value: SystemStatusResult
+  expiresAt: number
+}
+
+const statusCache = new Map<string, CachedSystemStatusEntry>()
+const inflightStatusRequests = new Map<string, Promise<SystemStatusResult>>()
+
+/**
+ * Resets the proxy system-status cache and in-flight map (for unit tests).
+ */
+export function __resetProxyStatusCacheForTests(): void {
+  statusCache.clear()
+  inflightStatusRequests.clear()
+}
+
+function resolveStatusCacheTtlMs(): number {
+  const raw = process.env.ASAAS_PROXY_STATUS_CACHE_TTL_MS
+  if (!raw) return DEFAULT_STATUS_CACHE_TTL_MS
+  const parsed = Number.parseInt(raw, 10)
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_STATUS_CACHE_TTL_MS
+}
+
+function fnv1aHash(input: string): string {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193) >>> 0
+  }
+  return hash.toString(36)
+}
+
+function shouldBypassStatusCache(pathname: string): boolean {
+  return AUTH_TRANSITION_PATHS.some((prefix) => matchesPathPrefix(pathname, prefix))
+}
+
+function buildStatusCacheKey(
+  request: NextRequest,
+  port: string,
+  payloadToken?: string,
+): string {
+  const sessionParts = [
+    payloadToken || '',
+    request.cookies.get('better-auth.session_token')?.value || '',
+    request.cookies.get('__Secure-better-auth.session_token')?.value || '',
+    request.cookies.get('better-auth.session_data')?.value || '',
+    request.cookies.get('__Secure-better-auth.session_data')?.value || '',
+  ]
+  const rawSession = sessionParts.join('|')
+  if (rawSession === '||||') {
+    return `guest:${port}`
+  }
+  return `auth:${port}:${fnv1aHash(rawSession)}`
+}
 
 function shouldCheckApiTwoFactorGate(pathname: string, method: string): boolean {
   if (ALWAYS_ALLOWED_API_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix))) {
@@ -181,52 +265,45 @@ function resolveInternalPort(request: NextRequest): string {
   return '3030'
 }
 
-async function getSystemStatus(
+const FALLBACK_SYSTEM_STATUS: SystemStatusResult = {
+  maintenance: false,
+  maintenancePage: undefined,
+  role: 'guest',
+  signedIn: false,
+  mustResetPassword: false,
+  needsTwoFactorSetup: false,
+  twoFactorPath: '/two-factor',
+  twoFactorSetupPath: '/two-factor/setup',
+  authExemptSlugs: [],
+}
+
+async function fetchSystemStatusFromOrigin(
   request: NextRequest,
-): Promise<SystemStatusResult> {
-  try {
-    const resolvedPrefix = resolvePayloadCookiePrefix({
-      envPrefix: process.env.PAYLOAD_COOKIE_PREFIX,
-      serverUrl:
-        process.env.NEXT_PUBLIC_SERVER_URL ||
-        process.env.BETTER_AUTH_URL ||
-        request.nextUrl?.origin,
-    })
-    const payloadToken =
-      (resolvedPrefix ? request.cookies.get(`${resolvedPrefix}-token`)?.value : undefined) ||
-      request.cookies.get('payload-hub-token')?.value ||
-      request.cookies.get('payload-token')?.value
-    const headers: HeadersInit = {
-      cookie: request.headers.get('cookie') || '',
-    }
+  port: string,
+  payloadToken?: string,
+): Promise<{ ok: boolean; status: SystemStatusResult }> {
+  const headers: HeadersInit = {
+    cookie: request.headers.get('cookie') || '',
+  }
 
-    // Explicitly pass Authorization header. Payload CMS typically expects "JWT <token>"
-    if (payloadToken) {
-      headers['Authorization'] = `JWT ${payloadToken}`
-    }
+  // Explicitly pass Authorization header. Payload CMS typically expects "JWT <token>"
+  if (payloadToken) {
+    headers['Authorization'] = `JWT ${payloadToken}`
+  }
 
-    const port = resolveInternalPort(request)
-    const internalUrl = `http://127.0.0.1:${port}/api/maintenance-status`
-    const res = await fetch(internalUrl, {
-      cache: 'no-store',
-      headers,
-    })
-    if (!res.ok) {
-      return {
-        maintenance: false,
-        maintenancePage: undefined,
-        role: 'guest',
-        signedIn: false,
-        mustResetPassword: false,
-        needsTwoFactorSetup: false,
-        twoFactorPath: '/two-factor',
-        twoFactorSetupPath: '/two-factor/setup',
-        authExemptSlugs: [],
-      }
-    }
-    const data = await res.json()
+  const internalUrl = `http://127.0.0.1:${port}/api/maintenance-status`
+  const res = await fetch(internalUrl, {
+    cache: 'no-store',
+    headers,
+  })
+  if (!res.ok) {
+    return { ok: false, status: FALLBACK_SYSTEM_STATUS }
+  }
+  const data = await res.json()
 
-    return {
+  return {
+    ok: true,
+    status: {
       maintenance: data?.maintenance === true && !!data?.maintenancePage,
       maintenancePage: data?.maintenancePage,
       role: data?.userRole || 'guest',
@@ -242,20 +319,80 @@ async function getSystemStatus(
           ? data.twoFactorSetupPath
           : '/two-factor/setup',
       authExemptSlugs: Array.isArray(data?.authExemptSlugs) ? data.authExemptSlugs : [],
+    },
+  }
+}
+
+async function getSystemStatus(
+  request: NextRequest,
+  options: { bypassCache?: boolean } = {},
+): Promise<SystemStatusResult> {
+  const { bypassCache = false } = options
+  const ttlMs = resolveStatusCacheTtlMs()
+
+  try {
+    const resolvedPrefix = resolvePayloadCookiePrefix({
+      envPrefix: process.env.PAYLOAD_COOKIE_PREFIX,
+      serverUrl:
+        process.env.NEXT_PUBLIC_SERVER_URL ||
+        process.env.BETTER_AUTH_URL ||
+        request.nextUrl?.origin,
+    })
+    const payloadToken =
+      (resolvedPrefix ? request.cookies.get(`${resolvedPrefix}-token`)?.value : undefined) ||
+      request.cookies.get('payload-hub-token')?.value ||
+      request.cookies.get('payload-token')?.value
+
+    const port = resolveInternalPort(request)
+    const cacheKey = buildStatusCacheKey(request, port, payloadToken)
+
+    if (bypassCache) {
+      statusCache.delete(cacheKey)
+    } else if (ttlMs > 0) {
+      const cached = statusCache.get(cacheKey)
+      if (cached) {
+        if (cached.expiresAt > Date.now()) {
+          return cached.value
+        }
+        statusCache.delete(cacheKey)
+      }
+
+      const existingInflight = inflightStatusRequests.get(cacheKey)
+      if (existingInflight) {
+        return existingInflight
+      }
     }
+
+    const requestPromise = fetchSystemStatusFromOrigin(request, port, payloadToken)
+      .then(({ ok, status }) => {
+        if (ok && !bypassCache && ttlMs > 0) {
+          if (statusCache.size >= MAX_STATUS_CACHE_ENTRIES) {
+            const oldestKey = statusCache.keys().next().value
+            if (oldestKey !== undefined) {
+              statusCache.delete(oldestKey)
+            }
+          }
+          statusCache.set(cacheKey, {
+            value: status,
+            expiresAt: Date.now() + ttlMs,
+          })
+        }
+        return status
+      })
+      .finally(() => {
+        if (!bypassCache) {
+          inflightStatusRequests.delete(cacheKey)
+        }
+      })
+
+    if (!bypassCache && ttlMs > 0) {
+      inflightStatusRequests.set(cacheKey, requestPromise)
+    }
+
+    return await requestPromise
   } catch (err) {
     console.error('[asaas:proxy] Failed to get system status:', err)
-    return {
-      maintenance: false,
-      maintenancePage: undefined,
-      role: 'guest',
-      signedIn: false,
-      mustResetPassword: false,
-      needsTwoFactorSetup: false,
-      twoFactorPath: '/two-factor',
-      twoFactorSetupPath: '/two-factor/setup',
-      authExemptSlugs: [],
-    }
+    return FALLBACK_SYSTEM_STATUS
   }
 }
 
@@ -287,6 +424,8 @@ async function handleAsaas(
     return NextResponse.rewrite(new URL(`/api/exit-preview${search}`, request.url))
   }
 
+  const bypassCache = shouldBypassStatusCache(pathname)
+
   // 2. Always pass through admin pages (Payload admin UI + its own auth) —
   //    app middleware never intercepts the admin panel.
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
@@ -295,7 +434,7 @@ async function handleAsaas(
       !pathname.includes('.') &&
       Boolean(request.headers.get('cookie'))
     ) {
-      const status = await getSystemStatus(request)
+      const status = await getSystemStatus(request, { bypassCache })
       if (status.signedIn && status.needsTwoFactorSetup) {
         const setupTarget =
           status.canAccessAdminPanel === false ? status.twoFactorSetupPath : '/admin/account'
@@ -322,7 +461,7 @@ async function handleAsaas(
       Boolean(request.headers.get('cookie')) &&
       shouldCheckApiTwoFactorGate(pathname, request.method || 'GET')
     ) {
-      const apiStatus = await getSystemStatus(request)
+      const apiStatus = await getSystemStatus(request, { bypassCache })
       if (apiStatus.signedIn && apiStatus.needsTwoFactorSetup) {
         return NextResponse.json(
           {
@@ -352,7 +491,7 @@ async function handleAsaas(
     twoFactorPath = '/two-factor',
     twoFactorSetupPath = '/two-factor/setup',
     authExemptSlugs,
-  } = await getSystemStatus(request)
+  } = await getSystemStatus(request, { bypassCache })
 
   // 4a. Forced password reset gate — users with mustResetPassword cannot skip /password-reset
   if (mustResetPassword && pathname !== '/password-reset') {

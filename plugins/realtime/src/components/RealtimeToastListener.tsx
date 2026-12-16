@@ -473,6 +473,10 @@ const connectionManager = {
     }
   },
 
+  isConnected(): boolean {
+    return this.instance?.connection?.state === 'connected'
+  },
+
   release(): void {
     this.refCount--
     if (this.refCount === 0) {
@@ -486,6 +490,37 @@ const connectionManager = {
       this.configKey = ''
     }
   },
+}
+
+const CLIENT_CONFIG_CACHE_TTL_MS = 60_000
+const RECONCILE_COOLDOWN_MS = 15_000
+const RECONCILE_INTERVAL_MS = 120_000
+
+let cachedClientConfig: { value: unknown; expiresAt: number } | null = null
+let inflightClientConfig: Promise<unknown> | null = null
+let lastReconcileAt = 0
+let reconcileInFlight: Promise<void> | null = null
+
+async function getCachedNotificationClientConfig(): Promise<unknown> {
+  const now = Date.now()
+  if (cachedClientConfig && cachedClientConfig.expiresAt > now) {
+    return cachedClientConfig.value
+  }
+  if (inflightClientConfig) {
+    return inflightClientConfig
+  }
+  inflightClientConfig = getNotificationClientConfigAction()
+    .then((config) => {
+      cachedClientConfig = {
+        value: config,
+        expiresAt: Date.now() + CLIENT_CONFIG_CACHE_TTL_MS,
+      }
+      return config
+    })
+    .finally(() => {
+      inflightClientConfig = null
+    })
+  return inflightClientConfig
 }
 
 function getAlertFingerprint(data: any): string | null {
@@ -617,27 +652,40 @@ export const RealtimeToastListener: React.FC<RealtimeToastListenerProps> = ({
 
   // Smart Reconciler: catches any alerts missed while disconnected or tab was in background
   const reconcileMissedAlerts = useCallback(async () => {
-    try {
-      const fetchSince = lastAlertTimestampRef.current
-      // Advance watermark immediately to prevent overlapping reconciliation calls from using old timestamp
-      lastAlertTimestampRef.current = new Date().toISOString()
-
-      const res = await getLatestAlertsSinceAction(fetchSince)
-      if (res?.docs && res.docs.length > 0) {
-        const unseen = res.docs.filter(
-          (doc: any) => !isAlertSeenRecently(doc, seenAlertIdsRef.current),
-        )
-        if (unseen.length > 0) {
-          // Mark older missed docs seen so reconciler won't spam multiple toasts at once
-          for (const olderDoc of unseen.slice(1)) {
-            markAlertAsSeen(olderDoc, seenAlertIdsRef.current)
-          }
-          handleIncomingData(unseen[0])
-        }
-      }
-    } catch {
-      // Gracefully swallow network blip
+    const now = Date.now()
+    if (now - lastReconcileAt < RECONCILE_COOLDOWN_MS) {
+      return
     }
+    if (reconcileInFlight) {
+      return reconcileInFlight
+    }
+    lastReconcileAt = now
+    reconcileInFlight = (async () => {
+      try {
+        const fetchSince = lastAlertTimestampRef.current
+        // Advance watermark immediately to prevent overlapping reconciliation calls from using old timestamp
+        lastAlertTimestampRef.current = new Date().toISOString()
+
+        const res = await getLatestAlertsSinceAction(fetchSince)
+        if (res?.docs && res.docs.length > 0) {
+          const unseen = res.docs.filter(
+            (doc: any) => !isAlertSeenRecently(doc, seenAlertIdsRef.current),
+          )
+          if (unseen.length > 0) {
+            // Mark older missed docs seen so reconciler won't spam multiple toasts at once
+            for (const olderDoc of unseen.slice(1)) {
+              markAlertAsSeen(olderDoc, seenAlertIdsRef.current)
+            }
+            handleIncomingData(unseen[0])
+          }
+        }
+      } catch {
+        // Gracefully swallow network blip
+      } finally {
+        reconcileInFlight = null
+      }
+    })()
+    return reconcileInFlight
   }, [handleIncomingData])
 
   // WebSocket Subscription + Window Events + Reconciler
@@ -670,16 +718,21 @@ export const RealtimeToastListener: React.FC<RealtimeToastListenerProps> = ({
 
     // Initialize or reuse persistent WebSocket connection via the reference-counted manager
     const initPusher = async () => {
-      const config = await getNotificationClientConfigAction()
+      const config = await getCachedNotificationClientConfig()
       await connectionManager.acquire(config)
     }
 
     void initPusher()
 
-    // Periodic 30-second reconciliation loop
+    // Fallback reconciliation loop (runs every 2 minutes only while tab is visible and WS is not connected)
     const interval = setInterval(() => {
-      void reconcileMissedAlerts()
-    }, 30000)
+      if (
+        (typeof document === 'undefined' || document.visibilityState === 'visible') &&
+        !connectionManager.isConnected()
+      ) {
+        void reconcileMissedAlerts()
+      }
+    }, RECONCILE_INTERVAL_MS)
 
     return () => {
       subscribers.delete(handleIncomingData)
