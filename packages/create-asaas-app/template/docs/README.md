@@ -77,6 +77,7 @@ Learn how to integrate and customize each feature.
 | [Gamification](./guides/gamification.md) | Badges, points, achievements |
 | [Social](./guides/social.md) | Reviews, likes, shares |
 | [Marketing](./guides/marketing.md) | Newsletters, announcements |
+| [Multisites](./guides/multisites.md) | Fleet management, Hub & Spoke architecture |
 | [AI Copilot](./guides/ai-copilot.md) | AI integration (experimental) |
 
 ### 🏥 Tutorial: Build a Clinic Website
