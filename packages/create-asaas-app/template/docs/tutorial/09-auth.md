@@ -166,9 +166,9 @@ Manage users in admin:
 
 ## Next Step
 
-Our clinic website is complete! Let's deploy it to production.
+Let's create custom branded UI blocks for our booking and checkout flows.
 
-→ [Part 10: Launch](./10-launch.md)
+→ [Part 11: Custom Booking Block](./11-custom-booking-block.md)
 
 ---
 

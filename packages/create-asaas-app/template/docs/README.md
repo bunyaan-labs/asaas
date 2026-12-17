@@ -51,6 +51,9 @@ Step-by-step guide building a complete booking website.
 | [7. Payments](./tutorial/07-payments.md) | Configure Stripe |
 | [8. Custom Block](./tutorial/08-custom-block.md) | Build DoctorCard block |
 | [9. Auth](./tutorial/09-auth.md) | User signup & login |
+| [11. Custom Booking UI](./tutorial/11-custom-booking-block.md) | Branded booking wizard |
+| [12. Custom Checkout UI](./tutorial/12-custom-checkout-block.md) | Branded checkout form |
+| [13. Email Templates](./tutorial/13-email-templates.md) | Customize notification emails |
 | [10. Launch](./tutorial/10-launch.md) | Deploy to production |
 
 ### 📚 API Reference

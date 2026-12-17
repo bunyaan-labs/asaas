@@ -201,6 +201,9 @@ pnpm build
 | Stripe payments | ✅ |
 | User accounts | ✅ |
 | Custom DoctorCard block | ✅ |
+| Custom Booking UI block | ✅ |
+| Custom Checkout UI block | ✅ |
+| Custom email templates | ✅ |
 | Admin panel | ✅ |
 | Frontend editing | ✅ |
 | Production deployment | ✅ |

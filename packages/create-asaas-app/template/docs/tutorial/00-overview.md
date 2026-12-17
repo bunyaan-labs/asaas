@@ -14,11 +14,14 @@ A fully functional clinic website with:
 - **About Us page** with team information
 - **Contact page** with form and location
 - **Booking system** for appointments
+- **Custom booking UI** with branded multi-step wizard
+- **Custom checkout UI** with branded payment form
+- **Custom email templates** for booking and contact notifications
 - **User accounts** for patients to manage bookings
 - **Multi-language** support (English, Arabic, Italian)
 - **Multi-currency** pricing (GBP, USD, EUR)
 - **Stripe payments** for deposits
-- **Custom block** displaying doctors
+- **Custom blocks** (DoctorCard, Booking, Checkout)
 
 ## Final Result
 
@@ -56,6 +59,9 @@ About 2-3 hours to complete all parts.
 | [7. Payments](./07-payments.md) | Stripe Integration | Configure payment gateway |
 | [8. Custom Block](./08-custom-block.md) | DoctorCard Block | Build a custom block |
 | [9. Auth](./09-auth.md) | User Accounts | Enable patient registration |
+| [11. Custom Booking UI](./11-custom-booking-block.md) | Booking Block | Create branded booking wizard |
+| [12. Custom Checkout UI](./12-custom-checkout-block.md) | Checkout Block | Create branded checkout form |
+| [13. Email Templates](./13-email-templates.md) | Notifications | Customize booking & contact emails |
 | [10. Launch](./10-launch.md) | Deployment | Deploy to production |
 
 ## Project Structure
@@ -66,9 +72,18 @@ bright-smile-clinic/
 │   ├── app/
 │   │   └── (frontend)/
 │   ├── blocks/
-│   │   └── DoctorCard/        # Custom block we'll create
+│   │   ├── DoctorCard/           # Doctor display block
+│   │   ├── ClinicBookingCard/    # Custom booking UI
+│   │   └── ClinicCheckout/       # Custom checkout UI
+│   ├── emails/                   # Custom email templates
+│   │   ├── booking-confirmed-admin.tsx
+│   │   ├── booking-confirmed-customer.tsx
+│   │   ├── contact-form-admin.tsx
+│   │   └── contact-form-confirmation.tsx
 │   ├── i18n/
-│   │   └── userLocales.ts     # Custom translations
+│   │   └── userLocales.ts        # Custom translations
+│   ├── lib/
+│   │   └── email.ts              # Email sending utilities
 │   └── payload.config.ts
 ├── .env
 └── package.json
