@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Creating Custom Blocks
 
 Custom blocks let you add new page builder sections to the ASAAS plugin without forking the plugin source. Each block is composed of a Payload config object (the CMS schema) and a React component (the frontend renderer).
@@ -192,3 +196,7 @@ export function ProductPriceDisplay() {
 ```typescript
 import { registerBlock, extendAsaasPlugin, type BlockRegistryEntry } from '@bunyaan/asaas'
 ```
+
+---
+
+← [Back to Documentation](../README.md)

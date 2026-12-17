@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # @bunyaan/payload-realtime
 
 Real-time push notifications, WebSockets, and multi-channel messaging.
@@ -380,3 +384,7 @@ plugins/realtime/src/
 │   └── useRealtime.ts
 └── client.ts                   # Client exports
 ```
+
+---
+
+← [Back to Documentation](../README.md)

@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Bookings & Reservations
 
 Set up appointment booking for services like clinics, salons, or consultations.
@@ -264,3 +268,7 @@ Example: 30-min service + 15-min buffer = 45-min slot.
 - [E-commerce Guide](./ecommerce.md) — Product checkout
 - [Currency Guide](./currency.md) — Service pricing
 - [Notifications Guide](./notifications.md) — Booking emails
+
+---
+
+← [Back to Documentation](../README.md)

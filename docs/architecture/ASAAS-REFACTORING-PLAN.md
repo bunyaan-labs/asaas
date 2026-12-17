@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # ASAAS Plugin Architecture Refactoring Plan
 
 **Version:** 1.0  
@@ -893,3 +897,7 @@ export { AsaasProductByIdPage } from './ecommerce/views/products/[id]/page'
 export { AsaasPostBySlugPage } from './content/views/posts/[slug]/page'
 export { AsaasServiceDetailPage } from './reservations/views/services/[slug]/page'
 ```
+
+---
+
+← [Back to Documentation](../README.md)

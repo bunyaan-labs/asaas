@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # @bunyaan/payload-frontend-editor
 
 Live in-page visual editing for Payload CMS content.
@@ -272,3 +276,7 @@ plugins/frontend-editor/src/
 │   └── FrontendEditorProvider.tsx
 └── client.ts                # Client exports
 ```
+
+---
+
+← [Back to Documentation](../README.md)

@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Locale & Internationalization
 
 Add multiple languages and RTL support to your Asaas application.
@@ -221,3 +225,7 @@ switchLocale('fr', { reload: false })
 
 - [Themes Guide](./themes.md) — Fonts can be set per locale
 - [Tutorial: Locale](../tutorial/03-locale.md) — Step-by-step locale setup
+
+---
+
+← [Back to Documentation](../README.md)

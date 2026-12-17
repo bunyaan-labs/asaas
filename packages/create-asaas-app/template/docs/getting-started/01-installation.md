@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Installation
 
 Create a new Asaas project in under 5 minutes.
@@ -66,3 +70,7 @@ SMTP_PASS=password
 
 → [Project Structure](./02-project-structure.md) — Understand the codebase  
 → [First Run](./03-first-run.md) — Seed data and start the server
+
+---
+
+← [Back to Documentation](../README.md)

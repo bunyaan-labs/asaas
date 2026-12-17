@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Creating Page Templates
 
 Page templates let you define the layout for dynamic collection pages (products, posts, services, or any custom collection) entirely from the Payload admin, without code changes.
@@ -74,3 +78,7 @@ From `plugins/asaas/src/core/services/resolvePageTemplate.service.ts`:
 3. Uses `template.onSlug` (e.g. `'slug'`, `'title'`) to look up the matching document, or falls back to `'id'` if `onSlug` is not set
 4. Queries the target collection respecting Payload access control — unpublished documents will not match if the visitor is unauthenticated
 5. Returns `{ template, document }` ready for `RenderBlocks` injection
+
+---
+
+← [Back to Documentation](../README.md)

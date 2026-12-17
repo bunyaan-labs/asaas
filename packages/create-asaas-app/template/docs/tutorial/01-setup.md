@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Part 1: Project Setup
 
 Let's scaffold our clinic website project.
@@ -133,3 +137,7 @@ After logging in, explore:
 Now let's create the actual pages for our clinic.
 
 → [Part 2: Create Pages](./02-pages.md)
+
+---
+
+← [Back to Documentation](../README.md)

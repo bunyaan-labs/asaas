@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Part 9: User Authentication
 
 Let's enable patient accounts so users can register and manage their bookings.
@@ -165,3 +169,7 @@ Manage users in admin:
 Our clinic website is complete! Let's deploy it to production.
 
 → [Part 10: Launch](./10-launch.md)
+
+---
+
+← [Back to Documentation](../README.md)

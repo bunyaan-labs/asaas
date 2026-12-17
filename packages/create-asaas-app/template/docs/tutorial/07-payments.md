@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Part 7: Configure Payments
 
 Let's set up Stripe so patients can pay deposits for their appointments.
@@ -158,3 +162,7 @@ Asaas also supports:
 Let's create a custom block to display our doctors beautifully.
 
 → [Part 8: Create Custom Block](./08-custom-block.md)
+
+---
+
+← [Back to Documentation](../README.md)

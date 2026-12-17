@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Notifications
 
 Send emails, SMS, and realtime alerts in your Asaas application.
@@ -288,3 +292,7 @@ export async function POST(req: Request) {
 
 - [Bookings Guide](./bookings.md) — Booking notifications
 - [E-commerce Guide](./ecommerce.md) — Order notifications
+
+---
+
+← [Back to Documentation](../README.md)

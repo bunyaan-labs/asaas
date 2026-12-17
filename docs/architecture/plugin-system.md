@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Plugin System
 
 How Payload CMS plugins work and how Asaas extends the pattern.
@@ -385,3 +389,7 @@ transpilePackages: [
   '@bunyaan/my-plugin',
 ]
 ```
+
+---
+
+← [Back to Documentation](../README.md)

@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Dynamic URL System
 
 No page URLs are hardcoded in the ASAAS plugin. All slug values come from the Settings global (Page Slugs tab), so site owners can restructure their URL hierarchy from the admin dashboard without touching code.
@@ -120,3 +124,7 @@ export async function ProductLink({ product }: { product: Product }) {
   return <a href={productUrl}>{product.title}</a>
 }
 ```
+
+---
+
+← [Back to Documentation](../README.md)

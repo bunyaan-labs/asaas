@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Marketing
 
 Manage newsletters, announcements, and promotional campaigns.
@@ -266,3 +270,7 @@ Asaas helps with compliance:
 
 - [Notifications Guide](./notifications.md) — Email delivery
 - [E-commerce Guide](./ecommerce.md) — Coupon integration
+
+---
+
+← [Back to Documentation](../README.md)

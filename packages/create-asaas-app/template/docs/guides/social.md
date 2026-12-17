@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Social Engagement
 
 Add reviews, likes, shares, and testimonials to your Asaas application.
@@ -286,3 +290,7 @@ const Courses = defineSocialCollection({
 - [Gamification Guide](./gamification.md) — Reward reviews
 - [E-commerce Guide](./ecommerce.md) — Product reviews
 - [Marketing Guide](./marketing.md) — Share testimonials
+
+---
+
+← [Back to Documentation](../README.md)

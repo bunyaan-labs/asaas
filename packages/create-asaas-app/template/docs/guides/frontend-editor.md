@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Frontend Editor
 
 Enable inline visual editing on your live website.
@@ -277,3 +281,7 @@ function TeamBlock({ id, members }) {
 
 - [Blocks Guide](./blocks.md) — Building editable blocks
 - [Media Storage Guide](./media-storage.md) — Upload configuration
+
+---
+
+← [Back to Documentation](../README.md)

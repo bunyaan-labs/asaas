@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Development Setup
 
 Get the Asaas monorepo running locally for development.
@@ -258,3 +262,7 @@ taskkill /PID <PID> /F
 - Read the [Code Conventions](./code-conventions.md)
 - Understand the [System Design](../architecture/system-design.md)
 - Explore the [Plugin System](../architecture/plugin-system.md)
+
+---
+
+← [Back to Documentation](../README.md)

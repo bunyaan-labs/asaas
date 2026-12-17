@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Project Structure
 
 Understanding what's in your scaffolded Asaas project.
@@ -98,3 +102,7 @@ Most settings are managed in the Payload Admin panel (`/admin`):
 ## Next Steps
 
 → [First Run](./03-first-run.md) — Seed data and start the server
+
+---
+
+← [Back to Documentation](../README.md)

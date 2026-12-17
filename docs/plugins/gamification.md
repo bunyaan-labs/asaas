@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # @bunyaan/payload-gamifications
 
 Points, badges, levels, leaderboards, and user progress tracking.
@@ -500,3 +504,7 @@ plugins/gamification/src/
 │   └── activity.service.ts
 └── client.ts                   # Client exports
 ```
+
+---
+
+← [Back to Documentation](../README.md)

@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Currency System
 
 Configure multi-currency pricing for your Asaas store.
@@ -156,3 +160,7 @@ formatPrice(9990, 'KWD') // "9.990 KD"
 
 - [E-commerce Guide](./ecommerce.md) — Full checkout setup
 - [Bookings Guide](./bookings.md) — Service pricing
+
+---
+
+← [Back to Documentation](../README.md)

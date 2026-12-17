@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # AI Copilot (Experimental)
 
 Integrate AI assistance into your Asaas application.
@@ -257,3 +261,7 @@ const mcpConfig = buildMcpPluginOptions({
 
 - [Search Guide](./search.md) — Knowledge base search
 - [Frontend Editor Guide](./frontend-editor.md) — AI-assisted editing
+
+---
+
+← [Back to Documentation](../README.md)

@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Pages & Routing
 
 Understand how Asaas handles CMS pages and dynamic routing.
@@ -185,3 +189,7 @@ Asaas auto-generates sitemaps for all published pages:
 
 - [Blocks Guide](./blocks.md) — Building page content
 - [SEO section in deployment](../getting-started/04-deployment.md)
+
+---
+
+← [Back to Documentation](../README.md)

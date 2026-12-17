@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Theme System
 
 Customize colors, fonts, and dark mode for your Asaas application.
@@ -141,3 +145,7 @@ import { AsaasButton } from '@bunyaan/asaas/ui'
 
 - [Locale Guide](./locale.md) — Fonts can be set per locale
 - [Blocks Guide](./blocks.md) — Creating themed blocks
+
+---
+
+← [Back to Documentation](../README.md)

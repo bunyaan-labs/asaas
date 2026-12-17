@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Tax & VAT System
 
 A comprehensive, flexible tax and VAT system for the Asaas plugin. Supports multiple tax jurisdictions, tax classes, exemptions, and compliance reporting.
@@ -798,3 +802,7 @@ export default buildConfig({
 
 - [Creating Custom Blocks](./creating-custom-blocks.md)
 - [Hiding and Extending Blocks](./hiding-and-extending-blocks.md)
+
+---
+
+← [Back to Documentation](../README.md)

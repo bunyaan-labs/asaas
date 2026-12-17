@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Custom Blocks
 
 Create custom page blocks for your Asaas application.
@@ -276,3 +280,7 @@ asaasPlugin({
 - [Themes Guide](./themes.md) — Design tokens reference
 - [Locale Guide](./locale.md) — i18n support
 - [Frontend Editor Guide](./frontend-editor.md) — Inline editing
+
+---
+
+← [Back to Documentation](../README.md)

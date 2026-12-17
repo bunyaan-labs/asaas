@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Hiding and Extending Blocks
 
 The ASAAS plugin exposes a set of extension points for controlling which built-in blocks appear in the page builder and for swapping out component implementations.
@@ -101,3 +105,7 @@ When resolving a block component for a given `blockType`, `RenderBlocks` checks 
 4. **Built-in defaults** — the `defaultBlockComponents` Record in `RenderBlocks.tsx`
 
 The first match wins.
+
+---
+
+← [Back to Documentation](../README.md)

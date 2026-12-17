@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Authentication
 
 Configure user authentication, roles, and security in Asaas.
@@ -247,3 +251,7 @@ export async function GET(req: Request) {
 
 - [E-commerce Guide](./ecommerce.md) — Guest checkout
 - [Bookings Guide](./bookings.md) — Guest booking
+
+---
+
+← [Back to Documentation](../README.md)

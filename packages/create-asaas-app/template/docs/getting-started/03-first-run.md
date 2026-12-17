@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # First Run
 
 Seed your database and start the development server.
@@ -78,3 +82,7 @@ After logging in, configure these essentials:
 ## Next Steps
 
 → [Deployment](./04-deployment.md) — Deploy to production
+
+---
+
+← [Back to Documentation](../README.md)

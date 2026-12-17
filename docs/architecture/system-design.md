@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # System Design
 
 High-level architecture of the Asaas platform.
@@ -229,3 +233,7 @@ Client Component
 - WebSocket connections via `@bunyaan/payload-realtime`
 - Notifications pushed to connected clients
 - Connection pooling for high concurrency
+
+---
+
+← [Back to Documentation](../README.md)

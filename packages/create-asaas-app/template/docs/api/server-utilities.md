@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Server Utilities
 
 Server-side functions from Asaas.
@@ -355,3 +359,7 @@ const result = await csrfProtectedAction(token, async () => {
   // Protected action
 })
 ```
+
+---
+
+← [Back to Documentation](../README.md)

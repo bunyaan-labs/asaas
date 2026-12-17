@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # API Reference
 
 Technical documentation for Asaas SDK functions, components, and utilities.
@@ -68,3 +72,7 @@ Navigate to specific sections:
 - [Custom Fields →](./custom-fields.md)
 - [Server Utilities →](./server-utilities.md)
 - [Providers →](./providers.md)
+
+---
+
+← [Back to Documentation](../README.md)

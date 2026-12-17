@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Gamification
 
 Add badges, points, and achievements to engage users.
@@ -237,3 +241,7 @@ See badge distribution:
 - [Social Guide](./social.md) — Reviews earn points
 - [E-commerce Guide](./ecommerce.md) — Purchase rewards
 - [Bookings Guide](./bookings.md) — Booking rewards
+
+---
+
+← [Back to Documentation](../README.md)

@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Media Storage
 
 Configure file uploads and cloud storage for your Asaas application.
@@ -269,3 +273,7 @@ Asaas validates:
 
 - [Frontend Editor Guide](./frontend-editor.md) — Editable images
 - [Blocks Guide](./blocks.md) — Using images in blocks
+
+---
+
+← [Back to Documentation](../README.md)

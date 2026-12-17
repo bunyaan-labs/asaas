@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Part 2: Create Pages
 
 Let's build the main pages for our clinic website.
@@ -158,3 +162,7 @@ For each page, expand the **SEO** tab:
 Let's add multi-language support so users can browse in English, Arabic, or Italian.
 
 → [Part 3: Add Multiple Languages](./03-locale.md)
+
+---
+
+← [Back to Documentation](../README.md)

@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Part 4: Add Multiple Currencies
 
 Let's enable GBP, USD, and EUR so patients can see prices in their preferred currency.
@@ -131,3 +135,7 @@ Check:
 Now let's create the clinic services that patients can book.
 
 → [Part 5: Create Services](./05-services.md)
+
+---
+
+← [Back to Documentation](../README.md)

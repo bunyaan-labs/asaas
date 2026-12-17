@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # @bunyaan/payload-categorization
 
 Hierarchical category management with tree structures and relationship fields.
@@ -400,3 +404,7 @@ plugins/categorization/src/
 │   └── category.service.ts
 └── client.ts                     # Client exports
 ```
+
+---
+
+← [Back to Documentation](../README.md)

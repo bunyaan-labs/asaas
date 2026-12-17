@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # @bunyaan/payload-social
 
 Social features: comments, likes, reviews, follows, and community interactions.
@@ -431,3 +435,7 @@ plugins/social/src/
 │   └── commentCountField.ts
 └── client.ts                # Client exports
 ```
+
+---
+
+← [Back to Documentation](../README.md)

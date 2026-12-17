@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Part 5: Create Services
 
 Let's create the medical services that patients can book.
@@ -145,3 +149,7 @@ If you want services on the home page:
 Now we need doctors and schedules for patients to actually book!
 
 → [Part 6: Set Up Booking](./06-booking.md)
+
+---
+
+← [Back to Documentation](../README.md)

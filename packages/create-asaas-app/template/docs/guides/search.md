@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Search
 
 Implement site-wide search in your Asaas application.
@@ -264,3 +268,7 @@ Prioritize certain fields:
 
 - [Pages Guide](./pages-routing.md) — Search results page
 - [E-commerce Guide](./ecommerce.md) — Product search
+
+---
+
+← [Back to Documentation](../README.md)

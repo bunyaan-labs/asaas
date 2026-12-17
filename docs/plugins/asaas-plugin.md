@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # @bunyaan/asaas
 
 The core Asaas platform plugin. Bundles all essential modules and orchestrates companion plugins.
@@ -262,3 +266,7 @@ plugins/asaas/src/
 ## Contributing
 
 See the [Monorepo Developer Guide](../monorepo-developer-guide.md) for contribution guidelines.
+
+---
+
+← [Back to Documentation](../README.md)

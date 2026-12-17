@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # @bunyaan/payload-marketing
 
 Marketing tools: newsletters, announcements, countdown timers, and subscriber management.
@@ -425,3 +429,7 @@ plugins/marketing/src/
 │   └── subscriber.service.ts
 └── client.ts                   # Client exports
 ```
+
+---
+
+← [Back to Documentation](../README.md)
