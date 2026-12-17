@@ -60,14 +60,17 @@ Learn how to integrate and customize each feature.
 | [Themes](./guides/themes.md) | Customize colors, dark mode, design tokens |
 | [Advanced Theming](./guides/themes-advanced.md) | Fonts per locale, custom presets, CSS tokens |
 | [Locale & i18n](./guides/locale.md) | Multi-language, RTL support |
-| [Currency](./guides/currency.md) | Multi-currency pricing |
+| [Currency](./guides/currency.md) | Multi-currency pricing basics |
+| [Multi-Currency System](./guides/multi-currency.md) | Conversion modes, exchange rates, price resolution |
 | [Blocks](./guides/blocks.md) | Create custom page blocks |
+| [Rich Text Editor](./guides/rich-text-editor.md) | Lexical editor, custom blocks, toolbar config |
 | [Pages & Routing](./guides/pages-routing.md) | CMS pages, templates, catch-all routing |
 | [Plugin Ecosystem](./guides/plugins.md) | Configure bundled & third-party plugins |
 | [Features & Visibility](./guides/features-visibility.md) | Toggle features, hide collections/globals/blocks |
 | [Authentication](./guides/authentication.md) | Email/password, social SSO, magic link, phone, 2FA, passkeys |
 | [Payments](./guides/payments.md) | Stripe Express/Direct/Connect, PayPal, Mollie |
-| [E-commerce](./guides/ecommerce.md) | Products, cart, checkout |
+| [E-commerce](./guides/ecommerce.md) | Products, variants, cart, checkout, taxes, refunds |
+| [Custom Sellable Items](./guides/custom-sellable-items.md) | PayableItem interface, cart integration |
 | [Bookings](./guides/bookings.md) | Services, resources, scheduling |
 | [Frontend Editor](./guides/frontend-editor.md) | Inline visual editing |
 | [Notifications](./guides/notifications.md) | Email, SMS, push, realtime, Telegram, WhatsApp |
@@ -76,9 +79,12 @@ Learn how to integrate and customize each feature.
 | [Pagination & Search](./guides/pagination-and-search.md) | Paginated lists, filters, custom search |
 | [Gamification](./guides/gamification.md) | Badges, points, achievements |
 | [Social](./guides/social.md) | Reviews, likes, shares |
-| [Marketing](./guides/marketing.md) | Newsletters, announcements |
+| [Marketing](./guides/marketing.md) | Newsletters, announcements, contact forms |
 | [Multisites](./guides/multisites.md) | Fleet management, Hub & Spoke architecture |
 | [AI Copilot](./guides/ai-copilot.md) | AI integration (experimental) |
+| [Admin Panel](./guides/admin-panel.md) | Dashboard widgets, bulk editor, live map |
+| [Analytics](./guides/analytics.md) | Visitor tracking, e-commerce analytics |
+| [Privacy & Compliance](./guides/privacy-compliance.md) | Cookie consent, GDPR, data handling |
 
 ### 🏥 Tutorial: Build a Clinic Website
 Step-by-step guide building a complete booking website.

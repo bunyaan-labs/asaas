@@ -293,6 +293,132 @@ await payload.create({
 5. **Track metrics**: Optimize based on data
 6. **Respect preferences**: Honor opt-out requests
 
+---
+
+## Contact Us & Inquiries
+
+Asaas includes a complete contact form system.
+
+### Contact Form Block
+
+Add to any page via admin:
+
+1. Edit a page
+2. Add **Contact Block**
+3. Configure fields, recipients, notifications
+
+### Pre-built Contact Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| **Name** | Text | Customer name |
+| **Email** | Email | Customer email |
+| **Phone** | Phone | Optional phone number |
+| **Subject** | Select | Inquiry category |
+| **Message** | Textarea | Message body |
+| **Company** | Text | Optional company name |
+| **Attachments** | File | Optional file uploads |
+
+### Contact Form Configuration
+
+```typescript
+asaasPlugin({
+  plugins: {
+    marketing: {
+      contact: {
+        // Recipients
+        recipients: ['support@example.com', 'sales@example.com'],
+        
+        // Subject options
+        subjects: [
+          { label: 'General Inquiry', value: 'general' },
+          { label: 'Sales', value: 'sales' },
+          { label: 'Support', value: 'support' },
+          { label: 'Partnership', value: 'partnership' },
+        ],
+        
+        // Spam protection
+        honeypot: true,
+        rateLimit: {
+          maxPerHour: 5,
+          maxPerDay: 20,
+        },
+        
+        // Auto-reply
+        autoReply: {
+          enabled: true,
+          template: 'contact-auto-reply',
+        },
+      },
+    },
+  },
+})
+```
+
+### Contact Submissions
+
+View submissions in admin:
+
+```
+/admin → Collections → Contact Submissions
+```
+
+Each submission shows:
+- Sender details
+- Message content
+- Timestamp
+- Status (new, read, replied)
+- Assigned to (staff member)
+
+### Reply to Contacts
+
+1. Open submission
+2. Click **Reply**
+3. Write response
+4. Send (creates email thread)
+
+### Contact Form Component
+
+```tsx
+import { ContactForm } from '@bunyaan/asaas/marketing'
+
+function ContactPage() {
+  return (
+    <div>
+      <h1>Contact Us</h1>
+      <ContactForm
+        subjects={['general', 'sales', 'support']}
+        onSuccess={() => {
+          toast.success('Message sent!')
+        }}
+      />
+    </div>
+  )
+}
+```
+
+### Programmatic Contact Handling
+
+```typescript
+import { submitContact, getContactSubmissions } from '@bunyaan/asaas/marketing'
+
+// Submit programmatically
+await submitContact({
+  name: 'John Doe',
+  email: 'john@example.com',
+  subject: 'sales',
+  message: 'I would like to learn more about your enterprise plan.',
+})
+
+// Get submissions (admin)
+const submissions = await getContactSubmissions({
+  status: 'new',
+  limit: 10,
+})
+```
+
+---
+
 ## GDPR Compliance
 
 Asaas helps with compliance:
