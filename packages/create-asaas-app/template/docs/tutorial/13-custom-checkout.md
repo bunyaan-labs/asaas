@@ -2,7 +2,7 @@
 
 ---
 
-# Part 12: Custom Checkout UI Block
+# Lesson 13: Custom Checkout UI Block
 
 Let's create a branded checkout block using Asaas-specific features for a professional payment experience.
 
@@ -1069,7 +1069,7 @@ Each block demonstrates:
 
 Let's customize the email notifications sent when patients book or contact you.
 
-→ [Part 13: Email Templates](./13-email-templates.md)
+→ [Lesson 14: Email Templates](./14-email.md)
 
 ---
 

@@ -2,7 +2,7 @@
 
 ---
 
-# Part 1: Project Setup
+# Lesson 1: Project Setup
 
 Let's scaffold our clinic website project.
 
@@ -67,13 +67,37 @@ export default buildConfig({
 
 ## Seed Initial Data
 
-Run the seeding script:
+Run the seeding script to populate all foundational pages:
 
 ```bash
-pnpm seed --pages
+pnpm seed
 ```
 
-This creates the foundational CMS pages.
+This creates all the essential CMS pages including:
+- Home, About, Contact
+- Login, Register, Forgot Password
+- Account, Profile, Security
+- Cart, Checkout, Order Confirmation
+- Booking pages
+- And more...
+
+### Explore Seeded Pages
+
+After seeding, let's explore what was created:
+
+1. **View All Pages**: Go to `/admin` → **Collections** → **Pages**
+   - You'll see ~20+ pages created automatically
+   - Each page has blocks pre-configured
+
+2. **Check Page Slugs**: Go to `/admin` → **Globals** → **Website Settings** → **Page Slugs** tab
+   - See how each special page URL is configured
+   - You can customize these slugs for localization (e.g., `/السلة` instead of `/cart`)
+
+3. **View Page Templates**: Go to `/admin` → **Collections** → **Page Templates**
+   - See the template for Services detail pages
+   - Templates control how collection items (services, products) are displayed
+
+> **Tip**: The seeded pages are starting points. You'll customize them throughout this tutorial.
 
 ## Start Development Server
 
@@ -136,7 +160,7 @@ After logging in, explore:
 
 Now let's create the actual pages for our clinic.
 
-→ [Part 2: Create Pages](./02-pages.md)
+→ [Lesson 2: Website Settings](./02-website-settings.md)
 
 ---
 
