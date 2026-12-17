@@ -14,6 +14,7 @@ Enable admins and editors to edit text, replace images, and configure background
 
 - ✏️ **In-place text editing** — `<EditableText>` renders a click-to-edit input/textarea with optimistic saves.
 - 🖼️ **Live image replacement** — `<EditableImage>` and `<EditableBackground>` upload new files and update the block field in one step.
+- 🔀 **Block reordering** — `<BlockControls>` adds up/down arrows to move blocks without opening the admin panel.
 - 🛠️ **Floating toolbar** — `<FrontendEditToolbar>` lets editors toggle edit mode, see their role, and jump to the admin panel.
 - 🔒 **Secure endpoints** — role checks, optional CSRF validation, path-traversal protection, and per-user rate limiting.
 - 🧹 **XSS sanitization** — text values are sanitized before persisting (`stripHtml` by default).
@@ -131,6 +132,7 @@ export function HeroBlockComponent({ id, pageId, title, imageGroup }: HeroProps)
 | `sanitizeMode`              | `'stripHtml' \| 'allowBasic' \| 'none'`     | `'stripHtml'`       | XSS sanitization applied to text values before persisting.         |
 | `endpoints.inlineEdit`      | `boolean`                                   | `true`              | Enable `POST /api/inline-edit`.                                    |
 | `endpoints.inlineEditImage` | `boolean`                                   | `true`              | Enable `POST /api/inline-edit-image`.                              |
+| `endpoints.inlineMoveBlock` | `boolean`                                   | `true`              | Enable `POST /api/inline-move-block`.                              |
 | `disabled`                  | `boolean`                                   | `false`             | Disable the plugin entirely.                                       |
 
 ---
@@ -242,6 +244,35 @@ Uploads a new image to the media collection and updates an upload field inside a
 | `variantField` | — | Companion variant field path. |
 | `variantValue` | — | New variant value. |
 
+### `POST /api/inline-move-block`
+
+Moves a block up or down within the page layout array.
+
+**Request body (JSON):**
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `pageId` | `string` | ✅ | Page document ID. |
+| `blockId` | `string` | ✅ | Block ID within `layout[]`. |
+| `direction` | `'up' \| 'down'` | ✅ | Direction to move the block. |
+| `locale` | `string` | — | Target locale. Falls back to Payload's configured default. |
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "message": "Block moved up",
+  "newIndex": 0
+}
+```
+
+**Error responses:**
+
+- `401` — Unauthorized (no user)
+- `403` — Forbidden (user role not allowed)
+- `400` — Invalid request (missing fields, block already at top/bottom)
+- `404` — Page or block not found
+
 ---
 
 ## Client Components
@@ -306,6 +337,44 @@ Floating pill in the bottom-right corner. Hides for visitors without edit permis
 <FrontendEditToolbar />
 ```
 
+### `<BlockControls>`
+
+Wrapper component that adds up/down move controls to blocks when edit mode is active.
+
+```tsx
+import { BlockControls } from '@bunyaan/payload-frontend-editor/client'
+;<BlockControls
+  pageId={pageId} // string — page document ID
+  blockId={block.id} // string — block ID in layout[]
+  blockIndex={index} // number — current position in layout array
+  totalBlocks={total} // number — total blocks in layout
+  locale="en" // optional — override locale
+  className="" // optional — additional CSS classes
+>
+  <YourBlockComponent />
+</BlockControls>
+```
+
+**Features:**
+
+- Shows up/down arrow buttons on hover when edit mode is active
+- Disables "up" for first block, "down" for last block
+- Displays loading spinner during move operation
+- Automatically refreshes page after successful move
+- Passthrough mode when edit mode is off (renders children only)
+
+**Integration with RenderBlocks:**
+
+The `@bunyaan/asaas` plugin's `RenderBlocks` component automatically wraps blocks with `BlockControls`. To disable:
+
+```tsx
+<RenderBlocks
+  blocks={page.layout}
+  pageId={page.id}
+  enableBlockControls={false} // Disable move controls
+/>
+```
+
 ### `<FrontendEditProvider>`
 
 ```tsx
@@ -336,13 +405,13 @@ editableImageField({
 
 ## Subpath Exports & Primitives
 
-| Subpath / Surface                                     | Key Exports                                                                                                                                                                                                 | Purpose                                         |
-| :---------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------- |
-| `@bunyaan/payload-frontend-editor`                    | `frontendEditorPlugin`, `EditableText`, `EditableImage`, `EditableBackground`, `FrontendEditProvider`, `FrontendEditToolbar`, `editableImageField`, `isValidFieldPath`, `sanitizeText`, `createRateLimiter` | Full server & client API                        |
-| `@bunyaan/payload-frontend-editor/client`             | `FrontendEditProvider`, `useFrontendEdit`, `FrontendEditToolbar`, `EditableText`, `EditableImage`, `EditableBackground`                                                                                     | Client-only React components & context hook     |
-| `@bunyaan/payload-frontend-editor/fields`             | `editableImageField`                                                                                                                                                                                        | Field schema builder export                     |
-| `@bunyaan/payload-frontend-editor/editableImageField` | `editableImageField`                                                                                                                                                                                        | Direct field helper subpath                     |
-| **Injected Endpoints**                                | `POST /api/inline-edit`, `POST /api/inline-edit-image`                                                                                                                                                      | Authorized inline text & media upload mutations |
+| Subpath / Surface                                     | Key Exports                                                                                                                                                                                                                  | Purpose                                                        |
+| :---------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------- |
+| `@bunyaan/payload-frontend-editor`                    | `frontendEditorPlugin`, `EditableText`, `EditableImage`, `EditableBackground`, `BlockControls`, `FrontendEditProvider`, `FrontendEditToolbar`, `editableImageField`, `isValidFieldPath`, `sanitizeText`, `createRateLimiter` | Full server & client API                                       |
+| `@bunyaan/payload-frontend-editor/client`             | `FrontendEditProvider`, `useFrontendEdit`, `FrontendEditToolbar`, `EditableText`, `EditableImage`, `EditableBackground`, `BlockControls`                                                                                     | Client-only React components & context hook                    |
+| `@bunyaan/payload-frontend-editor/fields`             | `editableImageField`                                                                                                                                                                                                         | Field schema builder export                                    |
+| `@bunyaan/payload-frontend-editor/editableImageField` | `editableImageField`                                                                                                                                                                                                         | Direct field helper subpath                                    |
+| **Injected Endpoints**                                | `POST /api/inline-edit`, `POST /api/inline-edit-image`, `POST /api/inline-move-block`                                                                                                                                        | Authorized inline text, media upload & block reorder mutations |
 
 ---
 
@@ -355,11 +424,14 @@ import type {
   RateLimitOptions,
   SanitizeMode,
   InlineEditRequestBody,
+  InlineMoveBlockRequestBody,
+  InlineMoveBlockResponse,
   PageMedia,
   EditableUser,
   FrontendEditContextValue,
   AsaasRoleCheck,
   RateLimiter,
+  BlockControlsProps,
 } from '@bunyaan/payload-frontend-editor'
 ```
 

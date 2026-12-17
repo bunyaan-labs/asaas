@@ -7,6 +7,7 @@ import {
 
 export { PageDocumentContext, usePageDocument, PageDocumentProvider }
 import type { Page } from '@/payload-types'
+import { BlockControls } from '@bunyaan/payload-frontend-editor/client'
 import { HeroCarouselBlock } from '@/content/blocks/hero-carousel/HeroCarouselBlock'
 import { HeroVideoBlock } from '@/content/blocks/hero-video/HeroVideoBlock'
 import { ImageTextBlock } from '@/content/blocks/image-text/ImageTextBlock'
@@ -315,6 +316,11 @@ export interface RenderBlocksProps {
    * Resolved URL search parameters forwarded to server blocks (e.g. newsletterUnsubscribe).
    */
   searchParams?: Record<string, string | string[] | undefined>
+  /**
+   * Enable block reordering controls in frontend edit mode.
+   * @default true
+   */
+  enableBlockControls?: boolean
 }
 
 export const RenderBlocks: React.FC<RenderBlocksProps> = (props) => {
@@ -327,6 +333,7 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = (props) => {
     components,
     fallback: Fallback,
     searchParams,
+    enableBlockControls = true,
   } = props
 
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
@@ -345,7 +352,9 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = (props) => {
 
           if (Block) {
             const sanitizedBlock = sanitizeObject(block)
-            return (
+            const blockId = (block as { id?: string }).id
+
+            const blockSection = (
               <section key={index} id={`block-${index}`} aria-label={blockType} className="w-full">
                 <Block
                   {...(sanitizedBlock as any)}
@@ -358,6 +367,24 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = (props) => {
                 />
               </section>
             )
+
+            // Wrap with BlockControls when enabled and block.id is available
+            if (enableBlockControls && pageId && blockId) {
+              return (
+                <BlockControls
+                  key={index}
+                  pageId={pageId}
+                  blockId={blockId}
+                  blockIndex={index}
+                  totalBlocks={blocks.length}
+                  locale={locale}
+                >
+                  {blockSection}
+                </BlockControls>
+              )
+            }
+
+            return blockSection
           }
 
           if (Fallback) {

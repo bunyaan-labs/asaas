@@ -4,3 +4,4 @@ export { EmptyImagePlaceholder, type EmptyImagePlaceholderProps } from './EmptyI
 export { EditableBackground } from './EditableBackground'
 export { FrontendEditProvider, useFrontendEdit } from '../FrontendEdit.provider'
 export { FrontendEditToolbar } from './FrontendEditToolbar'
+export { BlockControls, type BlockControlsProps } from './BlockControls'

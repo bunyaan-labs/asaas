@@ -1,0 +1,177 @@
+'use client'
+
+import React, { useState, useCallback } from 'react'
+import { useFrontendEdit } from '../FrontendEdit.provider'
+import { useRouter } from 'next/navigation'
+import { EDIT_BUTTON_Z_INDEX } from '../utils/constants'
+import { getCsrfHeaders } from '../utils/csrfClient'
+
+export interface BlockControlsProps {
+  /** ID of the Page document this block belongs to */
+  pageId: string | number
+  /** ID of the block inside page.layout[] */
+  blockId: string
+  /** Zero-based index of this block in the layout array */
+  blockIndex: number
+  /** Total number of blocks in the layout array */
+  totalBlocks: number
+  /** Locale code to pass to the endpoint */
+  locale?: string
+  /** Child content (the block itself) */
+  children: React.ReactNode
+  /** Extra class names applied to the wrapper */
+  className?: string
+}
+
+/**
+ * BlockControls — Wraps a block with up/down reorder buttons visible in edit mode.
+ *
+ * When edit mode is inactive or the user lacks edit permissions, renders children
+ * directly without any wrapper (passthrough mode).
+ */
+export const BlockControls: React.FC<BlockControlsProps> = ({
+  pageId,
+  blockId,
+  blockIndex,
+  totalBlocks,
+  locale,
+  children,
+  className,
+}) => {
+  const { canEdit, editModeActive, locale: contextLocale } = useFrontendEdit()
+  const router = useRouter()
+  const [isMoving, setIsMoving] = useState(false)
+
+  const effectiveLocale = locale || contextLocale || 'en'
+
+  const handleMove = useCallback(
+    async (direction: 'up' | 'down') => {
+      if (isMoving) return
+
+      setIsMoving(true)
+      try {
+        const res = await fetch('/api/inline-move-block', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...getCsrfHeaders() },
+          credentials: 'include',
+          body: JSON.stringify({
+            pageId: String(pageId),
+            blockId,
+            direction,
+            locale: effectiveLocale,
+          }),
+        })
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}))
+          console.error('[BlockControls] Move failed:', data?.error || res.statusText)
+          return
+        }
+
+        // Refresh the page to reflect the new order
+        router.refresh()
+      } catch (err) {
+        console.error('[BlockControls] Network error:', err)
+      } finally {
+        setIsMoving(false)
+      }
+    },
+    [isMoving, pageId, blockId, effectiveLocale, router],
+  )
+
+  // Passthrough when not editable
+  if (!canEdit || !editModeActive) {
+    return <>{children}</>
+  }
+
+  const isFirst = blockIndex === 0
+  const isLast = blockIndex === totalBlocks - 1
+
+  return (
+    <div className={`group/block relative ${className || ''}`}>
+      {/* Controls panel */}
+      <div
+        className="absolute -left-14 top-4 flex flex-col gap-1 opacity-0 transition-opacity duration-150 group-hover/block:opacity-100"
+        style={{ zIndex: EDIT_BUTTON_Z_INDEX }}
+        data-editable-control="block-reorder"
+      >
+        {/* Move Up Button */}
+        <button
+          type="button"
+          onClick={() => handleMove('up')}
+          disabled={isFirst || isMoving}
+          title="Move block up"
+          aria-label="Move block up"
+          className={
+            'flex h-8 w-8 items-center justify-center rounded-full shadow-md transition-all duration-150 cursor-pointer ' +
+            'bg-primary text-primary-foreground hover:scale-110 active:scale-95 ' +
+            'disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100'
+          }
+        >
+          {/* ChevronUp SVG */}
+          <svg
+            className="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
+          </svg>
+        </button>
+
+        {/* Move Down Button */}
+        <button
+          type="button"
+          onClick={() => handleMove('down')}
+          disabled={isLast || isMoving}
+          title="Move block down"
+          aria-label="Move block down"
+          className={
+            'flex h-8 w-8 items-center justify-center rounded-full shadow-md transition-all duration-150 cursor-pointer ' +
+            'bg-primary text-primary-foreground hover:scale-110 active:scale-95 ' +
+            'disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100'
+          }
+        >
+          {/* ChevronDown SVG */}
+          <svg
+            className="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Loading overlay */}
+      {isMoving && (
+        <div
+          className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/50"
+          style={{ zIndex: EDIT_BUTTON_Z_INDEX - 1 }}
+        >
+          <svg
+            className="h-8 w-8 animate-spin text-primary"
+            fill="none"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+            />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+          </svg>
+        </div>
+      )}
+
+      {children}
+    </div>
+  )
+}

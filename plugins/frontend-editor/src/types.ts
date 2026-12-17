@@ -197,3 +197,18 @@ export interface InlineEditRequestBody {
   value: string
   locale?: string
 }
+
+/** Shape of the JSON body accepted by POST /api/inline-move-block */
+export interface InlineMoveBlockRequestBody {
+  pageId: string
+  blockId: string
+  direction: 'up' | 'down'
+  locale?: string
+}
+
+/** Response from POST /api/inline-move-block */
+export interface InlineMoveBlockResponse {
+  success: boolean
+  message?: string
+  newIndex?: number
+}
