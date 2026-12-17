@@ -6,6 +6,18 @@
 
 Add badges, points, and achievements to engage users.
 
+---
+
+## Powered by Bunyaan Gamification Plugin
+
+Asaas gamification is built on [`@bunyaan/payload-gamification`](https://github.com/bunyaan/payload-gamification), a Payload plugin providing:
+- **Points & XP systems**: Configurable point values per action
+- **Badge collections**: Visual achievements with rarity tiers
+- **Automatic triggers**: Built-in hooks for purchases, reviews, referrals
+- **Leaderboard infrastructure**: Ready-to-query ranking data
+
+---
+
 ## What's Included Out-of-the-Box
 
 Asaas includes a complete gamification system to increase user engagement:

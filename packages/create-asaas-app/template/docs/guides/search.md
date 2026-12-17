@@ -8,6 +8,17 @@ Implement site-wide search in your Asaas application.
 
 ---
 
+## Powered by Payload Search Plugin
+
+Asaas search is built on the official [`@payloadcms/plugin-search`](https://payloadcms.com/docs/plugins/search), which provides:
+
+- **Automatic indexing**: Content indexed on create/update/delete
+- **Multi-collection search**: Query across pages, products, posts, services
+- **Weighted results**: Configure field importance for relevance ranking
+- **Customizable sync**: Transform documents before indexing
+
+---
+
 ## Out-of-the-Box Search
 
 **Asaas provides full-text search with zero coding required.**
@@ -295,6 +306,8 @@ Prioritize certain fields:
 
 - [Pages Guide](./pages-routing.md) — Search results page
 - [E-commerce Guide](./ecommerce.md) — Product search
+- [Pagination & Search Guide](./pagination-and-search.md) — Advanced search patterns
+- [Plugin Ecosystem Guide](./plugins.md) — All bundled plugins
 
 ---
 

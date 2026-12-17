@@ -6,6 +6,18 @@
 
 Add reviews, likes, shares, and testimonials to your Asaas application.
 
+---
+
+## Powered by Bunyaan Social Plugin
+
+Asaas social features are built on [`@bunyaan/payload-social`](https://github.com/bunyaan/payload-social), a Payload plugin providing:
+- **Reviews & ratings**: Configurable star ratings with text reviews
+- **Like/dislike system**: Per-user engagement tracking
+- **Favorites**: User-scoped saved items
+- **Review moderation**: Admin approval workflow
+
+---
+
 ## What's Included Out-of-the-Box
 
 Asaas includes a complete social engagement system ready to use:

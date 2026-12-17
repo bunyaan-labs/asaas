@@ -4,6 +4,20 @@
 
 Configure payment processing in your Asaas application. Asaas supports multiple payment gateways with zero-configuration defaults.
 
+---
+
+## Powered by Stripe & Payload Stripe Plugin
+
+Asaas payments are built on [Stripe](https://stripe.com/) via the official [`@payloadcms/plugin-stripe`](https://payloadcms.com/docs/plugins/stripe) with additional gateway support:
+
+| Gateway | Purpose | Integration |
+|---------|---------|-------------|
+| **[Stripe](https://stripe.com/)** | Primary payment processor | Direct, Express, or Connect |
+| **[PayPal](https://www.paypal.com/)** | Alternative payment option | PayPal Checkout SDK |
+| **[Mollie](https://www.mollie.com/)** | European payment methods | iDEAL, Bancontact, SOFORT |
+
+---
+
 ## What's Included Out-of-the-Box
 
 Asaas handles payments with smart defaults and multiple options:

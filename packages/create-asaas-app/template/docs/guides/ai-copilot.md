@@ -4,91 +4,422 @@
 
 # AI Copilot (Experimental)
 
-Integrate AI assistance into your Asaas application.
+Integrate AI assistance into your Asaas application with built-in security controls.
 
 > **Note**: The AI Copilot is experimental and may change significantly.
 
+---
+
+## Powered by Bunyaan AI Plugin & MCP
+
+Asaas AI features are built on [`@bunyaan/payload-ai`](https://github.com/bunyaan/payload-ai) with integration to the official [`@payloadcms/plugin-mcp`](https://payloadcms.com/docs/plugins/mcp) for Model Context Protocol support.
+
+**AI Providers supported:**
+- [OpenAI](https://openai.com/) (GPT-4, GPT-4o)
+- [Anthropic](https://www.anthropic.com/) (Claude)
+- [Azure OpenAI](https://azure.microsoft.com/en-us/products/ai-services/openai-service)
+- Custom providers via API
+
+---
+
 ## What's Included Out-of-the-Box
 
-Asaas includes an AI assistant system for content and operations:
+Asaas includes a comprehensive AI assistant system:
 
 | Feature | Description | Configuration |
 |---------|-------------|---------------|
-| **Content Generation** | Generate descriptions, summaries, translations | Use `generate()` API |
-| **Knowledge Base** | AI learns from your content | Register sources |
-| **Knowledge Search** | Query your content semantically | `searchKnowledge()` |
+| **AI Copilot Panel** | Embedded admin assistant with streaming | Built-in component |
+| **Trust Layer** | Proposal-based mutations with human review | Built-in approval flow |
+| **Data Access Policies** | Per-collection read/write/deny controls | Code + Admin config |
+| **PII Protection** | Automatic exclusion of sensitive fields | Built-in defaults |
+| **Knowledge Base** | Ground AI responses in your content | Register sources |
 | **Custom AI Tools** | Define operations AI can perform | `defineAITool()` |
-| **Trust Layer** | Proposal system for dangerous operations | Built-in approval flow |
-| **Undo Window** | Revert recent AI actions | Admin → AI Settings |
-| **Permission Levels** | Read-only, Suggest, Write per collection | Admin → AI Settings |
-| **Admin Panel** | Copilot panel for editors | Automatic integration |
 | **Review Queue** | Approve/reject AI-proposed changes | Admin → AI Review Queue |
 | **Multi-Provider** | OpenAI, Anthropic, Azure, Custom | Environment + Admin |
+| **Voice Input** | Voice transcription for commands | Optional |
+| **External Channels** | WhatsApp/Telegram integration | Optional |
+| **Undo Window** | Revert recent AI actions | Configurable timeframe |
 
-**To configure:** Admin → Globals → AI Settings (provider, model, permissions)
+**To configure:** `plugins.ai: { dataAccess: {...}, trust: {...} }` in `asaasPlugin` config
 
-**To extend:** Register knowledge sources, create custom AI tools
+**To extend:** Register knowledge sources, create custom AI tools, add providers
 
 **To disable:** Set `plugins.ai: false` in `asaasPlugin` config
 
-## Overview
+---
 
-The AI Copilot provides:
-- Content assistance for editors
-- Knowledge base search
-- Custom AI tools
-- Trust layer for safe operations
+## Security Model: Deny by Default
 
-## Enable AI Copilot
+> **IMPORTANT**: The AI Copilot has NO access to your collections by default. You must explicitly grant access.
+
+The AI follows a **deny-by-default** security model:
+- Collections not listed in `dataAccess.collections` have `access: 'none'`
+- Sensitive fields are automatically excluded (passwords, tokens, etc.)
+- All mutations go through the Trust Layer for human approval
+- Admins can further restrict (never elevate) access at runtime
+
+---
+
+## Enabling AI Copilot
+
+### Basic Setup
 
 ```typescript
 // payload.config.ts
 asaasPlugin({
   plugins: {
-    ai: true,
+    ai: true, // Uses defaults (AI enabled, no collection access)
   },
 })
 ```
 
-## Configuration
+### With Data Access Configuration
 
-Set up AI provider in environment:
+```typescript
+asaasPlugin({
+  plugins: {
+    ai: {
+      enabled: true,
+      platformName: 'My Clinic Website',
+      
+      // Grant AI access to specific collections
+      dataAccess: {
+        collections: {
+          posts: { access: 'propose' },      // Can read and propose changes
+          services: { access: 'read' },       // Read-only
+          orders: { access: 'none' },         // Hidden from AI (default)
+        },
+        denied: ['api-keys', 'internal-logs'], // Always blocked
+      },
+    },
+  },
+})
+```
+
+### Environment Variables
 
 ```env
-# OpenAI
+# OpenAI (most common)
 OPENAI_API_KEY=sk-...
 
 # Or Anthropic
 ANTHROPIC_API_KEY=sk-ant-...
 
 # Or Azure OpenAI
-AZURE_OPENAI_ENDPOINT=https://...
+AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com
 AZURE_OPENAI_KEY=...
+AZURE_OPENAI_DEPLOYMENT=gpt-4
 ```
 
-Configure provider in admin:
-1. Go to `/admin` → **Globals** → **AI Settings**
-2. Select provider
-3. Configure model and parameters
+---
+
+## Data Access Levels
+
+Control what the AI can do with each collection:
+
+| Level | AI Capabilities | Use Case |
+|-------|-----------------|----------|
+| `'none'` | Hidden from AI (default) | Sensitive data, internal collections |
+| `'read'` | Query, analyze, chart, answer questions | Analytics, reporting, lookups |
+| `'propose'` | Read + propose create/update/delete | Full AI assistance with human review |
+
+### Configuration Examples
+
+```typescript
+dataAccess: {
+  collections: {
+    // Full AI assistance — read and propose changes
+    posts: {
+      access: 'propose',
+      description: 'Blog posts and articles',  // Helps AI understand context
+      maxItemsPerProposal: 20,                  // Limit bulk operations
+      allowDelete: false,                       // Block delete proposals
+    },
+
+    // Read-only — can query but not modify
+    orders: {
+      access: 'read',
+      description: 'Customer orders and transactions',
+      excludeFields: ['customerEmail', 'paymentId'], // Hide sensitive fields
+    },
+
+    // Explicitly denied (overrides any other access)
+    'api-keys': {
+      access: 'none',
+    },
+  },
+
+  // Globals follow the same pattern
+  globals: {
+    'site-settings': { access: 'read' },
+    'ai-settings': { access: 'none' },  // Already in DEFAULT_DENIED
+  },
+
+  // Collections always denied regardless of other settings
+  denied: ['api-keys', 'internal-logs', 'audit-trail'],
+}
+```
+
+### What AI Can Do With Each Access Level
+
+**With `'read'` access:**
+- _"Show me all posts published this month"_
+- _"Chart orders by status"_
+- _"What's our most viewed product?"_
+- _"Summarize recent customer feedback"_
+
+**With `'propose'` access (includes read):**
+- _"Create a new blog post about our new service"_
+- _"Update the product description for SKU-123"_
+- _"Mark all draft posts as published"_
+- _"Fix typos in the about page"_
+
+All mutations go through the **Trust Layer** — reviewers see field-level diffs, risk scores, and must approve before changes are applied.
+
+---
+
+## Hiding Fields from AI (PII Protection)
+
+### Automatic PII Exclusion
+
+The AI automatically excludes these sensitive fields (`DEFAULT_PII_EXCLUDES`):
+
+| Field | Reason |
+|-------|--------|
+| `password` | Authentication credential |
+| `hash`, `salt` | Password hashing |
+| `resetPasswordToken` | Security token |
+| `resetPasswordExpiration` | Security timestamp |
+| `apiKey`, `enableAPIKey` | API credentials |
+| `loginAttempts`, `lockUntil` | Security state |
+| `sessions` | Active sessions |
+
+### Add Custom Field Exclusions
+
+Exclude additional fields per collection:
+
+```typescript
+dataAccess: {
+  collections: {
+    users: {
+      access: 'read',
+      excludeFields: [
+        'socialSecurityNumber',  // Custom PII field
+        'bankAccountNumber',     // Financial data
+        'medicalHistory',        // Health data
+        'notes.internal',        // Nested field (dot notation)
+      ],
+    },
+    
+    orders: {
+      access: 'read',
+      excludeFields: [
+        'paymentMethodToken',
+        'billingAddress.fullAddress',
+        'customer.phone',
+      ],
+    },
+  },
+}
+```
+
+### Field Exclusion Rules
+
+- Exclusions are **merged** with `DEFAULT_PII_EXCLUDES`
+- Use **dot notation** for nested fields: `'customer.email'`
+- Exclusions apply to both read and write operations
+- The AI cannot see, query, or modify excluded fields
+
+---
+
+## Hiding Collections from AI
+
+### Method 1: Don't Grant Access (Default)
+
+Collections not listed have `access: 'none'` automatically:
+
+```typescript
+dataAccess: {
+  collections: {
+    // Only these collections are accessible to AI
+    posts: { access: 'propose' },
+    services: { access: 'read' },
+    // All other collections are hidden by default
+  },
+}
+```
+
+### Method 2: Explicit Denial
+
+For clarity or to override inherited settings:
+
+```typescript
+dataAccess: {
+  collections: {
+    'secret-collection': { access: 'none' },
+  },
+  
+  // Or use the denied array for collections that should NEVER be accessible
+  denied: [
+    'api-keys',
+    'internal-audit-logs',
+    'admin-secrets',
+    'payment-tokens',
+  ],
+}
+```
+
+### Built-in Denied Collections (`DEFAULT_DENIED`)
+
+These collections are always hidden from AI:
+
+| Collection | Reason |
+|------------|--------|
+| `ai-settings` | AI configuration itself |
+| `ai-change-proposals` | Trust Layer data |
+| `ai-channel-links` | Channel authentication |
+| `ai-pairing-codes` | Pairing secrets |
+| `ai-usage` | Usage tracking |
+| `payload-jobs` | System jobs |
+| `payload-preferences` | User preferences |
+| `payload-migrations` | Database migrations |
+| `payload-locked-documents` | Lock state |
+| `payment-settings` | Payment configuration |
+| `api-keys` | API credentials |
+| `payload-mcp-api-keys` | MCP API keys |
+
+---
+
+## Runtime Access Overrides (Admin Panel)
+
+Admins can further restrict AI access at runtime:
+
+1. Go to **Admin → Globals → AI Settings**
+2. Navigate to **Data Access Overrides**
+3. Lower access levels for specific collections
+
+**Important**: Runtime overrides can only **restrict** access, never **elevate** it beyond code-level ceilings.
+
+```
+Code ceiling: 'propose'  →  Admin can set: 'propose', 'read', or 'none'
+Code ceiling: 'read'     →  Admin can set: 'read' or 'none'
+Code ceiling: 'none'     →  Admin can only set: 'none'
+```
+
+---
+
+## Trust Layer & Review Queue
+
+All AI mutations go through the Trust Layer:
+
+### How It Works
+
+1. **AI proposes a change** (create, update, or delete)
+2. **System calculates risk level** based on:
+   - Number of items affected (bulk threshold)
+   - Type of change (delete = high risk)
+   - Price changes (above threshold = high risk)
+   - Collection sensitivity
+3. **Proposal enters Review Queue** with:
+   - Field-level diffs
+   - Risk score and badge
+   - Timeline of events
+   - Original requester
+4. **Human reviewer** approves or rejects
+5. **If approved**, changes are applied
+6. **Undo window** allows reverting recent changes
+
+### Trust Configuration
+
+```typescript
+trust: {
+  // Proposal expires after this many minutes
+  proposalTtlMinutes: 60,
+  
+  // Changes affecting more items are marked high-risk
+  bulkThreshold: 5,
+  
+  // Price changes above this % are high-risk
+  priceChangeThresholdPercent: 10,
+  
+  // High-risk proposals require approval code
+  highRiskRequiresCode: true,
+  
+  // Max risk level for WhatsApp/Telegram approvals
+  externalChannelMaxRisk: 'medium',
+  
+  // Days to keep undo history
+  undoWindowDays: 7,
+  
+  // Max tool execution steps per request
+  maxToolSteps: 8,
+}
+```
+
+### Risk Levels
+
+| Level | Triggers | Approval |
+|-------|----------|----------|
+| `low` | Simple read, single document update | Auto-approve possible |
+| `medium` | Multiple documents, non-critical fields | Standard review |
+| `high` | Bulk operations, price changes, deletes | Requires code |
+| `critical` | System collections, security-related | Admin only |
+
+### Review Queue UI
+
+Access at **Admin → AI Review Queue** (`/admin/ai-review-queue`):
+
+- View pending proposals
+- See field-level diffs (`DiffTable`)
+- Check risk badges (`RiskBadge`)
+- View proposal timeline (`ProposalTimeline`)
+- Approve or reject with comments
+- View undo history
+
+---
 
 ## Knowledge Base
 
-### Register Knowledge Source
+Ground AI responses in your content:
 
-Help the AI understand your content:
+### Register Knowledge Sources
 
 ```typescript
 import { registerKnowledgeSource } from '@bunyaan/asaas/ai'
 
+// Static knowledge
+registerKnowledgeSource({
+  id: 'company-policies',
+  label: 'Company Policies',
+  content: `
+    Our return policy allows returns within 30 days.
+    Free shipping on orders over $50.
+    Customer support hours: 9am-5pm EST.
+  `,
+})
+
+// Dynamic knowledge from database
 registerKnowledgeSource({
   id: 'product-catalog',
   label: 'Product Catalog',
-  content: async () => {
+  content: async (payload) => {
     const products = await payload.find({
       collection: 'products',
       limit: 100,
     })
-    return products.docs.map(p => `${p.title}: ${p.description}`)
+    return products.docs.map(p => 
+      `Product: ${p.title}\nPrice: $${p.price}\nDescription: ${p.description}`
+    ).join('\n\n')
+  },
+})
+
+// FAQ knowledge
+registerKnowledgeSource({
+  id: 'faqs',
+  label: 'Frequently Asked Questions',
+  content: async (payload) => {
+    const faqs = await payload.find({ collection: 'faqs' })
+    return faqs.docs.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n\n')
   },
 })
 ```
@@ -99,191 +430,305 @@ registerKnowledgeSource({
 import { searchKnowledge } from '@bunyaan/asaas/ai'
 
 const results = await searchKnowledge('shipping policy')
+// Returns relevant knowledge chunks
 ```
 
-## Copilot Panel
-
-The AI assistant appears in the admin panel:
-
-```tsx
-import { CopilotPanel, CopilotLauncher } from '@bunyaan/asaas/ai/client'
-
-// Add to admin layout
-<CopilotLauncher />
-
-// Full panel
-<CopilotPanel />
-```
-
-## Custom AI Tools
-
-Create tools the AI can use:
+### Ingest External Knowledge
 
 ```typescript
-import { defineAITool } from '@bunyaan/asaas/ai'
+import { ingestKnowledge } from '@bunyaan/asaas/ai'
 
-const checkInventory = defineAITool({
-  name: 'checkInventory',
-  description: 'Check product stock level',
-  parameters: {
-    productId: { type: 'string', required: true },
-  },
-  execute: async ({ productId }) => {
-    const product = await payload.findByID({
-      collection: 'products',
-      id: productId,
-    })
-    return { stock: product.inventory }
-  },
+await ingestKnowledge({
+  source: 'documentation',
+  content: documentationText,
+  metadata: { version: '2.0', category: 'guides' },
 })
 ```
 
-Register tools in config:
+---
+
+## Custom AI Tools
+
+Create tools the AI can execute:
+
+```typescript
+import { defineAITool, registerAITools } from '@bunyaan/asaas/ai'
+
+// Define a tool
+const checkInventory = defineAITool({
+  name: 'checkInventory',
+  description: 'Check product stock level by SKU',
+  parameters: {
+    sku: { type: 'string', required: true, description: 'Product SKU' },
+  },
+  execute: async ({ sku }, { payload }) => {
+    const products = await payload.find({
+      collection: 'products',
+      where: { sku: { equals: sku } },
+      limit: 1,
+    })
+    if (!products.docs.length) {
+      return { error: 'Product not found' }
+    }
+    return { 
+      sku,
+      inStock: products.docs[0].inventory > 0,
+      quantity: products.docs[0].inventory,
+    }
+  },
+})
+
+// Define another tool
+const calculateShipping = defineAITool({
+  name: 'calculateShipping',
+  description: 'Calculate shipping cost for an order',
+  parameters: {
+    weight: { type: 'number', required: true },
+    destination: { type: 'string', required: true },
+  },
+  execute: async ({ weight, destination }) => {
+    // Your shipping calculation logic
+    const cost = weight * 0.5 + (destination === 'international' ? 15 : 5)
+    return { cost, currency: 'USD' }
+  },
+})
+
+// Register tools
+registerAITools([checkInventory, calculateShipping])
+```
+
+### Register in Config
 
 ```typescript
 asaasPlugin({
   plugins: {
     ai: {
-      tools: [checkInventory],
+      tools: [checkInventory, calculateShipping],
     },
   },
 })
 ```
 
-## Trust Layer
+---
 
-The AI operates within safety constraints:
+## AI Providers
 
-### Proposal System
+### Built-in Providers
 
-Dangerous operations require approval:
-
-```
-AI: "I'd like to delete the outdated products."
-Admin: [Approve] [Reject]
-```
-
-### Undo Window
-
-Recent AI actions can be reverted:
-
-1. Go to AI Settings → Review Queue
-2. See recent AI actions
-3. Click "Undo" if needed
-
-### Permission Levels
-
-| Level | AI Can Do |
-|-------|-----------|
-| Read-only | Query data, answer questions |
-| Suggest | Propose changes for approval |
-| Write | Make changes directly |
-
-Configure per-collection in AI Settings.
-
-## Content Assistance
-
-Editors can use AI for:
-
-### Generate Content
-
-```tsx
-'use client'
-import { useAIAssist } from '@bunyaan/asaas/ai/client'
-
-function ContentEditor() {
-  const { generate, isLoading } = useAIAssist()
-  
-  const handleGenerate = async () => {
-    const content = await generate({
-      prompt: 'Write a product description for...',
-      type: 'product-description',
-    })
-  }
-}
-```
-
-### Translate Content
-
-```typescript
-const translation = await generate({
-  prompt: 'Translate to Arabic',
-  content: englishContent,
-  type: 'translation',
-})
-```
-
-### Summarize
-
-```typescript
-const summary = await generate({
-  prompt: 'Summarize this article',
-  content: longArticle,
-  type: 'summary',
-})
-```
-
-## Admin Review Queue
-
-Manage AI-generated content:
-
-```
-/admin → AI Review Queue
-```
-
-- Review pending proposals
-- Approve or reject changes
-- View AI action history
-- Configure auto-approval rules
-
-## Model Configuration
-
-### Available Providers
-
-| Provider | Models |
-|----------|--------|
-| OpenAI | GPT-4, GPT-3.5-turbo |
-| Anthropic | Claude 3 |
-| Azure OpenAI | Various |
-| Custom | Self-hosted |
+| Provider | Models | Setup |
+|----------|--------|-------|
+| OpenAI | GPT-4, GPT-4-turbo, GPT-3.5-turbo | `OPENAI_API_KEY` |
+| Anthropic | Claude 3 Opus, Sonnet, Haiku | `ANTHROPIC_API_KEY` |
+| Azure OpenAI | Various | `AZURE_OPENAI_*` vars |
 
 ### Configure in Admin
 
-1. AI Settings → Model Configuration
-2. Set temperature, max tokens
-3. Configure rate limits
+1. Go to **Admin → Globals → AI Settings**
+2. Select provider
+3. Choose model
+4. Set parameters (temperature, max tokens)
 
-## MCP Integration
-
-For advanced integrations:
+### Custom Provider
 
 ```typescript
-import { buildMcpPluginOptions } from '@bunyaan/asaas/ai'
+import type { AIProviderAdapter } from '@bunyaan/payload-ai'
 
-const mcpConfig = buildMcpPluginOptions({
-  servers: ['custom-mcp-server'],
+const myProvider: AIProviderAdapter = {
+  id: 'my-llm',
+  name: 'My Custom LLM',
+  
+  async chat({ messages, tools, stream }) {
+    // Your implementation
+    const response = await myLLMAPI.chat({ messages })
+    return { content: response.text }
+  },
+  
+  async embed(text: string) {
+    // Optional: for knowledge base
+    return await myLLMAPI.embed(text)
+  },
+}
+
+asaasPlugin({
+  plugins: {
+    ai: {
+      providers: [myProvider],
+    },
+  },
 })
 ```
 
+---
+
+## Voice Input
+
+Enable voice commands in the Copilot:
+
+```typescript
+ai: {
+  voice: {
+    enabled: true,
+    maxSeconds: 120,        // Max recording duration
+    maxBytes: 10 * 1024 * 1024, // Max file size (10MB)
+  },
+}
+```
+
+Users can click the microphone icon in the Copilot panel to record voice commands.
+
+---
+
+## External Channels (WhatsApp/Telegram)
+
+Allow AI interaction via messaging apps:
+
+```typescript
+ai: {
+  channels: {
+    whatsapp: true,  // or { transport: 'meta-cloud' | 'twilio' }
+    telegram: true,
+  },
+  
+  trust: {
+    // Limit risk level for external approvals
+    externalChannelMaxRisk: 'medium', // 'low' | 'medium' | 'high'
+  },
+}
+```
+
+### Pairing Flow
+
+1. User generates pairing code in Admin
+2. User sends code to WhatsApp/Telegram bot
+3. Channel is linked to their account
+4. User can chat with AI and approve low/medium risk proposals
+
+---
+
+## Access Control
+
+### Who Can Use AI
+
+```typescript
+ai: {
+  // Default: any authenticated user
+  canUseAI: (user) => Boolean(user),
+  
+  // Restrict to specific roles
+  canUseAI: (user) => ['admin', 'editor'].includes(user?.role),
+  
+  // Check custom permissions
+  canUseAI: (user) => user?.permissions?.includes('ai-access'),
+}
+```
+
+### Who Can Approve Proposals
+
+```typescript
+ai: {
+  // Default: uses isAdmin
+  canApprove: (user, proposal) => isAdmin(user),
+  
+  // Allow collection-specific approvers
+  canApprove: (user, proposal) => {
+    if (proposal.targetCollection === 'posts') {
+      return user?.role === 'editor' || isAdmin(user)
+    }
+    return isAdmin(user)
+  },
+}
+```
+
+### Admin Check
+
+```typescript
+ai: {
+  // Default check
+  isAdmin: (user) => user?.role === 'admin',
+  
+  // Array-based roles
+  isAdmin: (user) => user?.roles?.includes('admin'),
+  
+  // Custom field
+  isAdmin: (user) => user?.accessLevel === 'superuser',
+}
+```
+
+---
+
+## Admin UI Components
+
+### Copilot Panel
+
+```tsx
+import { CopilotProvider, CopilotLauncher, CopilotPanel } from '@bunyaan/asaas/ai/client'
+
+// In your admin layout
+<CopilotProvider>
+  <CopilotLauncher />  {/* Floating button */}
+  <CopilotPanel />     {/* Chat panel */}
+</CopilotProvider>
+```
+
+### Review Queue Components
+
+```tsx
+import {
+  ProposalCard,
+  DiffTable,
+  RiskBadge,
+  ApprovalBar,
+  ProposalTimeline,
+} from '@bunyaan/asaas/ai/admin/components'
+```
+
+---
+
 ## Best Practices
 
-1. **Review AI outputs**: Don't auto-approve sensitive content
-2. **Limit scope**: Start with read-only, expand carefully
-3. **Train with knowledge**: Register relevant content sources
-4. **Monitor usage**: Track API costs and usage
-5. **Keep humans in loop**: Use proposal system for important changes
+### Security
 
-## Limitations
+1. **Start restrictive**: Begin with `access: 'read'` and elevate only when needed
+2. **Exclude sensitive fields**: Always exclude PII beyond the defaults
+3. **Use denied list**: Explicitly deny internal/sensitive collections
+4. **Review proposals**: Don't auto-approve without review
+5. **Limit bulk operations**: Set reasonable `maxItemsPerProposal`
+6. **Restrict external channels**: Keep `externalChannelMaxRisk` at 'medium' or lower
 
-- Experimental feature, API may change
-- Requires external AI provider
-- API costs apply
-- May generate inaccurate content
+### Performance
+
+1. **Limit knowledge sources**: Don't overload with too much context
+2. **Set scan limits**: Configure `insights.maxScanDocs` appropriately
+3. **Cache suggestions**: Use `suggestions.cacheMinutes`
+
+### User Experience
+
+1. **Provide context**: Use `description` on collection policies
+2. **Train with knowledge**: Register relevant content sources
+3. **Monitor usage**: Track costs in `ai-usage` collection
+
+---
+
+## Collections & Globals Created
+
+| Slug | Purpose |
+|------|---------|
+| `ai-settings` | Global AI configuration |
+| `ai-conversations` | Chat conversation history |
+| `ai-messages` | Individual messages |
+| `ai-change-proposals` | Trust Layer proposals |
+| `ai-channel-links` | WhatsApp/Telegram links |
+| `ai-pairing-codes` | Channel pairing codes |
+| `ai-knowledge-chunks` | Ingested knowledge |
+| `ai-usage` | API usage tracking |
+
+---
 
 ## Related
 
 - [Search Guide](./search.md) — Knowledge base search
 - [Frontend Editor Guide](./frontend-editor.md) — AI-assisted editing
+- [Features & Visibility](./features-visibility.md) — Module configuration
 
 ---
 

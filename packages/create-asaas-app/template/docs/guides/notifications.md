@@ -4,6 +4,23 @@
 
 Send emails, SMS, push notifications, and realtime alerts in your Asaas application.
 
+---
+
+## Powered by Industry-Standard Services
+
+Asaas notifications integrate with best-in-class providers:
+
+| Channel | Provider | Purpose |
+|---------|----------|---------|
+| **Email** | [Resend](https://resend.com/) / SMTP | Transactional email delivery |
+| **SMS** | [Twilio](https://www.twilio.com/) | Text message delivery |
+| **WebSocket** | [Soketi](https://soketi.app/) / [Pusher](https://pusher.com/) | Realtime communication |
+| **Push** | Web Push API (VAPID) | Browser push notifications |
+
+You can use Bunyaan Managed Cloud (zero configuration) or connect your own provider accounts.
+
+---
+
 ## What's Included Out-of-the-Box
 
 Asaas includes a complete multi-channel notification system:

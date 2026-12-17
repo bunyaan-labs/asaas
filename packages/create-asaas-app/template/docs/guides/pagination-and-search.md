@@ -517,9 +517,9 @@ function SearchResults() {
 
 ---
 
-## Related Items Plugin
+## Related Items
 
-Use the `@bunyaan/payload-related-items` features for automatic related content:
+Asaas includes the [`payload-plugin-related-items`](https://github.com/innovixx/payload-plugin-related-items) plugin by Innovixx for automatic content suggestions based on similarity scoring.
 
 ### Display Related Items
 

@@ -8,6 +8,20 @@ Set up appointment booking for services like clinics, salons, or consultations.
 
 ---
 
+## Powered by Payload Reserve
+
+Asaas bookings are built on [Payload Reserve](https://github.com/innovixx/payload-reserve), a comprehensive scheduling and reservation plugin for Payload CMS.
+
+**Why Payload Reserve?**
+- **Purpose-built**: Designed specifically for service booking workflows
+- **Conflict-free**: Automatic slot management prevents double-bookings
+- **Flexible scheduling**: Support for recurring schedules, exceptions, and buffer times
+- **Resource management**: Handle multiple resources (staff, rooms, equipment)
+
+This integration provides a production-ready booking system out of the box.
+
+---
+
 ## Out-of-the-Box Booking System
 
 **Asaas provides a complete booking system with zero coding required.**
@@ -290,11 +304,16 @@ Example: 30-min service + 15-min buffer = 45-min slot.
 4. **Enable reminders**: Reduce no-shows
 5. **Allow cancellation**: Set cancellation policy
 
+## Learn More
+
+- **[Payload Reserve](https://github.com/innovixx/payload-reserve)** — Underlying booking plugin documentation
+
 ## Related
 
 - [E-commerce Guide](./ecommerce.md) — Product checkout
 - [Currency Guide](./currency.md) — Service pricing
 - [Notifications Guide](./notifications.md) — Booking emails
+- [Plugin Ecosystem Guide](./plugins.md) — All bundled plugins
 
 ---
 

@@ -871,6 +871,59 @@ asaasPlugin({
 
 ---
 
+## Technology Credits
+
+Asaas stands on the shoulders of excellent open-source projects. We gratefully acknowledge:
+
+### Core Platform
+
+| Project | Purpose | License |
+|---------|---------|---------|
+| [Payload CMS](https://payloadcms.com/) | Headless CMS foundation | MIT |
+| [Next.js](https://nextjs.org/) | React framework | MIT |
+| [React](https://react.dev/) | UI library | MIT |
+
+### Official Payload Plugins
+
+These first-party plugins from the Payload team power key Asaas features:
+
+| Plugin | Purpose | Links |
+|--------|---------|-------|
+| `@payloadcms/plugin-seo` | SEO metadata management | [Docs](https://payloadcms.com/docs/plugins/seo) |
+| `@payloadcms/plugin-form-builder` | Dynamic form creation | [Docs](https://payloadcms.com/docs/plugins/form-builder) |
+| `@payloadcms/plugin-nested-docs` | Hierarchical documents | [Docs](https://payloadcms.com/docs/plugins/nested-docs) |
+| `@payloadcms/plugin-search` | Full-text search indexing | [Docs](https://payloadcms.com/docs/plugins/search) |
+| `@payloadcms/plugin-redirects` | URL redirect management | [Docs](https://payloadcms.com/docs/plugins/redirects) |
+| `@payloadcms/plugin-stripe` | Stripe integration | [Docs](https://payloadcms.com/docs/plugins/stripe) |
+| `@payloadcms/plugin-ecommerce` | E-commerce infrastructure | [GitHub](https://github.com/payloadcms/payload-ecommerce) |
+| `@payloadcms/storage-s3` | S3-compatible storage | [Docs](https://payloadcms.com/docs/upload/storage-adapters#s3-storage-adapter) |
+| `@payloadcms/plugin-sentry` | Error tracking | [Docs](https://payloadcms.com/docs/plugins/sentry) |
+| `@payloadcms/plugin-import-export` | Data import/export | [GitHub](https://github.com/payloadcms/payload) |
+
+### Third-Party Plugins
+
+These community plugins provide specialized functionality:
+
+| Plugin | Purpose | Author | Links |
+|--------|---------|--------|-------|
+| [Better Auth](https://www.better-auth.com/) | Authentication library | Better Auth | [Docs](https://www.better-auth.com/docs) |
+| [`@delmaredigital/payload-better-auth`](https://github.com/DelmarDigital/payload-better-auth) | Payload + Better Auth integration | Delmare Digital | [GitHub](https://github.com/DelmarDigital/payload-better-auth) |
+| [`payload-reserve`](https://github.com/innovixx/payload-reserve) | Booking & scheduling | Innovixx | [GitHub](https://github.com/innovixx/payload-reserve) |
+| [`payload-plugin-related-items`](https://github.com/innovixx/payload-plugin-related-items) | Related content suggestions | Innovixx | [GitHub](https://github.com/innovixx/payload-plugin-related-items) |
+
+### Key Dependencies
+
+| Package | Purpose |
+|---------|---------|
+| [Lexical](https://lexical.dev/) | Rich text editor |
+| [Stripe](https://stripe.com/) | Payment processing |
+| [Resend](https://resend.com/) | Email delivery |
+| [Sentry](https://sentry.io/) | Error monitoring |
+
+We thank all contributors to these projects for making Asaas possible.
+
+---
+
 ## Related Documentation
 
 - [Authentication Guide](./authentication.md) — Better Auth configuration
@@ -882,3 +935,7 @@ asaasPlugin({
 - [Social Guide](./social.md) — Likes, reviews, shares
 - [Marketing Guide](./marketing.md) — Newsletters, announcements
 - [Gamification Guide](./gamification.md) — Badges, achievements
+
+---
+
+[← Back to Feature Guides](../README.md#-feature-guides)

@@ -6,6 +6,21 @@
 
 Configure file uploads and cloud storage for your Asaas application.
 
+---
+
+## Powered by Payload Storage Adapters
+
+Asaas media storage uses Payload's official storage adapters, primarily [`@payloadcms/storage-s3`](https://payloadcms.com/docs/upload/storage-adapters#s3-storage-adapter) for cloud storage.
+
+**Supported backends:**
+- **AWS S3**: Native Amazon S3
+- **Cloudflare R2**: S3-compatible with zero egress fees
+- **MinIO**: Self-hosted S3-compatible storage
+- **DigitalOcean Spaces**: S3-compatible object storage
+- **Local filesystem**: Development default (no config needed)
+
+---
+
 ## What's Included Out-of-the-Box
 
 Asaas handles media uploads automatically with smart defaults:

@@ -8,6 +8,20 @@ Configure user authentication, roles, and security in Asaas.
 
 ---
 
+## Powered by Better Auth
+
+Asaas authentication is built on [Better Auth](https://www.better-auth.com/), a modern, TypeScript-first authentication library, integrated via the [`@delmaredigital/payload-better-auth`](https://github.com/DelmarDigital/payload-better-auth) plugin.
+
+**Why Better Auth?**
+- **TypeScript-native**: Full type safety for all auth operations
+- **Framework agnostic**: Works seamlessly with Next.js and Payload CMS
+- **Modern security**: Built-in protection against CSRF, XSS, and timing attacks
+- **Extensible**: Plugin architecture for OAuth, 2FA, passkeys, and more
+
+This integration gives you enterprise-grade authentication without writing auth code yourself.
+
+---
+
 ## Out-of-the-Box Authentication
 
 **Asaas provides a complete authentication system with zero coding required.**
@@ -416,8 +430,14 @@ export async function GET(req: Request) {
 4. **Use passkeys**: Modern, secure authentication
 5. **Audit user access**: Review roles and permissions regularly
 
+## Learn More
+
+- **[Better Auth Documentation](https://www.better-auth.com/docs)** — Full reference for the underlying auth library
+- **[payload-better-auth Plugin](https://github.com/DelmarDigital/payload-better-auth)** — Payload CMS integration details
+
 ## Related
 
 - [E-commerce Guide](./ecommerce.md) — Guest checkout
 - [Bookings Guide](./bookings.md) — Guest booking
 - [Notifications Guide](./notifications.md) — Auth email templates
+- [Plugin Ecosystem Guide](./plugins.md) — All bundled plugins

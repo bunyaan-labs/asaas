@@ -6,6 +6,19 @@
 
 Set up products, cart, and checkout in your Asaas store.
 
+---
+
+## Powered by Payload & Stripe
+
+Asaas e-commerce combines the official [`@payloadcms/plugin-stripe`](https://payloadcms.com/docs/plugins/stripe) for payment processing with Payload's native commerce capabilities.
+
+**Key integrations:**
+- **Stripe Plugin**: Secure payment processing, webhooks, customer management
+- **Payload E-commerce**: Products, variants, orders, inventory
+- **Multi-Gateway Support**: PayPal, Mollie, bank transfer, COD via Asaas extensions
+
+---
+
 ## What's Included Out-of-the-Box
 
 Asaas includes a complete e-commerce system ready for production:
@@ -305,6 +318,7 @@ const canSell = isProductSellable(product)
 - [Currency Guide](./currency.md) — Multi-currency setup
 - [Bookings Guide](./bookings.md) — Service-based commerce
 - [Notifications Guide](./notifications.md) — Order emails
+- [Plugin Ecosystem Guide](./plugins.md) — All bundled plugins
 
 ---
 

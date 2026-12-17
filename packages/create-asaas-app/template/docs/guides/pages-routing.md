@@ -6,6 +6,17 @@
 
 Understand how Asaas handles CMS pages and dynamic routing.
 
+---
+
+## Powered by Payload CMS
+
+Asaas pages are built on Payload's collections with additional plugins:
+- **[`@payloadcms/plugin-seo`](https://payloadcms.com/docs/plugins/seo)**: Meta title, description, OG image fields
+- **[`@payloadcms/plugin-nested-docs`](https://payloadcms.com/docs/plugins/nested-docs)**: Hierarchical pages with breadcrumbs
+- **[`@payloadcms/plugin-redirects`](https://payloadcms.com/docs/plugins/redirects)**: URL redirect management
+
+---
+
 ## What's Included Out-of-the-Box
 
 Asaas uses a database-first approach where all pages live in the CMS:
