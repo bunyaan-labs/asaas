@@ -72,7 +72,9 @@ Learn how to integrate and customize each feature.
 | [E-commerce](./guides/ecommerce.md) | Products, variants, cart, checkout, taxes, refunds |
 | [Custom Sellable Items](./guides/custom-sellable-items.md) | PayableItem interface, cart integration |
 | [Bookings](./guides/bookings.md) | Services, resources, scheduling |
+| [Categories & Tags](./guides/categories-tags.md) | Hierarchical categories, tags, filtering |
 | [Frontend Editor](./guides/frontend-editor.md) | Inline visual editing |
+| [Custom Headers & Footers](./guides/custom-headers-footers.md) | Replace default header/footer with custom components |
 | [Notifications](./guides/notifications.md) | Email, SMS, push, realtime, Telegram, WhatsApp |
 | [Media Storage](./guides/media-storage.md) | Uploads, S3/R2 configuration |
 | [Search](./guides/search.md) | Site search & filtering |
@@ -85,6 +87,9 @@ Learn how to integrate and customize each feature.
 | [Admin Panel](./guides/admin-panel.md) | Dashboard widgets, bulk editor, live map |
 | [Analytics](./guides/analytics.md) | Visitor tracking, e-commerce analytics |
 | [Privacy & Compliance](./guides/privacy-compliance.md) | Cookie consent, GDPR, data handling |
+| [CAPTCHA & Security](./guides/captcha-security.md) | reCAPTCHA Enterprise, Cloudflare Turnstile |
+| [API Routes & Actions](./guides/api-routes.md) | REST API, webhooks, server actions |
+| [Realtime Architecture](./guides/realtime.md) | WebSocket, SSE, Web Push, preferences |
 
 ### 🏥 Tutorial: Build a Clinic Website
 Step-by-step guide building a complete booking website.
@@ -112,6 +117,7 @@ Technical documentation for developers.
 | Section | Description |
 |---------|-------------|
 | [SDK Hooks](./api/sdk-hooks.md) | `useAsaas`, `useLocale`, `useTheme`, etc. |
+| [SDK Reference](./guides/sdk-reference.md) | Complete `useAsaas()`, `asaas`, `asaasServer` API reference |
 | [UI Components](./api/ui-components.md) | Buttons, inputs, switchers |
 | [All Blocks Reference](./api/all-blocks.md) | 50+ pre-built page blocks |
 | [All Fields Reference](./api/all-fields.md) | Complete field factories reference |

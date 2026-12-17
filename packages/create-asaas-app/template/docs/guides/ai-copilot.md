@@ -380,23 +380,107 @@ Access at **Admin → AI Review Queue** (`/admin/ai-review-queue`):
 
 ## Knowledge Base
 
-Ground AI responses in your content:
+Ground AI responses in your content. The AI knowledge base powers the Copilot's `searchKnowledge` tool, combining curated Markdown guides with live CMS schema introspection indexed via MiniSearch.
 
-### Register Knowledge Sources
+### How Knowledge Ingestion Works
+
+During Payload startup (`onInit`), the AI plugin executes `ingestKnowledge(payload)`:
+
+1. **Collects registered sources** via `registerKnowledgeSource()`
+2. **Parses Markdown files** from directory sources, splitting on `## ` headings
+3. **Generates synthetic schema entries** for all non-hidden collections and globals
+4. **Builds search index** with MiniSearch (fuzzy tolerance 0.2)
+
+### Option A: Markdown Directory Source
+
+Place flat Markdown files in locale subdirectories:
+
+```
+docs/ai-knowledge/
+├── en/
+│   ├── onboarding.md
+│   └── shipping-policies.md
+└── ar/
+    ├── onboarding.md
+    └── shipping-policies.md
+```
+
+Register the directory in `payload.config.ts`:
+
+```typescript
+import path from 'path'
+import { buildConfig } from 'payload'
+import { asaasPlugin } from '@bunyaan/asaas'
+import { registerKnowledgeSource } from '@bunyaan/asaas/ai'
+
+const baseConfig = buildConfig({
+  plugins: [asaasPlugin()],
+  // ...
+})
+
+export default registerKnowledgeSource(baseConfig, {
+  id: 'acme-custom-docs',
+  label: 'Acme Store Playbooks',
+  content: path.resolve(process.cwd(), 'docs/ai-knowledge'),
+})
+```
+
+### Writing Effective Knowledge Markdown
+
+Structure each file with Level-2 headings—the ingestor splits on `## `:
+
+```markdown
+# Fulfillment & Warranty SOP
+
+Brief overview of store fulfillment rules.
+
+## Refund Window & Partial Credits
+
+Admins can issue full or partial refunds from the Orders 
+detail screen using RefundActionField. Returns accepted 
+within 14 days of delivery.
+
+## Restricted Shipping Zones
+
+Check Shipping Zones before approving express air freight 
+overrides for hazardous SKUs.
+```
+
+**Best practices:**
+- Keep each `## ` section focused on one task (150–400 words)
+- Include exact Admin navigation paths (e.g., "Globals → Website Settings → Locales")
+- Provide bilingual `ar/` translations when supporting Arabic operators
+- Never include API keys, passwords, or private customer data
+
+### Option B: Programmatic Entry Array
+
+For knowledge from external APIs or dynamic business rules:
+
+```typescript
+import { registerKnowledgeSource, type KnowledgeEntry } from '@bunyaan/asaas/ai'
+
+const customEntries: KnowledgeEntry[] = [
+  {
+    id: 'acme:sla:returns',
+    heading: 'Returns & Exchange SLA Policy',
+    content: 'Customers may request returns within 14 days. Escalate damaged shipments to Refunds.',
+    locale: 'en',
+    adminPath: '/admin/collections/orders',
+    source: 'acme-sla',
+  },
+]
+
+export default registerKnowledgeSource(baseConfig, {
+  id: 'acme-sla-entries',
+  label: 'Support SLAs',
+  content: customEntries,
+})
+```
+
+### Option C: Dynamic Database Content
 
 ```typescript
 import { registerKnowledgeSource } from '@bunyaan/asaas/ai'
-
-// Static knowledge
-registerKnowledgeSource({
-  id: 'company-policies',
-  label: 'Company Policies',
-  content: `
-    Our return policy allows returns within 30 days.
-    Free shipping on orders over $50.
-    Customer support hours: 9am-5pm EST.
-  `,
-})
 
 // Dynamic knowledge from database
 registerKnowledgeSource({
@@ -424,26 +508,36 @@ registerKnowledgeSource({
 })
 ```
 
-### Search Knowledge
+### Automatic Schema Indexing
+
+The AI automatically indexes every non-hidden Payload collection and global:
+- `schema:collection:<slug>` - Collection schemas with field names, types, descriptions
+- `schema:global:<slug>` - Global schemas
+
+This means the AI understands your CMS structure without manual configuration. Add `admin.description` to your Payload field configs for better AI context.
+
+### Search Knowledge Programmatically
 
 ```typescript
-import { searchKnowledge } from '@bunyaan/asaas/ai'
+import { getPayload } from 'payload'
+import configPromise from '@payload-config'
+import { searchKnowledge, ingestKnowledge } from '@bunyaan/asaas/ai'
 
-const results = await searchKnowledge('shipping policy')
-// Returns relevant knowledge chunks
-```
+const payload = await getPayload({ config: configPromise })
 
-### Ingest External Knowledge
-
-```typescript
-import { ingestKnowledge } from '@bunyaan/asaas/ai'
-
-await ingestKnowledge({
-  source: 'documentation',
-  content: documentationText,
-  metadata: { version: '2.0', category: 'guides' },
+// Search indexed documentation + CMS schemas
+const hits = await searchKnowledge(payload, { 
+  query: 'refund window orders', 
+  locale: 'en' 
 })
+
+// Rebuild index manually if Markdown files changed at runtime
+await ingestKnowledge(payload)
 ```
+
+### Viewing Knowledge Chunks
+
+Inspect stored knowledge in **Admin → Collections → AI Knowledge Chunks**.
 
 ---
 
