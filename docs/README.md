@@ -47,21 +47,18 @@ asaas/
 - [Plugin System](./architecture/plugin-system.md) — How plugins work
 - [Block System](./architecture/block-system.md) — Page builder architecture
 
-### Plugin Reference
-- [Asaas Core Plugin](./plugins/asaas-plugin.md)
-- [Frontend Editor](./plugins/frontend-editor.md)
-- [Realtime/Notifications](./plugins/realtime.md)
-- [Social Features](./plugins/social.md)
-- [Marketing Tools](./plugins/marketing.md)
-- [Gamification](./plugins/gamification.md)
-- [Categorization](./plugins/categorization.md)
+### Plugin Reference (for standalone use)
+Each `@bunyaan/*` plugin can be used independently in any Payload CMS project. See the README in each plugin directory:
 
-### Guides
-- [Creating Custom Blocks](./guides/creating-custom-blocks.md) — Add blocks to the page builder
-- [Creating Page Templates](./guides/creating-page-templates.md) — Dynamic collection pages
-- [Hiding and Extending Blocks](./guides/hiding-and-extending-blocks.md) — Customize built-in blocks
-- [Dynamic URL System](./guides/dynamic-url-system.md) — URL resolution from settings
-- [Tax and VAT](./guides/tax-and-vat.md) — Tax system configuration
+- [@bunyaan/asaas](../plugins/asaas/README.md) — Core platform plugin
+- [@bunyaan/payload-ai](../plugins/ai/README.md) — AI copilot (experimental)
+- [@bunyaan/payload-categorization](../plugins/categorization/README.md) — Hierarchical categories and tags
+- [@bunyaan/payload-frontend-editor](../plugins/frontend-editor/README.md) — Inline visual editing
+- [@bunyaan/payload-gamifications](../plugins/gamification/README.md) — Badges, points, achievements
+- [@bunyaan/payload-marketing](../plugins/marketing/README.md) — Newsletters, announcements, contacts
+- [@bunyaan/payload-multisites](../plugins/multisites/README.md) — Hub & Spoke fleet management
+- [@bunyaan/payload-realtime](../plugins/realtime/README.md) — Notifications, WebSocket, push
+- [@bunyaan/payload-social](../plugins/social/README.md) — Reviews, likes, shares
 
 ### Publishing
 - [Publishing Guide](./publishing-and-testing-guide.md) — npm releases

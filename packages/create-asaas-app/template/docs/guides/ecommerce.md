@@ -456,85 +456,328 @@ asaasPlugin({
 
 ---
 
-## Tax Configuration
+## Tax & VAT System
 
-Configure taxes by region and product type.
+Asaas provides a comprehensive tax system supporting multiple jurisdictions, tax classes, exemptions, and compliance reporting.
+
+### Quick Start
+
+1. **Enable Tax**: Admin → Globals → Tax Settings → Enable Tax System ✓
+2. **Set Default Rate**: Tax Settings → Default Tax Rate (e.g., 20 for UK VAT)
+3. **Create Tax Rates**: Admin → Collections → Tax Rates
+
+### Global Tax Settings
+
+| Setting | Description |
+|---------|-------------|
+| `taxEnabled` | Master switch for all tax features |
+| `vatEnabled` | Enable VAT specifically |
+| `taxCalculationMode` | `'inclusive'` (prices include tax) or `'exclusive'` |
+| `defaultTaxRate` | Default percentage (e.g., 20) |
+| `taxLabel` | Display label ("VAT", "GST", "Sales Tax") |
+| `taxShipping` | Apply tax to shipping costs |
+| `roundPerLine` | Round per line item (HMRC compliant) |
 
 ### Tax Rates
 
-1. Go to `/admin` → **Collections** → **Tax Rates**
-2. Create rates:
+Create rates in Admin → Collections → Tax Rates:
 
 | Region | Rate | Type | Description |
 |--------|------|------|-------------|
 | **UK** | 20% | VAT | Standard VAT |
 | **UK Reduced** | 5% | VAT | Reduced rate |
 | **US - CA** | 7.25% | Sales Tax | California |
-| **US - NY** | 8% | Sales Tax | New York |
 | **EU - DE** | 19% | VAT | Germany |
-| **EU - FR** | 20% | VAT | France |
 
-### Tax Zones
+**Rate Resolution Priority:**
+1. Region match: Country → State → Postal Code
+2. Tax class: Specific class overrides default
+3. Priority: Higher priority rates take precedence
+4. Default: Falls back to `defaultTaxRate`
 
-Group regions for tax calculation:
+### Tax Classes
+
+Categorize products/services for different rates:
+
+| Class | Description | Typical Rate |
+|-------|-------------|--------------|
+| `standard` | Default for most goods | 20% |
+| `reduced` | Essential items | 5% |
+| `zero` | Zero-rated (books, newspapers) | 0% |
+
+### Tax Exemptions
+
+Configure exemptions for specific customers or roles:
+
+1. Enable: Tax Settings → `enableTaxExemptions: true`
+2. Set exempt roles: `taxExemptionRoles: ['charity', 'wholesale']`
+3. Mark customers as `taxExempt: true`
+
+### Tax Calculation API
 
 ```typescript
-// Tax zone configuration
-{
-  name: 'European Union',
-  countries: ['DE', 'FR', 'IT', 'ES', 'NL', ...],
-  defaultRate: 20,
-  includeInPrice: true, // VAT included in displayed price
-}
+import { calculateTax, getTaxSettings } from '@bunyaan/asaas/tax'
+
+const settings = await getTaxSettings(payload)
+
+const result = await calculateTax({
+  items: [
+    { id: '1', name: 'Widget', quantity: 2, unitPrice: 1500, totalPrice: 3000, taxClass: 'standard' },
+    { id: '2', name: 'Book', quantity: 1, unitPrice: 1000, totalPrice: 1000, taxClass: 'zero' },
+  ],
+  shippingCost: 500,
+  currency: 'GBP',
+  shippingAddress: { country: 'GB', postalCode: 'SW1A 1AA' },
+  settings,
+  payload,
+})
+// result.totalTaxAmount = 700 (20% of £35)
 ```
 
-### Product Tax Classes
-
-Assign products to tax classes:
-
-| Class | Description | Example Products |
-|-------|-------------|------------------|
-| **Standard** | Default rate | Most products |
-| **Reduced** | Lower rate | Books, food |
-| **Zero** | 0% tax | Exports, exempt items |
-| **Digital** | Digital goods rate | Software, ebooks |
-
-### Tax Calculation
+### Price Utilities
 
 ```typescript
-import { calculateTax } from '@bunyaan/asaas/ecommerce'
+import { calculatePriceWithTax, calculatePriceWithoutTax, extractTaxFromPrice } from '@bunyaan/asaas/tax'
 
-const tax = await calculateTax({
-  items: cartItems,
-  shippingAddress: {
-    country: 'GB',
-    state: null,
-    postcode: 'SW1A 1AA',
+calculatePriceWithTax(1000, 20)      // 1200 - add tax
+calculatePriceWithoutTax(1200, 20)   // 1000 - remove tax
+extractTaxFromPrice(1200, 20)        // 200  - get tax amount
+```
+
+### Tax Display Components
+
+```tsx
+import { PriceWithTax } from '@bunyaan/asaas/tax'
+
+<PriceWithTax price={1200} currency="GBP" taxRate={20} taxInclusive={true} showTaxLabel={true} />
+```
+
+### Tax Reporting
+
+Generate reports for VAT/GST returns:
+
+```typescript
+import { generateTaxReport, getReportDateRange } from '@bunyaan/asaas/tax'
+
+const { startDate, endDate } = getReportDateRange('last-quarter')
+const report = await generateTaxReport(payload, { startDate, endDate, groupBy: 'month', currency: 'GBP' })
+
+// Export as CSV or JSON
+import { formatTaxReportForExport } from '@bunyaan/asaas/tax'
+const csv = formatTaxReportForExport(report, 'csv')
+```
+
+### Custom Tax Calculator
+
+Override for external tax APIs (Avalara, TaxJar):
+
+```typescript
+asaasPlugin({
+  tax: {
+    taxCalculator: async (context) => {
+      const result = await callExternalTaxAPI(context)
+      return { taxLines: result.lines, totalTaxAmount: result.total, taxInclusive: false }
+    },
   },
+})
+```
+
+### Tax API Reference
+
+| Function | Description |
+|----------|-------------|
+| `getTaxSettings(payload)` | Get cached tax settings |
+| `isTaxEnabled(payload)` | Check if tax is enabled |
+| `calculateTax(context)` | Calculate tax for items |
+| `generateTaxReport(payload, options)` | Generate tax report |
+| `calculatePriceWithTax(price, rate)` | Add tax to price |
+| `calculatePriceWithoutTax(price, rate)` | Remove tax from price | {
+      id: 'item-2',
+      name: 'Book',
+      quantity: 1,
+      unitPrice: 1000,
+      totalPrice: 1000,
+      taxClass: 'zero', // Zero-rated
+    },
+  ],
+  shippingCost: 500, // £5.00
+  currency: 'GBP',
+  shippingAddress: { country: 'GB', postalCode: 'SW1A 1AA' },
+  customer: { id: 'cust-1', email: 'john@example.com' },
+  settings,
+  payload,
+})
+
+console.log(result)
+// {
+//   taxLines: [
+//     { name: 'VAT (20%)', rate: 20, taxableAmount: 3500, taxAmount: 700 }
+//   ],
+//   totalTaxAmount: 700,
+//   taxInclusive: false,
+//   shippingTaxAmount: 100,
+// }
+```
+
+### Price Utilities
+
+Convert between tax-inclusive and tax-exclusive prices:
+
+```typescript
+import {
+  calculatePriceWithTax,
+  calculatePriceWithoutTax,
+  extractTaxFromPrice,
+  formatTaxAmount,
+} from '@bunyaan/asaas/tax'
+
+// Add tax to a price
+const priceWithTax = calculatePriceWithTax(1000, 20) // 1200
+
+// Remove tax from a price
+const priceWithoutTax = calculatePriceWithoutTax(1200, 20) // 1000
+
+// Extract tax amount from inclusive price
+const taxAmount = extractTaxFromPrice(1200, 20) // 200
+
+// Format for display
+const formatted = formatTaxAmount(200, 'GBP', 'en-GB') // "£2.00"
+```
+
+### Tax Display Components
+
+```tsx
+import { PriceWithTax } from '@bunyaan/asaas/tax'
+
+// Basic usage
+<PriceWithTax price={1000} currency="GBP" />
+
+// With tax info
+<PriceWithTax
+  price={1200}
+  currency="GBP"
+  taxRate={20}
+  taxInclusive={true}
+  showTaxLabel={true}
+  taxLabel="VAT"
+  size="lg"
+/>
+
+// With discount
+<PriceWithTax
+  price={800}
+  originalPrice={1000}
+  currency="GBP"
+  taxRate={20}
+/>
+```
+
+### Tax Reporting
+
+Generate reports for VAT/GST returns:
+
+```typescript
+import { generateTaxReport, getReportDateRange } from '@bunyaan/asaas/tax'
+
+// Get date range for last quarter
+const { startDate, endDate } = getReportDateRange('last-quarter')
+
+// Generate report
+const report = await generateTaxReport(payload, {
+  startDate,
+  endDate,
+  groupBy: 'month',
+  includeExempt: true,
   currency: 'GBP',
 })
 
-// Returns: { amount: 1200, rate: 20, breakdown: [...] }
+console.log(report.summary)
+// {
+//   totalSales: 150000,
+//   totalTaxableAmount: 125000,
+//   totalTaxCollected: 25000,
+//   totalExemptSales: 25000,
+// }
 ```
 
-### Tax Display
+**Export formats:**
+```typescript
+import { formatTaxReportForExport } from '@bunyaan/asaas/tax'
 
-```tsx
-import { TaxDisplay, useTax } from '@bunyaan/asaas/ecommerce'
+const csv = formatTaxReportForExport(report, 'csv')
+const json = formatTaxReportForExport(report, 'json')
+```
 
-function CartSummary() {
-  const { tax, isCalculating } = useTax()
-  
-  return (
-    <div>
-      <TaxDisplay
-        amount={tax.amount}
-        label={tax.includeInPrice ? 'Includes VAT' : 'Sales Tax'}
-      />
-    </div>
-  )
+**Date range presets:** `'this-month'`, `'last-month'`, `'this-quarter'`, `'last-quarter'`, `'this-year'`, `'last-year'`
+
+### Adding Tax Fields to Custom Collections
+
+```typescript
+import { createProductTaxFields, createOrderTaxFields } from '@bunyaan/asaas/tax'
+
+// For products
+const Products: CollectionConfig = {
+  slug: 'products',
+  fields: [
+    ...createProductTaxFields({
+      wrapInGroup: true,
+      groupLabel: 'Tax Settings',
+    }),
+  ],
+}
+
+// For orders (captures tax snapshot)
+const Orders: CollectionConfig = {
+  slug: 'orders',
+  fields: [
+    ...createOrderTaxFields({
+      includeBreakdown: true,
+      includeBusinessTaxId: true,
+    }),
+  ],
 }
 ```
+
+### Custom Tax Calculator
+
+Override the default calculation logic (e.g., for external tax APIs like Avalara or TaxJar):
+
+```typescript
+asaasPlugin({
+  tax: {
+    taxCalculator: async (context) => {
+      const externalResult = await callTaxAPI(context)
+      return {
+        taxLines: externalResult.lines,
+        totalTaxAmount: externalResult.total,
+        taxInclusive: false,
+      }
+    },
+  },
+})
+```
+
+### Tax API Reference
+
+| Function | Description |
+|----------|-------------|
+| `getTaxSettings(payload)` | Get cached tax settings |
+| `isTaxEnabled(payload)` | Check if tax is enabled |
+| `calculateTax(context)` | Calculate tax for items |
+| `resolveTaxRate(item, address, settings, payload)` | Resolve applicable rate |
+| `checkTaxExemption(context)` | Check if customer/item is exempt |
+| `generateTaxReport(payload, options)` | Generate tax report |
+| `calculatePriceWithTax(price, rate)` | Add tax to price |
+| `calculatePriceWithoutTax(price, rate)` | Remove tax from price |
+| `extractTaxFromPrice(price, rate)` | Get tax amount from inclusive price |
+
+### Best Practices
+
+1. **Enable per-line rounding** for HMRC compliance in the UK
+2. **Store tax snapshots** on orders for historical accuracy
+3. **Use tax classes** to categorize products correctly
+4. **Test edge cases**: zero-rated items, exempt customers, mixed baskets
+5. **Generate reports regularly** for VAT/GST returns
 
 ---
 
