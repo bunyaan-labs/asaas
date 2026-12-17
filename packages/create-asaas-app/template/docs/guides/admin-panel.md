@@ -539,14 +539,492 @@ asaasPlugin({
 
 ---
 
+---
+
+## Collection Icons
+
+Add custom icons to your collections so they appear in the admin sidebar navigation.
+
+### Setting a Collection Icon
+
+Use `admin.custom.icon` with an SVG string:
+
+```typescript
+// src/collections/Courses.ts
+import type { CollectionConfig } from 'payload'
+
+const COURSE_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
+  <path d="M22 10v6"/>
+  <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
+</svg>`
+
+export const Courses: CollectionConfig = {
+  slug: 'courses',
+  labels: {
+    singular: { en: 'Course', ar: 'دورة' },
+    plural: { en: 'Courses', ar: 'الدورات' },
+  },
+  admin: {
+    useAsTitle: 'title',
+    group: 'Platform',  // Navigation group
+    custom: {
+      icon: COURSE_ICON_SVG,  // ← SVG icon for sidebar
+    },
+  },
+  fields: [
+    // ... your fields
+  ],
+}
+```
+
+### Icon Requirements
+
+| Requirement | Details |
+|-------------|---------|
+| **Format** | SVG string (not a file path or React component) |
+| **Size** | Viewbox should be 24x24 for consistency |
+| **Colors** | Use `currentColor` for stroke/fill to match theme |
+| **Complexity** | Keep icons simple — they render at ~16-20px |
+
+### Recommended Icon Sources
+
+- [Lucide Icons](https://lucide.dev/) — Copy SVG source directly
+- [Heroicons](https://heroicons.com/) — Click icon → Copy SVG
+- [Tabler Icons](https://tabler-icons.io/) — Free SVG icons
+- [Feather Icons](https://feathericons.com/) — Simple, clean icons
+
+### Example Icons
+
+```typescript
+// Document icon
+const DOC_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>'
+
+// Users icon
+const USERS_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+
+// Calendar icon
+const CALENDAR_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>'
+
+// Shopping bag icon
+const SHOP_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'
+```
+
+### Navigation Groups
+
+Combine icons with navigation groups to organize the sidebar:
+
+```typescript
+export const Courses: CollectionConfig = {
+  slug: 'courses',
+  admin: {
+    group: 'Learning',  // Groups collections under "Learning" header
+    custom: {
+      icon: COURSE_ICON_SVG,
+    },
+  },
+  // ...
+}
+
+export const Lessons: CollectionConfig = {
+  slug: 'lessons',
+  admin: {
+    group: 'Learning',  // Same group as Courses
+    custom: {
+      icon: LESSON_ICON_SVG,
+    },
+  },
+  // ...
+}
+```
+
+Result in sidebar:
+```
+📚 Learning
+├── 🎓 Courses
+└── 📖 Lessons
+```
+
+---
+
+## Adding Dashboard Summary Cards (Quick Stats)
+
+Add custom summary cards to the Quick Stats widget on the admin dashboard.
+
+### Method 1: Via Payload Config (Recommended)
+
+Add stats in your `payload.config.ts`:
+
+```typescript
+// payload.config.ts
+import { buildConfig } from 'payload'
+import { asaasPlugin } from '@bunyaan/asaas'
+
+export default buildConfig({
+  // ... other config
+  
+  custom: {
+    dashboardOptions: {
+      quickStats: [
+        {
+          id: 'courses',
+          label: { en: 'Courses', ar: 'الدورات' },
+          collection: 'courses',  // Auto-counts documents
+          icon: '🎓',
+          color: 'purple',
+          href: '/admin/collections/courses',
+          order: 25,  // Position in the grid
+          details: [
+            {
+              label: { en: 'Published', ar: 'منشور' },
+              where: { status: { equals: 'published' } },
+            },
+            {
+              label: { en: 'Draft', ar: 'مسودة' },
+              where: { status: { equals: 'draft' } },
+            },
+          ],
+        },
+        {
+          id: 'enrollments',
+          label: 'Enrollments',
+          collection: 'course-enrollments',
+          icon: '📝',
+          color: 'green',
+          order: 26,
+          details: [
+            {
+              label: 'Active',
+              where: { status: { equals: 'active' } },
+            },
+            {
+              label: 'Completed',
+              where: { status: { equals: 'completed' } },
+            },
+          ],
+        },
+      ],
+    },
+  },
+  
+  plugins: [asaasPlugin({ /* ... */ })],
+})
+```
+
+### Method 2: Via registerQuickStat() Function
+
+Register stats programmatically (useful for plugins):
+
+```typescript
+// src/lib/registerDashboardWidgets.ts
+import { registerQuickStat, registerQuickStats } from '@bunyaan/asaas/admin'
+
+// Register a single stat
+registerQuickStat({
+  id: 'revenue-today',
+  label: { en: 'Revenue Today', ar: 'إيرادات اليوم' },
+  icon: '💰',
+  color: 'emerald',
+  href: '/admin/collections/transactions',
+  order: 5,
+  // Dynamic value calculation
+  value: async (payload) => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    
+    const result = await payload.find({
+      collection: 'transactions',
+      where: {
+        createdAt: { greater_than: today.toISOString() },
+        status: { equals: 'completed' },
+      },
+      limit: 0,
+    })
+    
+    // Calculate sum (simplified)
+    let total = 0
+    for (const doc of result.docs) {
+      total += doc.amount || 0
+    }
+    
+    return `$${total.toFixed(2)}`
+  },
+})
+
+// Register multiple stats at once
+registerQuickStats([
+  {
+    id: 'active-students',
+    label: 'Active Students',
+    collection: 'users',
+    where: { role: { equals: 'student' }, status: { equals: 'active' } },
+    icon: '👨‍🎓',
+    color: 'blue',
+    order: 30,
+  },
+  {
+    id: 'pending-reviews',
+    label: 'Pending Reviews',
+    collection: 'reviews',
+    where: { status: { equals: 'pending' } },
+    icon: '⏳',
+    color: 'amber',
+    order: 31,
+  },
+])
+```
+
+Then import in your app entry point:
+
+```typescript
+// src/payload.config.ts or src/lib/init.ts
+import './lib/registerDashboardWidgets'
+```
+
+### QuickStatItem Options
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `id` | `string` | Unique identifier |
+| `label` | `string \| { en, ar, ... }` | Display label (supports i18n) |
+| `collection` | `string` | Collection slug for auto-counting |
+| `where` | `object` | Payload where query for filtering count |
+| `value` | `number \| string \| (payload) => Promise<number \| string>` | Static or dynamic value |
+| `icon` | `string` | Emoji or icon character |
+| `color` | `string` | Card color: `indigo`, `blue`, `purple`, `rose`, `green`, `amber`, `emerald`, `cyan`, `orange` |
+| `href` | `string` | Link when card is clicked |
+| `order` | `number` | Sort order (lower = first) |
+| `permission` | `(user) => boolean` | Show/hide based on user role |
+| `details` | `QuickStatDetail[]` | Sub-metrics breakdown |
+
+### QuickStatDetail Options
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `label` | `string \| { en, ar }` | Detail label |
+| `where` | `object` | Filter for counting subset of collection |
+| `value` | `number \| string` | Static value |
+| `count` | `(payload) => Promise<number>` | Dynamic count function |
+
+### Filtering Default Stats
+
+Hide or filter built-in stats:
+
+```typescript
+// payload.config.ts
+custom: {
+  dashboardOptions: {
+    // Filter out specific default stats
+    filterQuickStats: (stat) => {
+      // Hide products if not using e-commerce
+      if (stat.collection === 'products') return false
+      // Hide reservations if not using bookings
+      if (stat.collection === 'reservations') return false
+      return true
+    },
+  },
+},
+```
+
+### Permission-Based Stats
+
+Show stats only to certain users:
+
+```typescript
+registerQuickStat({
+  id: 'revenue-sensitive',
+  label: 'Monthly Revenue',
+  icon: '💵',
+  color: 'emerald',
+  value: async (payload) => {
+    // Calculate revenue...
+    return '$12,345'
+  },
+  // Only show to admin users
+  permission: (user) => user?.role === 'admin',
+})
+```
+
+---
+
+## Adding Quick Actions
+
+Add custom action buttons to the Quick Actions widget.
+
+### Method 1: Via Payload Config
+
+```typescript
+// payload.config.ts
+custom: {
+  dashboardOptions: {
+    quickActions: [
+      {
+        id: 'new-course',
+        label: { en: 'New Course', ar: 'دورة جديدة' },
+        href: '/admin/collections/courses/create',
+        icon: '🎓',
+        order: 15,
+      },
+      {
+        id: 'export-report',
+        label: 'Export Report',
+        href: '/admin/tools/export',
+        icon: '📊',
+        order: 100,
+        target: '_blank',  // Open in new tab
+      },
+      {
+        id: 'admin-only-action',
+        label: 'Admin Settings',
+        href: '/admin/globals/admin-settings',
+        icon: '⚙️',
+        permission: (user) => user?.role === 'admin',
+      },
+    ],
+  },
+},
+```
+
+### Method 2: Via registerQuickAction() Function
+
+```typescript
+// src/lib/registerDashboardWidgets.ts
+import { registerQuickAction, registerQuickActions } from '@bunyaan/asaas/admin'
+
+registerQuickAction({
+  id: 'create-announcement',
+  label: { en: 'Send Announcement', ar: 'إرسال إعلان' },
+  href: '/admin/collections/announcements/create',
+  icon: '📢',
+  order: 45,
+})
+
+registerQuickActions([
+  {
+    label: 'View Analytics',
+    href: '/admin/analytics',
+    icon: '📈',
+    order: 50,
+  },
+  {
+    label: 'Manage Coupons',
+    href: '/admin/collections/coupons',
+    icon: '🎟️',
+    order: 55,
+  },
+])
+```
+
+### QuickActionItem Options
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `id` | `string` | Optional unique identifier |
+| `label` | `string \| { en, ar, ... }` | Button label (supports i18n) |
+| `href` | `string` | Link URL (admin path or external) |
+| `icon` | `string` | Emoji or icon character |
+| `order` | `number` | Sort order (lower = first) |
+| `permission` | `(user) => boolean` | Show/hide based on user |
+| `target` | `'_blank' \| '_self'` | Link target window |
+
+### Filtering Default Actions
+
+```typescript
+custom: {
+  dashboardOptions: {
+    filterQuickActions: (action) => {
+      // Hide "New Product" if not using e-commerce
+      if (action.href?.includes('products/create')) return false
+      return true
+    },
+  },
+},
+```
+
+---
+
+## Complete Dashboard Customization Example
+
+```typescript
+// payload.config.ts
+import { buildConfig } from 'payload'
+import { asaasPlugin } from '@bunyaan/asaas'
+
+export default buildConfig({
+  // ... collections, globals, etc.
+  
+  custom: {
+    dashboardOptions: {
+      // Custom summary cards
+      quickStats: [
+        {
+          id: 'courses',
+          label: { en: 'Courses', ar: 'الدورات' },
+          collection: 'courses',
+          icon: '🎓',
+          color: 'purple',
+          order: 25,
+          details: [
+            { label: 'Published', where: { status: { equals: 'published' } } },
+            { label: 'Draft', where: { status: { equals: 'draft' } } },
+          ],
+        },
+        {
+          id: 'students',
+          label: 'Students',
+          collection: 'users',
+          where: { role: { equals: 'student' } },
+          icon: '👨‍🎓',
+          color: 'blue',
+          order: 26,
+        },
+      ],
+      
+      // Hide default stats you don't need
+      filterQuickStats: (stat) => {
+        const hideStats = ['products', 'reservations']
+        return !hideStats.includes(stat.collection || '')
+      },
+      
+      // Custom action buttons
+      quickActions: [
+        {
+          label: { en: 'New Course', ar: 'دورة جديدة' },
+          href: '/admin/collections/courses/create',
+          icon: '🎓',
+          order: 15,
+        },
+        {
+          label: 'Send Newsletter',
+          href: '/admin/collections/newsletters/create',
+          icon: '📧',
+          order: 25,
+        },
+      ],
+      
+      // Hide default actions you don't need
+      filterQuickActions: (action) => {
+        if (action.href?.includes('products/create')) return false
+        return true
+      },
+    },
+  },
+  
+  plugins: [asaasPlugin({ /* ... */ })],
+})
+```
+
+---
+
 ## Best Practices
 
 1. **Customize dashboard**: Show only relevant widgets for your business
 2. **Use bulk editor**: Save time with mass updates
 3. **Monitor live map**: Understand real-time traffic patterns
 4. **Learn shortcuts**: Speed up daily tasks
-5. **Organize navigation**: Group related collections
+5. **Organize navigation**: Group related collections with icons
 6. **Enable dark mode**: Reduce eye strain for long sessions
+7. **Use permissions**: Show sensitive stats only to appropriate roles
 
 ## Related
 

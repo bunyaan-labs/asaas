@@ -85,7 +85,8 @@ Learn how to integrate and customize each feature.
 | [Marketing](./guides/marketing.md) | Newsletters, announcements, contact forms |
 | [Multisites](./guides/multisites.md) | Fleet management, Hub & Spoke architecture |
 | [AI Copilot](./guides/ai-copilot.md) | AI integration (experimental) |
-| [Admin Panel](./guides/admin-panel.md) | Dashboard widgets, bulk editor, live map |
+| [Admin Panel](./guides/admin-panel.md) | Dashboard widgets, bulk editor, live map, collection icons, quick stats |
+| [Admin Settings](./guides/admin-settings.md) | Website settings, theme, currency, locale, payments, profiles, notifications |
 | [Analytics](./guides/analytics.md) | Visitor tracking, e-commerce analytics |
 | [Privacy & Compliance](./guides/privacy-compliance.md) | Cookie consent, GDPR, data handling |
 | [CAPTCHA & Security](./guides/captcha-security.md) | reCAPTCHA Enterprise, Cloudflare Turnstile |
