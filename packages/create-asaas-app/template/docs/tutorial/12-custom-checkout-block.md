@@ -4,106 +4,119 @@
 
 # Part 12: Custom Checkout UI Block
 
-Let's create a branded checkout block that matches our clinic's professional look.
+Let's create a branded checkout block using Asaas-specific features for a professional payment experience.
 
-## Why Custom Checkout UI?
+## Asaas Features We'll Use
 
-The built-in checkout works well, but a custom checkout lets you:
-- Match your brand's visual identity
-- Simplify the flow for your use case
-- Add custom fields (insurance info, referral source)
-- Show trust signals and guarantees
+This checkout block demonstrates advanced Asaas patterns:
+- **Asaas Fields**: `editableImageField`, `buttonField`, `iconField`, `commonBlockFields`
+- **Theme Integration**: Semantic tokens that adapt to light/dark mode
+- **Locale Support**: RTL handling, `t()` translation function, locale-aware formatting
+- **Frontend Editor**: Inline editing with `EditableText`, `EditableImage`
+- **SDK Hooks**: `useLocale()`, `useTheme()`, `useAuth()`, `useFrontendEdit()`
+- **UI Components**: `AsaasButton`, `AsaasIcon`, `MediaRenderer`
+- **Payment Integration**: Asaas `PaymentElement` component
 
 ## Plan the Block
 
-Our `ClinicCheckout` block will:
-- Display booking/order summary prominently
-- Show a clean, single-page checkout form
-- Integrate with Stripe payment
-- Support guest and logged-in users
-- Handle both booking deposits and product purchases
+The `ClinicCheckout` block will:
+- Display booking summary with theme-aware styling
+- Show trust badges with configurable icons
+- Collect customer information
+- Integrate with Stripe payment via Asaas
+- Support inline editing and all languages
 
-## Create Block Schema
+## Create Block Schema with Asaas Fields
 
 Create `src/blocks/ClinicCheckout/config.ts`:
 
 ```typescript
-import type { Block } from 'payload'
+import { Block } from 'payload'
+import {
+  editableImageField,
+  buttonField,
+  iconField,
+} from '@bunyaan/asaas/fields'
+import { commonBlockFields } from '@bunyaan/asaas/sdk/schema'
 
 export const ClinicCheckoutBlock: Block = {
   slug: 'clinic-checkout',
   labels: {
-    singular: 'Clinic Checkout',
-    plural: 'Clinic Checkouts',
+    singular: { en: 'Clinic Checkout', ar: 'دفع العيادة' },
+    plural: { en: 'Clinic Checkouts', ar: 'صفحات دفع العيادة' },
+  },
+  interfaceName: 'ClinicCheckoutBlockProps',
+  admin: {
+    group: 'Reservations',
   },
   fields: [
-    {
-      name: 'heading',
-      type: 'text',
-      label: 'Heading',
-      defaultValue: 'Complete Your Booking',
-      localized: true,
-    },
-    {
-      name: 'subheading',
-      type: 'text',
-      label: 'Subheading',
-      defaultValue: 'Please fill in your details to confirm your appointment',
-      localized: true,
-    },
+    // Asaas: commonBlockFields.sectionHeader() provides localized heading/subtitle
+    ...commonBlockFields.sectionHeader({
+      headingName: 'heading',
+      subtitleName: 'subheading',
+    }),
+
+    // Asaas: editableImageField for a trust/security badge image
+    editableImageField({
+      name: 'securityBadge',
+      label: { en: 'Security Badge Image', ar: 'صورة شارة الأمان' },
+      relationTo: 'page-media',
+      admin: {
+        description: 'Optional security certification badge (e.g., SSL, PCI)',
+      },
+    }),
+
+    // Trust badges array with iconField
     {
       name: 'showTrustBadges',
       type: 'checkbox',
-      label: 'Show trust badges (secure payment, etc.)',
+      label: { en: 'Show trust badges', ar: 'إظهار شارات الثقة' },
       defaultValue: true,
     },
     {
       name: 'trustBadges',
       type: 'array',
-      label: 'Trust Badges',
+      label: { en: 'Trust Badges', ar: 'شارات الثقة' },
       admin: {
         condition: (data) => data.showTrustBadges,
       },
       fields: [
-        {
+        // Asaas: iconField for Lucide icon selection
+        iconField({
           name: 'icon',
-          type: 'select',
-          options: [
-            { label: 'Shield', value: 'shield' },
-            { label: 'Lock', value: 'lock' },
-            { label: 'Check Circle', value: 'check-circle' },
-            { label: 'Award', value: 'award' },
-            { label: 'Clock', value: 'clock' },
-          ],
-        },
+          label: { en: 'Icon', ar: 'الأيقونة' },
+        }),
         {
           name: 'text',
           type: 'text',
           localized: true,
+          label: { en: 'Badge Text', ar: 'نص الشارة' },
         },
       ],
       defaultValue: [
-        { icon: 'lock', text: 'Secure Payment' },
-        { icon: 'shield', text: 'Data Protected' },
-        { icon: 'check-circle', text: 'Instant Confirmation' },
+        { icon: { name: 'lock' }, text: 'Secure Payment' },
+        { icon: { name: 'shield' }, text: 'Data Protected' },
+        { icon: { name: 'check-circle' }, text: 'Instant Confirmation' },
       ],
     },
+
+    // Additional form options
     {
       name: 'collectInsuranceInfo',
       type: 'checkbox',
-      label: 'Collect dental insurance information',
+      label: { en: 'Collect insurance information', ar: 'جمع معلومات التأمين' },
       defaultValue: false,
     },
     {
       name: 'collectReferralSource',
       type: 'checkbox',
-      label: 'Ask how they heard about us',
+      label: { en: 'Ask how they heard about us', ar: 'اسأل كيف سمعوا عنا' },
       defaultValue: true,
     },
     {
       name: 'referralOptions',
       type: 'array',
-      label: 'Referral Source Options',
+      label: { en: 'Referral Source Options', ar: 'خيارات مصدر الإحالة' },
       admin: {
         condition: (data) => data.collectReferralSource,
       },
@@ -117,25 +130,71 @@ export const ClinicCheckoutBlock: Block = {
           type: 'text',
           localized: true,
         },
+        // Asaas: iconField for each referral option
+        iconField({
+          name: 'icon',
+          label: { en: 'Icon', ar: 'الأيقونة' },
+        }),
       ],
       defaultValue: [
-        { value: 'google', label: 'Google Search' },
-        { value: 'social', label: 'Social Media' },
-        { value: 'friend', label: 'Friend or Family' },
-        { value: 'other', label: 'Other' },
+        { value: 'google', label: 'Google Search', icon: { name: 'search' } },
+        { value: 'social', label: 'Social Media', icon: { name: 'share-2' } },
+        { value: 'friend', label: 'Friend or Family', icon: { name: 'users' } },
+        { value: 'other', label: 'Other', icon: { name: 'more-horizontal' } },
+      ],
+    },
+
+    // Asaas: buttonField for submit button customization
+    buttonField({
+      name: 'submitButton',
+      label: { en: 'Submit Button', ar: 'زر الإرسال' },
+      overrides: {
+        admin: {
+          description: 'Customize the payment button appearance',
+        },
+      },
+    }),
+
+    // Cancellation policy text
+    {
+      name: 'cancellationPolicy',
+      type: 'textarea',
+      label: { en: 'Cancellation Policy', ar: 'سياسة الإلغاء' },
+      localized: true,
+      defaultValue: 'Free cancellation up to 24 hours before your appointment.',
+    },
+
+    // Layout options
+    {
+      name: 'paddingTop',
+      type: 'select',
+      label: { en: 'Padding Top', ar: 'الحشو العلوي' },
+      defaultValue: 'md',
+      options: [
+        { label: 'None', value: 'none' },
+        { label: 'Small', value: 'sm' },
+        { label: 'Medium', value: 'md' },
+        { label: 'Large', value: 'lg' },
       ],
     },
     {
-      name: 'alternateBgColor',
-      type: 'checkbox',
-      label: 'Use alternate background',
-      defaultValue: false,
+      name: 'paddingBottom',
+      type: 'select',
+      label: { en: 'Padding Bottom', ar: 'الحشو السفلي' },
+      defaultValue: 'md',
+      options: [
+        { label: 'None', value: 'none' },
+        { label: 'Small', value: 'sm' },
+        { label: 'Medium', value: 'md' },
+        { label: 'Large', value: 'lg' },
+      ],
     },
+    commonBlockFields.alternateBgColor(),
   ],
 }
 ```
 
-## Create the Checkout Component
+## Create the Checkout Component with Asaas Features
 
 Create `src/blocks/ClinicCheckout/Component.tsx`:
 
@@ -144,53 +203,85 @@ Create `src/blocks/ClinicCheckout/Component.tsx`:
 
 import React, { useState } from 'react'
 import { cn } from '@bunyaan/asaas/utils'
-import { AsaasButton, AsaasIcon, Input } from '@bunyaan/asaas/ui'
-import { useLocale, useCurrency, useAuth } from '@bunyaan/asaas/providers'
+import {
+  AsaasButton,
+  AsaasIcon,
+  MediaRenderer,
+} from '@bunyaan/asaas/ui'
+import { useLocale, useTheme, useCurrency, useAuth } from '@bunyaan/asaas/providers'
+import { useAsaas } from '@bunyaan/asaas/sdk'
 import { useCheckout, useBookingContext } from '@bunyaan/asaas/sdk'
 import { PaymentElement } from '@bunyaan/asaas/payments'
-import { EditableText } from '@bunyaan/asaas/frontend-editor'
+import {
+  EditableText,
+  EditableImage,
+  useFrontendEdit,
+} from '@bunyaan/asaas/frontend-editor'
+import { resolveButtonFieldProps } from '@bunyaan/asaas/utils'
 
 interface TrustBadge {
-  icon: string
+  icon?: { name: string }
   text: string
 }
 
 interface ReferralOption {
   value: string
   label: string
+  icon?: { name: string }
 }
 
 interface Props {
   id: string
   heading?: string
   subheading?: string
+  securityBadge?: any
   showTrustBadges?: boolean
   trustBadges?: TrustBadge[]
   collectInsuranceInfo?: boolean
   collectReferralSource?: boolean
   referralOptions?: ReferralOption[]
+  submitButton?: any
+  cancellationPolicy?: string
   alternateBgColor?: boolean
+  paddingTop?: 'none' | 'sm' | 'md' | 'lg'
+  paddingBottom?: 'none' | 'sm' | 'md' | 'lg'
+}
+
+const paddingMap = {
+  none: 'py-0',
+  sm: 'py-8',
+  md: 'py-16',
+  lg: 'py-24',
 }
 
 export function ClinicCheckout({
   id,
   heading,
   subheading,
+  securityBadge,
   showTrustBadges = true,
   trustBadges = [],
   collectInsuranceInfo = false,
   collectReferralSource = true,
   referralOptions = [],
+  submitButton,
+  cancellationPolicy,
   alternateBgColor,
+  paddingTop = 'md',
+  paddingBottom = 'md',
 }: Props) {
-  const { dir, t } = useLocale()
-  const { formatPrice } = useCurrency()
-  const { user, isAuthenticated } = useAuth()
-  
-  // Get booking context if coming from booking flow
+  // Asaas Hooks
+  const { dir, t, locale } = useLocale()           // Locale, RTL & translations
+  const { isDark, palette } = useTheme()           // Theme access
+  const { formatPrice, currency } = useCurrency()  // Currency formatting
+  const { user, isAuthenticated } = useAuth()      // User auth state
+  const { urls } = useAsaas()                      // Site URLs
+  const { isEditing, canEdit } = useFrontendEdit() // Frontend Editor state
+
+  // Asaas: Get booking context if coming from booking flow
   const bookingContext = useBookingContext()
-  
-  // Checkout state
+
+  // Asaas: Checkout state management
   const {
     customerInfo,
     setCustomerInfo,
@@ -200,7 +291,7 @@ export function ClinicCheckout({
     error,
   } = useCheckout()
 
-  // Form state
+  // Form state - prefill from authenticated user
   const [formData, setFormData] = useState({
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
@@ -216,7 +307,6 @@ export function ClinicCheckout({
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }))
-    // Clear error when user types
     if (formErrors[field]) {
       setFormErrors(prev => ({ ...prev, [field]: '' }))
     }
@@ -249,7 +339,6 @@ export function ClinicCheckout({
     
     if (!validateForm()) return
 
-    // Update customer info
     setCustomerInfo({
       firstName: formData.firstName,
       lastName: formData.lastName,
@@ -263,7 +352,6 @@ export function ClinicCheckout({
       },
     })
 
-    // Process payment
     await processPayment()
   }
 
@@ -273,14 +361,16 @@ export function ClinicCheckout({
 
   return (
     <section
-      dir={dir}
+      dir={dir} // Asaas: RTL support
       className={cn(
-        'py-16',
-        alternateBgColor ? 'bg-surface' : 'bg-background'
+        // Asaas: Semantic tokens for theme support
+        alternateBgColor ? 'bg-surface' : 'bg-background',
+        paddingMap[paddingTop]?.replace('py-', 'pt-'),
+        paddingMap[paddingBottom]?.replace('py-', 'pb-'),
       )}
     >
       <div className="container max-w-5xl">
-        {/* Header */}
+        {/* Header with EditableText */}
         <div className="text-center mb-10">
           {heading && (
             <h1 className="text-3xl font-bold text-foreground mb-3">
@@ -288,21 +378,43 @@ export function ClinicCheckout({
             </h1>
           )}
           {subheading && (
-            <p className="text-muted-foreground text-lg">
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
               <EditableText value={subheading} field="subheading" blockId={id} />
             </p>
           )}
         </div>
 
-        {/* Trust Badges */}
+        {/* Trust Badges with Asaas Icons */}
         {showTrustBadges && trustBadges.length > 0 && (
-          <div className="flex justify-center gap-6 mb-10">
+          <div className="flex flex-wrap justify-center gap-6 mb-10">
             {trustBadges.map((badge, index) => (
-              <div key={index} className="flex items-center gap-2 text-sm text-muted-foreground">
-                <AsaasIcon name={badge.icon} size={18} className="text-primary" />
+              <div 
+                key={index} 
+                className="flex items-center gap-2 text-sm text-muted-foreground"
+              >
+                {/* Asaas: AsaasIcon with dynamic name */}
+                <AsaasIcon 
+                  name={badge.icon?.name || 'check'} 
+                  size={18} 
+                  className="text-primary" 
+                />
                 <span>{badge.text}</span>
               </div>
             ))}
+            {/* Security Badge Image */}
+            {securityBadge && (
+              <EditableImage
+                image={securityBadge}
+                field="securityBadge"
+                blockId={id}
+                className="h-8"
+              >
+                <MediaRenderer
+                  media={securityBadge}
+                  className="h-8 w-auto object-contain"
+                />
+              </EditableImage>
+            )}
           </div>
         )}
 
@@ -311,12 +423,11 @@ export function ClinicCheckout({
           <div className="lg:col-span-2">
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Contact Information */}
-              <div className="bg-card border border-border rounded-2xl p-6">
-                <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                  <AsaasIcon name="user" size={20} />
-                  {t('checkout.contactInfo', 'Contact Information')}
-                </h2>
-
+              <FormSection
+                icon="user"
+                title={t('checkout.contactInfo', 'Contact Information')}
+                isEditing={isEditing}
+              >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     label={t('form.firstName', 'First Name')}
@@ -324,6 +435,7 @@ export function ClinicCheckout({
                     onChange={(v) => handleInputChange('firstName', v)}
                     error={formErrors.firstName}
                     required
+                    dir={dir}
                   />
                   <FormField
                     label={t('form.lastName', 'Last Name')}
@@ -331,6 +443,7 @@ export function ClinicCheckout({
                     onChange={(v) => handleInputChange('lastName', v)}
                     error={formErrors.lastName}
                     required
+                    dir={dir}
                   />
                   <FormField
                     label={t('form.email', 'Email')}
@@ -339,6 +452,7 @@ export function ClinicCheckout({
                     onChange={(v) => handleInputChange('email', v)}
                     error={formErrors.email}
                     required
+                    dir="ltr" // Email always LTR
                   />
                   <FormField
                     label={t('form.phone', 'Phone')}
@@ -347,6 +461,7 @@ export function ClinicCheckout({
                     onChange={(v) => handleInputChange('phone', v)}
                     error={formErrors.phone}
                     required
+                    dir="ltr" // Phone always LTR
                   />
                 </div>
 
@@ -357,111 +472,141 @@ export function ClinicCheckout({
                     onChange={(v) => handleInputChange('notes', v)}
                     multiline
                     placeholder={t('form.notesPlaceholder', 'Any allergies, special requirements, or questions?')}
+                    dir={dir}
                   />
                 </div>
-              </div>
+              </FormSection>
 
               {/* Insurance Information (optional) */}
               {collectInsuranceInfo && (
-                <div className="bg-card border border-border rounded-2xl p-6">
-                  <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                    <AsaasIcon name="shield" size={20} />
-                    {t('checkout.insurance', 'Insurance Information')}
-                    <span className="text-sm font-normal text-muted-foreground">
-                      ({t('common.optional', 'Optional')})
-                    </span>
-                  </h2>
-
+                <FormSection
+                  icon="shield"
+                  title={t('checkout.insurance', 'Insurance Information')}
+                  subtitle={t('common.optional', 'Optional')}
+                  isEditing={isEditing}
+                >
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField
                       label={t('form.insuranceProvider', 'Insurance Provider')}
                       value={formData.insuranceProvider}
                       onChange={(v) => handleInputChange('insuranceProvider', v)}
                       placeholder={t('form.insurancePlaceholder', 'e.g., Bupa, Cigna')}
+                      dir={dir}
                     />
                     <FormField
                       label={t('form.policyNumber', 'Policy Number')}
                       value={formData.insurancePolicyNumber}
                       onChange={(v) => handleInputChange('insurancePolicyNumber', v)}
+                      dir="ltr" // Policy numbers LTR
                     />
                   </div>
-                </div>
+                </FormSection>
               )}
 
-              {/* Referral Source (optional) */}
+              {/* Referral Source with Asaas Icons */}
               {collectReferralSource && referralOptions.length > 0 && (
-                <div className="bg-card border border-border rounded-2xl p-6">
-                  <h2 className="text-lg font-semibold text-foreground mb-4">
-                    {t('checkout.howDidYouHear', 'How did you hear about us?')}
-                  </h2>
-
+                <FormSection
+                  icon="help-circle"
+                  title={t('checkout.howDidYouHear', 'How did you hear about us?')}
+                  isEditing={isEditing}
+                >
                   <div className="flex flex-wrap gap-2">
                     {referralOptions.map((option) => (
-                      <button
+                      <AsaasButton
                         key={option.value}
                         type="button"
+                        variant={formData.referralSource === option.value ? 'primary' : 'outline'}
+                        size="sm"
                         onClick={() => handleInputChange('referralSource', option.value)}
-                        className={cn(
-                          'px-4 py-2 rounded-lg border transition-all',
-                          formData.referralSource === option.value
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-border hover:border-primary'
-                        )}
                       >
+                        {/* Asaas: AsaasIcon for each option */}
+                        {option.icon?.name && (
+                          <AsaasIcon name={option.icon.name} size={16} className="me-1" />
+                        )}
                         {option.label}
-                      </button>
+                      </AsaasButton>
                     ))}
                   </div>
-                </div>
+                </FormSection>
               )}
 
-              {/* Payment */}
-              <div className="bg-card border border-border rounded-2xl p-6">
-                <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                  <AsaasIcon name="credit-card" size={20} />
-                  {t('checkout.payment', 'Payment')}
-                </h2>
-
+              {/* Payment - Asaas PaymentElement */}
+              <FormSection
+                icon="credit-card"
+                title={t('checkout.payment', 'Payment')}
+                isEditing={isEditing}
+              >
                 <PaymentElement
                   amount={depositAmount}
                   onReady={() => {}}
                   onError={(err) => console.error(err)}
                 />
-              </div>
+              </FormSection>
 
               {/* Error Message */}
               {error && (
-                <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 text-destructive">
-                  {error}
+                <div className={cn(
+                  'rounded-lg p-4',
+                  // Asaas: Semantic tokens for error state
+                  'bg-destructive/10 border border-destructive/20 text-destructive'
+                )}>
+                  <div className="flex items-center gap-2">
+                    <AsaasIcon name="alert-circle" size={18} />
+                    {error}
+                  </div>
                 </div>
               )}
 
-              {/* Submit Button */}
-              <AsaasButton
-                type="submit"
-                variant="primary"
-                size="lg"
-                className="w-full"
-                disabled={isProcessing}
-              >
-                {isProcessing ? (
-                  <span className="flex items-center gap-2">
-                    <AsaasIcon name="loader" className="animate-spin" size={18} />
-                    {t('checkout.processing', 'Processing...')}
-                  </span>
-                ) : (
-                  <span>
-                    {t('checkout.payNow', 'Pay')} {formatPrice(depositAmount)}
-                  </span>
-                )}
-              </AsaasButton>
+              {/* Submit Button - Using Asaas buttonField or fallback */}
+              {submitButton?.label ? (
+                <AsaasButton
+                  {...resolveButtonFieldProps(submitButton)}
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  disabled={isProcessing}
+                >
+                  {isProcessing ? (
+                    <span className="flex items-center gap-2">
+                      <AsaasIcon name="loader" className="animate-spin" size={18} />
+                      {t('checkout.processing', 'Processing...')}
+                    </span>
+                  ) : (
+                    submitButton.label
+                  )}
+                </AsaasButton>
+              ) : (
+                <AsaasButton
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  className="w-full"
+                  disabled={isProcessing}
+                >
+                  {isProcessing ? (
+                    <span className="flex items-center gap-2">
+                      <AsaasIcon name="loader" className="animate-spin" size={18} />
+                      {t('checkout.processing', 'Processing...')}
+                    </span>
+                  ) : (
+                    <span>
+                      {t('checkout.payNow', 'Pay')} {formatPrice(depositAmount)}
+                    </span>
+                  )}
+                </AsaasButton>
+              )}
             </form>
           </div>
 
           {/* Order Summary Sidebar */}
           <div className="lg:col-span-1">
-            <div className="bg-card border border-border rounded-2xl p-6 sticky top-24">
-              <h2 className="text-lg font-semibold text-foreground mb-4">
+            <div className={cn(
+              // Asaas: Semantic tokens
+              'bg-card border border-border rounded-2xl p-6 sticky top-24',
+              isEditing && 'ring-2 ring-primary/20'
+            )}>
+              <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                <AsaasIcon name="clipboard-list" size={20} />
                 {t('checkout.orderSummary', 'Booking Summary')}
               </h2>
 
@@ -472,21 +617,22 @@ export function ClinicCheckout({
                     <h3 className="font-medium text-foreground">
                       {bookingSummary.title}
                     </h3>
-                    <p className="text-sm text-muted-foreground mt-1">
+                    <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1">
+                      <AsaasIcon name="clock" size={14} />
                       {bookingSummary.duration} {t('common.minutes', 'min')}
                     </p>
                   </div>
 
                   {/* Date & Time */}
                   {bookingContext?.selectedSlot && (
-                    <div className="pb-4 border-b border-border">
+                    <div className="pb-4 border-b border-border space-y-2">
                       <div className="flex items-center gap-2 text-sm">
                         <AsaasIcon name="calendar" size={16} className="text-muted-foreground" />
-                        <span>{bookingContext.selectedDate}</span>
+                        <span className="text-foreground">{bookingContext.selectedDate}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-sm mt-2">
+                      <div className="flex items-center gap-2 text-sm">
                         <AsaasIcon name="clock" size={16} className="text-muted-foreground" />
-                        <span>{bookingContext.selectedSlot.displayTime}</span>
+                        <span className="text-foreground">{bookingContext.selectedSlot.displayTime}</span>
                       </div>
                     </div>
                   )}
@@ -496,7 +642,7 @@ export function ClinicCheckout({
                     <div className="pb-4 border-b border-border">
                       <div className="flex items-center gap-2 text-sm">
                         <AsaasIcon name="user" size={16} className="text-muted-foreground" />
-                        <span>{bookingContext.selectedResource.name}</span>
+                        <span className="text-foreground">{bookingContext.selectedResource.name}</span>
                       </div>
                     </div>
                   )}
@@ -507,7 +653,7 @@ export function ClinicCheckout({
                       <span className="text-muted-foreground">
                         {t('checkout.deposit', 'Deposit')}
                       </span>
-                      <span className="font-medium">
+                      <span className="font-medium text-foreground">
                         {formatPrice(depositAmount)}
                       </span>
                     </div>
@@ -517,14 +663,14 @@ export function ClinicCheckout({
                         <span className="text-muted-foreground">
                           {t('checkout.dueOnArrival', 'Due on arrival')}
                         </span>
-                        <span>
+                        <span className="text-foreground">
                           {formatPrice(bookingSummary.fullPrice - depositAmount)}
                         </span>
                       </div>
                     )}
 
                     <div className="flex justify-between pt-2 border-t border-border">
-                      <span className="font-semibold">
+                      <span className="font-semibold text-foreground">
                         {t('checkout.totalDueNow', 'Total Due Now')}
                       </span>
                       <span className="font-semibold text-primary">
@@ -536,11 +682,17 @@ export function ClinicCheckout({
               )}
 
               {/* Cancellation Policy */}
-              <div className="mt-6 p-3 bg-muted/50 rounded-lg">
-                <p className="text-xs text-muted-foreground">
-                  {t('checkout.cancellationPolicy', 'Free cancellation up to 24 hours before your appointment. Deposit is refundable if cancelled within policy.')}
-                </p>
-              </div>
+              {cancellationPolicy && (
+                <div className="mt-6 p-3 bg-muted/50 rounded-lg">
+                  <p className="text-xs text-muted-foreground">
+                    <EditableText
+                      value={cancellationPolicy}
+                      field="cancellationPolicy"
+                      blockId={id}
+                    />
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -549,7 +701,41 @@ export function ClinicCheckout({
   )
 }
 
-// Helper Form Field Component
+// Form Section Component
+function FormSection({
+  icon,
+  title,
+  subtitle,
+  isEditing,
+  children,
+}: {
+  icon: string
+  title: string
+  subtitle?: string
+  isEditing: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <div className={cn(
+      // Asaas: Semantic tokens
+      'bg-card border border-border rounded-2xl p-6',
+      isEditing && 'ring-2 ring-primary/20'
+    )}>
+      <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+        <AsaasIcon name={icon} size={20} />
+        {title}
+        {subtitle && (
+          <span className="text-sm font-normal text-muted-foreground">
+            ({subtitle})
+          </span>
+        )}
+      </h2>
+      {children}
+    </div>
+  )
+}
+
+// Form Field Component with RTL support
 function FormField({
   label,
   value,
@@ -559,6 +745,7 @@ function FormField({
   type = 'text',
   multiline,
   placeholder,
+  dir,
 }: {
   label: string
   value: string
@@ -568,6 +755,7 @@ function FormField({
   type?: string
   multiline?: boolean
   placeholder?: string
+  dir?: 'ltr' | 'rtl'
 }) {
   const InputComponent = multiline ? 'textarea' : 'input'
   
@@ -582,18 +770,134 @@ function FormField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        dir={dir}
         rows={multiline ? 3 : undefined}
         className={cn(
-          'w-full px-4 py-2 rounded-lg border bg-background text-foreground',
+          'w-full px-4 py-2 rounded-lg',
+          // Asaas: Semantic tokens for form fields
+          'border bg-background text-foreground',
           'focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary',
+          'placeholder:text-muted-foreground',
           error ? 'border-destructive' : 'border-border'
         )}
       />
       {error && (
-        <p className="text-xs text-destructive mt-1">{error}</p>
+        <p className="text-xs text-destructive mt-1 flex items-center gap-1">
+          <AsaasIcon name="alert-circle" size={12} />
+          {error}
+        </p>
       )}
     </div>
   )
+}
+```
+
+## Add Custom Translations
+
+Update `src/i18n/userLocales.ts` to add checkout translations:
+
+```typescript
+export const customLocales = {
+  en: {
+    // ... existing translations ...
+    checkout: {
+      contactInfo: 'Contact Information',
+      insurance: 'Insurance Information',
+      howDidYouHear: 'How did you hear about us?',
+      payment: 'Payment',
+      processing: 'Processing...',
+      payNow: 'Pay',
+      orderSummary: 'Booking Summary',
+      deposit: 'Deposit',
+      dueOnArrival: 'Due on arrival',
+      totalDueNow: 'Total Due Now',
+    },
+    form: {
+      firstName: 'First Name',
+      lastName: 'Last Name',
+      email: 'Email',
+      phone: 'Phone',
+      notes: 'Special Requests or Notes',
+      notesPlaceholder: 'Any allergies, special requirements, or questions?',
+      insuranceProvider: 'Insurance Provider',
+      insurancePlaceholder: 'e.g., Bupa, Cigna',
+      policyNumber: 'Policy Number',
+    },
+    validation: {
+      required: 'This field is required',
+      invalidEmail: 'Invalid email address',
+    },
+    common: {
+      optional: 'Optional',
+      // ... other common translations ...
+    },
+  },
+  ar: {
+    // ... existing translations ...
+    checkout: {
+      contactInfo: 'معلومات الاتصال',
+      insurance: 'معلومات التأمين',
+      howDidYouHear: 'كيف سمعت عنا؟',
+      payment: 'الدفع',
+      processing: 'جاري المعالجة...',
+      payNow: 'ادفع',
+      orderSummary: 'ملخص الحجز',
+      deposit: 'العربون',
+      dueOnArrival: 'المستحق عند الوصول',
+      totalDueNow: 'المجموع المستحق الآن',
+    },
+    form: {
+      firstName: 'الاسم الأول',
+      lastName: 'اسم العائلة',
+      email: 'البريد الإلكتروني',
+      phone: 'الهاتف',
+      notes: 'طلبات خاصة أو ملاحظات',
+      notesPlaceholder: 'أي حساسية أو متطلبات خاصة أو أسئلة؟',
+      insuranceProvider: 'شركة التأمين',
+      insurancePlaceholder: 'مثال: بوبا، سيجنا',
+      policyNumber: 'رقم البوليصة',
+    },
+    validation: {
+      required: 'هذا الحقل مطلوب',
+      invalidEmail: 'بريد إلكتروني غير صالح',
+    },
+    common: {
+      optional: 'اختياري',
+    },
+  },
+  it: {
+    // ... existing translations ...
+    checkout: {
+      contactInfo: 'Informazioni di Contatto',
+      insurance: 'Informazioni Assicurazione',
+      howDidYouHear: 'Come hai sentito parlare di noi?',
+      payment: 'Pagamento',
+      processing: 'Elaborazione...',
+      payNow: 'Paga',
+      orderSummary: 'Riepilogo Prenotazione',
+      deposit: 'Deposito',
+      dueOnArrival: 'Da pagare all\'arrivo',
+      totalDueNow: 'Totale Dovuto Ora',
+    },
+    form: {
+      firstName: 'Nome',
+      lastName: 'Cognome',
+      email: 'Email',
+      phone: 'Telefono',
+      notes: 'Richieste Speciali o Note',
+      notesPlaceholder: 'Allergie, requisiti speciali o domande?',
+      insuranceProvider: 'Compagnia Assicurativa',
+      insurancePlaceholder: 'es., Bupa, Cigna',
+      policyNumber: 'Numero Polizza',
+    },
+    validation: {
+      required: 'Questo campo è richiesto',
+      invalidEmail: 'Indirizzo email non valido',
+    },
+    common: {
+      optional: 'Facoltativo',
+    },
+  },
 }
 ```
 
@@ -653,16 +957,17 @@ Restart the dev server.
 ## Add Block to Checkout Page
 
 1. Go to `/admin` → **Collections** → **Pages**
-2. Find or create the **Checkout** page
-3. Remove existing checkout block
-4. Add **Clinic Checkout** block
-5. Configure:
+2. Create or edit the **Checkout** page
+3. Add **Clinic Checkout** block
+4. Configure:
    - **Heading**: "Complete Your Booking"
    - **Subheading**: "Please fill in your details to confirm your appointment"
    - **Show Trust Badges**: ✓
-   - **Collect Insurance Info**: ✓ (optional for your clinic)
+   - **Trust Badges**: Configure icons and text
+   - **Collect Insurance Info**: ✓ (optional)
    - **Collect Referral Source**: ✓
-6. Save
+   - **Cancellation Policy**: Enter your policy text
+5. Save
 
 ## Translate the Block
 
@@ -670,75 +975,95 @@ Switch to Arabic:
 - **Heading**: "أكمل حجزك"
 - **Subheading**: "يرجى ملء بياناتك لتأكيد موعدك"
 - **Trust Badges**:
-  - "دفع آمن"
-  - "بيانات محمية"
-  - "تأكيد فوري"
+  - "دفع آمن" (lock icon)
+  - "بيانات محمية" (shield icon)
+  - "تأكيد فوري" (check-circle icon)
 - **Referral Options**:
   - "بحث جوجل"
   - "وسائل التواصل الاجتماعي"
   - "صديق أو عائلة"
   - "أخرى"
+- **Cancellation Policy**: "إلغاء مجاني حتى 24 ساعة قبل موعدك."
 
-Switch to Italian and translate similarly.
+## Test Asaas Features
 
-## Test the Custom Checkout
-
-1. Go through the booking flow to reach checkout
+### 1. Theme Support
+1. Toggle dark mode
 2. Verify:
-   - ✅ Booking summary displays correctly
-   - ✅ Form validation works
-   - ✅ Trust badges appear
-   - ✅ Insurance fields show (if enabled)
-   - ✅ Referral source buttons work
-   - ✅ Payment element loads
-   - ✅ Responsive on mobile
-   - ✅ RTL layout in Arabic
+   - ✅ All cards adapt (bg-card, border-border)
+   - ✅ Form fields style correctly
+   - ✅ Trust badges icons use primary color
+   - ✅ Error states use destructive tokens
 
-## Test Complete Flow
+### 2. RTL Support
+1. Switch to Arabic
+2. Verify:
+   - ✅ Form labels align right
+   - ✅ Trust badges flow correctly
+   - ✅ Email/phone fields stay LTR (intentional)
+   - ✅ Sidebar positions correctly
 
-1. Start at [http://localhost:3030/booking](http://localhost:3030/booking)
-2. Select a service → Pick date/time → Continue
-3. Fill checkout form
-4. Use test card: `4242 4242 4242 4242`
-5. Complete payment
-6. Verify confirmation page shows
+### 3. Frontend Editor
+1. Log in as admin
+2. Visit the checkout page
+3. Click edit toolbar
+4. Edit heading, subheading, cancellation policy inline
+5. Replace security badge image
+6. Changes save automatically
 
-## What We've Done
+### 4. Auth Integration
+1. Log in as a customer
+2. Visit checkout
+3. Verify form prefills with user data
 
-✅ Created custom checkout block schema  
-✅ Built form with validation  
-✅ Integrated payment processing  
-✅ Added optional fields (insurance, referral)  
-✅ Created booking summary sidebar  
-✅ Added trust badges  
-✅ Supported all 3 languages  
-✅ Tested complete booking → checkout flow
+### 5. Complete Flow Test
+1. Start at booking page → Select service → Pick time
+2. Fill checkout form
+3. Use test card: `4242 4242 4242 4242`
+4. Complete payment
+5. Verify confirmation page
 
-## Customization Ideas
+## Asaas Features Used
 
-- Add appointment reminders opt-in
-- Show doctor photo in summary
-- Add promo code field
-- Include terms and conditions checkbox
-- Add emergency contact fields
+| Feature | Usage |
+|---------|-------|
+| `editableImageField` | Security badge image |
+| `buttonField` | Submit button customization |
+| `iconField` | Trust badges & referral options |
+| `commonBlockFields` | Background, section header |
+| `useLocale()` | RTL direction, translations |
+| `useTheme()` | Dark mode detection |
+| `useCurrency()` | Price formatting |
+| `useAuth()` | User data prefill |
+| `useCheckout()` | Payment processing |
+| `useBookingContext()` | Booking state access |
+| `useFrontendEdit()` | Edit mode detection |
+| `EditableText` | Inline text editing |
+| `EditableImage` | Inline image editing |
+| `AsaasButton` | Theme-aware buttons |
+| `AsaasIcon` | Dynamic icon component |
+| `MediaRenderer` | Image rendering |
+| `PaymentElement` | Stripe integration |
+| `resolveButtonFieldProps` | buttonField → props |
+| Semantic tokens | Throughout the UI |
 
-## Full Custom Blocks Summary
+## Custom Blocks Summary
 
-You've now created 3 custom blocks:
+You've now created 3 Asaas-powered custom blocks:
 
-| Block | Purpose |
-|-------|---------|
-| `DoctorCard` | Showcase clinic doctors |
-| `ClinicBookingCard` | Branded booking wizard |
-| `ClinicCheckout` | Branded checkout form |
+| Block | Purpose | Key Asaas Features |
+|-------|---------|-------------------|
+| `DoctorCard` | Showcase clinic doctors | editableImageField, iconField, EditableText |
+| `ClinicBookingCard` | Branded booking wizard | useBookingFlow, commonBlockFields, AsaasIcon |
+| `ClinicCheckout` | Branded checkout form | useCheckout, PaymentElement, useAuth |
 
-These blocks demonstrate:
-- Schema design with localized fields
-- Complex UI with multiple steps
+Each block demonstrates:
+- Schema design with Asaas field helpers
+- Complex UI with semantic tokens
 - Integration with Asaas SDK hooks
-- Form validation and error handling
-- Payment processing
-- Responsive and RTL design
+- Full localization with RTL support
+- Theme-aware light/dark mode styling
+- Frontend Editor inline editing
 
 ## Next Step
 

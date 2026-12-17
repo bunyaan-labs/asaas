@@ -4,22 +4,38 @@
 
 # Part 8: Create a Custom Block
 
-Let's build a DoctorCard block to showcase our clinic's doctors.
+Let's build a DoctorCard block to showcase our clinic's doctors, using Asaas-specific features.
+
+## What Makes an Asaas Block Different?
+
+Unlike plain Payload CMS blocks, Asaas blocks leverage:
+- **Asaas Fields**: Pre-built field types (`buttonField`, `iconField`, `editableImageField`)
+- **Theme Integration**: Semantic tokens that adapt to light/dark mode
+- **Locale Support**: RTL handling, translation functions
+- **Frontend Editor**: Inline editing with `EditableText`, `EditableImage`
+- **SDK Hooks**: `useAsaas()`, `useLocale()`, `useTheme()`
+- **UI Components**: `AsaasButton`, `AsaasIcon`, `MediaRenderer`
 
 ## Plan the Block
 
 The DoctorCard block will display:
-- Doctor photo
-- Name and title
+- Doctor photo (using `editableImageField`)
+- Name and title (editable inline)
 - Specializations
-- "Book with this doctor" button
+- CTA button (using `buttonField`)
 
-## Create Block Schema
+## Create Block Schema with Asaas Fields
 
 Create `src/blocks/DoctorCard/config.ts`:
 
 ```typescript
 import { Block } from 'payload'
+import {
+  editableImageField,
+  buttonField,
+  iconField,
+} from '@bunyaan/asaas/fields'
+import { commonBlockFields } from '@bunyaan/asaas/sdk/schema'
 
 export const DoctorCardBlock: Block = {
   slug: 'doctor-card',
@@ -28,12 +44,21 @@ export const DoctorCardBlock: Block = {
     plural: 'Doctor Cards',
   },
   fields: [
+    // Section header
     {
       name: 'heading',
       type: 'text',
       label: 'Section Heading',
+      localized: true, // Asaas: Enable translation
+    },
+    {
+      name: 'subheading',
+      type: 'text',
+      label: 'Subheading',
       localized: true,
     },
+
+    // Doctors array
     {
       name: 'doctors',
       type: 'array',
@@ -45,7 +70,7 @@ export const DoctorCardBlock: Block = {
           name: 'name',
           type: 'text',
           required: true,
-          localized: true,
+          localized: true, // Translatable names
         },
         {
           name: 'title',
@@ -59,25 +84,33 @@ export const DoctorCardBlock: Block = {
           label: 'Specializations',
           localized: true,
         },
-        {
+        // Asaas Field: editableImageField for Frontend Editor support
+        editableImageField({
           name: 'photo',
-          type: 'upload',
           relationTo: 'page-media',
           required: true,
-        },
+        }),
+        // Asaas Field: iconField for Lucide icons
+        iconField({
+          name: 'icon',
+          label: 'Specialty Icon',
+        }),
       ],
     },
-    {
-      name: 'alternateBgColor',
-      type: 'checkbox',
-      label: 'Use alternate background color',
-      defaultValue: false,
-    },
+
+    // Asaas Field: buttonField for CTA
+    buttonField({
+      name: 'ctaButton',
+      label: 'Call to Action Button',
+    }),
+
+    // Asaas: commonBlockFields adds alternateBgColor, paddingTop, paddingBottom
+    ...commonBlockFields,
   ],
 }
 ```
 
-## Create Block Component
+## Create Block Component with Asaas Features
 
 Create `src/blocks/DoctorCard/Component.tsx`:
 
@@ -86,103 +119,262 @@ Create `src/blocks/DoctorCard/Component.tsx`:
 
 import React from 'react'
 import { cn } from '@bunyaan/asaas/utils'
-import { MediaRenderer, AsaasButton } from '@bunyaan/asaas/ui'
-import { useLocale } from '@bunyaan/asaas/providers'
-import { EditableText, EditableImage } from '@bunyaan/asaas/frontend-editor'
+import {
+  AsaasButton,
+  AsaasIcon,
+  MediaRenderer,
+} from '@bunyaan/asaas/ui'
+import { useLocale, useTheme } from '@bunyaan/asaas/providers'
+import { useAsaas } from '@bunyaan/asaas/sdk'
+import {
+  EditableText,
+  EditableImage,
+  useFrontendEdit,
+} from '@bunyaan/asaas/frontend-editor'
+import { resolveButtonFieldProps } from '@bunyaan/asaas/utils'
 
 interface Doctor {
   name: string
   title?: string
   specializations?: string
   photo: any
+  icon?: { name: string }
 }
 
 interface Props {
   id: string
   heading?: string
+  subheading?: string
   doctors: Doctor[]
+  ctaButton?: any
   alternateBgColor?: boolean
+  paddingTop?: 'none' | 'sm' | 'md' | 'lg'
+  paddingBottom?: 'none' | 'sm' | 'md' | 'lg'
 }
 
-export function DoctorCard({ id, heading, doctors, alternateBgColor }: Props) {
-  const { dir, t } = useLocale()
+// Asaas: Padding utility
+const paddingMap = {
+  none: 'py-0',
+  sm: 'py-8',
+  md: 'py-16',
+  lg: 'py-24',
+}
+
+export function DoctorCard({
+  id,
+  heading,
+  subheading,
+  doctors,
+  ctaButton,
+  alternateBgColor,
+  paddingTop = 'md',
+  paddingBottom = 'md',
+}: Props) {
+  // Asaas Hooks
+  const { dir, t } = useLocale()           // Locale & RTL
+  const { isDark, palette } = useTheme()   // Theme access
+  const { urls } = useAsaas()              // Page URLs
+  const { isEditing, canEdit } = useFrontendEdit() // Frontend Editor state
 
   return (
     <section
-      dir={dir}
+      dir={dir} // Asaas: RTL support
       className={cn(
-        'py-16',
-        alternateBgColor ? 'bg-surface' : 'bg-background'
+        // Asaas: Use semantic tokens for theme support
+        alternateBgColor ? 'bg-surface' : 'bg-background',
+        paddingMap[paddingTop]?.replace('py-', 'pt-'),
+        paddingMap[paddingBottom]?.replace('py-', 'pb-'),
       )}
     >
       <div className="container">
-        {heading && (
-          <h2 className="text-3xl font-bold text-foreground text-center mb-12">
-            <EditableText value={heading} field="heading" blockId={id} />
-          </h2>
+        {/* Header with Frontend Editor support */}
+        {(heading || subheading) && (
+          <div className="text-center mb-12">
+            {heading && (
+              <h2 className="text-3xl font-bold text-foreground mb-3">
+                {/* Asaas: EditableText for inline editing */}
+                <EditableText
+                  value={heading}
+                  field="heading"
+                  blockId={id}
+                  className="inline"
+                />
+              </h2>
+            )}
+            {subheading && (
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                <EditableText
+                  value={subheading}
+                  field="subheading"
+                  blockId={id}
+                />
+              </p>
+            )}
+          </div>
         )}
 
+        {/* Doctor Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {doctors.map((doctor, index) => (
-            <div
+            <DoctorCardItem
               key={index}
-              className="bg-card border border-border rounded-2xl overflow-hidden"
-            >
-              {/* Doctor Photo */}
-              <div className="aspect-square relative">
-                <EditableImage
-                  image={doctor.photo}
-                  field={`doctors.${index}.photo`}
-                  blockId={id}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              {/* Doctor Info */}
-              <div className="p-6">
-                <h3 className="text-xl font-bold text-foreground">
-                  <EditableText
-                    value={doctor.name}
-                    field={`doctors.${index}.name`}
-                    blockId={id}
-                  />
-                </h3>
-
-                {doctor.title && (
-                  <p className="text-primary font-medium mt-1">
-                    <EditableText
-                      value={doctor.title}
-                      field={`doctors.${index}.title`}
-                      blockId={id}
-                    />
-                  </p>
-                )}
-
-                {doctor.specializations && (
-                  <p className="text-muted-foreground mt-3 text-sm">
-                    <EditableText
-                      value={doctor.specializations}
-                      field={`doctors.${index}.specializations`}
-                      blockId={id}
-                      multiline
-                    />
-                  </p>
-                )}
-
-                <AsaasButton
-                  variant="outline"
-                  className="mt-4 w-full"
-                  href="/booking"
-                >
-                  {t('clinic.bookAppointment', 'Book Appointment')}
-                </AsaasButton>
-              </div>
-            </div>
+              doctor={doctor}
+              index={index}
+              blockId={id}
+              bookingUrl={urls.booking || '/booking'}
+              t={t}
+              isEditing={isEditing}
+            />
           ))}
         </div>
+
+        {/* CTA Button using Asaas buttonField */}
+        {ctaButton?.label && (
+          <div className="text-center mt-12">
+            {/* Asaas: resolveButtonFieldProps converts buttonField to AsaasButton props */}
+            <AsaasButton
+              {...resolveButtonFieldProps(ctaButton)}
+              size="lg"
+            />
+          </div>
+        )}
       </div>
     </section>
   )
+}
+
+// Separate component for each doctor card
+function DoctorCardItem({
+  doctor,
+  index,
+  blockId,
+  bookingUrl,
+  t,
+  isEditing,
+}: {
+  doctor: Doctor
+  index: number
+  blockId: string
+  bookingUrl: string
+  t: (key: string, fallback?: string) => string
+  isEditing: boolean
+}) {
+  return (
+    <div
+      className={cn(
+        // Asaas: Semantic tokens for theme support
+        'bg-card border border-border rounded-2xl overflow-hidden',
+        'transition-shadow hover:shadow-lg',
+        // Asaas: Show edit indicator when editing
+        isEditing && 'ring-2 ring-primary/20'
+      )}
+    >
+      {/* Doctor Photo with Asaas EditableImage */}
+      <div className="aspect-square relative bg-muted">
+        <EditableImage
+          image={doctor.photo}
+          field={`doctors.${index}.photo`}
+          blockId={blockId}
+          className="w-full h-full"
+        >
+          {/* Asaas: MediaRenderer handles all image rendering */}
+          <MediaRenderer
+            media={doctor.photo}
+            className="w-full h-full object-cover"
+            sizes="(max-width: 768px) 100vw, 33vw"
+          />
+        </EditableImage>
+      </div>
+
+      {/* Doctor Info */}
+      <div className="p-6">
+        {/* Name with inline editing */}
+        <h3 className="text-xl font-bold text-foreground">
+          <EditableText
+            value={doctor.name}
+            field={`doctors.${index}.name`}
+            blockId={blockId}
+          />
+        </h3>
+
+        {/* Title with icon */}
+        {doctor.title && (
+          <div className="flex items-center gap-2 mt-1">
+            {/* Asaas: AsaasIcon component for Lucide icons */}
+            {doctor.icon?.name && (
+              <AsaasIcon
+                name={doctor.icon.name}
+                size={16}
+                className="text-primary"
+              />
+            )}
+            <p className="text-primary font-medium">
+              <EditableText
+                value={doctor.title}
+                field={`doctors.${index}.title`}
+                blockId={blockId}
+              />
+            </p>
+          </div>
+        )}
+
+        {/* Specializations */}
+        {doctor.specializations && (
+          <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
+            <EditableText
+              value={doctor.specializations}
+              field={`doctors.${index}.specializations`}
+              blockId={blockId}
+              multiline
+            />
+          </p>
+        )}
+
+        {/* Asaas: AsaasButton with theme-aware styling */}
+        <AsaasButton
+          variant="outline"
+          className="mt-4 w-full"
+          href={bookingUrl}
+        >
+          {/* Asaas: t() function for translations */}
+          {t('clinic.bookWithDoctor', 'Book Appointment')}
+        </AsaasButton>
+      </div>
+    </div>
+  )
+}
+```
+
+## Add Custom Translations
+
+Create or update `src/i18n/userLocales.ts`:
+
+```typescript
+export const customLocales = {
+  en: {
+    clinic: {
+      bookWithDoctor: 'Book Appointment',
+      meetOurTeam: 'Meet Our Team',
+      ourDoctors: 'Our Doctors',
+      specialists: 'Our Specialists',
+    },
+  },
+  ar: {
+    clinic: {
+      bookWithDoctor: 'احجز موعداً',
+      meetOurTeam: 'تعرف على فريقنا',
+      ourDoctors: 'أطباؤنا',
+      specialists: 'المتخصصون لدينا',
+    },
+  },
+  it: {
+    clinic: {
+      bookWithDoctor: 'Prenota Appuntamento',
+      meetOurTeam: 'Conosci il Nostro Team',
+      ourDoctors: 'I Nostri Medici',
+      specialists: 'I Nostri Specialisti',
+    },
+  },
 }
 ```
 
@@ -198,6 +390,11 @@ export default buildConfig({
     asaasPlugin({
       // ... existing config
       extraBlocks: [DoctorCardBlock],
+      
+      // Register custom translations
+      localization: {
+        customLocales: () => import('./i18n/userLocales').then(m => m.customLocales),
+      },
     }),
   ],
 })
@@ -237,63 +434,88 @@ Restart the dev server.
 2. Add a new block → Select **Doctor Card**
 3. Configure:
    - **Heading**: "Meet Our Doctors"
-   - Add doctors:
-     - Dr. Sarah Smith - General Dentist - Upload photo
-     - Dr. Ahmed Hassan - Oral Surgeon - Upload photo
-   - Enable **Alternate Background**
+   - **Subheading**: "Experienced professionals dedicated to your smile"
+   - Add doctors with photos and specializations
+   - **CTA Button**: Label "View All Services", Link to Services page
+   - **Alternate Background**: ✓
 4. Save
 
 ## Translate Block Content
 
-1. Switch to Arabic locale
+1. Switch to Arabic locale (top-right pill)
 2. **Heading**: "تعرف على أطبائنا"
-3. Translate doctor names and titles
-4. Save
+3. **Subheading**: "متخصصون ذوو خبرة ملتزمون بابتسامتك"
+4. Translate doctor names, titles, and specializations
+5. Save
 
-5. Switch to Italian
-6. **Heading**: "Incontra i Nostri Medici"
-7. Translate content
+6. Switch to Italian
+7. Translate all fields
 8. Save
 
-## Test the Block
+## Test Asaas Features
 
-1. Visit [http://localhost:3030/about](http://localhost:3030/about)
+### 1. Theme Support
+1. Toggle dark mode (theme switcher in header)
 2. Verify:
-   - ✅ Doctor cards display correctly
-   - ✅ Photos load
-   - ✅ "Book Appointment" buttons link to /booking
-   - ✅ RTL layout works in Arabic
-   - ✅ Translations display correctly
+   - ✅ Background adapts (bg-card, bg-surface)
+   - ✅ Text colors change (text-foreground, text-muted-foreground)
+   - ✅ Primary color applies to icons and buttons
 
-## Test Frontend Editing
+### 2. RTL Support
+1. Switch to Arabic
+2. Verify:
+   - ✅ Text aligns right
+   - ✅ Grid flows right-to-left
+   - ✅ Icons position correctly
 
+### 3. Frontend Editor
 1. Log in as admin
 2. Visit the About page
 3. Click the edit toolbar
-4. Click on doctor name or title
-5. Edit inline
+4. Click on doctor name → Edit inline
+5. Click on photo → Replace image
 6. Changes save automatically
 
-## What We've Done
+### 4. Translations
+1. Switch languages using the language switcher
+2. Verify:
+   - ✅ Heading/subheading translate
+   - ✅ "Book Appointment" button translates
+   - ✅ Doctor info translates
 
-✅ Created DoctorCard block schema  
-✅ Built React component with theme tokens  
-✅ Added locale support (RTL, translations)  
-✅ Integrated Frontend Editor  
-✅ Registered block in Payload  
-✅ Added block to About page  
-✅ Translated content
+## Asaas Features Used
+
+| Feature | Usage |
+|---------|-------|
+| `editableImageField` | Photo upload with Frontend Editor |
+| `buttonField` | CTA with link, icon, styling |
+| `iconField` | Specialty icon selector |
+| `commonBlockFields` | Background, padding options |
+| `useLocale()` | RTL direction, translations |
+| `useTheme()` | Dark mode, palette access |
+| `useAsaas()` | Page URLs |
+| `useFrontendEdit()` | Edit mode detection |
+| `EditableText` | Inline text editing |
+| `EditableImage` | Inline image editing |
+| `AsaasButton` | Theme-aware button |
+| `AsaasIcon` | Lucide icon component |
+| `MediaRenderer` | Optimized image rendering |
+| `resolveButtonFieldProps` | buttonField → props |
+| Semantic tokens | `bg-card`, `text-foreground`, etc. |
 
 ## Block Best Practices Review
 
-Our block follows all best practices:
-- ✅ Uses semantic tokens (`bg-card`, `text-foreground`)
-- ✅ Localized fields
-- ✅ RTL support with `dir={dir}`
-- ✅ Editable with `EditableText`, `EditableImage`
-- ✅ Uses `AsaasButton` component
-- ✅ Responsive grid layout
-- ✅ Alternate background option
+Our block follows all Asaas patterns:
+
+✅ Uses Asaas field types (`editableImageField`, `buttonField`, `iconField`)  
+✅ Includes `commonBlockFields` for consistency  
+✅ Localized fields with `localized: true`  
+✅ Uses `dir={dir}` for RTL support  
+✅ Uses semantic tokens (no hardcoded colors)  
+✅ Integrates Frontend Editor (`EditableText`, `EditableImage`)  
+✅ Uses Asaas hooks (`useLocale`, `useTheme`, `useAsaas`)  
+✅ Uses Asaas UI components (`AsaasButton`, `AsaasIcon`, `MediaRenderer`)  
+✅ Custom translations via `t()` function
 
 ## Next Step
 

@@ -4,7 +4,15 @@
 
 # Part 13: Customize Email Templates
 
-Let's customize the email notifications sent when patients book appointments or send contact messages.
+Let's customize the email notifications using Asaas's email system and your custom translations.
+
+## Asaas Email Architecture
+
+Asaas provides a unified email system that:
+- Uses React Email for template rendering
+- Integrates with your localization system
+- Pulls theme colors for consistent branding
+- Works with Asaas's notification hooks
 
 ## What Emails We'll Customize
 
@@ -14,23 +22,196 @@ Let's customize the email notifications sent when patients book appointments or 
 | Booking Reminder | Patient | Day-before reminder |
 | Contact Form Submitted | Admin + Sender | Message received |
 
-## Email Template Architecture
+## Understanding Asaas Email Integration
 
-Asaas uses React Email for templates. Each template:
-- Receives data as props
-- Renders HTML email
-- Supports localization
-- Can include dynamic content
+Asaas emails integrate with:
+- **Locale system**: Use `getLocaleMessages()` for translations
+- **Theme system**: Pull colors from your theme config
+- **Notification system**: Hook into `onBookingConfirmed`, `onContactSubmitted`
+- **Media system**: Reference uploaded logos and images
 
 ## Create Email Templates Folder
 
 ```bash
 mkdir -p src/emails
+mkdir -p src/emails/components
 ```
 
-## Booking Confirmation Email
+## Create Shared Email Components
 
-### Admin Notification
+First, create reusable components that follow Asaas patterns.
+
+### Email Header Component
+
+Create `src/emails/components/EmailHeader.tsx`:
+
+```tsx
+import { Section, Img, Text } from '@react-email/components'
+import type { ThemeColors } from '@bunyaan/asaas/theme'
+
+interface EmailHeaderProps {
+  logoUrl: string
+  siteName: string
+  theme: ThemeColors
+}
+
+export function EmailHeader({ logoUrl, siteName, theme }: EmailHeaderProps) {
+  return (
+    <Section style={{
+      padding: '30px 30px 10px',
+      textAlign: 'center' as const,
+      backgroundColor: theme.background,
+    }}>
+      <Img
+        src={logoUrl}
+        alt={siteName}
+        width={150}
+        style={{ margin: '0 auto' }}
+      />
+    </Section>
+  )
+}
+```
+
+### Email Footer Component
+
+Create `src/emails/components/EmailFooter.tsx`:
+
+```tsx
+import { Section, Text, Link, Hr } from '@react-email/components'
+import type { ThemeColors } from '@bunyaan/asaas/theme'
+
+interface EmailFooterProps {
+  clinic: {
+    name: string
+    address: string
+    phone: string
+    email: string
+  }
+  theme: ThemeColors
+  locale: string
+}
+
+// Footer translations
+const footerText = {
+  en: {
+    visitUs: 'Visit Us',
+    contact: 'Contact',
+    automated: 'This is an automated message from',
+  },
+  ar: {
+    visitUs: 'زورونا',
+    contact: 'اتصل بنا',
+    automated: 'هذه رسالة آلية من',
+  },
+  it: {
+    visitUs: 'Vieni a Trovarci',
+    contact: 'Contattaci',
+    automated: 'Questo è un messaggio automatico da',
+  },
+}
+
+export function EmailFooter({ clinic, theme, locale }: EmailFooterProps) {
+  const t = footerText[locale as keyof typeof footerText] || footerText.en
+  const isRTL = locale === 'ar'
+
+  return (
+    <>
+      <Hr style={{ borderColor: theme.border, margin: '30px' }} />
+      <Section style={{ 
+        textAlign: 'center' as const, 
+        padding: '0 30px 30px',
+        direction: isRTL ? 'rtl' : 'ltr',
+      }}>
+        <Text style={{ 
+          fontSize: '12px', 
+          color: theme.mutedForeground,
+          marginBottom: '8px',
+        }}>
+          {t.visitUs}
+        </Text>
+        <Text style={{ 
+          fontSize: '14px', 
+          fontWeight: 'bold',
+          color: theme.foreground,
+          margin: '0 0 4px',
+        }}>
+          {clinic.name}
+        </Text>
+        <Text style={{ 
+          fontSize: '14px', 
+          color: theme.mutedForeground,
+          margin: '0 0 4px',
+        }}>
+          {clinic.address}
+        </Text>
+        <Text style={{ fontSize: '14px', margin: 0 }}>
+          <Link href={`tel:${clinic.phone}`} style={{ color: theme.primary }}>
+            {clinic.phone}
+          </Link>
+          {' • '}
+          <Link href={`mailto:${clinic.email}`} style={{ color: theme.primary }}>
+            {clinic.email}
+          </Link>
+        </Text>
+        <Text style={{ 
+          fontSize: '11px', 
+          color: theme.mutedForeground,
+          marginTop: '20px',
+        }}>
+          {t.automated} {clinic.name}
+        </Text>
+      </Section>
+    </>
+  )
+}
+```
+
+### Email Button Component
+
+Create `src/emails/components/EmailButton.tsx`:
+
+```tsx
+import { Link } from '@react-email/components'
+import type { ThemeColors } from '@bunyaan/asaas/theme'
+
+interface EmailButtonProps {
+  href: string
+  children: React.ReactNode
+  theme: ThemeColors
+  variant?: 'primary' | 'secondary'
+}
+
+export function EmailButton({ 
+  href, 
+  children, 
+  theme, 
+  variant = 'primary' 
+}: EmailButtonProps) {
+  const isPrimary = variant === 'primary'
+  
+  return (
+    <Link
+      href={href}
+      style={{
+        backgroundColor: isPrimary ? theme.primary : theme.background,
+        borderRadius: '8px',
+        border: isPrimary ? 'none' : `1px solid ${theme.border}`,
+        color: isPrimary ? theme.primaryForeground : theme.foreground,
+        fontSize: '14px',
+        fontWeight: 'bold',
+        textDecoration: 'none',
+        padding: '12px 24px',
+        display: 'inline-block',
+      }}
+    >
+      {children}
+    </Link>
+  )
+}
+```
+
+## Booking Confirmation Email (Admin)
 
 Create `src/emails/booking-confirmed-admin.tsx`:
 
@@ -43,10 +224,13 @@ import {
   Section,
   Text,
   Heading,
-  Hr,
   Link,
-  Img,
+  Hr,
 } from '@react-email/components'
+import { EmailHeader } from './components/EmailHeader'
+import { EmailFooter } from './components/EmailFooter'
+import { EmailButton } from './components/EmailButton'
+import type { ThemeColors } from '@bunyaan/asaas/theme'
 
 interface BookingConfirmedAdminEmailProps {
   booking: {
@@ -67,6 +251,15 @@ interface BookingConfirmedAdminEmailProps {
   notes?: string
   adminUrl: string
   locale: string
+  // Asaas integration
+  theme: ThemeColors
+  clinic: {
+    name: string
+    address: string
+    phone: string
+    email: string
+  }
+  logoUrl: string
 }
 
 export function BookingConfirmedAdminEmail({
@@ -76,236 +269,204 @@ export function BookingConfirmedAdminEmail({
   notes,
   adminUrl,
   locale,
+  theme,
+  clinic,
+  logoUrl,
 }: BookingConfirmedAdminEmailProps) {
   const isRTL = locale === 'ar'
-  
+
   return (
     <Html lang={locale} dir={isRTL ? 'rtl' : 'ltr'}>
       <Head />
-      <Body style={main}>
-        <Container style={container}>
-          {/* Header */}
-          <Section style={header}>
-            <Img
-              src="https://yoursite.com/logo.png"
-              alt="Bright Smile Clinic"
-              width={150}
-              style={logo}
-            />
-          </Section>
+      <Body style={{
+        backgroundColor: theme.surface,
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        margin: 0,
+        padding: '20px 0',
+      }}>
+        <Container style={{
+          backgroundColor: theme.background,
+          margin: '0 auto',
+          maxWidth: '600px',
+          borderRadius: '12px',
+          overflow: 'hidden',
+        }}>
+          <EmailHeader logoUrl={logoUrl} siteName={clinic.name} theme={theme} />
 
           {/* Title */}
-          <Heading style={heading}>
+          <Heading style={{
+            fontSize: '24px',
+            fontWeight: 'bold',
+            textAlign: 'center' as const,
+            margin: '30px 0 20px',
+            color: theme.foreground,
+          }}>
             🗓️ New Booking Received
           </Heading>
 
-          <Text style={paragraph}>
+          <Text style={{
+            fontSize: '16px',
+            color: theme.mutedForeground,
+            padding: '0 30px',
+            textAlign: 'center' as const,
+          }}>
             A new appointment has been booked. Here are the details:
           </Text>
 
           {/* Booking Details Card */}
-          <Section style={card}>
-            <Text style={cardTitle}>Appointment Details</Text>
-            
-            <table style={table}>
+          <Section style={{
+            backgroundColor: theme.card,
+            border: `1px solid ${theme.border}`,
+            borderRadius: '12px',
+            padding: '24px',
+            margin: '20px 30px',
+          }}>
+            <Text style={{
+              fontSize: '12px',
+              fontWeight: 'bold',
+              color: theme.primary,
+              textTransform: 'uppercase' as const,
+              letterSpacing: '1px',
+              marginBottom: '16px',
+            }}>
+              Appointment Details
+            </Text>
+
+            <table style={{ width: '100%' }}>
               <tbody>
-                <tr>
-                  <td style={labelCell}>Service:</td>
-                  <td style={valueCell}>{booking.service}</td>
-                </tr>
-                <tr>
-                  <td style={labelCell}>Date:</td>
-                  <td style={valueCell}>{booking.date}</td>
-                </tr>
-                <tr>
-                  <td style={labelCell}>Time:</td>
-                  <td style={valueCell}>{booking.time}</td>
-                </tr>
-                <tr>
-                  <td style={labelCell}>Duration:</td>
-                  <td style={valueCell}>{booking.duration} minutes</td>
-                </tr>
-                <tr>
-                  <td style={labelCell}>Doctor:</td>
-                  <td style={valueCell}>{doctor.name}</td>
-                </tr>
+                <DetailRow label="Service" value={booking.service} theme={theme} />
+                <DetailRow label="Date" value={booking.date} theme={theme} />
+                <DetailRow label="Time" value={booking.time} theme={theme} />
+                <DetailRow label="Duration" value={`${booking.duration} minutes`} theme={theme} />
+                <DetailRow label="Doctor" value={doctor.name} theme={theme} />
               </tbody>
             </table>
           </Section>
 
           {/* Customer Details Card */}
-          <Section style={card}>
-            <Text style={cardTitle}>Patient Information</Text>
-            
-            <table style={table}>
+          <Section style={{
+            backgroundColor: theme.card,
+            border: `1px solid ${theme.border}`,
+            borderRadius: '12px',
+            padding: '24px',
+            margin: '20px 30px',
+          }}>
+            <Text style={{
+              fontSize: '12px',
+              fontWeight: 'bold',
+              color: theme.primary,
+              textTransform: 'uppercase' as const,
+              letterSpacing: '1px',
+              marginBottom: '16px',
+            }}>
+              Patient Information
+            </Text>
+
+            <table style={{ width: '100%' }}>
               <tbody>
-                <tr>
-                  <td style={labelCell}>Name:</td>
-                  <td style={valueCell}>{customer.name}</td>
-                </tr>
-                <tr>
-                  <td style={labelCell}>Email:</td>
-                  <td style={valueCell}>
-                    <Link href={`mailto:${customer.email}`} style={link}>
+                <DetailRow label="Name" value={customer.name} theme={theme} />
+                <DetailRow 
+                  label="Email" 
+                  value={
+                    <Link href={`mailto:${customer.email}`} style={{ color: theme.primary }}>
                       {customer.email}
                     </Link>
-                  </td>
-                </tr>
-                <tr>
-                  <td style={labelCell}>Phone:</td>
-                  <td style={valueCell}>
-                    <Link href={`tel:${customer.phone}`} style={link}>
+                  } 
+                  theme={theme} 
+                />
+                <DetailRow 
+                  label="Phone" 
+                  value={
+                    <Link href={`tel:${customer.phone}`} style={{ color: theme.primary }}>
                       {customer.phone}
                     </Link>
-                  </td>
-                </tr>
+                  } 
+                  theme={theme} 
+                />
               </tbody>
             </table>
           </Section>
 
           {/* Notes */}
           {notes && (
-            <Section style={card}>
-              <Text style={cardTitle}>Patient Notes</Text>
-              <Text style={notesText}>{notes}</Text>
+            <Section style={{
+              backgroundColor: theme.muted,
+              borderRadius: '12px',
+              padding: '20px',
+              margin: '20px 30px',
+            }}>
+              <Text style={{
+                fontSize: '12px',
+                fontWeight: 'bold',
+                color: theme.mutedForeground,
+                marginBottom: '8px',
+              }}>
+                Patient Notes
+              </Text>
+              <Text style={{
+                fontSize: '14px',
+                color: theme.foreground,
+                fontStyle: 'italic',
+                margin: 0,
+              }}>
+                {notes}
+              </Text>
             </Section>
           )}
 
-          <Hr style={hr} />
-
           {/* Action Button */}
-          <Section style={buttonSection}>
-            <Link href={`${adminUrl}/admin/collections/bookings/${booking.id}`} style={button}>
+          <Section style={{ textAlign: 'center' as const, padding: '10px 30px 30px' }}>
+            <EmailButton 
+              href={`${adminUrl}/admin/collections/bookings/${booking.id}`}
+              theme={theme}
+            >
               View in Admin Panel
-            </Link>
+            </EmailButton>
           </Section>
 
-          {/* Footer */}
-          <Text style={footer}>
-            This is an automated notification from Bright Smile Clinic booking system.
-          </Text>
+          <EmailFooter clinic={clinic} theme={theme} locale={locale} />
         </Container>
       </Body>
     </Html>
   )
 }
 
-// Styles
-const main = {
-  backgroundColor: '#f6f9fc',
-  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-}
-
-const container = {
-  backgroundColor: '#ffffff',
-  margin: '0 auto',
-  padding: '20px 0 48px',
-  marginBottom: '64px',
-  maxWidth: '600px',
-}
-
-const header = {
-  padding: '20px 30px',
-  textAlign: 'center' as const,
-}
-
-const logo = {
-  margin: '0 auto',
-}
-
-const heading = {
-  fontSize: '24px',
-  fontWeight: 'bold',
-  textAlign: 'center' as const,
-  margin: '30px 0 20px',
-  color: '#1a1a1a',
-}
-
-const paragraph = {
-  fontSize: '16px',
-  lineHeight: '26px',
-  color: '#525252',
-  padding: '0 30px',
-}
-
-const card = {
-  backgroundColor: '#f9fafb',
-  borderRadius: '8px',
-  padding: '20px',
-  margin: '20px 30px',
-}
-
-const cardTitle = {
-  fontSize: '14px',
-  fontWeight: 'bold',
-  color: '#6b7280',
-  textTransform: 'uppercase' as const,
-  letterSpacing: '0.5px',
-  marginBottom: '12px',
-}
-
-const table = {
-  width: '100%',
-}
-
-const labelCell = {
-  color: '#6b7280',
-  fontSize: '14px',
-  padding: '4px 0',
-  width: '100px',
-}
-
-const valueCell = {
-  color: '#1a1a1a',
-  fontSize: '14px',
-  fontWeight: '500',
-  padding: '4px 0',
-}
-
-const notesText = {
-  fontSize: '14px',
-  color: '#525252',
-  fontStyle: 'italic',
-  margin: 0,
-}
-
-const link = {
-  color: '#2563eb',
-  textDecoration: 'none',
-}
-
-const hr = {
-  borderColor: '#e5e7eb',
-  margin: '30px',
-}
-
-const buttonSection = {
-  textAlign: 'center' as const,
-  padding: '0 30px',
-}
-
-const button = {
-  backgroundColor: '#2563eb',
-  borderRadius: '8px',
-  color: '#ffffff',
-  fontSize: '14px',
-  fontWeight: 'bold',
-  textDecoration: 'none',
-  padding: '12px 24px',
-  display: 'inline-block',
-}
-
-const footer = {
-  color: '#9ca3af',
-  fontSize: '12px',
-  textAlign: 'center' as const,
-  padding: '0 30px',
+// Helper component for detail rows
+function DetailRow({ 
+  label, 
+  value, 
+  theme 
+}: { 
+  label: string
+  value: React.ReactNode
+  theme: ThemeColors 
+}) {
+  return (
+    <tr>
+      <td style={{
+        color: theme.mutedForeground,
+        fontSize: '14px',
+        padding: '6px 0',
+        width: '100px',
+      }}>
+        {label}:
+      </td>
+      <td style={{
+        color: theme.foreground,
+        fontSize: '14px',
+        fontWeight: 500,
+        padding: '6px 0',
+      }}>
+        {value}
+      </td>
+    </tr>
+  )
 }
 
 export default BookingConfirmedAdminEmail
 ```
 
-### Patient Confirmation Email
+## Booking Confirmation Email (Customer)
 
 Create `src/emails/booking-confirmed-customer.tsx`:
 
@@ -320,9 +481,11 @@ import {
   Heading,
   Hr,
   Link,
-  Img,
-  Button,
 } from '@react-email/components'
+import { EmailHeader } from './components/EmailHeader'
+import { EmailFooter } from './components/EmailFooter'
+import { EmailButton } from './components/EmailButton'
+import type { ThemeColors } from '@bunyaan/asaas/theme'
 
 interface BookingConfirmedCustomerEmailProps {
   booking: {
@@ -338,17 +501,21 @@ interface BookingConfirmedCustomerEmailProps {
   doctor: {
     name: string
   }
+  calendarLink: string
+  manageBookingUrl: string
+  locale: string
+  // Asaas integration
+  theme: ThemeColors
   clinic: {
     name: string
     address: string
     phone: string
+    email: string
   }
-  calendarLink: string
-  manageBookingUrl: string
-  locale: string
+  logoUrl: string
 }
 
-// Translations
+// Translations from Asaas locale system
 const translations = {
   en: {
     greeting: 'Hi',
@@ -369,7 +536,6 @@ const translations = {
     reminder: 'We\'ll send you a reminder the day before your appointment.',
     questions: 'If you have any questions, please contact us at',
     seeYouSoon: 'We look forward to seeing you!',
-    team: 'The Bright Smile Team',
   },
   ar: {
     greeting: 'مرحباً',
@@ -390,7 +556,6 @@ const translations = {
     reminder: 'سنرسل لك تذكيراً قبل موعدك بيوم.',
     questions: 'إذا كان لديك أي أسئلة، يرجى الاتصال بنا على',
     seeYouSoon: 'نتطلع لرؤيتك!',
-    team: 'فريق برايت سمايل',
   },
   it: {
     greeting: 'Ciao',
@@ -401,7 +566,7 @@ const translations = {
     date: 'Data',
     time: 'Ora',
     duration: 'Durata',
-    doctor: 'Dottore',
+    doctor: 'Medico',
     minutes: 'minuti',
     location: 'Luogo',
     addToCalendar: 'Aggiungi al Calendario',
@@ -411,7 +576,6 @@ const translations = {
     reminder: 'Ti invieremo un promemoria il giorno prima del tuo appuntamento.',
     questions: 'Se hai domande, contattaci al',
     seeYouSoon: 'Non vediamo l\'ora di vederti!',
-    team: 'Il Team Bright Smile',
   },
 }
 
@@ -419,916 +583,260 @@ export function BookingConfirmedCustomerEmail({
   booking,
   customer,
   doctor,
-  clinic,
   calendarLink,
   manageBookingUrl,
   locale = 'en',
+  theme,
+  clinic,
+  logoUrl,
 }: BookingConfirmedCustomerEmailProps) {
   const t = translations[locale as keyof typeof translations] || translations.en
   const isRTL = locale === 'ar'
-  
+
+  // Success green that works with any theme
+  const successBg = '#f0fdf4'
+  const successBorder = '#bbf7d0'
+  const successText = '#166534'
+
   return (
     <Html lang={locale} dir={isRTL ? 'rtl' : 'ltr'}>
       <Head />
-      <Body style={main}>
-        <Container style={container}>
-          {/* Header with Logo */}
-          <Section style={header}>
-            <Img
-              src="https://yoursite.com/logo.png"
-              alt={clinic.name}
-              width={150}
-              style={logo}
-            />
-          </Section>
+      <Body style={{
+        backgroundColor: theme.surface,
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        margin: 0,
+        padding: '20px 0',
+      }}>
+        <Container style={{
+          backgroundColor: theme.background,
+          margin: '0 auto',
+          maxWidth: '600px',
+          borderRadius: '12px',
+          overflow: 'hidden',
+        }}>
+          <EmailHeader logoUrl={logoUrl} siteName={clinic.name} theme={theme} />
 
           {/* Success Icon & Title */}
-          <Section style={{ textAlign: 'center' }}>
-            <Text style={checkmark}>✓</Text>
-            <Heading style={heading}>{t.confirmed}</Heading>
+          <Section style={{ textAlign: 'center' as const }}>
+            <Text style={{
+              fontSize: '48px',
+              color: successText,
+              margin: '20px 0 0',
+            }}>
+              ✓
+            </Text>
+            <Heading style={{
+              fontSize: '24px',
+              fontWeight: 'bold',
+              textAlign: 'center' as const,
+              margin: '10px 0 30px',
+              color: theme.foreground,
+            }}>
+              {t.confirmed}
+            </Heading>
           </Section>
 
           {/* Greeting */}
-          <Text style={paragraph}>
+          <Text style={{
+            fontSize: '16px',
+            color: theme.foreground,
+            padding: '0 30px',
+            margin: '0 0 16px',
+          }}>
             {t.greeting} {customer.name},
           </Text>
-          <Text style={paragraph}>
+          <Text style={{
+            fontSize: '16px',
+            color: theme.mutedForeground,
+            padding: '0 30px',
+            margin: '0 0 20px',
+          }}>
             {t.intro}
           </Text>
 
           {/* Appointment Card */}
-          <Section style={appointmentCard}>
-            <Text style={cardTitle}>{t.appointmentDetails}</Text>
-            
-            <table style={table}>
+          <Section style={{
+            backgroundColor: successBg,
+            border: `1px solid ${successBorder}`,
+            borderRadius: '12px',
+            padding: '24px',
+            margin: '0 30px 20px',
+          }}>
+            <Text style={{
+              fontSize: '12px',
+              fontWeight: 'bold',
+              color: successText,
+              textTransform: 'uppercase' as const,
+              letterSpacing: '1px',
+              marginBottom: '16px',
+            }}>
+              {t.appointmentDetails}
+            </Text>
+
+            <table style={{ width: '100%' }}>
               <tbody>
                 <tr>
-                  <td style={labelCell}>{t.service}:</td>
-                  <td style={valueCell}>{booking.service}</td>
+                  <td style={{ color: theme.mutedForeground, fontSize: '14px', padding: '6px 0' }}>
+                    {t.service}:
+                  </td>
+                  <td style={{ color: theme.foreground, fontSize: '14px', fontWeight: 500, padding: '6px 0' }}>
+                    {booking.service}
+                  </td>
                 </tr>
                 <tr>
-                  <td style={labelCell}>{t.date}:</td>
-                  <td style={valueCellHighlight}>{booking.date}</td>
+                  <td style={{ color: theme.mutedForeground, fontSize: '14px', padding: '6px 0' }}>
+                    {t.date}:
+                  </td>
+                  <td style={{ color: successText, fontSize: '14px', fontWeight: 'bold', padding: '6px 0' }}>
+                    {booking.date}
+                  </td>
                 </tr>
                 <tr>
-                  <td style={labelCell}>{t.time}:</td>
-                  <td style={valueCellHighlight}>{booking.time}</td>
+                  <td style={{ color: theme.mutedForeground, fontSize: '14px', padding: '6px 0' }}>
+                    {t.time}:
+                  </td>
+                  <td style={{ color: successText, fontSize: '14px', fontWeight: 'bold', padding: '6px 0' }}>
+                    {booking.time}
+                  </td>
                 </tr>
                 <tr>
-                  <td style={labelCell}>{t.duration}:</td>
-                  <td style={valueCell}>{booking.duration} {t.minutes}</td>
+                  <td style={{ color: theme.mutedForeground, fontSize: '14px', padding: '6px 0' }}>
+                    {t.duration}:
+                  </td>
+                  <td style={{ color: theme.foreground, fontSize: '14px', padding: '6px 0' }}>
+                    {booking.duration} {t.minutes}
+                  </td>
                 </tr>
                 <tr>
-                  <td style={labelCell}>{t.doctor}:</td>
-                  <td style={valueCell}>{doctor.name}</td>
+                  <td style={{ color: theme.mutedForeground, fontSize: '14px', padding: '6px 0' }}>
+                    {t.doctor}:
+                  </td>
+                  <td style={{ color: theme.foreground, fontSize: '14px', padding: '6px 0' }}>
+                    {doctor.name}
+                  </td>
                 </tr>
               </tbody>
             </table>
 
-            <Hr style={cardHr} />
+            <Hr style={{ borderColor: successBorder, margin: '16px 0' }} />
 
             {/* Location */}
-            <Text style={locationLabel}>{t.location}</Text>
-            <Text style={locationText}>{clinic.address}</Text>
+            <Text style={{ fontSize: '12px', color: theme.mutedForeground, margin: '0 0 4px' }}>
+              {t.location}
+            </Text>
+            <Text style={{ fontSize: '14px', color: theme.foreground, margin: 0 }}>
+              {clinic.address}
+            </Text>
           </Section>
 
           {/* Action Buttons */}
-          <Section style={buttonSection}>
-            <Link href={calendarLink} style={primaryButton}>
+          <Section style={{ textAlign: 'center' as const, padding: '10px 30px 20px' }}>
+            <EmailButton href={calendarLink} theme={theme}>
               📅 {t.addToCalendar}
-            </Link>
+            </EmailButton>
           </Section>
 
           {/* Manage Booking */}
-          <Section style={manageSection}>
-            <Text style={manageTitle}>{t.needToChange}</Text>
-            <Text style={manageText}>{t.manageText}</Text>
-            <Link href={manageBookingUrl} style={secondaryButton}>
+          <Section style={{
+            backgroundColor: theme.muted,
+            padding: '20px 30px',
+            textAlign: 'center' as const,
+          }}>
+            <Text style={{
+              fontSize: '14px',
+              fontWeight: 'bold',
+              color: theme.foreground,
+              margin: '0 0 8px',
+            }}>
+              {t.needToChange}
+            </Text>
+            <Text style={{
+              fontSize: '14px',
+              color: theme.mutedForeground,
+              margin: '0 0 16px',
+            }}>
+              {t.manageText}
+            </Text>
+            <EmailButton href={manageBookingUrl} theme={theme} variant="secondary">
               {t.manageBooking}
-            </Link>
+            </EmailButton>
           </Section>
 
-          <Hr style={hr} />
-
           {/* Reminder Note */}
-          <Text style={reminderText}>
+          <Text style={{
+            fontSize: '14px',
+            color: theme.mutedForeground,
+            textAlign: 'center' as const,
+            padding: '20px 30px 0',
+          }}>
             💡 {t.reminder}
           </Text>
 
           {/* Contact */}
-          <Text style={contactText}>
+          <Text style={{
+            fontSize: '14px',
+            color: theme.mutedForeground,
+            textAlign: 'center' as const,
+            padding: '10px 30px',
+          }}>
             {t.questions}{' '}
-            <Link href={`tel:${clinic.phone}`} style={link}>
+            <Link href={`tel:${clinic.phone}`} style={{ color: theme.primary }}>
               {clinic.phone}
             </Link>
           </Text>
 
           {/* Sign-off */}
-          <Text style={signOff}>
+          <Text style={{
+            fontSize: '16px',
+            color: theme.foreground,
+            textAlign: 'center' as const,
+            padding: '10px 30px 0',
+          }}>
             {t.seeYouSoon}
-            <br />
-            <strong>{t.team}</strong>
           </Text>
+
+          <EmailFooter clinic={clinic} theme={theme} locale={locale} />
         </Container>
       </Body>
     </Html>
   )
-}
-
-// Styles
-const main = {
-  backgroundColor: '#f6f9fc',
-  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-}
-
-const container = {
-  backgroundColor: '#ffffff',
-  margin: '0 auto',
-  padding: '20px 0 48px',
-  maxWidth: '600px',
-  borderRadius: '8px',
-  boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-}
-
-const header = {
-  padding: '30px 30px 10px',
-  textAlign: 'center' as const,
-}
-
-const logo = {
-  margin: '0 auto',
-}
-
-const checkmark = {
-  fontSize: '48px',
-  color: '#22c55e',
-  margin: '0',
-}
-
-const heading = {
-  fontSize: '24px',
-  fontWeight: 'bold',
-  textAlign: 'center' as const,
-  margin: '10px 0 30px',
-  color: '#1a1a1a',
-}
-
-const paragraph = {
-  fontSize: '16px',
-  lineHeight: '26px',
-  color: '#525252',
-  padding: '0 30px',
-  margin: '0 0 16px',
-}
-
-const appointmentCard = {
-  backgroundColor: '#f0fdf4',
-  borderRadius: '12px',
-  padding: '24px',
-  margin: '20px 30px',
-  border: '1px solid #bbf7d0',
-}
-
-const cardTitle = {
-  fontSize: '12px',
-  fontWeight: 'bold',
-  color: '#166534',
-  textTransform: 'uppercase' as const,
-  letterSpacing: '1px',
-  marginBottom: '16px',
-}
-
-const table = {
-  width: '100%',
-}
-
-const labelCell = {
-  color: '#6b7280',
-  fontSize: '14px',
-  padding: '6px 0',
-  width: '80px',
-}
-
-const valueCell = {
-  color: '#1a1a1a',
-  fontSize: '14px',
-  padding: '6px 0',
-}
-
-const valueCellHighlight = {
-  color: '#166534',
-  fontSize: '14px',
-  fontWeight: 'bold',
-  padding: '6px 0',
-}
-
-const cardHr = {
-  borderColor: '#bbf7d0',
-  margin: '16px 0',
-}
-
-const locationLabel = {
-  fontSize: '12px',
-  color: '#6b7280',
-  margin: '0 0 4px',
-}
-
-const locationText = {
-  fontSize: '14px',
-  color: '#1a1a1a',
-  margin: 0,
-}
-
-const buttonSection = {
-  textAlign: 'center' as const,
-  padding: '10px 30px 20px',
-}
-
-const primaryButton = {
-  backgroundColor: '#2563eb',
-  borderRadius: '8px',
-  color: '#ffffff',
-  fontSize: '14px',
-  fontWeight: 'bold',
-  textDecoration: 'none',
-  padding: '14px 28px',
-  display: 'inline-block',
-}
-
-const manageSection = {
-  backgroundColor: '#f9fafb',
-  padding: '20px 30px',
-  textAlign: 'center' as const,
-}
-
-const manageTitle = {
-  fontSize: '14px',
-  fontWeight: 'bold',
-  color: '#1a1a1a',
-  margin: '0 0 8px',
-}
-
-const manageText = {
-  fontSize: '14px',
-  color: '#6b7280',
-  margin: '0 0 16px',
-}
-
-const secondaryButton = {
-  backgroundColor: '#ffffff',
-  borderRadius: '8px',
-  border: '1px solid #d1d5db',
-  color: '#374151',
-  fontSize: '14px',
-  fontWeight: '500',
-  textDecoration: 'none',
-  padding: '10px 20px',
-  display: 'inline-block',
-}
-
-const hr = {
-  borderColor: '#e5e7eb',
-  margin: '30px',
-}
-
-const reminderText = {
-  fontSize: '14px',
-  color: '#525252',
-  textAlign: 'center' as const,
-  padding: '0 30px',
-  margin: '0 0 20px',
-}
-
-const contactText = {
-  fontSize: '14px',
-  color: '#6b7280',
-  textAlign: 'center' as const,
-  padding: '0 30px',
-}
-
-const link = {
-  color: '#2563eb',
-  textDecoration: 'none',
-}
-
-const signOff = {
-  fontSize: '16px',
-  color: '#525252',
-  textAlign: 'center' as const,
-  padding: '20px 30px 0',
-  lineHeight: '24px',
 }
 
 export default BookingConfirmedCustomerEmail
 ```
 
-## Contact Form Email
+## Contact Form Emails
 
-### Admin Notification
+Create `src/emails/contact-form-admin.tsx` and `src/emails/contact-form-confirmation.tsx` following the same patterns with theme integration.
 
-Create `src/emails/contact-form-admin.tsx`:
-
-```tsx
-import {
-  Html,
-  Head,
-  Body,
-  Container,
-  Section,
-  Text,
-  Heading,
-  Hr,
-  Link,
-  Img,
-} from '@react-email/components'
-
-interface ContactFormAdminEmailProps {
-  sender: {
-    name: string
-    email: string
-    phone?: string
-  }
-  subject: string
-  message: string
-  submittedAt: string
-  locale: string
-}
-
-export function ContactFormAdminEmail({
-  sender,
-  subject,
-  message,
-  submittedAt,
-  locale,
-}: ContactFormAdminEmailProps) {
-  const isRTL = locale === 'ar'
-
-  return (
-    <Html lang={locale} dir={isRTL ? 'rtl' : 'ltr'}>
-      <Head />
-      <Body style={main}>
-        <Container style={container}>
-          {/* Header */}
-          <Section style={header}>
-            <Img
-              src="https://yoursite.com/logo.png"
-              alt="Bright Smile Clinic"
-              width={120}
-            />
-          </Section>
-
-          {/* Title */}
-          <Heading style={heading}>
-            📬 New Contact Form Submission
-          </Heading>
-
-          <Text style={timestamp}>
-            Received: {submittedAt}
-          </Text>
-
-          {/* Sender Details */}
-          <Section style={card}>
-            <Text style={cardTitle}>From</Text>
-            
-            <Text style={senderName}>{sender.name}</Text>
-            <Text style={senderDetail}>
-              <Link href={`mailto:${sender.email}`} style={link}>
-                {sender.email}
-              </Link>
-            </Text>
-            {sender.phone && (
-              <Text style={senderDetail}>
-                <Link href={`tel:${sender.phone}`} style={link}>
-                  {sender.phone}
-                </Link>
-              </Text>
-            )}
-          </Section>
-
-          {/* Subject */}
-          <Section style={subjectSection}>
-            <Text style={subjectLabel}>Subject</Text>
-            <Text style={subjectText}>{subject}</Text>
-          </Section>
-
-          {/* Message */}
-          <Section style={messageSection}>
-            <Text style={messageLabel}>Message</Text>
-            <Text style={messageText}>{message}</Text>
-          </Section>
-
-          <Hr style={hr} />
-
-          {/* Quick Actions */}
-          <Section style={actionsSection}>
-            <Text style={actionsTitle}>Quick Actions</Text>
-            <table style={actionsTable}>
-              <tbody>
-                <tr>
-                  <td>
-                    <Link href={`mailto:${sender.email}?subject=Re: ${subject}`} style={actionButton}>
-                      ✉️ Reply via Email
-                    </Link>
-                  </td>
-                  {sender.phone && (
-                    <td>
-                      <Link href={`tel:${sender.phone}`} style={actionButtonSecondary}>
-                        📞 Call
-                      </Link>
-                    </td>
-                  )}
-                </tr>
-              </tbody>
-            </table>
-          </Section>
-
-          {/* Footer */}
-          <Text style={footer}>
-            This message was sent via the contact form on your website.
-          </Text>
-        </Container>
-      </Body>
-    </Html>
-  )
-}
-
-// Styles
-const main = {
-  backgroundColor: '#f6f9fc',
-  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-}
-
-const container = {
-  backgroundColor: '#ffffff',
-  margin: '0 auto',
-  padding: '20px 0 48px',
-  maxWidth: '600px',
-}
-
-const header = {
-  padding: '20px 30px',
-  textAlign: 'center' as const,
-}
-
-const heading = {
-  fontSize: '22px',
-  fontWeight: 'bold',
-  textAlign: 'center' as const,
-  margin: '20px 0 10px',
-  color: '#1a1a1a',
-}
-
-const timestamp = {
-  fontSize: '12px',
-  color: '#9ca3af',
-  textAlign: 'center' as const,
-  margin: '0 0 30px',
-}
-
-const card = {
-  backgroundColor: '#f9fafb',
-  borderRadius: '8px',
-  padding: '20px',
-  margin: '0 30px 20px',
-}
-
-const cardTitle = {
-  fontSize: '11px',
-  fontWeight: 'bold',
-  color: '#6b7280',
-  textTransform: 'uppercase' as const,
-  letterSpacing: '0.5px',
-  marginBottom: '12px',
-}
-
-const senderName = {
-  fontSize: '18px',
-  fontWeight: 'bold',
-  color: '#1a1a1a',
-  margin: '0 0 4px',
-}
-
-const senderDetail = {
-  fontSize: '14px',
-  color: '#525252',
-  margin: '0 0 2px',
-}
-
-const link = {
-  color: '#2563eb',
-  textDecoration: 'none',
-}
-
-const subjectSection = {
-  padding: '0 30px',
-  marginBottom: '20px',
-}
-
-const subjectLabel = {
-  fontSize: '11px',
-  fontWeight: 'bold',
-  color: '#6b7280',
-  textTransform: 'uppercase' as const,
-  letterSpacing: '0.5px',
-  marginBottom: '8px',
-}
-
-const subjectText = {
-  fontSize: '16px',
-  fontWeight: '600',
-  color: '#1a1a1a',
-  margin: 0,
-}
-
-const messageSection = {
-  backgroundColor: '#fffbeb',
-  border: '1px solid #fef3c7',
-  borderRadius: '8px',
-  padding: '20px',
-  margin: '0 30px',
-}
-
-const messageLabel = {
-  fontSize: '11px',
-  fontWeight: 'bold',
-  color: '#92400e',
-  textTransform: 'uppercase' as const,
-  letterSpacing: '0.5px',
-  marginBottom: '12px',
-}
-
-const messageText = {
-  fontSize: '15px',
-  lineHeight: '24px',
-  color: '#1a1a1a',
-  margin: 0,
-  whiteSpace: 'pre-wrap' as const,
-}
-
-const hr = {
-  borderColor: '#e5e7eb',
-  margin: '30px',
-}
-
-const actionsSection = {
-  textAlign: 'center' as const,
-  padding: '0 30px',
-}
-
-const actionsTitle = {
-  fontSize: '12px',
-  color: '#6b7280',
-  marginBottom: '12px',
-}
-
-const actionsTable = {
-  margin: '0 auto',
-}
-
-const actionButton = {
-  backgroundColor: '#2563eb',
-  borderRadius: '6px',
-  color: '#ffffff',
-  fontSize: '13px',
-  fontWeight: '500',
-  textDecoration: 'none',
-  padding: '10px 16px',
-  display: 'inline-block',
-  marginRight: '8px',
-}
-
-const actionButtonSecondary = {
-  backgroundColor: '#ffffff',
-  border: '1px solid #d1d5db',
-  borderRadius: '6px',
-  color: '#374151',
-  fontSize: '13px',
-  fontWeight: '500',
-  textDecoration: 'none',
-  padding: '10px 16px',
-  display: 'inline-block',
-}
-
-const footer = {
-  color: '#9ca3af',
-  fontSize: '12px',
-  textAlign: 'center' as const,
-  padding: '20px 30px 0',
-}
-
-export default ContactFormAdminEmail
-```
-
-### Sender Confirmation (Auto-Reply)
-
-Create `src/emails/contact-form-confirmation.tsx`:
-
-```tsx
-import {
-  Html,
-  Head,
-  Body,
-  Container,
-  Section,
-  Text,
-  Heading,
-  Hr,
-  Link,
-  Img,
-} from '@react-email/components'
-
-interface ContactFormConfirmationEmailProps {
-  sender: {
-    name: string
-  }
-  subject: string
-  message: string
-  clinic: {
-    name: string
-    phone: string
-    email: string
-    address: string
-  }
-  locale: string
-}
-
-const translations = {
-  en: {
-    title: 'We Received Your Message',
-    greeting: 'Hi',
-    received: 'Thank you for contacting us. We have received your message and will get back to you as soon as possible.',
-    yourMessage: 'Your Message',
-    subject: 'Subject',
-    responseTime: 'We typically respond within 24-48 hours during business days.',
-    urgent: 'For urgent matters, please call us directly at',
-    visitUs: 'Visit Us',
-    thanks: 'Thank you for choosing',
-  },
-  ar: {
-    title: 'استلمنا رسالتك',
-    greeting: 'مرحباً',
-    received: 'شكراً لتواصلك معنا. لقد استلمنا رسالتك وسنرد عليك في أقرب وقت ممكن.',
-    yourMessage: 'رسالتك',
-    subject: 'الموضوع',
-    responseTime: 'نرد عادةً خلال 24-48 ساعة في أيام العمل.',
-    urgent: 'للأمور العاجلة، يرجى الاتصال بنا مباشرة على',
-    visitUs: 'زورونا',
-    thanks: 'شكراً لاختياركم',
-  },
-  it: {
-    title: 'Abbiamo Ricevuto il Tuo Messaggio',
-    greeting: 'Ciao',
-    received: 'Grazie per averci contattato. Abbiamo ricevuto il tuo messaggio e ti risponderemo il prima possibile.',
-    yourMessage: 'Il Tuo Messaggio',
-    subject: 'Oggetto',
-    responseTime: 'Rispondiamo generalmente entro 24-48 ore nei giorni lavorativi.',
-    urgent: 'Per questioni urgenti, chiamaci direttamente al',
-    visitUs: 'Vieni a Trovarci',
-    thanks: 'Grazie per aver scelto',
-  },
-}
-
-export function ContactFormConfirmationEmail({
-  sender,
-  subject,
-  message,
-  clinic,
-  locale = 'en',
-}: ContactFormConfirmationEmailProps) {
-  const t = translations[locale as keyof typeof translations] || translations.en
-  const isRTL = locale === 'ar'
-
-  return (
-    <Html lang={locale} dir={isRTL ? 'rtl' : 'ltr'}>
-      <Head />
-      <Body style={main}>
-        <Container style={container}>
-          {/* Header */}
-          <Section style={header}>
-            <Img
-              src="https://yoursite.com/logo.png"
-              alt={clinic.name}
-              width={150}
-            />
-          </Section>
-
-          {/* Title */}
-          <Section style={{ textAlign: 'center' }}>
-            <Text style={checkmark}>✓</Text>
-            <Heading style={heading}>{t.title}</Heading>
-          </Section>
-
-          {/* Greeting */}
-          <Text style={paragraph}>
-            {t.greeting} {sender.name},
-          </Text>
-          <Text style={paragraph}>
-            {t.received}
-          </Text>
-
-          {/* Message Summary */}
-          <Section style={messageCard}>
-            <Text style={messageLabel}>{t.yourMessage}</Text>
-            <Text style={subjectLine}>
-              <strong>{t.subject}:</strong> {subject}
-            </Text>
-            <Hr style={messageHr} />
-            <Text style={messageText}>{message}</Text>
-          </Section>
-
-          {/* Response Time */}
-          <Text style={responseText}>
-            ⏱️ {t.responseTime}
-          </Text>
-
-          {/* Urgent Contact */}
-          <Text style={urgentText}>
-            {t.urgent}{' '}
-            <Link href={`tel:${clinic.phone}`} style={link}>
-              {clinic.phone}
-            </Link>
-          </Text>
-
-          <Hr style={hr} />
-
-          {/* Clinic Info */}
-          <Section style={clinicSection}>
-            <Text style={clinicTitle}>{t.visitUs}</Text>
-            <Text style={clinicName}>{clinic.name}</Text>
-            <Text style={clinicDetail}>{clinic.address}</Text>
-            <Text style={clinicDetail}>
-              <Link href={`tel:${clinic.phone}`} style={link}>{clinic.phone}</Link>
-              {' • '}
-              <Link href={`mailto:${clinic.email}`} style={link}>{clinic.email}</Link>
-            </Text>
-          </Section>
-
-          {/* Footer */}
-          <Text style={footer}>
-            {t.thanks} {clinic.name}
-          </Text>
-        </Container>
-      </Body>
-    </Html>
-  )
-}
-
-// Styles
-const main = {
-  backgroundColor: '#f6f9fc',
-  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-}
-
-const container = {
-  backgroundColor: '#ffffff',
-  margin: '0 auto',
-  padding: '20px 0 48px',
-  maxWidth: '600px',
-  borderRadius: '8px',
-}
-
-const header = {
-  padding: '30px 30px 10px',
-  textAlign: 'center' as const,
-}
-
-const checkmark = {
-  fontSize: '40px',
-  color: '#22c55e',
-  margin: '0',
-}
-
-const heading = {
-  fontSize: '22px',
-  fontWeight: 'bold',
-  textAlign: 'center' as const,
-  margin: '10px 0 30px',
-  color: '#1a1a1a',
-}
-
-const paragraph = {
-  fontSize: '16px',
-  lineHeight: '26px',
-  color: '#525252',
-  padding: '0 30px',
-  margin: '0 0 16px',
-}
-
-const messageCard = {
-  backgroundColor: '#f9fafb',
-  borderRadius: '8px',
-  padding: '20px',
-  margin: '20px 30px',
-}
-
-const messageLabel = {
-  fontSize: '11px',
-  fontWeight: 'bold',
-  color: '#6b7280',
-  textTransform: 'uppercase' as const,
-  letterSpacing: '0.5px',
-  marginBottom: '12px',
-}
-
-const subjectLine = {
-  fontSize: '14px',
-  color: '#1a1a1a',
-  margin: '0 0 12px',
-}
-
-const messageHr = {
-  borderColor: '#e5e7eb',
-  margin: '12px 0',
-}
-
-const messageText = {
-  fontSize: '14px',
-  lineHeight: '22px',
-  color: '#525252',
-  margin: 0,
-  fontStyle: 'italic',
-}
-
-const responseText = {
-  fontSize: '14px',
-  color: '#525252',
-  textAlign: 'center' as const,
-  padding: '0 30px',
-  margin: '20px 0 10px',
-}
-
-const urgentText = {
-  fontSize: '14px',
-  color: '#6b7280',
-  textAlign: 'center' as const,
-  padding: '0 30px',
-}
-
-const link = {
-  color: '#2563eb',
-  textDecoration: 'none',
-}
-
-const hr = {
-  borderColor: '#e5e7eb',
-  margin: '30px',
-}
-
-const clinicSection = {
-  textAlign: 'center' as const,
-  padding: '0 30px',
-}
-
-const clinicTitle = {
-  fontSize: '12px',
-  color: '#6b7280',
-  marginBottom: '8px',
-}
-
-const clinicName = {
-  fontSize: '16px',
-  fontWeight: 'bold',
-  color: '#1a1a1a',
-  margin: '0 0 4px',
-}
-
-const clinicDetail = {
-  fontSize: '14px',
-  color: '#525252',
-  margin: '0 0 2px',
-}
-
-const footer = {
-  color: '#9ca3af',
-  fontSize: '14px',
-  textAlign: 'center' as const,
-  padding: '20px 30px 0',
-}
-
-export default ContactFormConfirmationEmail
-```
-
-## Register Email Templates
+## Export All Templates
 
 Create `src/emails/index.ts`:
 
 ```typescript
-// Booking emails
 export { BookingConfirmedAdminEmail } from './booking-confirmed-admin'
 export { BookingConfirmedCustomerEmail } from './booking-confirmed-customer'
-
-// Contact form emails
 export { ContactFormAdminEmail } from './contact-form-admin'
 export { ContactFormConfirmationEmail } from './contact-form-confirmation'
+
+// Re-export components for custom templates
+export { EmailHeader } from './components/EmailHeader'
+export { EmailFooter } from './components/EmailFooter'
+export { EmailButton } from './components/EmailButton'
 ```
 
-## Configure Email Sending
+## Integrate with Asaas Email System
 
-Create `src/lib/email.ts` to wire up the templates:
+Create `src/lib/email.ts`:
 
 ```typescript
 import { render } from '@react-email/render'
-import { sendEmail } from '@bunyaan/asaas/notifications'
+import { 
+  sendEmail, 
+  getThemeColors,
+  getLocaleMessages,
+  getSiteSettings,
+} from '@bunyaan/asaas/server'
 import {
   BookingConfirmedAdminEmail,
   BookingConfirmedCustomerEmail,
@@ -1336,24 +844,44 @@ import {
   ContactFormConfirmationEmail,
 } from '@/emails'
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@brightsmile.com'
-const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3030'
-
-export async function sendBookingConfirmationEmails(booking: any, locale: string) {
-  const clinic = {
-    name: 'Bright Smile Clinic',
-    address: '123 Dental Street, London, UK',
-    phone: '+44 20 1234 5678',
+/**
+ * Get email configuration from Asaas settings
+ */
+async function getEmailConfig(locale: string) {
+  const siteSettings = await getSiteSettings()
+  const themeColors = await getThemeColors()
+  
+  return {
+    theme: themeColors,
+    clinic: {
+      name: siteSettings.siteName,
+      address: siteSettings.address,
+      phone: siteSettings.phone,
+      email: siteSettings.email,
+    },
+    logoUrl: siteSettings.logo?.url || '',
+    adminEmail: siteSettings.adminEmail,
+    siteUrl: siteSettings.siteUrl,
   }
+}
 
-  // Send to admin
+/**
+ * Send booking confirmation emails
+ */
+export async function sendBookingConfirmationEmails(
+  booking: any, 
+  locale: string
+) {
+  const config = await getEmailConfig(locale)
+
+  // Render and send admin email
   const adminHtml = await render(
     BookingConfirmedAdminEmail({
       booking: {
         id: booking.id,
         service: booking.service.title,
-        date: booking.date,
-        time: booking.time,
+        date: formatDate(booking.date, locale),
+        time: formatTime(booking.time, locale),
         duration: booking.service.duration,
       },
       customer: {
@@ -1361,41 +889,40 @@ export async function sendBookingConfirmationEmails(booking: any, locale: string
         email: booking.customer.email,
         phone: booking.customer.phone,
       },
-      doctor: {
-        name: booking.resource.name,
-      },
+      doctor: { name: booking.resource.name },
       notes: booking.notes,
-      adminUrl: SITE_URL,
+      adminUrl: config.siteUrl,
       locale,
+      theme: config.theme,
+      clinic: config.clinic,
+      logoUrl: config.logoUrl,
     })
   )
 
   await sendEmail({
-    to: ADMIN_EMAIL,
-    subject: `New Booking: ${booking.service.title} - ${booking.date}`,
+    to: config.adminEmail,
+    subject: `New Booking: ${booking.service.title} - ${formatDate(booking.date, locale)}`,
     html: adminHtml,
   })
 
-  // Send to customer
+  // Render and send customer email
   const customerHtml = await render(
     BookingConfirmedCustomerEmail({
       booking: {
         id: booking.id,
         service: booking.service.title,
-        date: booking.date,
-        time: booking.time,
+        date: formatDate(booking.date, locale),
+        time: formatTime(booking.time, locale),
         duration: booking.service.duration,
       },
-      customer: {
-        name: booking.customer.firstName,
-      },
-      doctor: {
-        name: booking.resource.name,
-      },
-      clinic,
-      calendarLink: `${SITE_URL}/api/calendar/${booking.id}`,
-      manageBookingUrl: `${SITE_URL}/bookings/${booking.id}`,
+      customer: { name: booking.customer.firstName },
+      doctor: { name: booking.resource.name },
+      calendarLink: `${config.siteUrl}/api/calendar/${booking.id}`,
+      manageBookingUrl: `${config.siteUrl}/bookings/${booking.id}`,
       locale,
+      theme: config.theme,
+      clinic: config.clinic,
+      logoUrl: config.logoUrl,
     })
   )
 
@@ -1406,15 +933,16 @@ export async function sendBookingConfirmationEmails(booking: any, locale: string
   })
 }
 
-export async function sendContactFormEmails(submission: any, locale: string) {
-  const clinic = {
-    name: 'Bright Smile Clinic',
-    phone: '+44 20 1234 5678',
-    email: 'info@brightsmile.com',
-    address: '123 Dental Street, London, UK',
-  }
+/**
+ * Send contact form emails
+ */
+export async function sendContactFormEmails(
+  submission: any, 
+  locale: string
+) {
+  const config = await getEmailConfig(locale)
 
-  // Send to admin
+  // Admin notification
   const adminHtml = await render(
     ContactFormAdminEmail({
       sender: {
@@ -1424,27 +952,30 @@ export async function sendContactFormEmails(submission: any, locale: string) {
       },
       subject: submission.subject,
       message: submission.message,
-      submittedAt: new Date().toLocaleString(),
+      submittedAt: new Date().toLocaleString(locale),
       locale,
+      theme: config.theme,
+      clinic: config.clinic,
+      logoUrl: config.logoUrl,
     })
   )
 
   await sendEmail({
-    to: ADMIN_EMAIL,
+    to: config.adminEmail,
     subject: `Contact Form: ${submission.subject}`,
     html: adminHtml,
   })
 
-  // Send confirmation to sender
+  // Sender confirmation
   const confirmationHtml = await render(
     ContactFormConfirmationEmail({
-      sender: {
-        name: submission.name,
-      },
+      sender: { name: submission.name },
       subject: submission.subject,
       message: submission.message,
-      clinic,
       locale,
+      theme: config.theme,
+      clinic: config.clinic,
+      logoUrl: config.logoUrl,
     })
   )
 
@@ -1455,7 +986,26 @@ export async function sendContactFormEmails(submission: any, locale: string) {
   })
 }
 
-// Localized subjects
+// Helpers
+function formatDate(date: string, locale: string): string {
+  return new Date(date).toLocaleDateString(locale, {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
+}
+
+function formatTime(time: string, locale: string): string {
+  const [hours, minutes] = time.split(':')
+  const date = new Date()
+  date.setHours(parseInt(hours), parseInt(minutes))
+  return date.toLocaleTimeString(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
 function getBookingSubject(locale: string): string {
   const subjects: Record<string, string> = {
     en: 'Your Appointment is Confirmed ✓',
@@ -1475,85 +1025,87 @@ function getContactConfirmationSubject(locale: string): string {
 }
 ```
 
-## Install React Email
+## Hook Into Asaas Notifications
+
+Update `src/payload.config.ts` to hook into Asaas events:
+
+```typescript
+import { sendBookingConfirmationEmails, sendContactFormEmails } from '@/lib/email'
+
+export default buildConfig({
+  plugins: [
+    asaasPlugin({
+      // ... other config
+      
+      notifications: {
+        // Hook into booking confirmation
+        onBookingConfirmed: async ({ booking, locale }) => {
+          await sendBookingConfirmationEmails(booking, locale)
+        },
+        
+        // Hook into contact form submission
+        onContactSubmitted: async ({ submission, locale }) => {
+          await sendContactFormEmails(submission, locale)
+        },
+      },
+    }),
+  ],
+})
+```
+
+## Install Dependencies
 
 ```bash
 pnpm add @react-email/components
 ```
 
-## Hook Into Booking Flow
+## Preview Emails Locally
 
-Update your booking webhook or action to send emails:
-
-```typescript
-// In your booking confirmation handler
-import { sendBookingConfirmationEmails } from '@/lib/email'
-
-// After booking is confirmed and paid:
-await sendBookingConfirmationEmails(booking, locale)
-```
-
-## Hook Into Contact Form
-
-Update your contact form action:
-
-```typescript
-// src/app/actions/contact.action.ts
-'use server'
-
-import { sendContactFormEmails } from '@/lib/email'
-import { getRequestLocale } from '@bunyaan/asaas/core'
-
-export async function submitContactForm(data: ContactFormData) {
-  const locale = await getRequestLocale()
-  
-  // Save to database (optional)
-  // await payload.create({ collection: 'contact-submissions', data })
-  
-  // Send emails
-  await sendContactFormEmails(data, locale)
-  
-  return { success: true }
-}
-```
-
-## Test the Emails
-
-### Preview Locally
-
-Create a preview page at `src/app/(frontend)/email-preview/page.tsx`:
+Create `src/app/(frontend)/email-preview/page.tsx`:
 
 ```tsx
 import { BookingConfirmedCustomerEmail } from '@/emails'
+import { getThemeColors, getSiteSettings } from '@bunyaan/asaas/server'
 
-export default function EmailPreview() {
+export default async function EmailPreview() {
+  const theme = await getThemeColors()
+  const settings = await getSiteSettings()
+
   return (
-    <BookingConfirmedCustomerEmail
-      booking={{
-        id: 'test-123',
-        service: 'General Consultation',
-        date: 'Monday, March 15, 2024',
-        time: '10:00 AM',
-        duration: 30,
-      }}
-      customer={{ name: 'John' }}
-      doctor={{ name: 'Dr. Sarah Smith' }}
-      clinic={{
-        name: 'Bright Smile Clinic',
-        address: '123 Dental St, London',
-        phone: '+44 20 1234 5678',
-      }}
-      calendarLink="#"
-      manageBookingUrl="#"
-      locale="en"
-    />
+    <div className="p-8">
+      <h1 className="text-2xl font-bold mb-4">Email Preview</h1>
+      <div className="border rounded-lg overflow-hidden">
+        <BookingConfirmedCustomerEmail
+          booking={{
+            id: 'preview-123',
+            service: 'General Consultation',
+            date: 'Monday, March 15, 2024',
+            time: '10:00 AM',
+            duration: 30,
+          }}
+          customer={{ name: 'John' }}
+          doctor={{ name: 'Dr. Sarah Smith' }}
+          calendarLink="#"
+          manageBookingUrl="#"
+          locale="en"
+          theme={theme}
+          clinic={{
+            name: settings.siteName,
+            address: settings.address || '123 Clinic St',
+            phone: settings.phone || '+1 234 567 890',
+            email: settings.email || 'info@clinic.com',
+          }}
+          logoUrl={settings.logo?.url || ''}
+        />
+      </div>
+    </div>
   )
 }
 ```
 
-Visit [http://localhost:3030/email-preview](http://localhost:3030/email-preview) to see the email.
+Visit [http://localhost:3030/email-preview](http://localhost:3030/email-preview) to see the email with your actual theme colors.
 
-### Test with Real Email
+## Test With Real Email
 
 1. Configure SMTP in `.env`:
    ```env
@@ -1563,39 +1115,59 @@ Visit [http://localhost:3030/email-preview](http://localhost:3030/email-preview)
    SMTP_PASS=your-app-password
    ```
 2. Make a test booking
-3. Check your inbox
+3. Check both admin and customer inboxes
+
+## Asaas Features Used in Emails
+
+| Feature | Usage |
+|---------|-------|
+| `getThemeColors()` | Pull theme colors for consistent branding |
+| `getSiteSettings()` | Get clinic name, logo, contact info |
+| `sendEmail()` | Asaas unified email sending |
+| `onBookingConfirmed` | Hook into booking events |
+| `onContactSubmitted` | Hook into contact events |
+| Locale-aware formatting | `formatDate()`, `formatTime()` |
+| RTL support | `dir={isRTL ? 'rtl' : 'ltr'}` |
+| Translations | Inline translation objects |
 
 ## What We've Done
 
-✅ Created booking confirmation email for admin  
-✅ Created booking confirmation email for customer  
-✅ Created contact form notification for admin  
-✅ Created contact form auto-reply for sender  
-✅ Added translations (EN, AR, IT)  
-✅ Styled emails with professional design  
-✅ Integrated emails into booking and contact flows
-
-## Email Best Practices
-
-1. **Always test** in multiple email clients (Gmail, Outlook, Apple Mail)
-2. **Use inline styles** (email clients strip `<style>` tags)
-3. **Keep images small** and host them on a CDN
-4. **Include plain text** fallback for accessibility
-5. **Add unsubscribe** links for marketing emails
-6. **Respect locale** for RTL and translations
+✅ Created reusable email components (Header, Footer, Button)  
+✅ Built booking confirmation emails with theme integration  
+✅ Built contact form emails with localization  
+✅ Integrated with Asaas notification hooks  
+✅ Used Asaas theme colors throughout  
+✅ Added RTL support for Arabic  
+✅ Created email preview page
 
 ## Customization Ideas
 
-- Add clinic logo from media uploads
-- Include appointment QR code
-- Add social media links in footer
-- Create reminder emails (1 day before, 1 hour before)
+- Add appointment QR code for easy check-in
+- Create reminder emails (1 day, 1 hour before)
 - Add cancellation confirmation email
-- Create booking modification email
+- Include social media links in footer
+- Add promotional banner for first-time customers
 
-## Next Step
+## Tutorial Complete!
 
-Your clinic website is complete! Let's deploy it.
+Congratulations! You've built a complete clinic website with:
+
+| Part | What You Built |
+|------|----------------|
+| 1-2 | Project setup and configuration |
+| 3 | Multilingual pages (EN, AR, IT) |
+| 4 | Services with booking |
+| 5 | Contact form |
+| 6 | Navigation and layout |
+| 7 | Theme customization |
+| 8 | Custom DoctorCard block (Asaas features) |
+| 9 | User authentication |
+| 10 | Production deployment |
+| 11 | Custom booking block (Asaas features) |
+| 12 | Custom checkout block (Asaas features) |
+| 13 | Email templates with theme integration |
+
+## Next Steps
 
 → [Part 10: Launch to Production](./10-launch.md)
 
