@@ -14,6 +14,8 @@ This reference documents the public API of `@bunyaan/asaas`. It's organized by c
 |---------|----------|
 | [SDK Hooks](./sdk-hooks.md) | React hooks for client components |
 | [UI Components](./ui-components.md) | Reusable UI components |
+| [All Blocks Reference](./all-blocks.md) | 50+ pre-built page blocks |
+| [All Fields Reference](./all-fields.md) | Complete field factories reference |
 | [Custom Fields](./custom-fields.md) | Payload field factories |
 | [Server Utilities](./server-utilities.md) | Server-side functions |
 | [Providers](./providers.md) | React context providers |
@@ -69,6 +71,8 @@ This documentation is for `@bunyaan/asaas@^1.0.0` with Payload CMS v3.
 Navigate to specific sections:
 - [SDK Hooks →](./sdk-hooks.md)
 - [UI Components →](./ui-components.md)
+- [All Blocks Reference →](./all-blocks.md)
+- [All Fields Reference →](./all-fields.md)
 - [Custom Fields →](./custom-fields.md)
 - [Server Utilities →](./server-utilities.md)
 - [Providers →](./providers.md)

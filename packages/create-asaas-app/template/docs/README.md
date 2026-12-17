@@ -58,6 +58,7 @@ Learn how to integrate and customize each feature.
 | Guide | Description |
 |-------|-------------|
 | [Themes](./guides/themes.md) | Customize colors, dark mode, design tokens |
+| [Advanced Theming](./guides/themes-advanced.md) | Fonts per locale, custom presets, CSS tokens |
 | [Locale & i18n](./guides/locale.md) | Multi-language, RTL support |
 | [Currency](./guides/currency.md) | Multi-currency pricing |
 | [Blocks](./guides/blocks.md) | Create custom page blocks |
@@ -72,6 +73,7 @@ Learn how to integrate and customize each feature.
 | [Notifications](./guides/notifications.md) | Email, SMS, push, realtime, Telegram, WhatsApp |
 | [Media Storage](./guides/media-storage.md) | Uploads, S3/R2 configuration |
 | [Search](./guides/search.md) | Site search & filtering |
+| [Pagination & Search](./guides/pagination-and-search.md) | Paginated lists, filters, custom search |
 | [Gamification](./guides/gamification.md) | Badges, points, achievements |
 | [Social](./guides/social.md) | Reviews, likes, shares |
 | [Marketing](./guides/marketing.md) | Newsletters, announcements |
@@ -104,6 +106,8 @@ Technical documentation for developers.
 |---------|-------------|
 | [SDK Hooks](./api/sdk-hooks.md) | `useAsaas`, `useLocale`, `useTheme`, etc. |
 | [UI Components](./api/ui-components.md) | Buttons, inputs, switchers |
+| [All Blocks Reference](./api/all-blocks.md) | 50+ pre-built page blocks |
+| [All Fields Reference](./api/all-fields.md) | Complete field factories reference |
 | [Custom Fields](./api/custom-fields.md) | Payload field factories |
 | [Server Utilities](./api/server-utilities.md) | Server-side functions |
 | [Providers](./api/providers.md) | React context providers |
