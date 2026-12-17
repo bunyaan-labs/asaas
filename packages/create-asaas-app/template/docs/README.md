@@ -68,7 +68,8 @@ Learn how to integrate and customize each feature.
 | [Plugin Ecosystem](./guides/plugins.md) | Configure bundled & third-party plugins |
 | [Features & Visibility](./guides/features-visibility.md) | Toggle features, hide collections/globals/blocks |
 | [Authentication](./guides/authentication.md) | Email/password, social SSO, magic link, phone, 2FA, passkeys |
-| [Payments](./guides/payments.md) | Stripe Express/Direct/Connect, PayPal, Mollie |
+| [Payments](./guides/payments.md) | Stripe Express/Direct/Connect, PayPal, Mollie, offline methods |
+| [Adding Payment Adapters](./guides/adding-payment-adapters.md) | Create custom payment gateways |
 | [E-commerce](./guides/ecommerce.md) | Products, variants, cart, checkout, taxes, refunds |
 | [Custom Sellable Items](./guides/custom-sellable-items.md) | PayableItem interface, cart integration |
 | [Bookings](./guides/bookings.md) | Services, resources, scheduling |
