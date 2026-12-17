@@ -314,5 +314,6 @@ seed()
 
 ## Need Help?
 
+- **API Reference**: See the [API Reference](./api/README.md) for detailed SDK documentation
 - **GitHub Issues**: Report bugs or request features
-- **Contributing**: See the [root docs](/docs) for contribution guidelines
+- **Contributing**: See the [contributor docs](/docs) for contribution guidelines

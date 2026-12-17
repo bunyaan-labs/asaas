@@ -2,7 +2,9 @@
 
 Welcome to the Asaas (أساس) contributor documentation. This section is for developers who want to contribute to the Asaas ecosystem — the core plugins, tooling, and infrastructure.
 
-> **Building an app with Asaas?** See the [Template Docs](../packages/create-asaas-app/template/docs/) for app development guides.
+> **Building an app with Asaas?** See the [App Developer Documentation](../packages/create-asaas-app/template/docs/README.md) for guides and tutorials.
+
+> **Looking for the API Reference?** See the [API Reference](../packages/create-asaas-app/template/docs/api/README.md) for SDK documentation.
 
 ## What is Asaas?
 

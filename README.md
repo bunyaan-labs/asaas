@@ -81,7 +81,22 @@ Each package below has its own isolated README covering installation, configurat
 
 All end-user documentation—covering architecture, design philosophy, plugin configuration, collections, globals, blocks, fields, hooks, deployment, and CMS Admin workflows—is organized in sequence under the main documentation index:
 
-- 📖 **[Main Documentation Index (`packages/create-asaas-app/template/docs/index.md`)](packages/create-asaas-app/template/docs/index.md)**
+- 📖 **[Main Documentation Index](packages/create-asaas-app/template/docs/README.md)** — Start here for app developers
+- 🏥 **[Tutorial: Build a Clinic Website](packages/create-asaas-app/template/docs/tutorial/00-overview.md)** — Step-by-step guide building a complete booking website
+- 📚 **[API Reference](packages/create-asaas-app/template/docs/api/README.md)** — SDK hooks, UI components, custom fields, server utilities, providers
+- 🧩 **[Feature Guides](packages/create-asaas-app/template/docs/guides/)** — Authentication, payments, e-commerce, bookings, notifications, and more
+
+### Contributor Documentation
+
+For contributors working on the monorepo itself:
+
+- 🛠️ **[Monorepo Developer Guide](docs/monorepo-developer-guide.md)** — Repository layout, core vs. user-land boundaries, and export conventions
+- 💻 **[Build & Run Guide](docs/build-and-run.md)** — Running workspace tasks and local test harnesses
+- 🚀 **[Publishing & Testing Guide](docs/publishing-and-testing-guide.md)** — Tarball verification (`pnpm pack`), Changesets, and npm releases
+- 📐 **[Architecture Docs](docs/architecture/)** — System design and plugin architecture
+
+### Legacy Documentation Links
+
 - 🧩 **[Frontend UI & Block Architecture Principles](packages/create-asaas-app/template/docs/2.8-block-development-guide.md)** · **[CMS Pages & Routing](packages/create-asaas-app/template/docs/2.0-cms-pages-and-routing.md)** · **[AI Agent Rules (`.agents/AGENTS.md`)](packages/create-asaas-app/template/.agents/AGENTS.md)** — All frontend UI lives inside decoupled Payload Blocks rendered dynamically via `pages` / `page-templates`, using `@bunyaan/asaas/ui`, dual light/dark semantic tokens, RTL/LTR localization, Frontend Inline Editing, Website Settings slugs + `seedPages`, and code-level block hiding/extensibility.
 
 ### Creating a New Project with Bunyaan Asaas
