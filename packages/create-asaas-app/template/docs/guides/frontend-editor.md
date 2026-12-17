@@ -1,10 +1,32 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
 # Frontend Editor
 
 Enable inline visual editing on your live website.
+
+## What's Included Out-of-the-Box
+
+Asaas includes a complete inline editing system for content editors:
+
+| Feature | Description | Configuration |
+|---------|-------------|---------------|
+| **Inline Text Editing** | Click any text to edit it live | Use `EditableText` component |
+| **Image Replacement** | Click images to replace them | Use `EditableImage` component |
+| **Background Images** | Edit section backgrounds | Use `EditableBackground` component |
+| **Edit Toolbar** | Toggle edit mode, save indicator | Automatic in `AsaasLayout` |
+| **Role-Based Access** | Only admin/editor roles can edit | Configure `allowedRoles` |
+| **Instant Save** | Changes persist immediately | Built-in auto-save |
+| **Localized Editing** | Edit content per locale | Respects current locale |
+| **CSRF Protection** | Secure editing requests | Built-in security |
+| **Media Upload** | Upload new images during edit | Saves to `page-media` |
+
+**To configure:** `asaasPlugin({ frontendEditor: { allowedRoles: [...] } })`
+
+**To extend:** Wrap any text/image in Editable components, use `useFrontendEdit()` hook
+
+**To disable:** Set `frontendEditor: false` in `asaasPlugin` config
 
 ## Overview
 
@@ -284,4 +306,4 @@ function TeamBlock({ id, members }) {
 
 ---
 
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)

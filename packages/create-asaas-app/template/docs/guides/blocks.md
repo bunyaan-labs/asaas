@@ -1,10 +1,38 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
 # Custom Blocks
 
 Create custom page blocks for your Asaas application.
+
+---
+
+## Out-of-the-Box Page Blocks
+
+**Asaas provides 40+ pre-built blocks with zero coding required.**
+
+All blocks are ready to use from the admin panel:
+
+| Category | Blocks |
+|----------|--------|
+| **Hero Sections** | Carousel, Video, Split, Lead Capture |
+| **Content** | Rich Text, Image + Text, FAQ, Process Steps |
+| **Marketing** | CTA Banner, Pricing Table, Testimonials, Stats |
+| **E-commerce** | Featured Products, Product Categories, Cart, Checkout |
+| **Bookings** | Services Grid, Booking Wizard, Featured Service |
+| **Account** | Login, Register, Account Dashboard, Profile |
+| **Navigation** | Page Header, Section Nav, Contact Block |
+
+**To use blocks**: Admin → Pages → Edit page → Add blocks from the block picker.
+
+**To customize**: Override block templates, extend with additional fields, or replace built-in components.
+
+**To create custom**: Define schema + React component, register in `payload.config.ts`.
+
+**To hide blocks**: Use `hideBlocks` option or disable via Features & Visibility settings.
+
+---
 
 ## Block Basics
 
@@ -283,4 +311,4 @@ asaasPlugin({
 
 ---
 
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)

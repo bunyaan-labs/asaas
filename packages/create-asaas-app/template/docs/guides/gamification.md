@@ -1,10 +1,31 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
 # Gamification
 
 Add badges, points, and achievements to engage users.
+
+## What's Included Out-of-the-Box
+
+Asaas includes a complete gamification system to increase user engagement:
+
+| Feature | Description | Configuration |
+|---------|-------------|---------------|
+| **Badges** | Visual achievements users can earn | Create in Admin → Badges |
+| **Points System** | Accumulating points for actions | Configure values in Admin |
+| **Levels** | Progressive levels based on points | Define thresholds in Admin |
+| **Leaderboards** | Competitive rankings | Built-in, ready to display |
+| **Activity Feed** | Track user achievements | Automatic tracking |
+| **Built-in Events** | Purchase, review, booking, referral | Pre-configured triggers |
+| **Custom Events** | Your own reward triggers | Code + Admin setup |
+| **Notifications** | Badge earned, level up alerts | Via notification system |
+
+**To configure:** Admin Panel → Collections → Badges / Gamification Settings
+
+**To extend:** Create custom events with `createGamificationHook()`, award points with `dispatch()`
+
+**To disable:** Set `plugins.gamifications: false` in `asaasPlugin` config
 
 ## Overview
 
@@ -244,4 +265,4 @@ See badge distribution:
 
 ---
 
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)

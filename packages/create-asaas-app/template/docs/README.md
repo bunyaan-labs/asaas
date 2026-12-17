@@ -2,6 +2,44 @@
 
 > Build modern web applications with Asaas — a full-stack platform built on Payload CMS and Next.js.
 
+## Core Philosophy: 100% Database-Driven Pages
+
+**Asaas is designed so that all pages are 100% database-driven and controlled from the CMS.**
+
+Unlike traditional Next.js apps where you create route files for each page, Asaas stores all pages in the database. The frontend uses a single catch-all route (`[...slug]`) that:
+
+1. Looks up the requested URL in the `pages` collection
+2. Fetches the page's block layout
+3. Renders the blocks dynamically
+
+This means:
+- **Editors control everything** — pages, URLs, layouts, and content — without touching code
+- **No deploy needed** for content changes
+- **Consistent architecture** across all page types
+- **Full localization support** built-in
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                        How Asaas Routing Works                       │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│   User visits /about                                                 │
+│         ↓                                                            │
+│   [...slug] catch-all route (AsaasCatchAllPage)                      │
+│         ↓                                                            │
+│   Query `pages` collection where slug = "about"                      │
+│         ↓                                                            │
+│   Fetch page document with layout (blocks array)                     │
+│         ↓                                                            │
+│   <RenderBlocks blocks={page.layout} />                              │
+│         ↓                                                            │
+│   Rendered page with all configured blocks                           │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
 ## Quick Navigation
 
 ### 🚀 Getting Started
@@ -24,11 +62,14 @@ Learn how to integrate and customize each feature.
 | [Currency](./guides/currency.md) | Multi-currency pricing |
 | [Blocks](./guides/blocks.md) | Create custom page blocks |
 | [Pages & Routing](./guides/pages-routing.md) | CMS pages, templates, catch-all routing |
-| [Authentication](./guides/authentication.md) | Users, roles, 2FA, passkeys |
+| [Plugin Ecosystem](./guides/plugins.md) | Configure bundled & third-party plugins |
+| [Features & Visibility](./guides/features-visibility.md) | Toggle features, hide collections/globals/blocks |
+| [Authentication](./guides/authentication.md) | Email/password, social SSO, magic link, phone, 2FA, passkeys |
+| [Payments](./guides/payments.md) | Stripe Express/Direct/Connect, PayPal, Mollie |
 | [E-commerce](./guides/ecommerce.md) | Products, cart, checkout |
 | [Bookings](./guides/bookings.md) | Services, resources, scheduling |
 | [Frontend Editor](./guides/frontend-editor.md) | Inline visual editing |
-| [Notifications](./guides/notifications.md) | Email, SMS, realtime alerts |
+| [Notifications](./guides/notifications.md) | Email, SMS, push, realtime, Telegram, WhatsApp |
 | [Media Storage](./guides/media-storage.md) | Uploads, S3/R2 configuration |
 | [Search](./guides/search.md) | Site search & filtering |
 | [Gamification](./guides/gamification.md) | Badges, points, achievements |
@@ -66,6 +107,208 @@ Technical documentation for developers.
 | [Custom Fields](./api/custom-fields.md) | Payload field factories |
 | [Server Utilities](./api/server-utilities.md) | Server-side functions |
 | [Providers](./api/providers.md) | React context providers |
+
+---
+
+## Key Concepts
+
+### Pages Collection
+
+The `pages` collection stores all CMS pages:
+
+| Field | Purpose |
+|-------|---------|
+| `title` | Page title (localized) |
+| `slug` | URL path (e.g., `about`, `contact`) |
+| `layout` | Array of blocks that compose the page |
+| `meta` | SEO fields (title, description, image) |
+| `status` | `published` or `draft` |
+
+**Special slugs**: The `home` slug renders at `/` (root).
+
+### Page Templates Collection
+
+The `page-templates` collection provides reusable layouts for collection detail pages (products, services, posts):
+
+| Field | Purpose |
+|-------|---------|
+| `title` | Template name |
+| `collectionSlug` | Target collection (e.g., `products`, `services`) |
+| `onSlug` | Optional: apply only to specific item slug |
+| `isDefault` | Use as default template for the collection |
+| `layout` | Block layout for detail pages |
+
+**How it works:**
+
+```
+User visits /products/blue-widget
+        ↓
+[...slug] catch-all route
+        ↓
+Looks up "blue-widget" in `products` collection
+        ↓
+Finds page-template where collectionSlug = "products"
+        ↓
+Renders product data + template blocks
+```
+
+### Page Slugs (Website Settings)
+
+Special pages (cart, checkout, login, account) have configurable URLs via **Website Settings → Page Slugs**:
+
+| Feature | Setting | Default | URL |
+|---------|---------|---------|-----|
+| Cart | `cartSlug` | `cart` | `/cart` |
+| Checkout | `checkoutSlug` | `checkout` | `/checkout` |
+| Account | `accountSlug` | `account` | `/account` |
+| Login | `loginSlug` | `login` | `/login` |
+| Signup | `signupSlug` | `signup` | `/signup` |
+| Booking | `bookingSlug` | `booking` | `/booking` |
+| Services | `servicesSlug` | `services` | `/services` |
+| Products | `productsSlug` | `products` | `/products` |
+| Two-Factor | `twoFactorSlug` | `two-factor` | `/two-factor` |
+
+**Why configurable?** Different businesses need different URLs:
+- A clinic might want `/appointments` instead of `/booking`
+- An Arabic site might want `/السلة` instead of `/cart`
+- A multi-tenant setup might need `/store/cart`
+
+**Access in code:**
+
+```tsx
+// Client components
+import { usePageUrls } from '@bunyaan/asaas/providers'
+const urls = usePageUrls()
+// urls.cart, urls.checkout, urls.account, etc.
+
+// Server components
+import { getPageUrls } from '@bunyaan/asaas/core'
+const urls = await getPageUrls()
+```
+
+### The seedPages Script
+
+Asaas includes a `seedPages` function that creates essential pages with pre-configured block layouts:
+
+```typescript
+import { seedPages } from '@bunyaan/asaas/seed'
+
+// In a seed script or migration
+await seedPages(payload, {
+  locale: 'en',      // Primary locale
+  override: false,   // Don't overwrite existing pages
+  silent: false,     // Log progress
+})
+```
+
+**What it creates:**
+
+| Page | Slug | Purpose |
+|------|------|---------|
+| Home | `home` | Landing page with hero, features, testimonials |
+| Features | `features` | Frontend features showcase |
+| Admin Features | `admin-features` | Admin panel features showcase |
+| About | `about` | Company information |
+| Contact | `contact` | Contact form and details |
+| Cart | `cart` | Shopping cart |
+| Checkout | `checkout` | Checkout flow |
+| Account | `account` | User dashboard |
+| Login | `login` | User login |
+| Signup | `signup` | User registration |
+| Services | `services` | Service listing |
+| Booking | `booking` | Booking wizard |
+| Products | `products` | Product listing |
+| Two-Factor | `two-factor` | 2FA verification |
+| Two-Factor Setup | `two-factor/setup` | 2FA setup |
+| Account Security | `account/security` | Security settings |
+| Forgot Password | `forgot-password` | Password reset request |
+| Reset Password | `reset-password` | Password reset form |
+
+**When to use:**
+
+1. **New project setup** — Run once to bootstrap all essential pages
+2. **After adding features** — Reseed to get new feature pages
+3. **Development reset** — Recreate pages with fresh defaults
+
+**Run via CLI:**
+
+```bash
+# Using pnpm script (if configured)
+pnpm seed
+
+# Or directly
+pnpm payload run src/scripts/seed.ts
+```
+
+**Example seed script (`src/scripts/seed.ts`):**
+
+```typescript
+import { getPayload } from 'payload'
+import config from '@payload-config'
+import { seedPages } from '@bunyaan/asaas/seed'
+
+async function seed() {
+  const payload = await getPayload({ config })
+  
+  console.log('🌱 Seeding pages...')
+  const result = await seedPages(payload, {
+    locale: 'en',
+    override: false, // Set true to overwrite existing
+  })
+  
+  console.log(`✅ Created: ${result.created.join(', ')}`)
+  console.log(`⏭️ Skipped: ${result.skipped.join(', ')}`)
+  
+  process.exit(0)
+}
+
+seed()
+```
+
+---
+
+## Architecture Summary
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                      Asaas Page Architecture                         │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  ┌─────────────────┐    ┌──────────────────┐    ┌────────────────┐  │
+│  │                 │    │                  │    │                │  │
+│  │  Pages          │    │  Page Templates  │    │  Website       │  │
+│  │  Collection     │    │  Collection      │    │  Settings      │  │
+│  │                 │    │                  │    │                │  │
+│  │  • Home         │    │  • Products      │    │  • Page Slugs  │  │
+│  │  • About        │    │  • Services      │    │  • Cart URL    │  │
+│  │  • Contact      │    │  • Posts         │    │  • Login URL   │  │
+│  │  • Cart         │    │  • Custom        │    │  • Account URL │  │
+│  │  • Checkout     │    │                  │    │                │  │
+│  │  • Account      │    │                  │    │                │  │
+│  │  • Login        │    │                  │    │                │  │
+│  │  • etc.         │    │                  │    │                │  │
+│  │                 │    │                  │    │                │  │
+│  └────────┬────────┘    └────────┬─────────┘    └───────┬────────┘  │
+│           │                      │                      │           │
+│           └──────────────────────┼──────────────────────┘           │
+│                                  │                                   │
+│                                  ▼                                   │
+│                    ┌─────────────────────────┐                       │
+│                    │                         │                       │
+│                    │   [...slug] Catch-All   │                       │
+│                    │   (AsaasCatchAllPage)   │                       │
+│                    │                         │                       │
+│                    └────────────┬────────────┘                       │
+│                                 │                                    │
+│                                 ▼                                    │
+│                    ┌─────────────────────────┐                       │
+│                    │                         │                       │
+│                    │   <RenderBlocks />      │                       │
+│                    │                         │                       │
+│                    └─────────────────────────┘                       │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
 
 ---
 

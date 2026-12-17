@@ -1,10 +1,65 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
 # Authentication
 
 Configure user authentication, roles, and security in Asaas.
+
+---
+
+## Out-of-the-Box Authentication
+
+**Asaas provides a complete authentication system with zero coding required.**
+
+All authentication features are pre-built, fully styled, and work immediately after installation. Simply enable the features you need from the admin panel:
+
+### Authentication Methods
+
+| Method | Description | Configuration |
+|--------|-------------|---------------|
+| **Email & Password** | Traditional signup/login with secure password hashing | Enabled by default |
+| **Social SSO** | Sign in with Google, GitHub, Facebook, Apple, Twitter/X | Add OAuth credentials |
+| **Magic Link** | Passwordless email login — click link to sign in | Enable in Auth Settings |
+| **Mobile / Phone** | Sign in with phone number via SMS OTP | Enable + Twilio credentials |
+| **Passkeys** | Biometric login (fingerprint, Face ID, Windows Hello) | Enable in Auth Settings |
+
+### Security Features
+
+| Feature | Description | Configuration |
+|---------|-------------|---------------|
+| **Two-Factor Auth (2FA)** | TOTP authenticator apps (Google Authenticator, Authy) | Enable in Auth Settings |
+| **Email OTP** | 2FA via one-time code sent to email | Enable in Auth Settings |
+| **SMS OTP** | 2FA via one-time code sent to phone | Enable + Twilio credentials |
+| **Email Verification** | Require users to verify email before access | Enable in Auth Settings |
+| **Password Strength** | Enforce strong passwords with visual feedback | Built-in |
+| **Account Lockout** | Protect against brute force attacks | Built-in |
+| **Session Management** | Secure HTTP-only cookies with auto-refresh | Built-in |
+
+### Pre-Built Pages
+
+All authentication pages are included and styled:
+
+| Page | URL | Purpose |
+|------|-----|---------|
+| Login | `/login` | Email/password + social login |
+| Signup | `/signup` | User registration |
+| Forgot Password | `/forgot-password` | Request password reset |
+| Reset Password | `/reset-password` | Set new password |
+| Two-Factor | `/two-factor` | Enter 2FA code |
+| Two-Factor Setup | `/two-factor/setup` | Configure 2FA |
+| Account Security | `/account/security` | Manage passkeys, 2FA, sessions |
+
+### Quick Setup
+
+1. **Enable registration**: Admin → Auth Settings → Allow Registration
+2. **Add social login**: Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`
+3. **Enable 2FA**: Admin → Auth Settings → Enable TOTP/Email OTP
+4. **Enable passkeys**: Admin → Auth Settings → Enable Passkeys
+
+That's it — no code needed for any of these features.
+
+---
 
 ## Built-in Roles
 
@@ -141,11 +196,88 @@ asaasPlugin({
 
 ## Passkeys (WebAuthn)
 
-Modern passwordless authentication:
+Modern passwordless authentication using biometrics:
 
 1. Enable passkeys in Auth Settings
 2. Users register passkeys at `/account/security`
 3. Login with fingerprint/face ID
+
+Supported methods:
+- **Touch ID / Face ID** (Apple devices)
+- **Windows Hello** (Windows 10/11)
+- **Android Biometrics** (fingerprint, face)
+- **Security Keys** (YubiKey, etc.)
+
+---
+
+## Magic Link (Passwordless Email)
+
+Let users sign in by clicking a link sent to their email — no password needed.
+
+### Enable Magic Link
+
+1. Go to Admin → Auth Settings
+2. Enable **Magic Link Authentication**
+3. Users see "Email me a login link" on the login page
+
+### How It Works
+
+```
+User enters email on login page
+        ↓
+Clicks "Email me a login link"
+        ↓
+Receives email with secure link
+        ↓
+Clicks link → Instantly logged in
+```
+
+### Configuration
+
+```typescript
+asaasPlugin({
+  plugins: {
+    betterAuth: {
+      magicLink: {
+        enabled: true,
+        expiresIn: 60 * 15, // 15 minutes
+      },
+    },
+  },
+})
+```
+
+---
+
+## Phone / SMS Authentication
+
+Allow users to sign in with their phone number via SMS OTP.
+
+### Enable Phone Auth
+
+1. Configure Twilio credentials:
+
+```env
+TWILIO_ACCOUNT_SID=AC...
+TWILIO_AUTH_TOKEN=...
+TWILIO_PHONE_NUMBER=+1234567890
+```
+
+2. Enable in Auth Settings → Allow Phone Login
+
+### How It Works
+
+```
+User enters phone number
+        ↓
+Receives SMS with 6-digit code
+        ↓
+Enters code on verification page
+        ↓
+Logged in (account created if new)
+```
+
+---
 
 ## Custom Roles
 
@@ -200,18 +332,55 @@ function PasswordInput({ value }) {
 
 Asaas blocks common reserved usernames (admin, root, support, etc.). Customize in `forbiddenUsernames.json`.
 
-## Social Login
+## Social Login (SSO)
 
-Configure OAuth providers in Auth Settings:
-- Google
-- GitHub
-- Facebook
+Enable sign-in with popular OAuth providers — no code required.
 
-Environment variables required:
+### Supported Providers
+
+| Provider | Environment Variables |
+|----------|----------------------|
+| **Google** | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| **GitHub** | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
+| **Facebook** | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` |
+| **Apple** | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, `APPLE_TEAM_ID`, `APPLE_KEY_ID` |
+| **Twitter/X** | `TWITTER_CLIENT_ID`, `TWITTER_CLIENT_SECRET` |
+| **Discord** | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` |
+| **LinkedIn** | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` |
+
+### Setup Example (Google)
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com)
+2. Create OAuth 2.0 credentials
+3. Set authorized redirect URI: `https://yourdomain.com/api/auth/callback/google`
+4. Add to `.env`:
+
 ```env
+GOOGLE_CLIENT_ID=123456789.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=GOCSPX-...
+```
+
+5. Restart your app — Google login appears automatically on login/signup pages
+
+### Multiple Providers
+
+Add as many providers as you need:
+
+```env
+# Google
 GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
+
+# GitHub
+GITHUB_CLIENT_ID=...
+GITHUB_CLIENT_SECRET=...
+
+# Facebook
+FACEBOOK_CLIENT_ID=...
+FACEBOOK_CLIENT_SECRET=...
 ```
+
+Each configured provider automatically appears as a login button.
 
 ## Session Management
 
@@ -251,7 +420,4 @@ export async function GET(req: Request) {
 
 - [E-commerce Guide](./ecommerce.md) — Guest checkout
 - [Bookings Guide](./bookings.md) — Guest booking
-
----
-
-← [Back to Documentation](../README.md)
+- [Notifications Guide](./notifications.md) — Auth email templates

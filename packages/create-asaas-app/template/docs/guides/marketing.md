@@ -1,10 +1,36 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
 # Marketing
 
 Manage newsletters, announcements, and promotional campaigns.
+
+---
+
+## Out-of-the-Box Marketing Tools
+
+**Asaas provides complete marketing features with zero coding required.**
+
+Everything is pre-built and works immediately:
+
+| Feature | Description | Configuration |
+|---------|-------------|---------------|
+| **Newsletter Subscriptions** | Email capture forms with double opt-in | Built-in |
+| **Subscriber Management** | View, export, segment subscribers | Admin panel |
+| **Announcement Bars** | Site-wide notification banners | Admin panel |
+| **Countdown Timers** | Urgency-creating sale timers | Built-in component |
+| **Coupon Codes** | Discount codes for checkout | Admin panel |
+| **AdSense Integration** | Google AdSense blocks | Built-in block |
+| **UTM Tracking** | Campaign source tracking | Built-in |
+
+**To set up**: Admin → enable marketing features, create announcements, design newsletter forms.
+
+**To customize**: Override subscription forms, add custom coupon logic, integrate external email providers.
+
+**To disable**: Set `plugins.marketing: false` in plugin options.
+
+---
 
 ## Overview
 
@@ -273,4 +299,4 @@ Asaas helps with compliance:
 
 ---
 
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)

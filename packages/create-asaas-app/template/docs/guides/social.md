@@ -1,10 +1,31 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
 # Social Engagement
 
 Add reviews, likes, shares, and testimonials to your Asaas application.
+
+## What's Included Out-of-the-Box
+
+Asaas includes a complete social engagement system ready to use:
+
+| Feature | Description | Configuration |
+|---------|-------------|---------------|
+| **Reviews & Ratings** | Star ratings with text reviews | Enable per collection |
+| **Review Moderation** | Approve/reject before publishing | Admin → Reviews |
+| **Like/Dislike** | Thumbs up/down on content | Built-in component |
+| **Favorites** | Save items for later | Per-user saved lists |
+| **Social Sharing** | Share to Twitter, Facebook, LinkedIn, WhatsApp | Built-in component |
+| **Testimonials** | Curated customer testimonials | Admin → Testimonials |
+| **Rating Summaries** | Average rating with distribution | Automatic calculation |
+| **User Engagement Tracking** | Track who liked, favorited, reviewed | Built-in queries |
+
+**To configure:** Admin Panel → Social Settings (auto-approve, minimum rating, etc.)
+
+**To extend:** Add social features to custom collections with `defineSocialCollection()`
+
+**To disable:** Set `plugins.social: false` in `asaasPlugin` config
 
 ## Overview
 
@@ -293,4 +314,4 @@ const Courses = defineSocialCollection({
 
 ---
 
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)

@@ -1,10 +1,36 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
 # Theme System
 
 Customize colors, fonts, and dark mode for your Asaas application.
+
+---
+
+## Out-of-the-Box Theming
+
+**Asaas provides a complete theme system with zero coding required.**
+
+Everything is pre-built and configurable from the admin panel:
+
+| Feature | Description | Configuration |
+|---------|-------------|---------------|
+| **Light & Dark Mode** | Full dark mode with automatic system detection | Built-in toggle |
+| **Color Palettes** | Primary, secondary, accent, background, surface, text colors | Admin panel |
+| **Theme Presets** | Pre-designed themes (Default, Ocean Breeze, Watermelon, etc.) | One-click apply |
+| **Custom Fonts** | Google Fonts integration for headings and body | Admin panel |
+| **RTL Typography** | Separate fonts for Arabic/Hebrew scripts | Admin panel |
+| **Header/Footer Colors** | Independent header and footer theming | Admin panel |
+| **Semantic Tokens** | CSS variables for consistent styling | Built-in |
+
+**To customize**: Admin → Globals → Theme → Choose preset or customize colors, fonts, and dark mode.
+
+**To extend**: Add custom CSS variables, create new theme presets in code, or override specific tokens.
+
+**To disable dark mode**: Admin → Theme → Disable dark mode toggle, or set in code.
+
+---
 
 ## Admin Configuration
 
@@ -148,4 +174,4 @@ import { AsaasButton } from '@bunyaan/asaas/ui'
 
 ---
 
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)

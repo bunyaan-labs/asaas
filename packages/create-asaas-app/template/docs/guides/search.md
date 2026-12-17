@@ -1,10 +1,37 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
 # Search
 
 Implement site-wide search in your Asaas application.
+
+---
+
+## Out-of-the-Box Search
+
+**Asaas provides full-text search with zero coding required.**
+
+Everything is pre-built and works immediately:
+
+| Feature | Description | Configuration |
+|---------|-------------|---------------|
+| **Full-Text Search** | Search across pages, products, services, posts | Built-in |
+| **Search Bar Component** | Ready-to-use header search input | Built-in component |
+| **Search Results Page** | Pre-built `/search` page with filtering | Built-in |
+| **Auto-Indexing** | Content indexed automatically on save | Built-in |
+| **Weighted Results** | Title matches rank higher than body | Built-in |
+| **Collection Filtering** | Filter by products, services, posts, etc. | Built-in |
+
+**Indexed by default**: Pages, Products, Services, Blog Posts.
+
+**To configure**: Admin → adjust search settings, or customize indexed collections in code.
+
+**To extend**: Add custom collections to search index, customize result ranking, or build custom search UI.
+
+**To disable**: Set `plugins.search: false` in plugin options.
+
+---
 
 ## Overview
 
@@ -271,4 +298,4 @@ Prioritize certain fields:
 
 ---
 
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)

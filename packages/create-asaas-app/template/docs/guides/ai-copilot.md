@@ -1,4 +1,4 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
@@ -7,6 +7,29 @@
 Integrate AI assistance into your Asaas application.
 
 > **Note**: The AI Copilot is experimental and may change significantly.
+
+## What's Included Out-of-the-Box
+
+Asaas includes an AI assistant system for content and operations:
+
+| Feature | Description | Configuration |
+|---------|-------------|---------------|
+| **Content Generation** | Generate descriptions, summaries, translations | Use `generate()` API |
+| **Knowledge Base** | AI learns from your content | Register sources |
+| **Knowledge Search** | Query your content semantically | `searchKnowledge()` |
+| **Custom AI Tools** | Define operations AI can perform | `defineAITool()` |
+| **Trust Layer** | Proposal system for dangerous operations | Built-in approval flow |
+| **Undo Window** | Revert recent AI actions | Admin → AI Settings |
+| **Permission Levels** | Read-only, Suggest, Write per collection | Admin → AI Settings |
+| **Admin Panel** | Copilot panel for editors | Automatic integration |
+| **Review Queue** | Approve/reject AI-proposed changes | Admin → AI Review Queue |
+| **Multi-Provider** | OpenAI, Anthropic, Azure, Custom | Environment + Admin |
+
+**To configure:** Admin → Globals → AI Settings (provider, model, permissions)
+
+**To extend:** Register knowledge sources, create custom AI tools
+
+**To disable:** Set `plugins.ai: false` in `asaasPlugin` config
 
 ## Overview
 
@@ -264,4 +287,4 @@ const mcpConfig = buildMcpPluginOptions({
 
 ---
 
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)

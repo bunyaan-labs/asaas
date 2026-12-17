@@ -1,10 +1,33 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
 # E-commerce
 
 Set up products, cart, and checkout in your Asaas store.
+
+## What's Included Out-of-the-Box
+
+Asaas includes a complete e-commerce system ready for production:
+
+| Feature | Description | Configuration |
+|---------|-------------|---------------|
+| **Product Catalog** | Products with pricing, images, inventory | Admin → Products |
+| **Product Variants** | Size, color, and custom variation types | Admin → Variation Types |
+| **Shopping Cart** | Persistent cart with drawer UI | Built-in components |
+| **Multi-Currency** | Price per currency with auto-conversion | Admin → Currencies |
+| **Checkout Flow** | Multi-step checkout with address forms | Built-in pages |
+| **Payment Gateways** | Stripe, PayPal, Mollie, bank transfer, COD | Admin → Payment Settings |
+| **Order Management** | Order tracking, status updates | Admin → Orders |
+| **Inventory Tracking** | Stock levels, low-stock alerts | Per-product settings |
+| **Tax Calculation** | Tax rates per region | Admin → Tax Settings |
+| **Shipping** | Shipping zones and rates | Admin → Shipping Settings |
+
+**To configure:** Admin Panel → Globals → Payment Settings, Shipping Settings, Tax Settings
+
+**To extend:** Create custom product fields, add new payment gateways, build custom checkout steps
+
+**To disable:** Set `modules.ecommerce: false` and `modules.payments: false` in `asaasPlugin` config
 
 ## Overview
 
@@ -199,7 +222,22 @@ const options = await calculateDeliveryOptions({
 
 ## Payment Gateways
 
-### Stripe
+Asaas supports multiple payment gateways with zero-configuration defaults.
+
+### Quick Start: Stripe Express (No API Keys)
+
+Asaas works out of the box with **Stripe Express** — no API keys required:
+
+1. Go to `/admin` → **Globals** → **Payment Settings**
+2. Click **Connect with Stripe**
+3. Complete the Stripe Express onboarding
+4. Start accepting payments immediately
+
+> **💚 Supporting Asaas:** Stripe Express mode includes a 0.5% platform fee that supports Asaas development. For 0% fee, use Direct Mode with your own Stripe keys.
+
+### Direct Mode (Your Own Stripe Account)
+
+For full control with 0% platform fee:
 
 ```env
 STRIPE_SECRET_KEY=sk_live_...
@@ -207,35 +245,14 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 ```
 
-Supports:
-- Card payments
-- Apple Pay / Google Pay
-- Klarna, Afterpay
+### Other Gateways
 
-### PayPal
+- **PayPal**: Set `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET`
+- **Mollie**: Set `MOLLIE_API_KEY` or use Express mode
+- **Cash on Delivery**: Enable in Payment Settings
+- **Bank Transfer**: Configure account details in Payment Settings
 
-```env
-PAYPAL_CLIENT_ID=...
-PAYPAL_CLIENT_SECRET=...
-```
-
-### Processing Payments
-
-```tsx
-'use client'
-import { PaymentMethodTabs } from '@bunyaan/asaas/payments'
-
-function PaymentSection() {
-  return (
-    <PaymentMethodTabs
-      amount={total}
-      currency={currency}
-      onSuccess={handleSuccess}
-      onError={handleError}
-    />
-  )
-}
-```
+> **📖 Full documentation:** See the [Payments Guide](./payments.md) for detailed configuration of all Stripe modes (Express, Direct, Platform Connect), webhook setup, and troubleshooting.
 
 ## Orders
 
@@ -284,10 +301,11 @@ const canSell = isProductSellable(product)
 
 ## Related
 
+- [Payments Guide](./payments.md) — Stripe modes, PayPal, Mollie setup
 - [Currency Guide](./currency.md) — Multi-currency setup
 - [Bookings Guide](./bookings.md) — Service-based commerce
 - [Notifications Guide](./notifications.md) — Order emails
 
 ---
 
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)

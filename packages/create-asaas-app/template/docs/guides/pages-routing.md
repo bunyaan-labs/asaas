@@ -1,10 +1,32 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
 # Pages & Routing
 
 Understand how Asaas handles CMS pages and dynamic routing.
+
+## What's Included Out-of-the-Box
+
+Asaas uses a database-first approach where all pages live in the CMS:
+
+| Feature | Description | Configuration |
+|---------|-------------|---------------|
+| **CMS Pages** | Create pages in admin, no code needed | Admin → Pages |
+| **Dynamic Routing** | `[...slug]` catch-all serves all pages | Automatic |
+| **Page Templates** | Reusable layouts for products, services, posts | Admin → Page Templates |
+| **SEO Fields** | Meta title, description, image per page | Built-in fields |
+| **Page Slugs** | Configure URLs for cart, checkout, account | Admin → Website Settings |
+| **Draft/Published** | Preview drafts before publishing | Status field |
+| **Auto Sitemap** | Generates sitemaps for all pages | `/sitemap.xml` |
+| **URL Helpers** | `usePageUrls()` / `getPageUrls()` for links | Client + Server |
+| **Localized URLs** | Pages available in all configured locales | Automatic |
+
+**To configure:** Admin → Globals → Website Settings → Page Slugs & Auth
+
+**To extend:** Create Next.js route files in `src/app/(frontend)/` for custom server logic
+
+**To access URLs:** Use `usePageUrls()` (client) or `getPageUrls()` (server) instead of hardcoding
 
 ## Database-First Pages
 
@@ -192,4 +214,4 @@ Asaas auto-generates sitemaps for all published pages:
 
 ---
 
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)

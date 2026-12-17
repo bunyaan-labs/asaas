@@ -1,10 +1,37 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
 # Currency System
 
 Configure multi-currency pricing for your Asaas store.
+
+---
+
+## Out-of-the-Box Multi-Currency
+
+**Asaas provides complete multi-currency support with zero coding required.**
+
+Everything is pre-built and works immediately:
+
+| Feature | Description | Configuration |
+|---------|-------------|---------------|
+| **31 Currencies** | USD, EUR, GBP, SAR, AED, and 26 more | Built-in |
+| **Currency Switcher** | Frontend dropdown for customers | Built-in component |
+| **Automatic Conversion** | Live exchange rates or manual rates | Admin panel |
+| **Per-Product Pricing** | Set explicit prices per currency | Product editor |
+| **Localized Formatting** | Proper symbols, decimals, positioning | Built-in |
+| **Checkout Currency** | Customer pays in selected currency | Built-in |
+
+**Supported Currencies**: USD, EUR, GBP, CAD, AUD, JPY, CNY, INR, SAR, AED, KWD, QAR, BHD, OMR, JOD, EGP, and 15 more.
+
+**To configure**: Admin → Website Settings → Locales & Currencies → Set default and supported currencies.
+
+**To extend**: Add custom currencies in code, integrate custom exchange rate APIs, or override conversion logic.
+
+**To simplify**: Use single currency mode by selecting only one supported currency.
+
+---
 
 ## Admin Configuration
 
@@ -163,4 +190,4 @@ formatPrice(9990, 'KWD') // "9.990 KD"
 
 ---
 
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)

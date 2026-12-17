@@ -1,10 +1,37 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
 # Bookings & Reservations
 
 Set up appointment booking for services like clinics, salons, or consultations.
+
+---
+
+## Out-of-the-Box Booking System
+
+**Asaas provides a complete booking system with zero coding required.**
+
+Everything is pre-built and works immediately:
+
+| Feature | Description | Configuration |
+|---------|-------------|---------------|
+| **Service Catalog** | Services with pricing, duration, descriptions | Admin panel |
+| **Resource Management** | Staff, rooms, equipment with availability | Admin panel |
+| **Schedule Builder** | Working hours, breaks, holidays per resource | Admin panel |
+| **Booking Wizard** | Multi-step booking flow for customers | Built-in block |
+| **Calendar View** | Admin calendar to manage appointments | Built-in |
+| **Buffer Times** | Prep time before, cleanup after appointments | Configurable |
+| **Payment Options** | Full payment, deposit, pay on arrival, free | Per-service |
+| **Notifications** | Confirmation, reminder, cancellation emails | Built-in |
+
+**To set up**: Create services in admin, add resources, configure schedules, add Booking Wizard block to a page.
+
+**To customize**: Override booking wizard UI, add custom fields to bookings, integrate external calendars.
+
+**To disable**: Set `modules.reservations: false` in plugin options.
+
+---
 
 ## Overview
 
@@ -271,4 +298,4 @@ Example: 30-min service + 15-min buffer = 45-min slot.
 
 ---
 
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)

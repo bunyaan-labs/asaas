@@ -1,10 +1,37 @@
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
 
 ---
 
 # Locale & Internationalization
 
 Add multiple languages and RTL support to your Asaas application.
+
+---
+
+## Out-of-the-Box Internationalization
+
+**Asaas provides complete multi-language support with zero coding required.**
+
+Everything is pre-built and works immediately:
+
+| Feature | Description | Configuration |
+|---------|-------------|---------------|
+| **Multi-Language Content** | All content fields support localization | Built-in |
+| **RTL Support** | Arabic, Hebrew, Farsi with automatic layout flip | Built-in |
+| **Language Switcher** | Frontend dropdown to change language | Built-in component |
+| **Admin UI Languages** | Payload admin in multiple languages | Built-in |
+| **Date/Number Formatting** | Locale-aware formatting | Built-in |
+| **URL Prefixes** | Optional `/en/`, `/ar/` URL structure | Configurable |
+
+**Supported Languages**: English, Arabic, French, German, Spanish, Italian, Portuguese, Dutch, Turkish, Russian, Chinese, Japanese, Korean, and more.
+
+**To add a language**: Admin → Website Settings → Locales & Currencies → Select languages. No code changes needed.
+
+**To customize**: Override locale configuration in `payload.config.ts`, add custom translations, or extend with new languages.
+
+**To disable**: Set `localization: false` in plugin options or remove languages from Website Settings.
+
+---
 
 ## How It Works
 
@@ -228,4 +255,4 @@ switchLocale('fr', { reload: false })
 
 ---
 
-← [Back to Documentation](../README.md)
+[← Back to Feature Guides](../README.md#-feature-guides)
