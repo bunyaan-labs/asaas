@@ -1,10 +1,10 @@
 <div align="center">
   <a href="https://bunyaan.io" target="_blank" rel="noopener noreferrer">
-    <img src="https://avatars.githubusercontent.com/u/280482889?s=200&v=4" alt="Bunyaan Ltd Logo" width="110" height="110" style="border-radius: 22px;" />
+    <img src="https://avatars.githubusercontent.com/u/280482889?s=200&v=4" alt="Bunyaan Logo" width="110" height="110" style="border-radius: 22px;" />
   </a>
   <br />
   <p>
-    <strong>Developed, Maintained, and Owned by <a href="https://bunyaan.io" target="_blank" rel="noopener noreferrer">Bunyaan Ltd</a></strong>
+    <strong>Developed, Maintained, and Owned by <a href="https://bunyaan.io" target="_blank" rel="noopener noreferrer">Bunyaan</a></strong>
   </p>
 </div>
 
@@ -154,8 +154,8 @@ We welcome pull requests for bug fixes, new standalone plugins, UI components, t
 
 ## Maintainer & License
 
-**Asaas** is developed, maintained, and owned by **[Bunyaan Ltd](https://bunyaan.io)**.
+**Asaas** is developed, maintained, and owned by **[Bunyaan](https://bunyaan.io)**.
 
 - **Website**: [https://bunyaan.io](https://bunyaan.io)
 - **GitHub**: [@bunyaan](https://github.com/bunyaan)
-- **License**: [MIT](LICENSE) — Copyright © 2026 Bunyaan Ltd
+- **License**: [MIT](LICENSE) — Copyright © 2026 Bunyaan

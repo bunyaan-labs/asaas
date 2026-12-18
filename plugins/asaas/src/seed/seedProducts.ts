@@ -18,9 +18,9 @@ export function buildSupporterProductDescriptions(baseSummary: string): {
     description: createRichLexical([
       baseSummary,
       { type: 'heading', tag: 'h3', text: 'Test the Live eCommerce System & Support Open Source:' },
-      'Buying this product serves two purposes: (1) it lets you experience and test the complete Asaas eCommerce workflow firsthand — including cart drawer, currency switching, shipping zones, secure checkout, order confirmation, and Payload-Realtime notifications; and (2) every purchase directly funds the continued development and maintenance of the free, open-source Asaas plugin for Payload CMS by Bunyaan Ltd (https://bunyaan.io).',
+      'Buying this product serves two purposes: (1) it lets you experience and test the complete Asaas eCommerce workflow firsthand — including cart drawer, currency switching, shipping zones, secure checkout, order confirmation, and Payload-Realtime notifications; and (2) every purchase directly funds the continued development and maintenance of the free, open-source Asaas plugin for Payload CMS by Bunyaan (https://bunyaan.io).',
       { type: 'heading', tag: 'h3', text: 'جرّب نظام التجارة الإلكترونية وادعم مشروع أساس:' },
-      'يتيح لك شراء هذا المنتج تجربة نظام المتجر الإلكتروني الكامل في منصة أساس بشكل فعلي (السلة، تعدد العملات، مناطق الشحن، الدفع، ومتابعة الطلب والإشعارات الفورية)، كما يساهم شرائك مباشرةً في دعم تطوير وصيانة إضافة أساس المجانية مفتوحة المصدر من شركة Bunyaan Ltd.',
+      'يتيح لك شراء هذا المنتج تجربة نظام المتجر الإلكتروني الكامل في منصة أساس بشكل فعلي (السلة، تعدد العملات، مناطق الشحن، الدفع، ومتابعة الطلب والإشعارات الفورية)، كما يساهم شرائك مباشرةً في دعم تطوير وصيانة إضافة أساس المجانية مفتوحة المصدر من شركة Bunyaan.',
     ]),
   }
 }
