@@ -104,7 +104,7 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
   const isLast = blockIndex === totalBlocks - 1
 
   return (
-    <div className={`group/block relative w-full bg-red-50/5 dark:bg-red-900/5 ${className || ''}`}>
+    <div className={`group/block relative w-full max-w-full ${className || ''}`}>
       {/* Controls panel — positioned inside the block at the top-start corner */}
       <div
         className="flex flex-col gap-1 rounded-lg p-1 shadow-lg"
@@ -113,7 +113,7 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
           left: '1rem',
           top: '1rem',
           zIndex: EDIT_BUTTON_Z_INDEX,
-          backgroundColor: 'hsl(var(--primary))',
+          backgroundColor: '#1f2937', // neutral dark gray (gray-800)
         }}
         data-editable-control="block-reorder"
       >
@@ -124,11 +124,8 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
           disabled={isFirst || isMoving}
           title="Move block up"
           aria-label="Move block up"
-          className={
-            'flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 cursor-pointer ' +
-            'text-primary-foreground hover:bg-white/20 active:scale-95 ' +
-            'disabled:opacity-40 disabled:cursor-not-allowed'
-          }
+          className="flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 cursor-pointer hover:bg-white/20 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{ color: '#ffffff' }}
         >
           <svg
             className="h-4 w-4"
@@ -148,11 +145,8 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
           disabled={isLast || isMoving}
           title="Move block down"
           aria-label="Move block down"
-          className={
-            'flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 cursor-pointer ' +
-            'text-primary-foreground hover:bg-white/20 active:scale-95 ' +
-            'disabled:opacity-40 disabled:cursor-not-allowed'
-          }
+          className="flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 cursor-pointer hover:bg-white/20 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{ color: '#ffffff' }}
         >
           <svg
             className="h-4 w-4"

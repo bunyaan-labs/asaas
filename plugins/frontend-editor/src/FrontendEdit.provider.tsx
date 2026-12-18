@@ -121,6 +121,17 @@ let cssInjected = false
 // All rules are scoped to [data-frontend-edit-active="true"] so they are harmless
 // when edit mode is inactive.
 const FRONTEND_EDITOR_ACTIVE_CSS = `
+              /* Prevent horizontal scrollbar on the page */
+              [data-frontend-edit-active="true"] {
+                overflow-x: hidden !important;
+              }
+              
+              html[data-frontend-edit-active="true"],
+              body[data-frontend-edit-active="true"] {
+                overflow-x: hidden !important;
+                max-width: 100vw !important;
+              }
+
               /* Frontend Editor Active Styles: Allow editing controls to overflow containers and stay on top of all DOM elements */
               [data-frontend-edit-active="true"] [data-editable],
               [data-frontend-edit-active="true"] [data-editable-container],
