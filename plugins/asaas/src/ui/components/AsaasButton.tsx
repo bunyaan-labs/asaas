@@ -413,7 +413,7 @@ export const AsaasButton = React.memo(
     // theme drives the visual output rather than Tailwind defaults.
     // ------------------------------------------------------------------
     const classes = cn(
-      buttonVariants({ variant, size: shadcnSize }),
+      buttonVariants({ variant }),
       'box-border',
       effectiveSizeClass,
       variant === 'link' && 'underline underline-offset-4',
