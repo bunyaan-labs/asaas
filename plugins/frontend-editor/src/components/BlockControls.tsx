@@ -89,10 +89,10 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
 
   return (
     <div className={`group/block relative ${className || ''}`}>
-      {/* Controls panel */}
+      {/* Controls panel — positioned inside the block at the top-start corner */}
       <div
-        className="absolute -left-14 top-4 flex flex-col gap-1 opacity-0 transition-opacity duration-150 group-hover/block:opacity-100"
-        style={{ zIndex: EDIT_BUTTON_Z_INDEX }}
+        className="absolute start-4 top-4 flex flex-col gap-1 rounded-lg p-1 shadow-md opacity-0 transition-opacity duration-150 group-hover/block:opacity-100"
+        style={{ zIndex: EDIT_BUTTON_Z_INDEX, backgroundColor: 'hsl(var(--primary))' }}
         data-editable-control="block-reorder"
       >
         {/* Move Up Button */}
@@ -103,18 +103,17 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
           title="Move block up"
           aria-label="Move block up"
           className={
-            'flex h-8 w-8 items-center justify-center rounded-full shadow-md transition-all duration-150 cursor-pointer ' +
-            'bg-primary text-primary-foreground hover:scale-110 active:scale-95 ' +
-            'disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100'
+            'flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 cursor-pointer ' +
+            'text-primary-foreground hover:bg-white/20 active:scale-95 ' +
+            'disabled:opacity-40 disabled:cursor-not-allowed'
           }
         >
-          {/* ChevronUp SVG */}
           <svg
             className="h-4 w-4"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
-            strokeWidth={2}
+            strokeWidth={2.5}
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
           </svg>
@@ -128,18 +127,17 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
           title="Move block down"
           aria-label="Move block down"
           className={
-            'flex h-8 w-8 items-center justify-center rounded-full shadow-md transition-all duration-150 cursor-pointer ' +
-            'bg-primary text-primary-foreground hover:scale-110 active:scale-95 ' +
-            'disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100'
+            'flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 cursor-pointer ' +
+            'text-primary-foreground hover:bg-white/20 active:scale-95 ' +
+            'disabled:opacity-40 disabled:cursor-not-allowed'
           }
         >
-          {/* ChevronDown SVG */}
           <svg
             className="h-4 w-4"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
-            strokeWidth={2}
+            strokeWidth={2.5}
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
