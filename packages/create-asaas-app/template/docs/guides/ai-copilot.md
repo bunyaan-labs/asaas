@@ -12,7 +12,7 @@ Integrate AI assistance into your Asaas application with built-in security contr
 
 ## Powered by Bunyaan AI Plugin & MCP
 
-Asaas AI features are built on [`@bunyaan/payload-ai`](https://github.com/bunyaan/payload-ai) with integration to the official [`@payloadcms/plugin-mcp`](https://payloadcms.com/docs/plugins/mcp) for Model Context Protocol support.
+Asaas AI features are built on [`@bunyaan/payload-ai`](https://github.com/bunyaan-labs/payload-ai) with integration to the official [`@payloadcms/plugin-mcp`](https://payloadcms.com/docs/plugins/mcp) for Model Context Protocol support.
 
 **AI Providers supported:**
 - [OpenAI](https://openai.com/) (GPT-4, GPT-4o)
