@@ -83,7 +83,7 @@ export function createHubSettingsGlobal(options: NormalizedMultisitesOptions): G
           {
             name: 'next',
             type: 'text',
-            defaultValue: '16.5.1',
+            defaultValue: '16.5.3',
             label: { en: 'Minimum Next.js Version', ar: 'أدنى إصدار Next.js' },
             admin: {
               description: {
@@ -95,7 +95,7 @@ export function createHubSettingsGlobal(options: NormalizedMultisitesOptions): G
           {
             name: 'payload',
             type: 'text',
-            defaultValue: '3.96.0',
+            defaultValue: '3.97.0',
             label: { en: 'Minimum Payload CMS Version', ar: 'أدنى إصدار Payload CMS' },
             admin: {
               description: {

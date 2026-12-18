@@ -83,7 +83,7 @@ const SAMPLE_SNAPSHOT: LiveSnapshotData = {
       ssoEnabled: true,
       versionStatus: 'up_to_date',
       installedVersions: {
-        payload: '3.96.0',
+        payload: '3.97.0',
         bunyaanPackages: { '@bunyaan/asaas': '1.0.3' },
       },
       securityScore: 95,

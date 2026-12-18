@@ -1788,7 +1788,7 @@ export function CustomCourseCard({ course }: { course: any }) {
 
 ## 7. Reservations & Booking Subsystem Architecture
 
-The Booking Subsystem in `@bunyaan/asaas` provides an enterprise appointment scheduling engine wrapped around **`payload-reserve` (4.4.2)** with direct checkout integration, multi-currency support, dynamic time-of-day slot grouping, and automated practitioner load balancing.
+The Booking Subsystem in `@bunyaan/asaas` provides an enterprise appointment scheduling engine wrapped around **`payload-reserve` (4.5.0)** with direct checkout integration, multi-currency support, dynamic time-of-day slot grouping, and automated practitioner load balancing.
 
 ### 1. The Unified Golden Scheduling Formula (CRITICAL AGENT RULE)
 
@@ -1806,7 +1806,7 @@ The Booking Subsystem in `@bunyaan/asaas` provides an enterprise appointment sch
    $$\text{Slot Start} + \text{Duration} + \text{Turnover Buffer After} \le \text{Shift Close Time}$$
    _Guarantees that an appointment and its post-session turnover/cleanup never bleed beyond the practitioner's official shift._
 
-4. **Dual-Window Conflict Checking (`payload-reserve` 4.4.2)**:
+4. **Dual-Window Conflict Checking (`payload-reserve` 4.5.0)**:
    - **Candidate Effective Window**: `[candStart - bufferBefore, candEnd + bufferAfter]`
    - **Existing Reservation Effective Window**: `[existStart - existBufferBefore, existEnd + existBufferAfter]`
    - Conflict condition: $\max(\text{candStart}_{\text{eff}}, \text{existStart}_{\text{eff}}) < \min(\text{candEnd}_{\text{eff}}, \text{existEnd}_{\text{eff}})$.
