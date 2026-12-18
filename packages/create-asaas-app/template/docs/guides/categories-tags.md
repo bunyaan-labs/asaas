@@ -10,7 +10,7 @@ Unified hierarchical taxonomy system for organizing content across your Asaas ap
 
 ## Powered by Payload Categorization Plugin
 
-Asaas taxonomy is built on [`@bunyaan/payload-categorization`](https://github.com/bunyaan/payload-categorization), providing:
+Asaas taxonomy is built on [`@bunyaan/payload-categorization`](https://github.com/bunyaan-labs/payload-categorization), providing:
 - **Root-scoped hierarchies**: Single `categories` collection with namespace isolation
 - **Infinite nesting**: Unlimited category depth
 - **Centralized tags**: Shared tags across all collections

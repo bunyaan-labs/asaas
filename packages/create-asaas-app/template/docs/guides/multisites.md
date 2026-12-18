@@ -10,7 +10,7 @@ Monitor and manage multiple Asaas websites from a single control plane.
 
 ## Powered by Bunyaan Multisites Plugin
 
-Asaas fleet management is built on [`@bunyaan/payload-multisites`](https://github.com/bunyaan/payload-multisites), a Payload plugin providing:
+Asaas fleet management is built on [`@bunyaan/payload-multisites`](https://github.com/bunyaan-labs/payload-multisites), a Payload plugin providing:
 - **Hub-and-Spoke architecture**: Central control over distributed sites
 - **Secure communication**: HMAC-SHA256 signed inter-site requests
 - **Real-time monitoring**: Health checks, KPIs, and incident detection
