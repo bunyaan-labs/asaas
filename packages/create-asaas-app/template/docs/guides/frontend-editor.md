@@ -10,7 +10,7 @@ Enable inline visual editing on your live website.
 
 ## Powered by Payload Frontend Editor
 
-Asaas inline editing is built on [`@bunyaan/payload-frontend-editor`](https://github.com/bunyaan/payload-frontend-editor), a Payload plugin that enables:
+Asaas inline editing is built on [`@bunyaan/payload-frontend-editor`](https://github.com/bunyaan-labs/payload-frontend-editor), a Payload plugin that enables:
 - **Live text editing**: WYSIWYG editing on the published page
 - **Image replacement**: Click-to-upload image swapping
 - **Role-based access**: Admin/editor-only editing mode

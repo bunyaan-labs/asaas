@@ -56,7 +56,7 @@
  * ```
  *
  * @see {@link https://docs.bunyaan.dev/asaas} — Full Documentation
- * @see {@link https://github.com/bunyaan/asaas} — GitHub Repository
+ * @see {@link https://github.com/bunyaan-labs/asaas} — GitHub Repository
  *
  * @module @bunyaan/asaas
  */

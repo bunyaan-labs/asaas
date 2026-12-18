@@ -10,7 +10,7 @@ Manage newsletters, announcements, and promotional campaigns.
 
 ## Powered by Bunyaan Marketing Plugin
 
-Asaas marketing features are built on [`@bunyaan/payload-marketing`](https://github.com/bunyaan/payload-marketing), a Payload plugin providing:
+Asaas marketing features are built on [`@bunyaan/payload-marketing`](https://github.com/bunyaan-labs/payload-marketing), a Payload plugin providing:
 - **Newsletter management**: Subscriber collections with double opt-in
 - **Announcement system**: Site-wide banners with scheduling
 - **Promotional tools**: Countdown timers, coupon codes

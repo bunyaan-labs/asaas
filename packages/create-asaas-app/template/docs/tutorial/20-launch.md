@@ -221,7 +221,7 @@ Now that you've completed the tutorial:
 
 - [Feature Guides](../guides/themes.md) — Detailed documentation
 - [API Reference](../api/README.md) — Technical reference
-- [GitHub Issues](https://github.com/bunyaan/asaas) — Get help
+- [GitHub Issues](https://github.com/bunyaan-labs/asaas) — Get help
 
 ---
 
