@@ -2,7 +2,7 @@
 
 ---
 
-# Part 4: Add Multiple Currencies
+# Lesson 5: Add Multiple Currencies
 
 Let's enable GBP, USD, and EUR so patients can see prices in their preferred currency.
 
@@ -134,7 +134,7 @@ Check:
 
 Now let's create the clinic services that patients can book.
 
-→ [Part 5: Create Services](./05-services.md)
+→ [Lesson 6: Create Services](./06-services.md)
 
 ---
 

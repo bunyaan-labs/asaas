@@ -2,7 +2,7 @@
 
 ---
 
-# Part 11: Custom Booking UI Block
+# Lesson 12: Custom Booking UI Block
 
 Let's create a custom booking block using Asaas-specific features for a branded experience.
 
@@ -983,7 +983,7 @@ Switch to Italian:
 
 Let's create a branded checkout block with the same Asaas patterns.
 
-→ [Part 12: Custom Checkout Block](./12-custom-checkout-block.md)
+→ [Lesson 13: Custom Checkout Block](./13-custom-checkout.md)
 
 ---
 

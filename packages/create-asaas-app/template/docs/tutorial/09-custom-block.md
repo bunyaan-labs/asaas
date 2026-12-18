@@ -2,7 +2,7 @@
 
 ---
 
-# Part 8: Create a Custom Block
+# Lesson 9: Create a Custom Block
 
 Let's build a DoctorCard block to showcase our clinic's doctors, using Asaas-specific features.
 
@@ -521,7 +521,7 @@ Our block follows all Asaas patterns:
 
 Let's enable user accounts so patients can register and manage their bookings.
 
-→ [Part 9: User Authentication](./09-auth.md)
+→ [Lesson 10: User Authentication](./10-auth.md)
 
 ---
 

@@ -29,16 +29,18 @@ Asaas handles payments with smart defaults and multiple options:
 | **Stripe Express** | Quick setup via Bunyaan Broker (0.5% fee) | Admin → Connect with Stripe |
 | **Stripe Direct** | Your own Stripe account, 0% platform fee | `STRIPE_SECRET_KEY` env var |
 | **Platform Connect** | Multi-seller marketplace | Add `STRIPE_CONNECT_CLIENT_ID` |
+| **Subscriptions** | Recurring billing with Stripe Billing | Mark products as subscription |
 | **PayPal** | PayPal payments | Admin → Payment Settings |
 | **Mollie** | European payment gateway | API key in settings |
 | **Bank Transfer** | Manual bank payments | Configure account details |
 | **Cash on Delivery** | COD option | Enable in admin |
+| **Money Transfer** | Western Union, etc. | Configure receiver details |
 | **Webhook Handling** | Automatic payment status updates | Built-in |
 | **Refunds** | Process refunds from admin | Admin → Orders |
 
 **To configure:** Admin → Globals → Payment Settings, or set environment variables
 
-**To extend:** Add custom payment gateways, custom webhook handlers
+**To extend:** Add custom payment gateways via the adapter pattern
 
 **To disable:** Set `modules.payments: false` in `asaasPlugin` config
 
@@ -146,44 +148,11 @@ When running on `localhost` or with `NODE_ENV=development`, Stripe Express conne
 - No environment variables needed for development
 - Seamless switch to live mode when you deploy
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                 Stripe Express Environment Detection                 │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                      │
-│   localhost / NODE_ENV=development                                   │
-│         │                                                            │
-│         └──► TEST MODE (automatic)                                   │
-│              • Test card numbers work                                │
-│              • No real charges                                       │
-│              • Full checkout flow testing                            │
-│                                                                      │
-│   Production deployment                                              │
-│         │                                                            │
-│         └──► LIVE MODE (automatic)                                   │
-│              • Real payments processed                               │
-│              • Funds deposited to your Stripe account                │
-│                                                                      │
-└─────────────────────────────────────────────────────────────────────┘
-```
-
-**To test payments in development:**
-
-1. Connect Stripe Express from Admin → Payment Settings
-2. Use test card `4242 4242 4242 4242` with any future expiry and CVC
-3. Complete checkout — no real charges occur
-4. View test transactions in your Stripe Express dashboard
-
 ### Platform Fee
 
 > **Supporting Asaas Development**
 >
 > When using Express mode, Bunyaan collects a **0.5% platform fee** on top of Stripe's standard processing fees. This fee directly supports the ongoing development and maintenance of Asaas as an open-source project.
->
-> By using Stripe Express through Bunyaan, you're:
-> - Getting a zero-configuration payment setup
-> - Supporting open-source development
-> - Helping fund new features and improvements
 >
 > If you prefer to avoid this fee, you can use [Direct Mode](#direct-mode-your-own-stripe-account) with your own Stripe API keys.
 
@@ -209,15 +178,6 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_51ABC...
 STRIPE_WEBHOOK_SECRET=whsec_...
 ```
 
-```typescript
-// payload.config.ts
-asaasPlugin({
-  modules: {
-    payments: true,
-  },
-})
-```
-
 ### Getting Your Keys
 
 1. Go to [Stripe Dashboard](https://dashboard.stripe.com)
@@ -234,20 +194,6 @@ asaasPlugin({
 - ✅ Custom webhook handling
 - ✅ Access to all Stripe features
 - ✅ Direct relationship with Stripe support
-
-### Test Mode vs Live Mode
-
-```env
-# Test mode (for development)
-STRIPE_SECRET_KEY=sk_test_51ABC...
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_51ABC...
-
-# Live mode (for production)
-STRIPE_SECRET_KEY=sk_live_51ABC...
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_51ABC...
-```
-
-Asaas auto-detects test vs live keys and adjusts behavior accordingly.
 
 ---
 
@@ -276,10 +222,7 @@ STRIPE_WEBHOOK_SECRET=whsec_...
 
 ### Seller Onboarding
 
-Sellers connect via the `stripe-connected-accounts` collection:
-
 ```typescript
-// Server action to generate onboarding link
 import { createStripeConnectOnboardingLink } from '@bunyaan/asaas/payments'
 
 const { url } = await createStripeConnectOnboardingLink({
@@ -289,53 +232,283 @@ const { url } = await createStripeConnectOnboardingLink({
 })
 ```
 
-### Platform Fee Configuration
+---
 
-Set in Payment Settings or per-seller:
+## Subscriptions
+
+Asaas supports recurring payments and subscriptions out of the box via Stripe Billing.
+
+### Enabling Subscription Products
+
+In the Admin panel, when creating or editing a product:
+
+1. Enable **"Sell as Subscription"**
+2. Select the **billing interval** (daily, weekly, monthly, yearly)
+3. Set the **subscription price** (can differ from one-time price)
+
+### Subscription Flow
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    Subscription Purchase Flow                        │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│   1. Customer adds subscription product to cart                      │
+│         │                                                            │
+│         ▼                                                            │
+│   2. Checkout detects isSubscription=true                            │
+│         │                                                            │
+│         ▼                                                            │
+│   3. Stripe creates Subscription (not one-time PaymentIntent)        │
+│         │                                                            │
+│         ▼                                                            │
+│   4. Customer completes payment                                      │
+│         │                                                            │
+│         ▼                                                            │
+│   5. Webhook creates/updates Subscription record in Payload          │
+│         │                                                            │
+│         ▼                                                            │
+│   6. Activation email sent with portal link                          │
+│         │                                                            │
+│         ▼                                                            │
+│   7. Automatic renewals handled by Stripe                            │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### Mixed Carts
+
+Asaas handles carts with both regular products and subscription items:
+
+- Regular items charged as one-time payment
+- Subscription items create a recurring billing cycle
+- Single checkout flow for both
+
+### Customer Portal
+
+Subscribers can manage their subscriptions via the Stripe Customer Portal:
 
 ```typescript
-// Global fee in Payment Settings
-// Admin → Payment Settings → Stripe → Platform Fee Percent
+import { createPortalSession } from '@bunyaan/asaas/payments'
 
-// Or per-seller override in stripe-connected-accounts collection
-{
-  user: sellerId,
-  connectedAccountId: 'acct_...',
-  platformFeeOverride: 5, // 5% for this seller
-}
+// For authenticated users
+const { url } = await createPortalSession({
+  returnUrl: '/account/subscriptions',
+})
+
+// For guest subscribers (using subscriptionKey from email)
+const { url } = await requestGuestPortalLink({
+  subscriptionKey: 'sk_...',
+  returnUrl: '/subscriptions',
+})
 ```
+
+The portal allows customers to:
+- View subscription details and billing history
+- Update payment methods
+- Change plans (upgrade/downgrade)
+- Cancel subscriptions
+
+### Subscription Webhooks
+
+Asaas automatically handles these Stripe subscription events:
+
+| Event | Action |
+|-------|--------|
+| `customer.subscription.created` | Creates Subscription record |
+| `customer.subscription.updated` | Updates status, period dates |
+| `customer.subscription.deleted` | Marks as canceled |
+| `invoice.paid` | Records successful renewal |
+| `invoice.payment_failed` | Marks as past_due |
 
 ---
 
-## Other Payment Gateways
+## PayPal
 
-### PayPal
+PayPal provides an alternative payment option for customers who prefer not to use credit cards directly.
+
+### Setup
 
 ```env
-PAYPAL_CLIENT_ID=...
-PAYPAL_CLIENT_SECRET=...
-PAYPAL_MODE=sandbox  # or 'live'
+# .env
+NEXT_PUBLIC_PAYPAL_CLIENT_ID=AaBbCc123...
+PAYPAL_CLIENT_SECRET=EeFfGg456...
+PAYPAL_ENVIRONMENT=sandbox  # or 'live'
 ```
 
-### Mollie
+### Getting PayPal Credentials
 
-Mollie also supports Express mode (no keys required) or Direct mode:
+1. Go to [PayPal Developer Dashboard](https://developer.paypal.com/dashboard/)
+2. Create or select an app under **My Apps & Credentials**
+3. Copy the **Client ID** and **Secret**
+4. For testing, use Sandbox credentials; for production, use Live credentials
+
+### How PayPal Works
+
+1. Customer selects PayPal at checkout
+2. PayPal button renders via PayPal SDK
+3. Customer clicks → PayPal popup opens
+4. Server creates PayPal Order (`createPayPalOrder`)
+5. Customer approves in PayPal
+6. Server captures payment (`capturePayPalOrder`)
+7. Transaction recorded, order created
+
+### PayPal Features
+
+- ✅ One-time payments
+- ✅ Server-side price verification
+- ✅ Coupon and voucher support
+- ✅ Automatic transaction recording
+- ✅ Sandbox testing mode
+- ⚠️ Subscriptions require additional PayPal setup (use Stripe for subscriptions)
+
+---
+
+## Mollie (European Payments)
+
+Mollie provides access to European payment methods including iDEAL (Netherlands), Bancontact (Belgium), SOFORT, and more.
+
+### Setup
 
 ```env
 # Direct mode
-MOLLIE_API_KEY=live_...
+MOLLIE_API_KEY=live_xxxxxxxxxxxxxx
 
-# Platform mode (marketplace)
-MOLLIE_API_KEY=live_...
-MOLLIE_CLIENT_ID=...
+# Test mode
+MOLLIE_API_KEY=test_xxxxxxxxxxxxxx
 ```
 
-### Offline Methods
+### Getting Mollie Credentials
 
-Enable in Payment Settings (no API keys needed):
-- **Cash on Delivery**: Customer pays on delivery
-- **Bank Transfer**: Display account details, manual verification
-- **Money Transfer**: Wire transfer instructions
+1. Sign up at [Mollie Dashboard](https://www.mollie.com/dashboard/)
+2. Go to **Developers** → **API Keys**
+3. Copy your **Live API key** or **Test API key**
+
+### Mollie Payment Flow
+
+Mollie redirects customers to the payment provider (bank, iDEAL, etc.), then back to your site:
+
+1. Customer selects Mollie payment method
+2. Redirect to Mollie checkout
+3. Customer completes payment with their bank
+4. Redirect back to your confirmation page
+5. Webhook confirms payment status
+
+---
+
+## Offline Payment Methods
+
+Asaas supports several offline payment methods for businesses that need non-card options.
+
+### Bank Transfer
+
+Display your bank account details for customers to make manual transfers.
+
+**Admin Configuration:**
+Navigate to Admin → Globals → Payment Settings → Bank Transfer
+
+| Field | Description |
+|-------|-------------|
+| **Bank Name** | Your bank's name |
+| **Account Holder** | Name on the account |
+| **IBAN / Account Number** | Bank account number |
+| **BIC / SWIFT Code** | International bank code |
+
+**How it works:**
+1. Customer selects Bank Transfer at checkout
+2. Order created with `pending` status
+3. Bank details displayed with order reference
+4. Customer transfers funds manually
+5. Admin manually marks order as paid
+
+### Money Transfer (Western Union, etc.)
+
+For cash transfer services like Western Union, MoneyGram, or local equivalents.
+
+**Admin Configuration:**
+Navigate to Admin → Globals → Payment Settings → Money Transfer
+
+| Field | Description |
+|-------|-------------|
+| **Service Name** | e.g., "Western Union" |
+| **Receiver Name** | Name to send funds to |
+| **Instructions** | Rich text with detailed instructions |
+
+**How it works:**
+1. Customer selects Money Transfer at checkout
+2. Instructions displayed with receiver details
+3. Customer sends funds via the transfer service
+4. Admin manually confirms receipt and marks order paid
+
+### Cash on Delivery (COD)
+
+Customer pays in cash when the order is delivered.
+
+**Admin Configuration:**
+Navigate to Admin → Globals → Payment Settings → Cash
+
+| Field | Description |
+|-------|-------------|
+| **Enable COD** | Toggle on/off |
+| **Instructions** | Optional message for customers |
+
+**How it works:**
+1. Customer selects Cash on Delivery
+2. Order created with `processing` status
+3. Driver collects cash on delivery
+4. Order marked `completed` after delivery
+
+### Instant Cash (Admin Only)
+
+For in-person sales where an admin records a cash payment immediately.
+
+**Who can use it:** Only users with Admin or Editor roles.
+
+**How it works:**
+1. Admin creates order in admin panel or POS
+2. Selects Instant Cash payment
+3. Order immediately marked `completed`
+4. Transaction recorded with `instant_cash` method
+
+---
+
+## Payment Adapter Pattern
+
+Asaas uses a **Payment Adapter** pattern to support multiple payment gateways with a unified interface. This makes it easy to enable/disable gateways and add custom payment methods.
+
+### How Adapters Work
+
+Each payment gateway implements the `PaymentAdapter` interface:
+
+```typescript
+interface PaymentAdapter {
+  id: string           // Unique identifier (e.g., 'stripe', 'paypal')
+  labelKey: string     // i18n translation key for the tab label
+  icon: ReactNode      // Icon for the payment tab
+  requiresIntent: boolean  // Does it need server-side setup?
+  
+  // Server-side: Create payment intent (if requiresIntent=true)
+  createIntent?(args): Promise<CreateIntentResult>
+  
+  // Server-side: Verify payment after completion
+  verifyAndRecord?(reference, args): Promise<VerifyResult>
+  
+  // Client-side: Render the payment form
+  renderForm(args: RenderFormArgs): JSX.Element
+}
+```
+
+### Adapter Types
+
+| Type | requiresIntent | verifyAndRecord | Example |
+|------|----------------|-----------------|---------|
+| **Online with Intent** | `true` | `yes` | Stripe |
+| **Online Self-Contained** | `false` | `yes` | PayPal |
+| **Offline Manual** | `false` | `no` | Bank Transfer, COD |
+
+### Adding Custom Payment Adapters
+
+You can add custom payment gateways by creating an adapter and registering it. See the [Adding Payment Adapters](./adding-payment-adapters.md) guide for step-by-step instructions.
 
 ---
 
@@ -397,17 +570,6 @@ STRIPE_WEBHOOK_SECRET=whsec_...
 
 ## Testing Payments
 
-### Stripe Express Test Mode (Zero Config)
-
-**No test API keys needed!** Stripe Express automatically uses test mode in development:
-
-1. Run your app locally (`pnpm dev`)
-2. Connect Stripe Express from Admin → Payment Settings
-3. Use test cards to complete checkouts
-4. All transactions are in test mode — no real charges
-
-This is the fastest way to test payments during development.
-
 ### Stripe Test Cards
 
 | Card Number | Scenario |
@@ -419,17 +581,11 @@ This is the fastest way to test payments during development.
 
 Use any future expiry date and any 3-digit CVC.
 
-### Testing Direct Mode
+### Testing PayPal
 
-If using Direct Mode with your own Stripe keys, use test keys in development:
-
-```env
-# .env.local (development)
-STRIPE_SECRET_KEY=sk_test_51ABC...
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_51ABC...
-```
-
-Asaas auto-detects `sk_test_` vs `sk_live_` keys and adjusts behavior accordingly.
+1. Set `PAYPAL_ENVIRONMENT=sandbox`
+2. Use PayPal sandbox test accounts from the Developer Dashboard
+3. Complete test purchases without real money
 
 ---
 
@@ -446,9 +602,6 @@ if (ctx) {
   console.log('Mode:', ctx.mode)        // 'express' | 'direct' | 'connect'
   console.log('Enabled:', ctx.enabled)
 }
-
-// Require context (throws if not configured)
-const ctx = await requireStripeContext()
 ```
 
 ### Create Payment Intent
@@ -492,10 +645,7 @@ function CheckoutButton() {
 | API keys required | No | Yes |
 | Test mode in dev | Automatic (zero config) | Requires test keys |
 | Webhook config | Automatic | Manual |
-| Stripe Dashboard access | Limited | Full |
 | Platform fee | 0.5% to Bunyaan | 0% |
-| Stripe fees | Standard | Standard |
-| Support | Bunyaan + Stripe | Stripe only |
 | Best for | Quick launch, testing | Full control |
 
 ---
@@ -514,18 +664,17 @@ function CheckoutButton() {
 **Webhook signature verification failing**
 - Ensure `STRIPE_WEBHOOK_SECRET` matches Stripe Dashboard
 - Check webhook URL is exactly as registered
-- Verify no proxy is modifying request body
 
 **Express connection not working**
 - Ensure site is accessible from internet (not localhost)
 - Check Payment Settings for connection status
-- Try disconnecting and reconnecting
 
 ---
 
 ## Related Documentation
 
 - [E-commerce Guide](./ecommerce.md) — Products, cart, checkout
+- [Adding Payment Adapters](./adding-payment-adapters.md) — Custom gateway integration
 - [Currency Guide](./currency.md) — Multi-currency pricing
 - [Bookings Guide](./bookings.md) — Service payments
 
@@ -533,13 +682,6 @@ function CheckoutButton() {
 
 ## 💚 Support Asaas Development
 
-If you find Asaas valuable, consider using **Stripe Express mode**. The 0.5% platform fee helps fund:
+If you find Asaas valuable, consider using **Stripe Express mode**. The 0.5% platform fee helps fund ongoing development, new features, and documentation.
 
-- Ongoing development and bug fixes
-- New features and integrations
-- Documentation and tutorials
-- Community support
-
-Every transaction helps keep Asaas free and open-source. Thank you for your support!
-
-Alternatively, you can [sponsor Asaas on GitHub](https://github.com/sponsors/bunyaan) or contribute to the codebase.
+Alternatively, [sponsor Asaas on GitHub](https://github.com/sponsors/bunyaan) or contribute to the codebase.

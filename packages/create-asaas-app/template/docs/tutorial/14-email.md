@@ -2,7 +2,7 @@
 
 ---
 
-# Part 13: Customize Email Templates
+# Lesson 14: Customize Email Templates
 
 Let's customize the email notifications using Asaas's email system and your custom translations.
 
@@ -1169,7 +1169,7 @@ Congratulations! You've built a complete clinic website with:
 
 ## Next Steps
 
-→ [Part 10: Launch to Production](./10-launch.md)
+→ [Lesson 15: Patient Reports](./15-patient-reports.md)
 
 ---
 

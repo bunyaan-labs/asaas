@@ -42,6 +42,9 @@ asaas/
 - [Code Conventions](./development/code-conventions.md) — Style guide and patterns
 - [Build & Run](./build-and-run.md) — Commands and scripts
 
+### Extension Guides
+- [Payment Adapters](./development/payment-adapters.md) — Adding payment gateways
+
 ### Architecture
 - [System Design](./architecture/system-design.md) — High-level overview
 - [Plugin System](./architecture/plugin-system.md) — How plugins work

@@ -2,7 +2,7 @@
 
 ---
 
-# Part 9: User Authentication
+# Lesson 10: User Authentication
 
 Let's enable patient accounts so users can register and manage their bookings.
 
@@ -168,7 +168,7 @@ Manage users in admin:
 
 Let's create custom branded UI blocks for our booking and checkout flows.
 
-→ [Part 11: Custom Booking Block](./11-custom-booking-block.md)
+→ [Lesson 11: Auth Settings](./11-auth-settings.md)
 
 ---
 
