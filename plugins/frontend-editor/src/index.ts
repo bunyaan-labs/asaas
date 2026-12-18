@@ -4,6 +4,10 @@ import { defaultIsAdmin, defaultIsEditor } from './auth/roleChecks'
 import { inlineEditEndpoint } from './endpoints/inlineEdit'
 import { inlineEditImageEndpoint } from './endpoints/inlineEditImage'
 import { inlineMoveBlockEndpoint } from './endpoints/inlineMoveBlock'
+import {
+  inlineBlockSettingsEndpoint,
+  inlineBlockSettingsPostEndpoint,
+} from './endpoints/inlineBlockSettings'
 import { createRateLimiter } from './utils/rateLimiter'
 
 /**
@@ -57,6 +61,8 @@ export const frontendEditorPlugin =
       options.endpoints?.inlineEdit !== false ? inlineEditEndpoint : null,
       options.endpoints?.inlineEditImage !== false ? inlineEditImageEndpoint : null,
       inlineMoveBlockEndpoint,
+      inlineBlockSettingsEndpoint,
+      inlineBlockSettingsPostEndpoint,
     ].filter(Boolean)
 
     for (const ep of endpointsToInject) {
@@ -88,6 +94,10 @@ export { editableImageField } from './editableImage.field'
 export { inlineEditEndpoint } from './endpoints/inlineEdit'
 export { inlineEditImageEndpoint } from './endpoints/inlineEditImage'
 export { inlineMoveBlockEndpoint } from './endpoints/inlineMoveBlock'
+export {
+  inlineBlockSettingsEndpoint,
+  inlineBlockSettingsPostEndpoint,
+} from './endpoints/inlineBlockSettings'
 export * from './types'
 export type { AsaasRoleCheck, AsaasRoleUser, ResolvedRoleChecks } from './auth/roleChecks'
 export { getRoleChecksFromRequest } from './auth/roleChecks'

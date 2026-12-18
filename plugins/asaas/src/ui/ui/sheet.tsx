@@ -6,7 +6,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { XIcon } from 'lucide-react'
 
 import { cn } from '@/core'
-import { Button } from './button'
+import { Button } from '@bunyaan/ui'
 
 const Sheet = SheetPrimitive.Root
 
@@ -51,7 +51,8 @@ const sheetVariants = cva(
 )
 
 export interface SheetContentProps
-  extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
+  extends
+    React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
     VariantProps<typeof sheetVariants> {
   showCloseButton?: boolean
   closeOnOutsideClick?: boolean

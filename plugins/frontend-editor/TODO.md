@@ -8,25 +8,25 @@
 
 ## Roadmap Overview
 
-| Milestone | Scope & Domain | Status | Priority |
-| :--- | :--- | :--- | :--- |
-| **Build & Distribution** | `tsup`, `'use client'` injector, `.npmignore`, `vitest.config.ts` | ✅ **Done** | P0 |
-| **Inline Text & Image Editing** | `/inline-edit`, `/inline-edit-image`, CSRF (`timingSafeEqual`), user rate limit | ✅ **Done** | P0 |
-| **Security & Review Hardening** | 100k text cap, 10MB raster cap, `isValidFieldPath`, schema validation, 500 masking | ✅ **Done** | P0 |
-| **Draft Preservation & UI Components** | `EditableText` (`AbortController`), `EditableImage`, `EditableBackground`, `persistInlineBlockUpdate` | ✅ **Done** | P1 |
-| **Asaas & AI Integration** | `isAdmin`/`isEditor`, `editableImageField`, `src/ai/rewrite.ts` (`POST /api/ai/rewrite`) | ✅ **Done** | P1 |
-| **Core Security & Endpoint Tests** | `src/__tests__/` (`csrf`, `fieldPath`, `inlineEditEndpoints`, `rateLimiter`, `sanitize`) | ✅ **Done** | P1 |
-| **P1 — Visual Styling & Background Picker** | `StyleControlsPopover`, font picker, quick theme color/bg swatches, text alignment | 🔲 **Next** | P1 |
-| **P1 — In-Page Block Reordering** | `BlockReorderToolbar`, Move Up (`↑`) / Down (`↓`), drag-and-drop, transitions | 🔲 **Next** | P1 |
-| **P1 — Floating Add Block & Array Items** | Large floating `+ Add Block` with placeholder data + `+` array sub-item controls | 🔲 **Next** | P1 |
-| **P1 — Inline Link & Icon Editors** | Edit link label, URL/target (`newTab`), and swap icons directly on the frontend | 🔲 **Next** | P1 |
-| **P1 — Nested Containers** | `ContainerBlock` with recursive child slot support | 🔲 Todo | P1 |
-| **P1 — Draft Preview & Publish UI** | `<PreviewBanner />`, draft/live toggle, `publishDraftAction`, version history | 🔲 Todo | P1 |
-| **P2 — Approval Governance** | Draft -> Review -> Approved -> Published workflow + visual diff | 🔲 Todo | P2 |
-| **P2 — Scheduled Publishing** | `publishAt` datetime + automated Payload Jobs promoter | 🔲 Todo | P2 |
-| **P2 — Inline Rich-Text Bubble** | Selection-based floating format toolbar for Lexical | 🔲 Todo | P2 |
-| **P2 — Theme Customizer & Swatch Editor** | Real-time CSS var preview drawer & product variant quick-editor | 🔲 Todo | P2 |
-| **P3 — Audit & Package Maintenance** | `payload.checkAccess` field check, DOMPurify swap, `inline-edit-logs`, `package.json` `1.1.0` sync | 🔲 Todo | P3 |
+| Milestone                                   | Scope & Domain                                                                                        | Status      | Priority |
+| :------------------------------------------ | :---------------------------------------------------------------------------------------------------- | :---------- | :------- |
+| **Build & Distribution**                    | `tsup`, `'use client'` injector, `.npmignore`, `vitest.config.ts`                                     | ✅ **Done** | P0       |
+| **Inline Text & Image Editing**             | `/inline-edit`, `/inline-edit-image`, CSRF (`timingSafeEqual`), user rate limit                       | ✅ **Done** | P0       |
+| **Security & Review Hardening**             | 100k text cap, 10MB raster cap, `isValidFieldPath`, schema validation, 500 masking                    | ✅ **Done** | P0       |
+| **Draft Preservation & UI Components**      | `EditableText` (`AbortController`), `EditableImage`, `EditableBackground`, `persistInlineBlockUpdate` | ✅ **Done** | P1       |
+| **Asaas & AI Integration**                  | `isAdmin`/`isEditor`, `editableImageField`, `src/ai/rewrite.ts` (`POST /api/ai/rewrite`)              | ✅ **Done** | P1       |
+| **Core Security & Endpoint Tests**          | `src/__tests__/` (`csrf`, `fieldPath`, `inlineEditEndpoints`, `rateLimiter`, `sanitize`)              | ✅ **Done** | P1       |
+| **P1 — Visual Styling & Background Picker** | `StyleControlsPopover`, font picker, quick theme color/bg swatches, text alignment                    | 🔲 **Next** | P1       |
+| **P1 — In-Page Block Reordering**           | `BlockReorderToolbar`, Move Up (`↑`) / Down (`↓`), drag-and-drop, transitions                         | 🔲 **Next** | P1       |
+| **P1 — Floating Add Block & Array Items**   | Large floating `+ Add Block` with placeholder data + `+` array sub-item controls                      | 🔲 **Next** | P1       |
+| **P1 — Inline Link & Icon Editors**         | Edit link label, URL/target (`newTab`), and swap icons directly on the frontend                       | 🔲 **Next** | P1       |
+| **P1 — Nested Containers**                  | `ContainerBlock` with recursive child slot support                                                    | 🔲 Todo     | P1       |
+| **P1 — Draft Preview & Publish UI**         | `<PreviewBanner />`, draft/live toggle, `publishDraftAction`, version history                         | 🔲 Todo     | P1       |
+| **P2 — Approval Governance**                | Draft -> Review -> Approved -> Published workflow + visual diff                                       | 🔲 Todo     | P2       |
+| **P2 — Scheduled Publishing**               | `publishAt` datetime + automated Payload Jobs promoter                                                | 🔲 Todo     | P2       |
+| **P2 — Inline Rich-Text Bubble**            | Selection-based floating format toolbar for Lexical                                                   | 🔲 Todo     | P2       |
+| **P2 — Theme Customizer & Swatch Editor**   | Real-time CSS var preview drawer & product variant quick-editor                                       | 🔲 Todo     | P2       |
+| **P3 — Audit & Package Maintenance**        | `payload.checkAccess` field check, DOMPurify swap, `inline-edit-logs`, `package.json` `1.1.0` sync    | 🔲 Todo     | P3       |
 
 ---
 
@@ -80,6 +80,24 @@
 - [ ] **Quick Theme Background Color Picker**: allow changing block/section background color directly in FE-Editor with one-click quick access to the active site theme palette tokens (`--background`, `--surface`, `--primary`, `--secondary`, `--accent`, `--muted`) alongside custom colors.
 - [ ] **Server Action / Endpoint** (`updateBlockStylesAction`): merges `styles` into `styleOverrides` with `draft: true`.
 - [ ] Apply `styleOverrides` to block wrappers at render time.
+
+---
+
+## 🔲 P1 — Block Settings Deferred Features
+
+### Excluded Field Types for Future Implementation
+
+The following field types are excluded from the Block Settings popup and are deferred for future implementation:
+
+- **Relationship fields** — Complex relational data selection UI
+- **Array fields** — Dynamic list management with add/remove/reorder
+- **Deeply nested groups/tabs** — Currently groups are flattened one level only
+- **Code fields** — Code editor with syntax highlighting
+- **JSON fields** — JSON editor with validation
+- **Email fields** — Email input with validation
+- **Upload/image fields** — Already handled by `<EditableImage />` component
+- **Rich text fields** — Complex Lexical editor integration
+- **Text/textarea fields** — Already handled by `<EditableText />` component
 
 ---
 
@@ -145,7 +163,7 @@
 - **Priority**: P1
 - **Location**: `src/services/drafts.service.ts`, `src/components/PreviewBanner.tsx`
 
-*(Backend inline updates already preserve `_status`; UI preview banner & explicit publish/discard controls remain.)*
+_(Backend inline updates already preserve `_status`; UI preview banner & explicit publish/discard controls remain.)_
 
 #### Implementation Plan:
 
