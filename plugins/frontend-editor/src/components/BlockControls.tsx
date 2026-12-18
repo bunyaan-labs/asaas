@@ -42,6 +42,22 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
   const router = useRouter()
   const [isMoving, setIsMoving] = useState(false)
 
+  // Debug logging to understand why controls might not be visible
+  if (typeof window !== 'undefined') {
+    const isEditable = canEdit && editModeActive
+    if (isEditable && !isMoving) {
+      console.log('[BlockControls] Edit mode active:', {
+        pageId,
+        blockId,
+        blockIndex,
+        totalBlocks,
+        canEdit,
+        editModeActive,
+        contextLocale,
+      })
+    }
+  }
+
   const effectiveLocale = locale || contextLocale || 'en'
 
   const handleMove = useCallback(
@@ -88,11 +104,25 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
   const isLast = blockIndex === totalBlocks - 1
 
   return (
-    <div className={`group/block relative w-full ${className || ''}`}>
+    <div
+      className={`group/block relative w-full bg-red-50/5 dark:bg-red-900/5 ${className || ''}`}
+      style={{
+        position: 'relative',
+        width: '100%',
+        boxSizing: 'border-box',
+        overflow: 'visible',
+      }}
+    >
       {/* Controls panel — positioned inside the block at the top-start corner */}
       <div
         className="absolute start-4 top-4 flex flex-col gap-1 rounded-lg p-1 shadow-lg opacity-0 transition-opacity duration-200 group-hover/block:opacity-100 pointer-events-none group-hover/block:pointer-events-auto"
-        style={{ zIndex: EDIT_BUTTON_Z_INDEX, backgroundColor: 'hsl(var(--primary))' }}
+        style={{
+          zIndex: EDIT_BUTTON_Z_INDEX,
+          backgroundColor: 'hsl(var(--primary))',
+          position: 'absolute',
+          left: '1rem',
+          top: '1rem',
+        }}
         data-editable-control="block-reorder"
       >
         {/* Move Up Button */}

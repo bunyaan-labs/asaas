@@ -352,10 +352,32 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = (props) => {
 
           if (Block) {
             const sanitizedBlock = sanitizeObject(block)
-            const blockId = (block as { id?: string }).id
+            const blockIdRaw = (block as { id?: string }).id
+            // Generate a stable ID if missing (for blocks that don't have IDs)
+            const blockId = blockIdRaw || `generated-${index}-${blockType}-${Date.now()}`
+
+            // Debug logging to understand why BlockControls might not be wrapping
+            if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
+              console.log('[RenderBlocks] Block processing:', {
+                blockType,
+                blockId,
+                blockIdRaw,
+                pageId,
+                enableBlockControls,
+                willWrap: enableBlockControls && pageId && blockId,
+              })
+            }
 
             const blockSection = (
-              <section key={index} id={`block-${index}`} aria-label={blockType} className="w-full">
+              <section
+                key={index}
+                id={`block-${index}`}
+                aria-label={blockType}
+                className="w-full"
+                data-debug-block="true"
+                data-block-index={index}
+                data-block-id={blockId}
+              >
                 <Block
                   {...(sanitizedBlock as any)}
                   {...(sanitizedBlock?.draft === undefined && draft !== undefined ? { draft } : {})}
