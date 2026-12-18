@@ -1,6 +1,6 @@
 {
   "name": "@bunyaan/locale-utils",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Internal locale utilities for the Asaas ecosystem - not intended for standalone use",
   "keywords": [
     "asaas",

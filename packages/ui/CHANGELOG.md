@@ -1,5 +1,11 @@
 # @bunyaan/ui
 
+## 1.0.7
+
+### Patch Changes
+
+- fix Split Hero bock
+
 ## 1.0.6
 
 ### Patch Changes
