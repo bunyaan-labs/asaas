@@ -42,7 +42,7 @@ The master full-stack platform plugin for **Payload CMS 3.x** and **Next.js 16 (
 
 | Category                           | Included Packages                                                                                                                                                                                                                                                                                                                                   |
 | :--------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Official Payload Plugins**       | `@payloadcms/plugin-ecommerce@^3.96.0`, `@payloadcms/plugin-stripe@^3.96.0`, `@payloadcms/plugin-search@3.96.0`, `@payloadcms/plugin-seo@3.96.0`, `@payloadcms/plugin-nested-docs@3.96.0`, `@payloadcms/plugin-redirects@3.96.0`, `@payloadcms/plugin-form-builder@3.96.0`, `@payloadcms/storage-s3@^3.96.0`, `@payloadcms/richtext-lexical@3.96.0` |
+| **Official Payload Plugins**       | `@payloadcms/plugin-ecommerce@^3.97.0`, `@payloadcms/plugin-stripe@^3.97.0`, `@payloadcms/plugin-search@3.97.0`, `@payloadcms/plugin-seo@3.97.0`, `@payloadcms/plugin-nested-docs@3.97.0`, `@payloadcms/plugin-redirects@3.97.0`, `@payloadcms/plugin-form-builder@3.97.0`, `@payloadcms/storage-s3@^3.97.0`, `@payloadcms/richtext-lexical@3.97.0` |
 | **Companion `@bunyaan/*` Plugins** | `@bunyaan/payload-categorization`, `@bunyaan/payload-frontend-editor`, `@bunyaan/payload-gamifications`, `@bunyaan/payload-marketing`, `@bunyaan/payload-social`, `@bunyaan/payload-realtime`, `@bunyaan/payload-multisites` _(opt-in)_, `@bunyaan/payload-ai`                                                                                      |
 | **Third-Party Integrations**       | `@delmaredigital/payload-better-auth@^0.15.1`, `payload-reserve@^4.4.3`, `payload-plugin-related-items@^1.0.5`                                                                                                                                                                                                                                      |
 
@@ -59,14 +59,14 @@ pnpm create @bunyaan/asaas-app my-app
 ### Option 2: Install into an Existing Payload CMS v3 + Next.js 16 Project
 
 ```bash
-pnpm add @bunyaan/asaas payload@3.96.0 @payloadcms/next@3.96.0 @payloadcms/ui@3.96.0 @payloadcms/db-mongodb@3.96.0 @payloadcms/email-nodemailer@^3.96.0 @payloadcms/richtext-lexical@3.96.0 next@16.5.1 react@19.3.1 react-dom@19.3.1 sharp nodemailer
+pnpm add @bunyaan/asaas payload@3.97.0 @payloadcms/next@3.97.0 @payloadcms/ui@3.97.0 @payloadcms/db-mongodb@3.97.0 @payloadcms/email-nodemailer@^3.97.0 @payloadcms/richtext-lexical@3.97.0 next@16.5.3 react@19.3.1 react-dom@19.3.1 sharp nodemailer
 ```
 
 #### Peer Dependencies (`plugins/asaas/package.json`)
 
-- `payload@^3.96.0`
-- `@payloadcms/ui@^3.96.0`
-- `next@^16.5.1`
+- `payload@^3.97.0`
+- `@payloadcms/ui@^3.97.0`
+- `next@^16.5.3`
 - `react@^19.3.1`
 - `react-dom@^19.3.1`
 
