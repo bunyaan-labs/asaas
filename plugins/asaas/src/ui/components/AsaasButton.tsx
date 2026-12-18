@@ -296,22 +296,42 @@ export const AsaasButton = React.memo(
     }
 
     const fallbackStyles: Record<string, ButtonVariantStyle> = {
-      default: { backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' },
-      primary: { backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' },
-      secondary: { backgroundColor: 'var(--secondary)', color: 'var(--secondary-foreground)' },
+      default: {
+        backgroundColor: 'var(--primary)',
+        color: 'var(--primary-foreground)',
+        border: '1px solid transparent',
+      },
+      primary: {
+        backgroundColor: 'var(--primary)',
+        color: 'var(--primary-foreground)',
+        border: '1px solid transparent',
+      },
+      secondary: {
+        backgroundColor: 'var(--secondary)',
+        color: 'var(--secondary-foreground)',
+        border: '1px solid transparent',
+      },
       outline: {
         backgroundColor: 'transparent',
         color: 'var(--primary)',
-        borderColor: 'var(--primary)',
+        border: '1px solid var(--primary)',
       },
       ghost: {
         backgroundColor: 'transparent',
         color: 'var(--primary)',
-        border: 'solid 1px var(--primary)',
+        border: '1px solid var(--primary)',
       },
-      destructive: { backgroundColor: 'var(--destructive)', color: '#ffffff' },
-      link: { backgroundColor: 'transparent', color: 'var(--accent, var(--primary))' },
-      custom: { backgroundColor: 'transparent', color: 'inherit' },
+      destructive: {
+        backgroundColor: 'var(--destructive)',
+        color: '#ffffff',
+        border: '1px solid transparent',
+      },
+      link: {
+        backgroundColor: 'transparent',
+        color: 'var(--accent, var(--primary))',
+        border: 'none',
+      },
+      custom: { backgroundColor: 'transparent', color: 'inherit', border: 'none' },
     }
     const variantStyle: ButtonVariantStyle = fallbackStyles[variant] ?? fallbackStyles.default
 
@@ -394,6 +414,7 @@ export const AsaasButton = React.memo(
     // ------------------------------------------------------------------
     const classes = cn(
       buttonVariants({ variant, size: shadcnSize }),
+      'box-border',
       effectiveSizeClass,
       variant === 'link' && 'underline underline-offset-4',
       'active:scale-[0.98] active:translate-y-0 transition-all duration-150',
