@@ -88,10 +88,10 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
   const isLast = blockIndex === totalBlocks - 1
 
   return (
-    <div className={`group/block relative ${className || ''}`}>
+    <div className={`group/block relative w-full ${className || ''}`}>
       {/* Controls panel — positioned inside the block at the top-start corner */}
       <div
-        className="absolute start-4 top-4 flex flex-col gap-1 rounded-lg p-1 shadow-md opacity-0 transition-opacity duration-150 group-hover/block:opacity-100"
+        className="absolute start-4 top-4 flex flex-col gap-1 rounded-lg p-1 shadow-lg opacity-0 transition-opacity duration-200 group-hover/block:opacity-100 pointer-events-none group-hover/block:pointer-events-auto"
         style={{ zIndex: EDIT_BUTTON_Z_INDEX, backgroundColor: 'hsl(var(--primary))' }}
         data-editable-control="block-reorder"
       >
