@@ -690,4 +690,4 @@ Complete developer architecture guides and CMS admin/content manuals live in the
 
 ## License
 
-MIT © [Bunyaan Ltd](https://bunyaan.io)
+MIT © [Bunyaan](https://bunyaan.io)

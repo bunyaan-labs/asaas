@@ -139,8 +139,8 @@ export async function seedWebsiteBlogPosts(
           type: 'paragraph' as const,
           runs: [
             'Asaas is a free, open-source plugin for Payload CMS created and maintained by ',
-            { text: 'Bunyaan Ltd', url: 'https://bunyaan.io', newTab: true },
-            ' (a registered UK company). While Payload CMS naturally leans toward developers, Asaas leans toward content creators — delivering visual blocks, inline editing, and a complete Admin Panel (so you never need to build another admin panel) while saving engineers months of boilerplate so they can focus on their core business.',
+            { text: 'Bunyaan', url: 'https://bunyaan.io', newTab: true },
+            ' While Payload CMS naturally leans toward developers, Asaas leans toward content creators — delivering visual blocks, inline editing, and a complete Admin Panel (so you never need to build another admin panel) while saving engineers months of boilerplate so they can focus on their core business.',
           ],
         },
         {
@@ -514,12 +514,12 @@ export async function seedWebsiteFaqs(
       en: {
         question: 'Is Asaas free and open-source, and who created and maintains it?',
         answer:
-          'Yes. Asaas is a free, open-source plugin for Payload CMS hosted at https://github.com/bunyaan-tech/Asaas. It is created and maintained by Bunyaan Ltd, a registered UK company (https://bunyaan.io), with all rights reserved for Bunyaan Ltd.',
+          'Yes. Asaas is a free, open-source plugin for Payload CMS hosted at https://github.com/bunyaan-tech/Asaas. It is created and maintained by Bunyaan, (https://bunyaan.io), with all rights reserved for Bunyaan.',
       },
       ar: {
         question: 'هل إضافة أساس مجانية ومفتوحة المصدر، ومن أنشأها ويتولى صيانتها؟',
         answer:
-          'نعم، أساس هي إضافة مجانية ومفتوحة المصدر بالكامل لنظام Payload CMS ومتوفرة على GitHub عبر https://github.com/bunyaan-tech/Asaas. الإضافة من تطوير وصيانة شركة بنيان المحدودة (Bunyaan Ltd) المسجلة في المملكة المتحدة (https://bunyaan.io)، وجميع الحقوق محفوظة لشركة Bunyaan Ltd.',
+          'نعم، أساس هي إضافة مجانية ومفتوحة المصدر بالكامل لنظام Payload CMS ومتوفرة على GitHub عبر https://github.com/bunyaan-tech/Asaas. الإضافة من تطوير وصيانة بنيان (Bunyaan)  (https://bunyaan.io)، وجميع الحقوق محفوظة لشركة Bunyaan.',
       },
     },
     {
@@ -646,14 +646,14 @@ export async function seedWebsiteFaqs(
     },
     {
       en: {
-        question: 'Can we book a consultation or hire Bunyaan Ltd to build our project with Asaas?',
+        question: 'Can we book a consultation or hire Bunyaan to build our project with Asaas?',
         answer:
-          'Yes. Visit our Work With Us page (/work-with-us) or Bunyaan Ltd (https://bunyaan.io) to book pre- or post-development consultations, or hire our core UK engineering team for high-quality, architecture-proven production builds rather than fragile AI vibe coding.',
+          'Yes. Visit our Work With Us page (/work-with-us) or Bunyaan (https://bunyaan.io) to book pre- or post-development consultations, or hire our core UK engineering team for high-quality, architecture-proven production builds rather than fragile AI vibe coding.',
       },
       ar: {
-        question: 'هل يمكننا حجز استشارة أو توظيف شركة Bunyaan Ltd لتطوير مشروعنا باستخدام أساس؟',
+        question: 'هل يمكننا حجز استشارة أو توظيف شركة Bunyaan لتطوير مشروعنا باستخدام أساس؟',
         answer:
-          'بكل تأكيد. تفضل بزيارة صفحة «اعمل معنا» (/work-with-us) أو موقع شركة Bunyaan Ltd (https://bunyaan.io) لحجز استشارة تقنية قبل أو بعد التطوير أو التعاقد مع فريقنا لبناء مشروعك بجودة هندسية موثوقة ومختبرة بعيداً عن هشة الحلول السريعة.',
+          'بكل تأكيد. تفضل بزيارة صفحة «اعمل معنا» (/work-with-us) أو موقع شركة Bunyaan (https://bunyaan.io) لحجز استشارة تقنية قبل أو بعد التطوير أو التعاقد مع فريقنا لبناء مشروعك بجودة هندسية موثوقة ومختبرة بعيداً عن هشة الحلول السريعة.',
       },
     },
   ]
