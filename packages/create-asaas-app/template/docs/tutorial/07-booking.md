@@ -2,7 +2,7 @@
 
 ---
 
-# Part 6: Set Up Booking
+# Lesson 7: Set Up Booking
 
 Let's create doctors (resources) and schedules so patients can book appointments.
 
@@ -163,7 +163,7 @@ Ensure the booking page is accessible:
 
 The booking wizard reaches the payment step. Let's configure Stripe!
 
-→ [Part 7: Configure Payments](./07-payments.md)
+→ [Lesson 8: Configure Payments](./08-payments.md)
 
 ---
 

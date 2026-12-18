@@ -2,7 +2,7 @@
 
 ---
 
-# Part 3: Add Multiple Languages
+# Lesson 4: Add Multiple Languages
 
 Let's make our clinic accessible in English, Arabic, and Italian.
 
@@ -189,7 +189,7 @@ function WelcomeMessage() {
 
 Now let's add multi-currency support so prices display in GBP, USD, and EUR.
 
-→ [Part 4: Add Multiple Currencies](./04-currency.md)
+→ [Lesson 5: Add Multiple Currencies](./05-currency.md)
 
 ---
 
