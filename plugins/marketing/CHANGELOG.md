@@ -1,5 +1,20 @@
 # @bunyaan/payload-marketing
 
+## 1.0.6
+
+### Patch Changes
+
+- Added Asaas SDK
+
+  refine locale system
+
+  Improved Frontend Editor
+
+- Updated dependencies
+  - @bunyaan/locale-utils@1.0.6
+  - @bunyaan/payload-ai@1.0.6
+  - @bunyaan/payload-categorization@1.0.6
+
 ## 1.0.5
 
 ### Patch Changes

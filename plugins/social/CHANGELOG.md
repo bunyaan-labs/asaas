@@ -1,5 +1,18 @@
 # @bunyaan/payload-social
 
+## 1.0.6
+
+### Patch Changes
+
+- Added Asaas SDK
+
+  refine locale system
+
+  Improved Frontend Editor
+
+- Updated dependencies
+  - @bunyaan/payload-ai@1.0.6
+
 ## 1.0.5
 
 ### Patch Changes

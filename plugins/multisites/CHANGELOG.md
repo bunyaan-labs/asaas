@@ -1,5 +1,18 @@
 # @bunyaan/payload-multisites
 
+## 1.0.6
+
+### Patch Changes
+
+- Added Asaas SDK
+
+  refine locale system
+
+  Improved Frontend Editor
+
+- Updated dependencies
+  - @bunyaan/payload-realtime@1.0.6
+
 ## 1.0.5
 
 ### Patch Changes
