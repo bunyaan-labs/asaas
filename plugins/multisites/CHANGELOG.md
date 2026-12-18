@@ -1,5 +1,13 @@
 # @bunyaan/payload-multisites
 
+## 1.0.7
+
+### Patch Changes
+
+- fix Split Hero bock
+- Updated dependencies
+  - @bunyaan/payload-realtime@1.0.7
+
 ## 1.0.6
 
 ### Patch Changes
