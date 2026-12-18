@@ -85,19 +85,69 @@
 
 ## 🔲 P1 — Block Settings Deferred Features
 
+### Live Preview for Block Settings
+
+- **Priority**: P1
+- **Location**: `src/FrontendEdit.provider.tsx`, `src/components/BlockSettingsPopup.tsx`, block components
+
+The infrastructure for live preview is partially implemented:
+
+- `blockPreviewValues` state in `FrontendEditContext` stores temporary field values per block
+- `setBlockPreviewValues()` and `getBlockPreviewValue()` context methods
+- `useBlockPreview(blockId)` hook for blocks to read preview values
+- `data-preview-*` attributes on `BlockControls` wrapper
+
+#### Remaining Work:
+
+- [ ] **Update all existing blocks** to use `useBlockPreview` hook for supported fields
+- [ ] **Client component wrappers** — Create client wrappers for server-rendered blocks that need live preview
+- [ ] **CSS-based preview fallback** — For common properties (background color, visibility), inject dynamic styles based on `data-preview-*` attributes without requiring block modifications
+- [ ] **Preview indicator** — Show visual indicator (e.g., pulsing border) when block has unsaved preview changes
+
 ### Excluded Field Types for Future Implementation
 
 The following field types are excluded from the Block Settings popup and are deferred for future implementation:
 
-- **Relationship fields** — Complex relational data selection UI
-- **Array fields** — Dynamic list management with add/remove/reorder
-- **Deeply nested groups/tabs** — Currently groups are flattened one level only
-- **Code fields** — Code editor with syntax highlighting
-- **JSON fields** — JSON editor with validation
-- **Email fields** — Email input with validation
-- **Upload/image fields** — Already handled by `<EditableImage />` component
-- **Rich text fields** — Complex Lexical editor integration
-- **Text/textarea fields** — Already handled by `<EditableText />` component
+#### High Priority (P1)
+
+- [ ] **Relationship fields** — Complex relational data selection UI with search, pagination, and document preview
+- [ ] **Array fields** — Dynamic list management with add/remove/reorder capabilities, nested field editing
+- [ ] **Deeply nested groups (2+ levels)** — Currently groups are flattened one level only; support recursive group traversal with collapsible sections
+- [ ] **Tabs fields** — Tab-based organization within block settings popup
+
+#### Medium Priority (P2)
+
+- [ ] **Upload fields (non-image)** — File uploads for documents, videos, etc. with drag-and-drop support
+- [ ] **Point fields** — Geographic coordinate picker with map integration
+- [ ] **Code fields** — Code editor with syntax highlighting (Monaco/CodeMirror)
+- [ ] **JSON fields** — JSON editor with validation and formatting
+- [ ] **Email fields** — Email input with validation and mailto link preview
+
+#### Already Handled Elsewhere
+
+- **Image upload fields** — Handled by `<EditableImage />` component with inline image picker
+- **Rich text fields** — Planned for P2 Floating Lexical Bubble Editor
+- **Text/textarea fields** — Handled by `<EditableText />` component with inline editing
+
+#### Implementation Notes for Array Fields
+
+When implementing array field support, consider:
+
+- Inline add/remove/reorder controls within the settings popup
+- Nested field rendering for each array item
+- Drag-and-drop reordering
+- Confirmation dialog for item deletion
+- Maximum item limits from field config
+
+#### Implementation Notes for Relationship Fields
+
+When implementing relationship field support, consider:
+
+- Searchable dropdown with async loading
+- Document preview on hover
+- Support for `hasMany` relationships
+- Filtering by relationship collection
+- Recently selected documents list
 
 ---
 

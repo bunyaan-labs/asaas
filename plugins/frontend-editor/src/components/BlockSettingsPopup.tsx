@@ -164,6 +164,7 @@ export const BlockSettingsPopup: React.FC<BlockSettingsPopupProps> = ({
         className="w-72 p-0 border-0"
         style={{
           backgroundColor: '#1f2937',
+          border: '1px solid rgba(255, 255, 255, 0.3)',
           zIndex: EDIT_BUTTON_Z_INDEX + 10,
         }}
       >

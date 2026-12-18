@@ -144,6 +144,7 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
           top: '1rem',
           zIndex: EDIT_BUTTON_Z_INDEX,
           backgroundColor: '#1f2937', // neutral dark gray (gray-800)
+          border: '1px solid rgba(255, 255, 255, 0.3)',
         }}
         data-editable-control="block-reorder"
       >
