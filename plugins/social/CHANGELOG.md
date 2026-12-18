@@ -1,5 +1,26 @@
 # @bunyaan/payload-social
 
+## 1.0.7
+
+### Patch Changes
+
+- fix Split Hero bock
+- Updated dependencies
+  - @bunyaan/payload-ai@1.0.7
+
+## 1.0.6
+
+### Patch Changes
+
+- Added Asaas SDK
+
+  refine locale system
+
+  Improved Frontend Editor
+
+- Updated dependencies
+  - @bunyaan/payload-ai@1.0.6
+
 ## 1.0.5
 
 ### Patch Changes

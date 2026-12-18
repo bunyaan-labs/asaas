@@ -1,6 +1,6 @@
 {
   "name": "@bunyaan/payload-marketing",
-  "version": "1.0.5",
+  "version": "1.0.7",
   "description": "Newsletter, subscribers, announcements, countdown timer, and marketing blocks for Payload CMS",
   "license": "MIT",
   "publishConfig": {
@@ -185,7 +185,7 @@
     "zod": "^4.6.7"
   },
   "peerDependencies": {
-    "@bunyaan/payload-categorization": "^1.0.5",
+    "@bunyaan/payload-categorization": "^1.0.7",
     "@payloadcms/richtext-lexical": "^3.97.0",
     "@payloadcms/ui": "^3.97.0",
     "next": "^16.5.3",

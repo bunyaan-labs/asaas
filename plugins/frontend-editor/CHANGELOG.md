@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.0.7
+
+### Patch Changes
+
+- fix Split Hero bock
+- Updated dependencies
+  - @bunyaan/locale-utils@1.0.7
+  - @bunyaan/ui@1.0.7
+
+## 1.0.6
+
+### Patch Changes
+
+- Added Asaas SDK
+
+  refine locale system
+
+  Improved Frontend Editor
+
+- Updated dependencies
+  - @bunyaan/locale-utils@1.0.6
+  - @bunyaan/ui@1.0.6
+
 ## 1.0.5
 
 ## 1.0.4
