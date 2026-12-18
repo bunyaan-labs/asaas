@@ -105,6 +105,46 @@ function extractEditableFields(fields: Field[], prefix = ''): BlockFieldSchema[]
   return result
 }
 
+/** Recursively searches for a field by name through nested structures (tabs, groups, rows, collapsibles) */
+function findFieldByName(fields: Field[], fieldName: string): Field | null {
+  for (const field of fields) {
+    // Check if this field has the name we're looking for
+    if ('name' in field && field.name === fieldName) {
+      return field
+    }
+
+    // Search inside tabs
+    if (field.type === 'tabs' && 'tabs' in field && Array.isArray(field.tabs)) {
+      for (const tab of field.tabs) {
+        if ('fields' in tab && Array.isArray(tab.fields)) {
+          const found = findFieldByName(tab.fields as Field[], fieldName)
+          if (found) return found
+        }
+      }
+    }
+
+    // Search inside groups
+    if (field.type === 'group' && 'fields' in field && Array.isArray(field.fields)) {
+      const found = findFieldByName(field.fields as Field[], fieldName)
+      if (found) return found
+    }
+
+    // Search inside rows
+    if (field.type === 'row' && 'fields' in field && Array.isArray(field.fields)) {
+      const found = findFieldByName(field.fields as Field[], fieldName)
+      if (found) return found
+    }
+
+    // Search inside collapsibles
+    if (field.type === 'collapsible' && 'fields' in field && Array.isArray(field.fields)) {
+      const found = findFieldByName(field.fields as Field[], fieldName)
+      if (found) return found
+    }
+  }
+
+  return null
+}
+
 /** Gets the block config from the collection schema */
 function getBlockConfig(
   req: PayloadRequest,
@@ -115,8 +155,8 @@ function getBlockConfig(
   const collection = req.payload.config?.collections?.find((c) => c.slug === collectionSlug)
   if (!collection) return null
 
-  // Find the layout field
-  const layoutFieldConfig = collection.fields.find((f) => 'name' in f && f.name === layoutField) as
+  // Find the layout field (may be nested inside tabs, groups, etc.)
+  const layoutFieldConfig = findFieldByName(collection.fields, layoutField) as
     | (Field & { type: 'blocks'; blocks?: Array<{ slug: string; fields: Field[] }> })
     | undefined
 
