@@ -47,11 +47,24 @@ function isRadioField(
 }
 
 function normalizeOptions(
-  options: Array<{ label: string; value: string } | string>,
+  options: Array<{ label: string | Record<string, string>; value: string } | string>,
 ): Array<{ label: string; value: string }> {
-  return options.map((opt) =>
-    typeof opt === 'string' ? { label: opt, value: opt } : { label: opt.label, value: opt.value },
-  )
+  return options.map((opt) => {
+    if (typeof opt === 'string') {
+      return { label: opt, value: opt }
+    }
+    // Handle localized label objects
+    let labelText: string
+    if (typeof opt.label === 'string') {
+      labelText = opt.label
+    } else if (opt.label && typeof opt.label === 'object') {
+      const labelObj = opt.label as Record<string, string>
+      labelText = labelObj.en || labelObj.ar || Object.values(labelObj)[0] || opt.value
+    } else {
+      labelText = opt.value
+    }
+    return { label: labelText, value: opt.value }
+  })
 }
 
 /** Extracts editable fields from a block's field config, flattening groups one level */
@@ -84,10 +97,21 @@ function extractEditableFields(fields: Field[], prefix = ''): BlockFieldSchema[]
       continue
     }
 
+    // Handle localized labels - extract string from label object if needed
+    let labelText: string = field.name
+    if (typeof field.label === 'string') {
+      labelText = field.label
+    } else if (field.label && typeof field.label === 'object') {
+      // Localized label object like {en: "...", ar: "..."}
+      const labelObj = field.label as Record<string, string>
+      // Prefer English, then first available, then fall back to field name
+      labelText = labelObj.en || labelObj.ar || Object.values(labelObj)[0] || field.name
+    }
+
     const schema: BlockFieldSchema = {
       name: fieldPath,
       type: field.type as BlockFieldSchema['type'],
-      label: typeof field.label === 'string' ? field.label : field.name,
+      label: labelText,
       required: 'required' in field ? Boolean(field.required) : false,
       defaultValue: 'defaultValue' in field ? field.defaultValue : undefined,
     }
