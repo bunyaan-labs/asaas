@@ -1,7 +1,6 @@
 'use client'
 
 import React from 'react'
-import { Checkbox, Label } from '@bunyaan/ui'
 import type { BlockFieldSchema } from '../../types'
 
 export interface CheckboxFieldProps {
@@ -11,18 +10,34 @@ export interface CheckboxFieldProps {
 }
 
 export const CheckboxField: React.FC<CheckboxFieldProps> = ({ field, value, onChange }) => {
+  const id = `field-${field.name}`
+
   return (
     <div className="flex items-center gap-2">
-      <Checkbox
-        id={`field-${field.name}`}
+      <input
+        type="checkbox"
+        id={id}
         checked={value ?? false}
-        onCheckedChange={(checked) => onChange(checked === true)}
-        className="border-gray-500 data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-500"
+        onChange={(e) => onChange(e.target.checked)}
+        style={{
+          width: '16px',
+          height: '16px',
+          accentColor: '#3b82f6',
+          cursor: 'pointer',
+        }}
       />
-      <Label htmlFor={`field-${field.name}`} className="text-xs text-gray-300 cursor-pointer">
+      <label
+        htmlFor={id}
+        style={{
+          color: '#d1d5db',
+          fontSize: '12px',
+          fontWeight: 500,
+          cursor: 'pointer',
+        }}
+      >
         {field.label}
-        {field.required && <span className="text-red-400 ml-0.5">*</span>}
-      </Label>
+        {field.required && <span style={{ color: '#f87171', marginLeft: '2px' }}>*</span>}
+      </label>
     </div>
   )
 }

@@ -1,7 +1,6 @@
 'use client'
 
 import React from 'react'
-import { Input, Label } from '@bunyaan/ui'
 import type { BlockFieldSchema } from '../../types'
 
 export interface NumberFieldProps {
@@ -25,16 +24,30 @@ export const NumberField: React.FC<NumberFieldProps> = ({ field, value, onChange
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-xs text-gray-300">
+      <label
+        htmlFor={`field-${field.name}`}
+        style={{ color: '#d1d5db', fontSize: '12px', fontWeight: 500 }}
+      >
         {field.label}
-        {field.required && <span className="text-red-400 ml-0.5">*</span>}
-      </Label>
-      <Input
+        {field.required && <span style={{ color: '#f87171', marginLeft: '2px' }}>*</span>}
+      </label>
+      <input
         type="number"
+        id={`field-${field.name}`}
         value={value ?? ''}
         onChange={handleChange}
-        className="h-8 bg-gray-700 border-gray-600 text-white text-sm placeholder:text-gray-500"
         placeholder={`Enter ${field.label}`}
+        style={{
+          width: '100%',
+          height: '32px',
+          backgroundColor: '#374151',
+          border: '1px solid #4b5563',
+          borderRadius: '6px',
+          color: '#ffffff',
+          fontSize: '14px',
+          padding: '0 10px',
+          outline: 'none',
+        }}
       />
     </div>
   )

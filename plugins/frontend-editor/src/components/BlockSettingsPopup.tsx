@@ -1,12 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react'
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-  Button,
-} from '@bunyaan/ui'
+import { Popover, PopoverTrigger, PopoverContent } from '@bunyaan/ui'
 import { BlockSettingsButton } from './BlockSettingsButton'
 import { FieldRenderer } from './fields'
 import { getCsrfHeaders } from '../utils/csrfClient'
@@ -47,7 +42,9 @@ export const BlockSettingsPopup: React.FC<BlockSettingsPopupProps> = ({
   const [error, setError] = useState<string | null>(null)
   const [schema, setSchema] = useState<BlockSettingsSchema | null>(null)
   const [values, setValues] = useState<Record<string, unknown>>({})
-  const [validationErrors, setValidationErrors] = useState<Array<{ field: string; message: string }>>([])
+  const [validationErrors, setValidationErrors] = useState<
+    Array<{ field: string; message: string }>
+  >([])
 
   // Fetch schema and values when popup opens
   useEffect(() => {
@@ -173,9 +170,11 @@ export const BlockSettingsPopup: React.FC<BlockSettingsPopupProps> = ({
         <div className="flex flex-col max-h-[400px]">
           {/* Header */}
           <div className="px-3 py-2 border-b border-gray-700">
-            <h3 className="text-sm font-medium text-white">Block Settings</h3>
+            <h3 style={{ fontSize: '14px', fontWeight: 500, color: '#ffffff', margin: 0 }}>
+              Block Settings
+            </h3>
             {schema && (
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p style={{ fontSize: '12px', color: '#9ca3af', marginTop: '2px', margin: 0 }}>
                 {schema.blockType}
               </p>
             )}
@@ -199,23 +198,26 @@ export const BlockSettingsPopup: React.FC<BlockSettingsPopupProps> = ({
                     stroke="currentColor"
                     strokeWidth="4"
                   />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v8z"
-                  />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                 </svg>
               </div>
             )}
 
             {!loading && error && (
-              <div className="text-red-400 text-xs py-2" role="alert">
+              <div style={{ color: '#f87171', fontSize: '12px', padding: '8px 0' }} role="alert">
                 {error}
               </div>
             )}
 
             {!loading && schema && schema.fields.length === 0 && (
-              <div className="text-gray-400 text-xs py-4 text-center">
+              <div
+                style={{
+                  color: '#9ca3af',
+                  fontSize: '12px',
+                  padding: '16px 0',
+                  textAlign: 'center',
+                }}
+              >
                 No editable settings for this block
               </div>
             )}
@@ -230,7 +232,7 @@ export const BlockSettingsPopup: React.FC<BlockSettingsPopupProps> = ({
                       onChange={(value) => handleFieldChange(field.name, value)}
                     />
                     {getFieldError(field.name) && (
-                      <p className="text-red-400 text-xs mt-1">
+                      <p style={{ color: '#f87171', fontSize: '12px', marginTop: '4px' }}>
                         {getFieldError(field.name)}
                       </p>
                     )}
@@ -243,34 +245,57 @@ export const BlockSettingsPopup: React.FC<BlockSettingsPopupProps> = ({
           {/* Footer */}
           {!loading && schema && schema.fields.length > 0 && (
             <div className="px-3 py-2 border-t border-gray-700 flex gap-2 justify-end">
-              <Button
+              <button
                 type="button"
-                variant="ghost"
-                size="sm"
                 onClick={handleCancel}
                 disabled={saving}
-                className="text-gray-300 hover:text-white hover:bg-gray-700"
+                style={{
+                  padding: '6px 12px',
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  color: '#d1d5db',
+                  backgroundColor: 'transparent',
+                  border: '1px solid #6b7280',
+                  borderRadius: '6px',
+                  cursor: saving ? 'not-allowed' : 'pointer',
+                  opacity: saving ? 0.5 : 1,
+                }}
               >
                 Cancel
-              </Button>
-              <Button
+              </button>
+              <button
                 type="button"
-                variant="primary"
-                size="sm"
                 onClick={handleSave}
                 disabled={saving}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                style={{
+                  padding: '6px 12px',
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  color: '#ffffff',
+                  backgroundColor: '#2563eb',
+                  border: '1px solid #3b82f6',
+                  borderRadius: '6px',
+                  cursor: saving ? 'not-allowed' : 'pointer',
+                  opacity: saving ? 0.7 : 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
               >
                 {saving ? (
                   <>
                     <svg
-                      className="h-3 w-3 animate-spin mr-1"
+                      style={{
+                        width: '12px',
+                        height: '12px',
+                        animation: 'spin 1s linear infinite',
+                      }}
                       fill="none"
                       viewBox="0 0 24 24"
                       aria-hidden="true"
                     >
                       <circle
-                        className="opacity-25"
+                        style={{ opacity: 0.25 }}
                         cx="12"
                         cy="12"
                         r="10"
@@ -278,7 +303,7 @@ export const BlockSettingsPopup: React.FC<BlockSettingsPopupProps> = ({
                         strokeWidth="4"
                       />
                       <path
-                        className="opacity-75"
+                        style={{ opacity: 0.75 }}
                         fill="currentColor"
                         d="M4 12a8 8 0 018-8v8z"
                       />
@@ -288,7 +313,7 @@ export const BlockSettingsPopup: React.FC<BlockSettingsPopupProps> = ({
                 ) : (
                   'Save'
                 )}
-              </Button>
+              </button>
             </div>
           )}
         </div>

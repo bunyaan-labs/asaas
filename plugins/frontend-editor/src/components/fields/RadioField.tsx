@@ -1,7 +1,6 @@
 'use client'
 
 import React from 'react'
-import { RadioGroup, RadioGroupItem, Label } from '@bunyaan/ui'
 import type { BlockFieldSchema } from '../../types'
 
 export interface RadioFieldProps {
@@ -13,27 +12,41 @@ export interface RadioFieldProps {
 export const RadioField: React.FC<RadioFieldProps> = ({ field, value, onChange }) => {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-xs text-gray-300">
+      <label style={{ color: '#d1d5db', fontSize: '12px', fontWeight: 500 }}>
         {field.label}
-        {field.required && <span className="text-red-400 ml-0.5">*</span>}
-      </Label>
-      <RadioGroup value={value ?? ''} onValueChange={onChange} className="gap-2">
+        {field.required && <span style={{ color: '#f87171', marginLeft: '2px' }}>*</span>}
+      </label>
+      <div className="flex flex-col gap-2">
         {field.options?.map((option) => (
           <div key={option.value} className="flex items-center gap-2">
-            <RadioGroupItem
-              value={option.value}
+            <input
+              type="radio"
               id={`${field.name}-${option.value}`}
-              className="border-gray-500 text-blue-500 data-[state=checked]:border-blue-500"
+              name={field.name}
+              value={option.value}
+              checked={value === option.value}
+              onChange={(e) => onChange(e.target.value)}
+              style={{
+                width: '16px',
+                height: '16px',
+                accentColor: '#3b82f6',
+                cursor: 'pointer',
+              }}
             />
-            <Label
+            <label
               htmlFor={`${field.name}-${option.value}`}
-              className="text-xs text-gray-300 cursor-pointer font-normal"
+              style={{
+                color: '#d1d5db',
+                fontSize: '12px',
+                fontWeight: 400,
+                cursor: 'pointer',
+              }}
             >
               {option.label}
-            </Label>
+            </label>
           </div>
         ))}
-      </RadioGroup>
+      </div>
     </div>
   )
 }
