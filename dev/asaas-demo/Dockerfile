@@ -28,6 +28,8 @@ COPY plugins/multisites/package.json ./plugins/multisites/
 COPY plugins/realtime/package.json ./plugins/realtime/
 COPY plugins/social/package.json ./plugins/social/
 COPY packages/create-asaas-app/package.json ./packages/create-asaas-app/
+COPY packages/locale-utils/package.json ./packages/locale-utils/
+COPY packages/ui/package.json ./packages/ui/
 COPY dev/asaas-demo/package.json ./dev/asaas-demo/
 COPY dev/multisites-hub/package.json ./dev/multisites-hub/
 
@@ -47,6 +49,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.json ./
 # Copy shared build scripts and source code of all plugins and demo app
 COPY scripts ./scripts
 COPY plugins ./plugins
+COPY packages ./packages
 COPY dev/asaas-demo ./dev/asaas-demo
 
 # Copy resolved node_modules from deps
@@ -60,6 +63,8 @@ COPY --from=deps /app/plugins/marketing/node_modules ./plugins/marketing/node_mo
 COPY --from=deps /app/plugins/multisites/node_modules ./plugins/multisites/node_modules
 COPY --from=deps /app/plugins/realtime/node_modules ./plugins/realtime/node_modules
 COPY --from=deps /app/plugins/social/node_modules ./plugins/social/node_modules
+COPY --from=deps /app/packages/locale-utils/node_modules ./packages/locale-utils/node_modules
+COPY --from=deps /app/packages/ui/node_modules ./packages/ui/node_modules
 COPY --from=deps /app/dev/asaas-demo/node_modules ./dev/asaas-demo/node_modules
 
 # ── Build Environment & Safe Fallbacks ────────────────────────────────────────
@@ -115,6 +120,9 @@ COPY --from=builder /app/node_modules ./node_modules
 
 # Copy plugins source and dist
 COPY --from=builder /app/plugins ./plugins
+
+# Copy packages source (locale-utils, ui)
+COPY --from=builder /app/packages ./packages
 
 # Copy dev/asaas-demo built bundle, node_modules, and runtime assets
 COPY --from=builder /app/dev/asaas-demo ./dev/asaas-demo
