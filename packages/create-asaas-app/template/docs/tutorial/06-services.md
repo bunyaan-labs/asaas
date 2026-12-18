@@ -2,7 +2,7 @@
 
 ---
 
-# Part 5: Create Services
+# Lesson 6: Create Services
 
 Let's create the medical services that patients can book.
 
@@ -148,7 +148,7 @@ If you want services on the home page:
 
 Now we need doctors and schedules for patients to actually book!
 
-→ [Part 6: Set Up Booking](./06-booking.md)
+→ [Lesson 7: Set Up Booking](./07-booking.md)
 
 ---
 

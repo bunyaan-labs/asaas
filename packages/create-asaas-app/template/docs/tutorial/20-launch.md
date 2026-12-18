@@ -2,7 +2,7 @@
 
 ---
 
-# Part 10: Launch to Production
+# Lesson 20: Launch to Production
 
 Congratulations! Let's deploy your clinic website to production.
 
