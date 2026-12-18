@@ -239,12 +239,11 @@ export const HeroSplitBlock: React.FC<HeroSplitBlockProps> = (props) => {
 
             {/* Call to action buttons */}
             {(primaryResolved?.href || secondaryResolved?.href || (canEdit && editModeActive)) && (
-              <div className="flex flex-wrap items-stretch gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-4 pt-2">
                 {primaryResolved?.href ? (
                   <AsaasButton
                     href={primaryResolved.href}
                     newTab={primaryResolved.newTab}
-                    className="h-full"
                     {...resolveButtonFieldProps(primaryButton, {
                       variant: 'primary',
                       size: 'large',
@@ -295,7 +294,6 @@ export const HeroSplitBlock: React.FC<HeroSplitBlockProps> = (props) => {
                   <AsaasButton
                     href={secondaryResolved.href}
                     newTab={secondaryResolved.newTab}
-                    className="h-full"
                     {...resolveButtonFieldProps(secondaryButton, {
                       variant: 'outline',
                       size: 'large',
@@ -347,86 +345,89 @@ export const HeroSplitBlock: React.FC<HeroSplitBlockProps> = (props) => {
             {/* Social Proof & Rating row */}
             {showTrustProof && (
               <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-border/60">
-                {/* Avatar stack */}
-                {(() => {
-                  const rawAvatars = Array.isArray(trustAvatars)
-                    ? trustAvatars
-                        .map((item, rawIdx) => ({ item, rawIdx }))
-                        .filter(({ item }) => Boolean(item))
-                    : []
+                {/* Avatar stack - only show if rating is enabled and has a value, or in edit mode */}
+                {(showRating && rating > 0) || (canEdit && editModeActive)
+                  ? (() => {
+                      const rawAvatars = Array.isArray(trustAvatars)
+                        ? trustAvatars
+                            .map((item, rawIdx) => ({ item, rawIdx }))
+                            .filter(({ item }) => Boolean(item))
+                        : []
 
-                  const renderedAvatars =
-                    rawAvatars.length > 0
-                      ? rawAvatars.map(({ item, rawIdx }, idx) => {
-                          const fallback = DEFAULT_TRUST_AVATARS[idx % DEFAULT_TRUST_AVATARS.length]
-                          const resolvedSrc = hasConfiguredMedia(item?.image)
-                            ? item.image
-                            : fallback.src
-                          const resolvedAlt = item?.alt?.trim() || fallback.alt
-                          return {
-                            src: resolvedSrc,
-                            alt: resolvedAlt,
-                            fieldIndex: rawIdx,
-                          }
-                        })
-                      : DEFAULT_TRUST_AVATARS.map((fallback, idx) => ({
-                          src: fallback.src,
-                          alt: fallback.alt,
-                          fieldIndex: idx,
-                        }))
+                      const renderedAvatars =
+                        rawAvatars.length > 0
+                          ? rawAvatars.map(({ item, rawIdx }, idx) => {
+                              const fallback =
+                                DEFAULT_TRUST_AVATARS[idx % DEFAULT_TRUST_AVATARS.length]
+                              const resolvedSrc = hasConfiguredMedia(item?.image)
+                                ? item.image
+                                : fallback.src
+                              const resolvedAlt = item?.alt?.trim() || fallback.alt
+                              return {
+                                src: resolvedSrc,
+                                alt: resolvedAlt,
+                                fieldIndex: rawIdx,
+                              }
+                            })
+                          : DEFAULT_TRUST_AVATARS.map((fallback, idx) => ({
+                              src: fallback.src,
+                              alt: fallback.alt,
+                              fieldIndex: idx,
+                            }))
 
-                  const isEditingLayout = Boolean(canEdit && editModeActive)
+                      const isEditingLayout = Boolean(canEdit && editModeActive)
 
-                  return (
-                    <div
-                      className={`flex items-center ${
-                        isEditingLayout ? 'gap-2.5' : '-space-x-2 rtl:space-x-reverse'
-                      }`}
-                    >
-                      {renderedAvatars.map((avatar, idx) => (
+                      return (
                         <div
-                          key={`${avatar.fieldIndex}-${idx}`}
-                          className={`relative h-9 w-9 shrink-0 rounded-full ring-2 ring-background bg-muted ${
-                            isEditingLayout ? '' : 'overflow-hidden'
+                          className={`flex items-center ${
+                            isEditingLayout ? 'gap-2.5' : '-space-x-2 rtl:space-x-reverse'
                           }`}
                         >
-                          <MediaRenderer
-                            src={avatar.src}
-                            alt={avatar.alt}
-                            fit="cover"
-                            className="h-full w-full rounded-full object-cover"
-                            editable={{
-                              pageId,
-                              blockId,
-                              field: `trustAvatars.${avatar.fieldIndex}.image`,
-                              fitField: `trustAvatars.${avatar.fieldIndex}.image.fit`,
-                              locale,
-                              collection: 'page-media',
-                            }}
-                          />
-                        </div>
-                      ))}
+                          {renderedAvatars.map((avatar, idx) => (
+                            <div
+                              key={`${avatar.fieldIndex}-${idx}`}
+                              className={`relative h-9 w-9 shrink-0 rounded-full ring-2 ring-background bg-muted ${
+                                isEditingLayout ? '' : 'overflow-hidden'
+                              }`}
+                            >
+                              <MediaRenderer
+                                src={avatar.src}
+                                alt={avatar.alt}
+                                fit="cover"
+                                className="h-full w-full rounded-full object-cover"
+                                editable={{
+                                  pageId,
+                                  blockId,
+                                  field: `trustAvatars.${avatar.fieldIndex}.image`,
+                                  fitField: `trustAvatars.${avatar.fieldIndex}.image.fit`,
+                                  locale,
+                                  collection: 'page-media',
+                                }}
+                              />
+                            </div>
+                          ))}
 
-                      {(trustCountBadge || isEditingLayout) && (
-                        <span className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full px-2 ring-2 ring-background bg-card text-card-foreground border border-border text-[10px] font-bold leading-none">
-                          <EditableText
-                            value={trustCountBadge ?? ''}
-                            pageId={pageId}
-                            blockId={blockId}
-                            field="trustCountBadge"
-                            locale={locale}
-                            placeholder="+10k"
-                            as="span"
-                          />
-                        </span>
-                      )}
-                    </div>
-                  )
-                })()}
+                          {(trustCountBadge || isEditingLayout) && (
+                            <span className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full px-2 ring-2 ring-background bg-card text-card-foreground border border-border text-[10px] font-bold leading-none">
+                              <EditableText
+                                value={trustCountBadge ?? ''}
+                                pageId={pageId}
+                                blockId={blockId}
+                                field="trustCountBadge"
+                                locale={locale}
+                                placeholder="+10k"
+                                as="span"
+                              />
+                            </span>
+                          )}
+                        </div>
+                      )
+                    })()
+                  : null}
 
                 <div className="flex flex-col text-xs sm:text-sm">
-                  {/* Star rating icons */}
-                  {(showRating || (canEdit && editModeActive)) && (
+                  {/* Star rating icons - only show filled stars when rating > 0, or show all in edit mode */}
+                  {((showRating && rating > 0) || (canEdit && editModeActive)) && (
                     <div className="flex items-center gap-1">
                       {[...Array(5)].map((_, i) => (
                         <Star
