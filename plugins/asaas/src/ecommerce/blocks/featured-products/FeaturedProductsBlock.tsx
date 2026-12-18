@@ -5,7 +5,7 @@ import { AsaasButton } from '@/ui'
 import { PaginatedCollection } from '@/ui'
 import { ProductCard, type ProductCardData } from '@/ecommerce/components/ProductCard'
 import { useLocale } from '@/essentials/providers/Locale.provider'
-import { usePageUrl } from '@/core/hooks/usePageUrls'
+import { useOptionalPageUrls } from '@/core/hooks/usePageUrls'
 import { isProductSellable, withSellableProductWhere } from '@/ecommerce/utils/sellable'
 import { EditableText, useFrontendEdit } from '@bunyaan/payload-frontend-editor/client'
 
@@ -51,7 +51,8 @@ export const FeaturedProductsBlock: React.FC<FeaturedProductsBlockProps> = ({
   const { canEdit, isEditModeActive } = useFrontendEdit()
   const editModeActive = canEdit && isEditModeActive
   const categoryId = typeof category === 'object' ? category?.id : category
-  const productsUrl = usePageUrl('products')
+  const pageUrls = useOptionalPageUrls()
+  const productsUrl = pageUrls?.products ?? '/products'
   // Fall back to the dynamic products URL when no custom viewAllLink is configured
   const resolvedViewAllLink = viewAllLink ?? productsUrl
 

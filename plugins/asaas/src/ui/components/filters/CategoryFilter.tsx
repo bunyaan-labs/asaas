@@ -1,6 +1,6 @@
 'use client'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@bunyaan/ui'
 import { useLocale } from '../../hooks/useLocale'
 
 export type CategoryOption = { id: string; title: string }

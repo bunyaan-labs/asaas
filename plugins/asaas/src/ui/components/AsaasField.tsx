@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '@/core'
-import { Label } from '../ui/label'
+import { Label } from '@bunyaan/ui'
 import { Separator } from '../ui/separator'
 
 function AsaasFieldSet({ className, ...props }: React.ComponentProps<'fieldset'>) {

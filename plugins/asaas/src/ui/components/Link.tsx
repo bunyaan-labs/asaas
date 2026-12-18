@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, buttonVariants } from '../ui/button'
+import { Button, buttonVariants } from '@bunyaan/ui'
 import { cn } from '@/core'
 import Link from 'next/link'
 import React from 'react'

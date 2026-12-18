@@ -38,10 +38,7 @@ export { CMSLink } from '../ui/components/Link'
 export { Logo } from '../ui/components/Logo'
 export { MultilineText } from '../ui/components/MultilineText'
 export { RichTextRenderer } from '../content/blocks/richtext/RichTextRenderer'
-export {
-  LanguageSwitcher,
-  type LanguageSwitcherProps,
-} from '../ui/components/LanguageSwitcher'
+export { LanguageSwitcher, type LanguageSwitcherProps } from '../ui/components/LanguageSwitcher'
 export { LanguageMenu } from '../content/globals/header/nav/LanguageMenu'
 export { CurrencyMenu } from '../content/globals/header/nav/CurrencyMenu'
 export { ThemeSwitcher, DefaultThemeSwitcher } from '../content/globals/header/ThemeSwitcher'
@@ -108,6 +105,10 @@ export { MediaUploader } from '../ui/components/media/MediaUploader'
 export type { MediaProps, MediaType } from '../ui/components/media/types'
 
 // ── 4. Primitives (Shadcn UI) ────────────────────────────────────────────────
+// Re-export shared UI components from @bunyaan/ui
+export * from '@bunyaan/ui'
+
+// Additional primitives not in @bunyaan/ui (asaas-specific)
 export * from '../ui/ui/accordion'
 export * from '../ui/ui/alert-dialog'
 export * from '../ui/ui/alert'
@@ -115,12 +116,10 @@ export * from '../ui/ui/aspect-ratio'
 export * from '../ui/ui/avatar'
 export * from '../ui/ui/badge'
 export * from '../ui/ui/breadcrumb'
-export * from '../ui/ui/button'
 export * from '../ui/ui/calendar'
 export * from '../ui/ui/card'
 export * from '../ui/ui/carousel'
 export * from '../ui/ui/chart'
-export * from '../ui/ui/checkbox'
 export * from '../ui/ui/collapsible'
 export * from '../ui/ui/command'
 export * from '../ui/ui/context-menu'
@@ -131,17 +130,12 @@ export * from '../ui/ui/field'
 export * from '../ui/ui/hover-card'
 export * from '../ui/ui/input-group'
 export * from '../ui/ui/input-otp'
-export * from '../ui/ui/input'
-export * from '../ui/ui/label'
 export * from '../ui/ui/menubar'
 export * from '../ui/ui/navigation-menu'
 export * from '../ui/ui/pagination'
-export * from '../ui/ui/popover'
 export * from '../ui/ui/progress'
-export * from '../ui/ui/radio-group'
 export * from '../ui/ui/resizable'
 export * from '../ui/ui/scroll-area'
-export * from '../ui/ui/select'
 export * from '../ui/ui/separator'
 export * from '../ui/ui/sheet'
 export * from '../ui/ui/sidebar'
@@ -174,8 +168,14 @@ export { usePasswordStrength } from '../ui/hooks/usePasswordStrength'
 export { useSearch } from '../ui/hooks/useSearch'
 export { SiteSearch, type SiteSearchProps } from '../search/components/SiteSearch'
 export { HeaderSearch, type HeaderSearchProps } from '../content/globals/header/HeaderSearch'
-export { performSearchAction, type PerformSearchParams } from '../search/actions/performSearch.action'
-export { SearchResultsView, type SearchResultsViewProps } from '../search/components/SearchResultsView'
+export {
+  performSearchAction,
+  type PerformSearchParams,
+} from '../search/actions/performSearch.action'
+export {
+  SearchResultsView,
+  type SearchResultsViewProps,
+} from '../search/components/SearchResultsView'
 export { SearchResultCard, type SearchResultCardProps } from '../search/components/SearchResultCard'
 
 // ── 6. Theme & Modes ─────────────────────────────────────────────────────────
@@ -190,4 +190,9 @@ export {
   useAppSettings,
   useOptionalAppSettings,
 } from '../essentials/providers/AppSettings.provider'
-export { usePageUrl, usePageUrls, useOptionalPageUrls, type PageUrls } from '../core/hooks/usePageUrls'
+export {
+  usePageUrl,
+  usePageUrls,
+  useOptionalPageUrls,
+  type PageUrls,
+} from '../core/hooks/usePageUrls'

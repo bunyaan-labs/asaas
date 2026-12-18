@@ -4,11 +4,10 @@ import React from 'react'
 import {
   useRouter as useRouterIcon,
   useSearchParams as useSearchParamsIcon,
-  usePathname } from 'next/navigation'
-import { Bookmark as BookmarkIcon,
-  BookmarkCheck,
-} from 'lucide-react'
-import { Button } from '../../ui/button'
+  usePathname,
+} from 'next/navigation'
+import { Bookmark as BookmarkIcon, BookmarkCheck } from 'lucide-react'
+import { Button } from '@bunyaan/ui'
 import { cn } from '@/core'
 import { useLocale } from '../../hooks/useLocale'
 

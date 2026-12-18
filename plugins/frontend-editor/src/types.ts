@@ -197,3 +197,78 @@ export interface InlineEditRequestBody {
   value: string
   locale?: string
 }
+
+/** Shape of the JSON body accepted by POST /api/inline-move-block */
+export interface InlineMoveBlockRequestBody {
+  pageId: string
+  blockId: string
+  direction: 'up' | 'down'
+  locale?: string
+}
+
+/** Response from POST /api/inline-move-block */
+export interface InlineMoveBlockResponse {
+  success: boolean
+  message?: string
+  newIndex?: number
+}
+
+// ── Block Settings Types ─────────────────────────────────────────────────────
+
+/** Describes a single field in the block settings schema */
+export interface BlockFieldSchema {
+  /** Field name (dot-notation path within the block) */
+  name: string
+  /** Field type: select, checkbox, number, date, radio */
+  type: 'select' | 'checkbox' | 'number' | 'date' | 'radio'
+  /** Human-readable label */
+  label: string
+  /** Options for select/radio fields */
+  options?: Array<{ label: string; value: string }>
+  /** Whether the field is required */
+  required?: boolean
+  /** Default value for the field */
+  defaultValue?: unknown
+}
+
+/** Schema describing the editable fields for a block */
+export interface BlockSettingsSchema {
+  /** Block type slug */
+  blockType: string
+  /** Block ID */
+  blockId: string
+  /** Array of editable field schemas */
+  fields: BlockFieldSchema[]
+}
+
+/** Request body for GET /api/inline-block-settings (query params) */
+export interface InlineBlockSettingsRequestBody {
+  pageId: string
+  blockId: string
+  locale?: string
+}
+
+/** Request body for POST /api/inline-block-settings */
+export interface InlineBlockSettingsUpdateBody {
+  pageId: string
+  blockId: string
+  locale?: string
+  /** Field values keyed by field name */
+  values: Record<string, unknown>
+}
+
+/** Response from GET /api/inline-block-settings */
+export interface InlineBlockSettingsGetResponse {
+  success: boolean
+  schema?: BlockSettingsSchema
+  values?: Record<string, unknown>
+  error?: string
+}
+
+/** Response from POST /api/inline-block-settings */
+export interface InlineBlockSettingsUpdateResponse {
+  success: boolean
+  message?: string
+  error?: string
+  validationErrors?: Array<{ field: string; message: string }>
+}
