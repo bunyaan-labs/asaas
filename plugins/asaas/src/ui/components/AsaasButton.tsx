@@ -19,11 +19,18 @@
 import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { cn } from '@/core'
-import { buttonVariants } from '../ui/button'
+import { buttonVariants } from '@bunyaan/ui'
 import { Loader as LoaderIcon } from 'lucide-react'
 import { AsaasIcon, AsaasIconProps, hasAsaasIcon } from './AsaasIcon'
 
-export type ButtonVariantName = 'primary' | 'secondary' | 'destructive' | 'outline' | 'ghost' | 'link' | 'custom'
+export type ButtonVariantName =
+  | 'primary'
+  | 'secondary'
+  | 'destructive'
+  | 'outline'
+  | 'ghost'
+  | 'link'
+  | 'custom'
 
 export interface ButtonVariantStyle {
   backgroundColor?: string
@@ -121,7 +128,10 @@ export interface AsaasButtonSubmitProps extends AsaasButtonBaseProps {
   type: 'submit' | 'reset'
 }
 
-export type AsaasButtonProps = AsaasButtonLinkProps | AsaasButtonActionProps | AsaasButtonSubmitProps
+export type AsaasButtonProps =
+  | AsaasButtonLinkProps
+  | AsaasButtonActionProps
+  | AsaasButtonSubmitProps
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -276,7 +286,7 @@ export const AsaasButton = React.memo(
     ) => {
       if (triggerActivity && activityKey && typeof window !== 'undefined') {
         window.dispatchEvent(
-          new CustomEvent('asaas:gamification:activity', { detail: { activityKey } })
+          new CustomEvent('asaas:gamification:activity', { detail: { activityKey } }),
         )
       }
 
@@ -289,8 +299,16 @@ export const AsaasButton = React.memo(
       default: { backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' },
       primary: { backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' },
       secondary: { backgroundColor: 'var(--secondary)', color: 'var(--secondary-foreground)' },
-      outline: { backgroundColor: 'transparent', color: 'var(--primary)', borderColor: 'var(--primary)' },
-      ghost: { backgroundColor: 'transparent', color: 'var(--primary)', border: 'solid 1px var(--primary)' },
+      outline: {
+        backgroundColor: 'transparent',
+        color: 'var(--primary)',
+        borderColor: 'var(--primary)',
+      },
+      ghost: {
+        backgroundColor: 'transparent',
+        color: 'var(--primary)',
+        border: 'solid 1px var(--primary)',
+      },
       destructive: { backgroundColor: 'var(--destructive)', color: '#ffffff' },
       link: { backgroundColor: 'transparent', color: 'var(--accent, var(--primary))' },
       custom: { backgroundColor: 'transparent', color: 'inherit' },
@@ -366,8 +384,7 @@ export const AsaasButton = React.memo(
     const hasIcon = isRenderableIcon(icon)
     const isIconOnly = size === 'icon' && hasIcon
     const { shadcnSize, extraClass } = sizeMap[size] ?? sizeMap.medium
-    const effectiveSizeClass =
-      size === 'icon' && !hasIcon ? 'w-auto min-w-9 h-9 px-3' : extraClass
+    const effectiveSizeClass = size === 'icon' && !hasIcon ? 'w-auto min-w-9 h-9 px-3' : extraClass
 
     // ------------------------------------------------------------------
     // Shared class string

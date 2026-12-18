@@ -5,6 +5,7 @@ import { useFrontendEdit } from '../FrontendEdit.provider'
 import { useRouter } from 'next/navigation'
 import { EDIT_BUTTON_Z_INDEX } from '../utils/constants'
 import { getCsrfHeaders } from '../utils/csrfClient'
+import { BlockSettingsPopup } from './BlockSettingsPopup'
 
 export interface BlockControlsProps {
   /** ID of the Page document this block belongs to */
@@ -21,6 +22,10 @@ export interface BlockControlsProps {
   children: React.ReactNode
   /** Extra class names applied to the wrapper */
   className?: string
+  /** Callback when settings popup opens (for managing single popup at a time) */
+  onSettingsOpen?: (blockId: string) => void
+  /** Currently open settings popup block ID (for managing single popup at a time) */
+  openSettingsBlockId?: string | null
 }
 
 /**
@@ -37,10 +42,35 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
   locale,
   children,
   className,
+  onSettingsOpen,
+  openSettingsBlockId,
 }) => {
   const { canEdit, editModeActive, locale: contextLocale } = useFrontendEdit()
   const router = useRouter()
   const [isMoving, setIsMoving] = useState(false)
+
+  // Local state for settings popup if not managed externally
+  const [localSettingsOpen, setLocalSettingsOpen] = useState(false)
+
+  // Use external state if provided, otherwise use local state
+  const settingsOpen =
+    openSettingsBlockId !== undefined ? openSettingsBlockId === blockId : localSettingsOpen
+
+  const handleSettingsOpenChange = useCallback(
+    (open: boolean) => {
+      if (onSettingsOpen && open) {
+        onSettingsOpen(blockId)
+      } else if (openSettingsBlockId !== undefined) {
+        // If using external state and closing, notify parent with empty
+        if (!open && onSettingsOpen) {
+          onSettingsOpen('')
+        }
+      } else {
+        setLocalSettingsOpen(open)
+      }
+    },
+    [blockId, onSettingsOpen, openSettingsBlockId],
+  )
 
   // Debug logging to understand why controls might not be visible
   if (typeof window !== 'undefined') {
@@ -114,6 +144,7 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
           top: '1rem',
           zIndex: EDIT_BUTTON_Z_INDEX,
           backgroundColor: '#1f2937', // neutral dark gray (gray-800)
+          border: '1px solid rgba(255, 255, 255, 0.3)',
         }}
         data-editable-control="block-reorder"
       >
@@ -158,6 +189,15 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
         </button>
+
+        {/* Block Settings Button */}
+        <BlockSettingsPopup
+          pageId={pageId}
+          blockId={blockId}
+          locale={effectiveLocale}
+          open={settingsOpen}
+          onOpenChange={handleSettingsOpenChange}
+        />
       </div>
 
       {/* Loading overlay */}

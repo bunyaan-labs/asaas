@@ -1282,6 +1282,7 @@
     "@bunyaan/payload-multisites": "workspace:*",
     "@bunyaan/payload-realtime": "workspace:*",
     "@bunyaan/payload-social": "workspace:*",
+    "@bunyaan/ui": "workspace:*",
     "@delmaredigital/payload-better-auth": "^0.15.1",
     "@google-cloud/recaptcha-enterprise": "^6.4.2",
     "@hookform/resolvers": "^5.9.2",

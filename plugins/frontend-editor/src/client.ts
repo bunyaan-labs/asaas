@@ -10,6 +10,11 @@ export {
 } from './components/EmptyImagePlaceholder'
 export { EditableBackground } from './components/EditableBackground'
 export { BlockControls, type BlockControlsProps } from './components/BlockControls'
+export {
+  BlockSettingsButton,
+  type BlockSettingsButtonProps,
+} from './components/BlockSettingsButton'
+export { BlockSettingsPopup, type BlockSettingsPopupProps } from './components/BlockSettingsPopup'
 export { useLocale, detectClientLocale } from './utils/useLocale'
 export {
   resolveMediaUrl,
