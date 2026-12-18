@@ -228,10 +228,10 @@ export function buildWebsitePages({
         items: [
           {
             badge: isArabic ? 'استشارة وتوظيف' : 'Consult & Hire Us',
-            title: isArabic ? 'شركة Bunyaan Ltd (المملكة المتحدة)' : 'Bunyaan Ltd (bunyaan.io)',
+            title: isArabic ? 'Bunyaan (المملكة المتحدة)' : 'Bunyaan (bunyaan.io)',
             description: isArabic
               ? 'احجز استشارة قبل التطوير أو بعده، أو تعاقد معنا لتطوير مشروعك القادم بجودة هندسية موثوقة ومختبرة.'
-              : 'Book pre/post-development consultations or hire Bunyaan Ltd (UK) for proven production engineering — not AI vibe coding.',
+              : 'Book pre/post-development consultations or hire Bunyaan (UK) for proven production engineering — not AI vibe coding.',
             link: externalDocLink(BUNYAAN_URL, isArabic ? 'زيارة bunyaan.io' : 'Visit bunyaan.io'),
           },
           {
@@ -263,11 +263,11 @@ export function buildWebsitePages({
         blockType: 'ctaBanner',
         variant: 'gradient',
         title: isArabic
-          ? 'تواصل معنا مباشرة عبر موقع شركة بنيان'
+          ? 'تواصل معنا مباشرة عبر موقع بنيان'
           : 'Contact Us Directly on the Bunyaan Website',
         subtitle: isArabic
-          ? 'تم تطوير وصيانة منصة أساس بواسطة شركة بنيان المحدودة Bunyaan Ltd (https://bunyaan.io). للاستفسارات المباشرة، الاستشارات التقنية، الشراكات، أو طلبات الدعم، يرجى التواصل معنا مباشرة عبر نموذج التواصل في موقع بنيان.'
-          : 'Asaas is developed and maintained by Bunyaan Ltd (https://bunyaan.io). For direct inquiries, project consultations, partnerships, or support, please reach out directly on the Bunyaan website.',
+          ? 'تم تطوير وصيانة منصة أساس بواسطة بنيان  Bunyaan (https://bunyaan.io). للاستفسارات المباشرة، الاستشارات التقنية، الشراكات، أو طلبات الدعم، يرجى التواصل معنا مباشرة عبر نموذج التواصل في موقع بنيان.'
+          : 'Asaas is developed and maintained by Bunyaan (https://bunyaan.io). For direct inquiries, project consultations, partnerships, or support, please reach out directly on the Bunyaan website.',
         primaryButton: {
           link: externalDocLink(
             `${BUNYAAN_URL}/#contact`,
@@ -279,7 +279,7 @@ export function buildWebsitePages({
         secondaryButton: {
           link: externalDocLink(
             BUNYAAN_URL,
-            isArabic ? 'زيارة موقع Bunyaan Ltd' : 'Visit Bunyaan Website',
+            isArabic ? 'زيارة موقع Bunyaan' : 'Visit Bunyaan Website',
           ),
           variant: 'outline',
           size: 'lg',
@@ -514,18 +514,18 @@ export function buildWebsitePages({
       slug: 'home',
       title: { en: 'Home', ar: 'الرئيسية' },
       metaTitle: {
-        en: 'Asaas — Free Open-Source Plugin for Payload CMS | By Bunyaan Ltd',
+        en: 'Asaas — Free Open-Source Plugin for Payload CMS | By Bunyaan',
         ar: 'أساس — إضافة مجانية ومفتوحة المصدر لـ Payload CMS | من شركة بنيان المحدودة',
       },
       metaDescription: {
-        en: 'Asaas is a free open-source Payload CMS plugin by Bunyaan Ltd (bunyaan.io) that bridges developers and content creators — making Payload CMS + Asaas the best modern WordPress alternative where you own the code, infrastructure, and data.',
-        ar: 'أساس إضافة مجانية ومفتوحة المصدر لـ Payload CMS من شركة Bunyaan Ltd البريطانية، تسد الفجوة بين المطورين وصنّاع المحتوى وتقدّم أفضل بديل عصري لووردبريس بملكية كاملة للكود والبنية والبيانات.',
+        en: 'Asaas is a free open-source Payload CMS plugin by Bunyaan (bunyaan.io) that bridges developers and content creators — making Payload CMS + Asaas the best modern WordPress alternative where you own the code, infrastructure, and data.',
+        ar: 'أساس إضافة مجانية ومفتوحة المصدر لـ Payload CMS من شركة Bunyaan البريطانية، تسد الفجوة بين المطورين وصنّاع المحتوى وتقدّم أفضل بديل عصري لووردبريس بملكية كاملة للكود والبنية والبيانات.',
       },
       layoutEn: [
         {
           blockType: 'heroSplit',
           alternateBgColor: false,
-          badge: 'Free & Open-Source Plugin for Payload CMS • By Bunyaan Ltd (UK)',
+          badge: 'Free & Open-Source Plugin for Payload CMS • By Bunyaan (UK)',
           title: 'The Free Open-Source Plugin for Payload CMS.',
           titleHighlight: 'Bridging Developers & Content Creators.',
           subtitle:
@@ -535,7 +535,7 @@ export function buildWebsitePages({
           mockupImage: { image: mediaIds.heroDashboard, fit: 'cover' },
           ratingScore: 'Open Source',
           trustText:
-            'Created & maintained by Bunyaan Ltd (registered UK company • bunyaan.io) — All rights reserved for Bunyaan Ltd',
+            'Created & maintained by Bunyaan (bunyaan.io) — All rights reserved for Bunyaan',
           floatingStatValue: '100% Free',
           floatingStatLabel: 'Open-Source Payload Plugin',
           primaryButton: {
@@ -564,9 +564,9 @@ export function buildWebsitePages({
           blockType: 'imageText',
           alternateBgColor: false,
           imagePosition: 'left',
-          title: 'Created & Maintained by Bunyaan Ltd',
+          title: 'Created & Maintained by Bunyaan',
           description:
-            'Asaas is engineered, supported, and maintained by Bunyaan Ltd (UK) — https://bunyaan.io. Explore our commercial engineering services, technical consultations, and enterprise solutions built around Payload CMS and modern open-source software.',
+            'Asaas is engineered, supported, and maintained by Bunyaan (UK) — https://bunyaan.io. Explore our commercial engineering services, technical consultations, and enterprise solutions built around Payload CMS and modern open-source software.',
           image: { image: mediaIds.bunyaanLogo, fit: 'contain' },
           primaryButton: {
             link: externalDocLink(BUNYAAN_URL, 'Visit bunyaan.io'),
@@ -574,7 +574,7 @@ export function buildWebsitePages({
             size: 'lg',
           },
           secondaryButton: {
-            link: externalDocLink(`${BUNYAAN_URL}/#contact`, 'Contact Bunyaan Ltd'),
+            link: externalDocLink(`${BUNYAAN_URL}/#contact`, 'Contact Bunyaan'),
             variant: 'outline',
             size: 'lg',
           },
@@ -592,7 +592,7 @@ export function buildWebsitePages({
               badge: 'Free & Open Source',
               title: 'Free Open-Source Payload CMS Plugin',
               description:
-                'Inspect, fork, and contribute freely in our GitHub monorepo (github.com/bunyaan-tech/Asaas). Created and maintained by Bunyaan Ltd (bunyaan.io), a registered UK company.',
+                'Inspect, fork, and contribute freely in our GitHub monorepo (github.com/bunyaan-tech/Asaas). Created and maintained by Bunyaan (bunyaan.io).',
               link: externalDocLink(REPO_BASE_URL, 'Explore GitHub Repo'),
             },
             {
@@ -763,7 +763,7 @@ export function buildWebsitePages({
           alternateBgColor: true,
           heading: 'Book a Live Demo, Consultation or Troubleshooting Session',
           subheading:
-            'Experience our built-in booking engine while scheduling 1-on-1 architecture guidance, project discovery, or troubleshooting with the core team at Bunyaan Ltd.',
+            'Experience our built-in booking engine while scheduling 1-on-1 architecture guidance, project discovery, or troubleshooting with the core team at Bunyaan.',
           mode: 'auto',
           limit: 6,
           columns: '3',
@@ -773,15 +773,15 @@ export function buildWebsitePages({
           blockType: 'featureSpotlight',
           surfaceVariant: 'surface',
           mediaPosition: 'start',
-          badge: 'Build Your Next Project With Asaas • Bunyaan Ltd (UK)',
+          badge: 'Build Your Next Project With Asaas • Bunyaan (UK)',
           title: 'Want to Build Your Next Project with Asaas?',
-          titleHighlight: 'Consult With Us or Hire Bunyaan Ltd',
+          titleHighlight: 'Consult With Us or Hire Bunyaan',
           description:
-            'Whether you want pre- or post-development architecture consulting, troubleshooting, or a turnkey custom build by Bunyaan Ltd (bunyaan.io — a registered UK company), we deliver production-grade, architecture-proven engineering — not fragile AI vibe coding.',
+            'Whether you want pre- or post-development architecture consulting, troubleshooting, or a turnkey custom build by Bunyaan (bunyaan.io), we deliver production-grade, architecture-proven engineering — not fragile AI vibe coding.',
           highlights: [
             {
               icon: 'shield',
-              text: 'Created & maintained by Bunyaan Ltd — registered UK engineering company',
+              text: 'Created & maintained by Bunyaan',
             },
             {
               icon: 'code',
@@ -797,7 +797,7 @@ export function buildWebsitePages({
             },
           ],
           media: { image: mediaIds.workWithUsHero, fit: 'cover' },
-          mediaCaption: 'Bunyaan Ltd (bunyaan.io) engineering team & consultation showcase visual.',
+          mediaCaption: 'Bunyaan (bunyaan.io) engineering team & consultation showcase visual.',
           primaryButton: {
             link: internalPageLink(pageIds, 'work-with-us', 'Work With Us'),
             variant: 'primary',
@@ -855,7 +855,7 @@ export function buildWebsitePages({
           blockType: 'ctaBanner',
           title: 'Support Open-Source Innovation on GitHub & Build with Confidence',
           subtitle:
-            'Star, sponsor, and contribute to github.com/bunyaan-tech/Asaas — created and maintained by Bunyaan Ltd (bunyaan.io), UK. All rights reserved for Bunyaan Ltd.',
+            'Star, sponsor, and contribute to github.com/bunyaan-tech/Asaas — created and maintained by Bunyaan (bunyaan.io), UK. All rights reserved for Bunyaan.',
           variant: 'gradient',
           primaryButton: {
             link: internalPageLink(pageIds, 'support-us', 'Support Us'),
@@ -873,7 +873,7 @@ export function buildWebsitePages({
         {
           blockType: 'heroSplit',
           alternateBgColor: false,
-          badge: 'إضافة مجانية ومفتوحة المصدر لـ Payload CMS • من شركة Bunyaan Ltd البريطانية',
+          badge: 'إضافة مجانية ومفتوحة المصدر لـ Payload CMS • من شركة Bunyaan البريطانية',
           title: 'الإضافة المجانية مفتوحة المصدر لـ Payload CMS.',
           titleHighlight: 'الجسر الذكي بين المطورين وصنّاع المحتوى.',
           subtitle:
@@ -882,8 +882,7 @@ export function buildWebsitePages({
           showTrustProof: true,
           mockupImage: { image: mediaIds.heroDashboard, fit: 'cover' },
           ratingScore: 'مفتوح المصدر',
-          trustText:
-            'من تطوير وصيانة شركة بنيان المحدودة Bunyaan Ltd (شركة مسجلة في المملكة المتحدة • bunyaan.io) — جميع الحقوق محفوظة لشركة Bunyaan Ltd',
+          trustText: 'من تطوير وصيانة بنيان Bunyaan (bunyaan.io) — جميع الحقوق محفوظة لبنيان',
           floatingStatValue: 'مجانية 100%',
           floatingStatLabel: 'إضافة Payload مفتوحة المصدر',
           primaryButton: {
@@ -912,9 +911,9 @@ export function buildWebsitePages({
           blockType: 'imageText',
           alternateBgColor: false,
           imagePosition: 'left',
-          title: 'من تطوير وصيانة شركة بنيان المحدودة Bunyaan Ltd',
+          title: 'من تطوير وصيانة شركة بنيان المحدودة Bunyaan',
           description:
-            'يتم تطوير وصيانة ودعم منصة أساس بواسطة شركة بنيان المحدودة Bunyaan Ltd (المملكة المتحدة) — https://bunyaan.io. تعرّف على خدماتنا الهندسية المتكاملة، والاستشارات التقنية، والحلول المخصصة المبنية على Payload CMS والبرمجيات مفتوحة المصدر.',
+            'يتم تطوير وصيانة ودعم منصة أساس بواسطة شركة بنيان المحدودة Bunyaan (المملكة المتحدة) — https://bunyaan.io. تعرّف على خدماتنا الهندسية المتكاملة، والاستشارات التقنية، والحلول المخصصة المبنية على Payload CMS والبرمجيات مفتوحة المصدر.',
           image: { image: mediaIds.bunyaanLogo, fit: 'contain' },
           primaryButton: {
             link: externalDocLink(BUNYAAN_URL, 'زيارة موقع bunyaan.io'),
@@ -940,7 +939,7 @@ export function buildWebsitePages({
               badge: 'مجانية ومفتوحة المصدر',
               title: 'إضافة مجانية مفتوحة المصدر لـ Payload CMS',
               description:
-                'تصفح الكود وشارك في التطوير عبر مستودع GitHub (github.com/bunyaan-tech/Asaas). من إنشاء وصيانة شركة Bunyaan Ltd المسجلة في المملكة المتحدة.',
+                'تصفح الكود وشارك في التطوير عبر مستودع GitHub (github.com/bunyaan-tech/Asaas). من إنشاء بنيان.',
               link: externalDocLink(REPO_BASE_URL, 'زيارة مستودع GitHub'),
             },
             {
@@ -1101,7 +1100,7 @@ export function buildWebsitePages({
           alternateBgColor: true,
           heading: 'احجز عرضاً تعريفياً أو جلسة استشارية أو حل مشكلات',
           subheading:
-            'جرّب نظام الحجوزات المدمج أثناء حجز جلسة استشارية قبل التطوير أو بعده مع الفريق الهندسي لشركة Bunyaan Ltd.',
+            'جرّب نظام الحجوزات المدمج أثناء حجز جلسة استشارية قبل التطوير أو بعده مع الفريق الهندسي لشركة Bunyaan.',
           mode: 'auto',
           limit: 6,
           columns: '3',
@@ -1111,15 +1110,15 @@ export function buildWebsitePages({
           blockType: 'featureSpotlight',
           surfaceVariant: 'surface',
           mediaPosition: 'start',
-          badge: 'ابنِ مشروعك القادم مع أساس • شركة بنيان Bunyaan Ltd',
+          badge: 'ابنِ مشروعك القادم مع أساس • بنيان Bunyaan',
           title: 'هل ترغب في تطوير مشروعك القادم باستخدام أساس؟',
           titleHighlight: 'تواصل معنا أو احجز استشارة أو وظّف فريقنا',
           description:
-            'سواء كنت تحتاج إلى استشارة قبل أو بعد التطوير، أو ترغب في توظيف شركة بنيان المحدودة (Bunyaan Ltd — شركة مسجلة في المملكة المتحدة • bunyaan.io) لتطوير مشروعك بالكامل، نقدم بناءً هندسياً متيناً ومختبراً بجودة إنتاجية حقيقية — وليس مجرد كود سريع هش بالذكاء الاصطناعي.',
+            'سواء كنت تحتاج إلى استشارة قبل أو بعد التطوير، أو ترغب في توظيف بنيان  (Bunyaan • bunyaan.io) لتطوير مشروعك بالكامل، نقدم بناءً هندسياً متيناً ومختبراً بجودة إنتاجية حقيقية — وليس مجرد كود سريع هش بالذكاء الاصطناعي.',
           highlights: [
             {
               icon: 'shield',
-              text: 'إبداع وصيانة شركة Bunyaan Ltd البريطانية المسجلة (bunyaan.io)',
+              text: 'إبداع وصيانة Bunyaan (bunyaan.io)',
             },
             {
               icon: 'code',
@@ -1132,7 +1131,7 @@ export function buildWebsitePages({
             { icon: 'check', text: 'تسليم كامل للكود والبنية التحتية والبيانات بملكية خالصة لك' },
           ],
           media: { image: mediaIds.workWithUsHero, fit: 'cover' },
-          mediaCaption: 'صورة فريق الهندسة والاستشارات في شركة Bunyaan Ltd (bunyaan.io).',
+          mediaCaption: 'صورة فريق الهندسة والاستشارات في شركة Bunyaan (bunyaan.io).',
           primaryButton: {
             link: internalPageLink(pageIds, 'work-with-us', 'اعمل معنا'),
             variant: 'primary',
@@ -1190,7 +1189,7 @@ export function buildWebsitePages({
           blockType: 'ctaBanner',
           title: 'ادعم الابتكار مفتوح المصدر على GitHub وابنِ مشروعك بثقة',
           subtitle:
-            'ادعمنا على github.com/bunyaan-tech/Asaas أو استعرض طرق الدعم — أساس منتج من إنشاء وصيانة شركة Bunyaan Ltd البريطانية (bunyaan.io)، وجميع الحقوق محفوظة لشركة Bunyaan Ltd.',
+            'ادعمنا على github.com/bunyaan-tech/Asaas أو استعرض طرق الدعم — أساس منتج من إنشاء وصيانة شركة Bunyaan البريطانية (bunyaan.io)، وجميع الحقوق محفوظة لشركة Bunyaan.',
           variant: 'gradient',
           primaryButton: {
             link: internalPageLink(pageIds, 'support-us', 'ادعم المشروع'),
@@ -1215,8 +1214,8 @@ export function buildWebsitePages({
         ar: 'المميزات — أفضل بديل عصري لووردبريس على Payload CMS | أساس',
       },
       metaDescription: {
-        en: 'Explore every feature of Asaas: free open-source Payload CMS plugin by Bunyaan Ltd, full-featured Admin Panel, Better Auth, Payload-Realtime, eCommerce, Bookings, and 100% ownership.',
-        ar: 'اكتشف مميزات أساس: إضافة مجانية مفتوحة المصدر لـ Payload CMS من Bunyaan Ltd، لوحة تحكم متكاملة، Better Auth، Payload-Realtime، متاجر وحجوزات وملكية كاملة.',
+        en: 'Explore every feature of Asaas: free open-source Payload CMS plugin by Bunyaan, full-featured Admin Panel, Better Auth, Payload-Realtime, eCommerce, Bookings, and 100% ownership.',
+        ar: 'اكتشف مميزات أساس: إضافة مجانية مفتوحة المصدر لـ Payload CMS من Bunyaan، لوحة تحكم متكاملة، Better Auth، Payload-Realtime، متاجر وحجوزات وملكية كاملة.',
       },
       layoutEn: [
         {
@@ -1365,7 +1364,7 @@ export function buildWebsitePages({
           badge: 'Why Payload CMS + Asaas Wins',
           title: 'Payload CMS + Asaas vs. Legacy WordPress vs. Disconnected SaaS',
           subtitle:
-            'Keep 100% ownership of your code, infrastructure, and data with modern TypeScript speed — created and maintained by Bunyaan Ltd (UK).',
+            'Keep 100% ownership of your code, infrastructure, and data with modern TypeScript speed — created and maintained by Bunyaan (UK).',
           columnHeaders: [
             { title: 'Payload CMS + Asaas', badge: 'Free & Open Source', isHighlight: true },
             {
@@ -1435,7 +1434,7 @@ export function buildWebsitePages({
           blockType: 'ctaBanner',
           title: 'Ready to Build Your Next Project with Asaas?',
           subtitle:
-            'Follow our create-asaas-app quickstart guide, explore standalone plugins, or work with Bunyaan Ltd (bunyaan.io).',
+            'Follow our create-asaas-app quickstart guide, explore standalone plugins, or work with Bunyaan (bunyaan.io).',
           variant: 'gradient',
           primaryButton: {
             link: internalPageLink(pageIds, 'how-to-build', 'How to Build Your Project'),
@@ -1590,7 +1589,7 @@ export function buildWebsitePages({
           badge: 'لماذا يتفوق Payload CMS + أساس',
           title: 'مقارنة Payload CMS + أساس مع ووردبريس التقليدي ومنصات SaaS المغلقة',
           subtitle:
-            'احتفظ بملكية 100% للكود والبنية التحتية والبيانات مع سرعة TypeScript الحديثة — من تطوير Bunyaan Ltd (UK).',
+            'احتفظ بملكية 100% للكود والبنية التحتية والبيانات مع سرعة TypeScript الحديثة — من تطوير Bunyaan (UK).',
           columnHeaders: [
             { title: 'Payload CMS + أساس', badge: 'مجاني ومفتوح المصدر', isHighlight: true },
             { title: 'ووردبريس التقليدي', badge: 'تعارض الإضافات وبطء', isHighlight: false },
@@ -1656,7 +1655,7 @@ export function buildWebsitePages({
           blockType: 'ctaBanner',
           title: 'هل أنت مستعد لبناء مشروعك القادم باستخدام أساس؟',
           subtitle:
-            'ابدأ بخطوات create-asaas-app أو تصفح الإضافات المستقلة أو اعمل مباشرة مع شركة Bunyaan Ltd (bunyaan.io).',
+            'ابدأ بخطوات create-asaas-app أو تصفح الإضافات المستقلة أو اعمل مباشرة مع شركة Bunyaan (bunyaan.io).',
           variant: 'gradient',
           primaryButton: {
             link: internalPageLink(pageIds, 'how-to-build', 'كيف تبني مشروعك'),
@@ -1815,8 +1814,8 @@ export function buildWebsitePages({
               badge: 'Proven Consultation',
               title: 'Need Architecture Help or a Build?',
               description:
-                'Consult with Bunyaan Ltd (UK) before or after development — real proven engineering, not brittle AI vibe coding.',
-              link: internalPageLink(pageIds, 'work-with-us', 'Work With Bunyaan Ltd'),
+                'Consult with Bunyaan (UK) before or after development — real proven engineering, not brittle AI vibe coding.',
+              link: internalPageLink(pageIds, 'work-with-us', 'Work With Bunyaan'),
             },
           ],
         },
@@ -1885,7 +1884,7 @@ export function buildWebsitePages({
           blockType: 'ctaBanner',
           title: 'Ready to Build with Payload CMS + Asaas?',
           subtitle:
-            'Open the step-by-step How to Build guide, browse GitHub docs, or hire Bunyaan Ltd (bunyaan.io) for expert engineering.',
+            'Open the step-by-step How to Build guide, browse GitHub docs, or hire Bunyaan (bunyaan.io) for expert engineering.',
           variant: 'gradient',
           primaryButton: {
             link: internalPageLink(pageIds, 'how-to-build', 'How to Build Your Project'),
@@ -2025,8 +2024,8 @@ export function buildWebsitePages({
               badge: 'الاستشارة والتنفيذ',
               title: 'تحتاج استشارة أو تنفيذاً احترافياً؟',
               description:
-                'استشر فريق شركة Bunyaan Ltd (bunyaan.io) قبل أو بعد التطوير — بناء هندسي موثوق وليس كوداً عشوائياً.',
-              link: internalPageLink(pageIds, 'work-with-us', 'اعمل مع Bunyaan Ltd'),
+                'استشر فريق شركة Bunyaan (bunyaan.io) قبل أو بعد التطوير — بناء هندسي موثوق وليس كوداً عشوائياً.',
+              link: internalPageLink(pageIds, 'work-with-us', 'اعمل مع Bunyaan'),
             },
           ],
         },
@@ -2094,7 +2093,7 @@ export function buildWebsitePages({
           blockType: 'ctaBanner',
           title: 'مستعد لبناء مشروعك على Payload CMS + أساس؟',
           subtitle:
-            'اتبع دليل البناء المرتب، تصفح التوثيق على GitHub، أو اعمل مع فريق Bunyaan Ltd (bunyaan.io).',
+            'اتبع دليل البناء المرتب، تصفح التوثيق على GitHub، أو اعمل مع فريق Bunyaan (bunyaan.io).',
           variant: 'gradient',
           primaryButton: {
             link: internalPageLink(pageIds, 'how-to-build', 'كيف تبني مشروعك'),
@@ -2938,9 +2937,9 @@ export function buildWebsitePages({
         },
         {
           blockType: 'ctaBanner',
-          title: 'Building One of These — or Want Bunyaan Ltd to Build It With You?',
+          title: 'Building One of These — or Want Bunyaan to Build It With You?',
           subtitle:
-            'Book a pre/post-development consultation or hire Bunyaan Ltd (bunyaan.io) for a high-quality proven build — not AI vibe coding.',
+            'Book a pre/post-development consultation or hire Bunyaan (bunyaan.io) for a high-quality proven build — not AI vibe coding.',
           variant: 'gradient',
           primaryButton: {
             link: internalPageLink(pageIds, 'work-with-us', 'Work With Us'),
@@ -3045,9 +3044,9 @@ export function buildWebsitePages({
         },
         {
           blockType: 'ctaBanner',
-          title: 'هل تبني أحد هذه المشاريع — أو تريد تطويره مع شركة Bunyaan Ltd؟',
+          title: 'هل تبني أحد هذه المشاريع — أو تريد تطويره مع شركة Bunyaan؟',
           subtitle:
-            'احجز استشارة قبل أو بعد التطوير أو وظّف Bunyaan Ltd (bunyaan.io) لتنفيذ هندسي متين ومختبر — وليس مجرد AI vibe coding.',
+            'احجز استشارة قبل أو بعد التطوير أو وظّف Bunyaan (bunyaan.io) لتنفيذ هندسي متين ومختبر — وليس مجرد AI vibe coding.',
           variant: 'gradient',
           primaryButton: {
             link: internalPageLink(pageIds, 'work-with-us', 'اعمل معنا'),
@@ -3068,8 +3067,8 @@ export function buildWebsitePages({
       slug: 'ecosystem',
       title: { en: 'Plugin Ecosystem', ar: 'منظومة الإضافات' },
       metaTitle: {
-        en: 'Standalone Payload CMS Plugins & Payload-Realtime | Asaas by Bunyaan Ltd',
-        ar: 'إضافات Payload CMS المستقلة وإضافة Payload-Realtime | أساس من شركة Bunyaan Ltd',
+        en: 'Standalone Payload CMS Plugins & Payload-Realtime | Asaas by Bunyaan',
+        ar: 'إضافات Payload CMS المستقلة وإضافة Payload-Realtime | أساس من شركة Bunyaan',
       },
       metaDescription: {
         en: 'Every supported plugin inside Asaas works independently in any Payload CMS project — no Asaas installation required. Plus activate Payload-Realtime across 7 channels from one affordable place.',
@@ -3088,7 +3087,7 @@ export function buildWebsitePages({
           alignment: 'start',
           title: 'Use Any Supported Plugin Independently — Even Without Asaas Installed',
           subtitle:
-            'Asaas includes a rich set of supported companion plugins that work seamlessly together inside Asaas OR completely independently in any standard Payload CMS project — no Asaas required. Maintained by Bunyaan Ltd (bunyaan.io), UK.',
+            'Asaas includes a rich set of supported companion plugins that work seamlessly together inside Asaas OR completely independently in any standard Payload CMS project — no Asaas required. Maintained by Bunyaan (bunyaan.io), UK.',
           primaryButton: {
             link: externalDocLink(REPO_BASE_URL, 'Browse Monorepo on GitHub'),
             variant: 'primary',
@@ -3224,7 +3223,7 @@ export function buildWebsitePages({
           blockType: 'ctaBanner',
           title: 'Ready to Start Building or Support Open-Source Development?',
           subtitle:
-            'Scaffold with create-asaas-app or support us on GitHub (github.com/bunyaan-tech/Asaas) — created by Bunyaan Ltd (bunyaan.io).',
+            'Scaffold with create-asaas-app or support us on GitHub (github.com/bunyaan-tech/Asaas) — created by Bunyaan (bunyaan.io).',
           variant: 'gradient',
           primaryButton: {
             link: internalPageLink(pageIds, 'how-to-build', 'How to Build Your Project'),
@@ -3251,7 +3250,7 @@ export function buildWebsitePages({
           alignment: 'start',
           title: 'استخدم أي إضافة مدعومة بشكل مستقل — حتى بدون تثبيت أساس',
           subtitle:
-            'تضم أساس مجموعة من الإضافات المدعومة التي تعمل معاً بتناغم داخل أساس أو بشكل مستقل تماماً في أي مشروع Payload CMS عادي دون الحاجة لتثبيت أساس. من تطوير وصيانة شركة Bunyaan Ltd البريطانية.',
+            'تضم أساس مجموعة من الإضافات المدعومة التي تعمل معاً بتناغم داخل أساس أو بشكل مستقل تماماً في أي مشروع Payload CMS عادي دون الحاجة لتثبيت أساس. من تطوير وصيانة شركة Bunyaan البريطانية.',
           primaryButton: {
             link: externalDocLink(REPO_BASE_URL, 'تصفح المستودع على GitHub'),
             variant: 'primary',
@@ -3377,7 +3376,7 @@ export function buildWebsitePages({
           blockType: 'ctaBanner',
           title: 'جاهز للبدء أو لدعم التطوير مفتوح المصدر؟',
           subtitle:
-            'أنشئ مشروعك عبر create-asaas-app أو ادعمنا على GitHub (github.com/bunyaan-tech/Asaas) — من تطوير Bunyaan Ltd.',
+            'أنشئ مشروعك عبر create-asaas-app أو ادعمنا على GitHub (github.com/bunyaan-tech/Asaas) — من تطوير Bunyaan.',
           variant: 'gradient',
           primaryButton: {
             link: internalPageLink(pageIds, 'how-to-build', 'كيف تبني مشروعك'),
@@ -3458,12 +3457,12 @@ export function buildWebsitePages({
       slug: 'about',
       title: { en: 'About', ar: 'عن منصة أساس' },
       metaTitle: {
-        en: 'About Asaas — Free Open-Source Payload CMS Plugin by Bunyaan Ltd (UK)',
-        ar: 'عن أساس — إضافة مجانية مفتوحة المصدر لـ Payload CMS من شركة Bunyaan Ltd البريطانية',
+        en: 'About Asaas — Free Open-Source Payload CMS Plugin by Bunyaan (UK)',
+        ar: 'عن أساس — إضافة مجانية مفتوحة المصدر لـ Payload CMS من شركة Bunyaan البريطانية',
       },
       metaDescription: {
-        en: 'Asaas is a free, open-source plugin for Payload CMS created and maintained by Bunyaan Ltd (bunyaan.io), a registered UK company. All rights reserved for Bunyaan Ltd.',
-        ar: 'أساس إضافة مجانية ومفتوحة المصدر لـ Payload CMS من إنشاء وصيانة شركة Bunyaan Ltd المسجلة في المملكة المتحدة (bunyaan.io). جميع الحقوق محفوظة لشركة Bunyaan Ltd.',
+        en: 'Asaas is a free, open-source plugin for Payload CMS created and maintained by Bunyaan (bunyaan.io). All rights reserved for Bunyaan.',
+        ar: 'أساس إضافة مجانية ومفتوحة المصدر لـ Payload CMS من إنشاء وصيانة شركة Bunyaan (bunyaan.io). جميع الحقوق محفوظة Bunyaan.',
       },
       layoutEn: [
         {
@@ -3474,13 +3473,13 @@ export function buildWebsitePages({
             { label: 'Home', url: '/' },
             { label: 'About', url: '/about' },
           ],
-          badge: 'Created & Maintained by Bunyaan Ltd (UK) • All Rights Reserved for Bunyaan Ltd',
+          badge: 'Created & Maintained by Bunyaan (UK) • All Rights Reserved for Bunyaan',
           alignment: 'center',
-          title: 'Free Open-Source Payload CMS Plugin — Built by Bunyaan Ltd',
+          title: 'Free Open-Source Payload CMS Plugin — Built by Bunyaan',
           subtitle:
-            'Asaas ("Foundation" in Arabic) is a free, open-source plugin for Payload CMS (github.com/bunyaan-tech/Asaas) created and maintained by Bunyaan Ltd, a registered UK company (https://bunyaan.io). All rights reserved for Bunyaan Ltd.',
+            'Asaas ("Foundation" in Arabic) is a free, open-source plugin for Payload CMS (github.com/bunyaan-tech/Asaas) created and maintained by Bunyaan, (https://bunyaan.io). All rights reserved for Bunyaan.',
           primaryButton: {
-            link: externalDocLink(BUNYAAN_URL, 'Visit Bunyaan Ltd (bunyaan.io)'),
+            link: externalDocLink(BUNYAAN_URL, 'Visit Bunyaan (bunyaan.io)'),
             variant: 'primary',
             size: 'lg',
           },
@@ -3504,7 +3503,7 @@ export function buildWebsitePages({
             size: 'default',
           },
           secondaryButton: {
-            link: internalPageLink(pageIds, 'work-with-us', 'Work With Bunyaan Ltd'),
+            link: internalPageLink(pageIds, 'work-with-us', 'Work With Bunyaan'),
             variant: 'outline',
             size: 'default',
           },
@@ -3513,7 +3512,7 @@ export function buildWebsitePages({
           blockType: 'statsBlock',
           alternateBgColor: false,
           badge: 'Core Principles',
-          title: 'Three Commitments Maintained by Bunyaan Ltd (UK)',
+          title: 'Three Commitments Maintained by Bunyaan (UK)',
           columns: '3',
           variant: 'cards',
           items: [
@@ -3527,10 +3526,10 @@ export function buildWebsitePages({
               icon: 'ShieldCheck',
             },
             {
-              value: 'Bunyaan Ltd',
+              value: 'Bunyaan',
               label: 'Registered UK Company (bunyaan.io)',
               description:
-                'Created, actively maintained, and commercially backed by Bunyaan Ltd. All rights reserved for Bunyaan Ltd.',
+                'Created, actively maintained, and commercially backed by Bunyaan. All rights reserved for Bunyaan.',
               trend: 'United Kingdom',
               trendType: 'positive',
               icon: 'Globe',
@@ -3548,7 +3547,7 @@ export function buildWebsitePages({
         },
         {
           blockType: 'ctaBanner',
-          title: 'Get Started, Support Us, or Work With Bunyaan Ltd',
+          title: 'Get Started, Support Us, or Work With Bunyaan',
           subtitle:
             'Launch with create-asaas-app, contribute or sponsor on GitHub, or book our engineering team via work-with-us.',
           variant: 'gradient',
@@ -3574,13 +3573,13 @@ export function buildWebsitePages({
             { label: 'عن منصة أساس', url: '/about' },
           ],
           badge:
-            'من إنشاء وصيانة شركة Bunyaan Ltd (المملكة المتحدة) • جميع الحقوق محفوظة لشركة Bunyaan Ltd',
+            'من إنشاء وصيانة شركة Bunyaan (المملكة المتحدة) • جميع الحقوق محفوظة لشركة Bunyaan',
           alignment: 'center',
-          title: 'إضافة مجانية ومفتوحة المصدر لـ Payload CMS — من شركة Bunyaan Ltd',
+          title: 'إضافة مجانية ومفتوحة المصدر لـ Payload CMS — من شركة Bunyaan',
           subtitle:
-            'إضافة «أساس» هي إضافة مجانية ومفتوحة المصدر لـ Payload CMS على GitHub (github.com/bunyaan-tech/Asaas)، من إنشاء وصيانة شركة بنيان المحدودة (Bunyaan Ltd)، وهي شركة مسجلة في المملكة المتحدة (https://bunyaan.io). جميع الحقوق محفوظة لشركة Bunyaan Ltd.',
+            'إضافة «أساس» هي إضافة مجانية ومفتوحة المصدر لـ Payload CMS على GitHub (github.com/bunyaan-tech/Asaas)، من إنشاء وصيانة  بنيان  (Bunyaan)، (https://bunyaan.io). جميع الحقوق محفوظة لشركة Bunyaan.',
           primaryButton: {
-            link: externalDocLink(BUNYAAN_URL, 'زيارة Bunyaan Ltd (bunyaan.io)'),
+            link: externalDocLink(BUNYAAN_URL, 'زيارة Bunyaan (bunyaan.io)'),
             variant: 'primary',
             size: 'lg',
           },
@@ -3604,7 +3603,7 @@ export function buildWebsitePages({
             size: 'default',
           },
           secondaryButton: {
-            link: internalPageLink(pageIds, 'work-with-us', 'اعمل مع Bunyaan Ltd'),
+            link: internalPageLink(pageIds, 'work-with-us', 'اعمل مع Bunyaan'),
             variant: 'outline',
             size: 'default',
           },
@@ -3613,7 +3612,7 @@ export function buildWebsitePages({
           blockType: 'statsBlock',
           alternateBgColor: false,
           badge: 'مبادئنا الأساسية',
-          title: 'ثلاثة التزامات ترعاها شركة Bunyaan Ltd البريطانية',
+          title: 'ثلاثة التزامات ترعاها شركة Bunyaan البريطانية',
           columns: '3',
           variant: 'cards',
           items: [
@@ -3627,10 +3626,9 @@ export function buildWebsitePages({
               icon: 'ShieldCheck',
             },
             {
-              value: 'Bunyaan Ltd',
-              label: 'شركة بريطانية مسجلة (bunyaan.io)',
-              description:
-                'من إنشاء وصيانة ودعم شركة Bunyaan Ltd، وجميع الحقوق محفوظة لشركة Bunyaan Ltd.',
+              value: 'Bunyaan',
+              label: ' (bunyaan.io)',
+              description: 'من إنشاء وصيانة ودعم شركة Bunyaan، وجميع الحقوق محفوظة لشركة Bunyaan.',
               trend: 'المملكة المتحدة',
               trendType: 'positive',
               icon: 'Globe',
@@ -3648,7 +3646,7 @@ export function buildWebsitePages({
         },
         {
           blockType: 'ctaBanner',
-          title: 'ابدأ مشروعك، ادعم المشروع، أو تعاون مع Bunyaan Ltd',
+          title: 'ابدأ مشروعك، ادعم المشروع، أو تعاون مع Bunyaan',
           subtitle:
             'أسس مشروعك عبر create-asaas-app، ادعمنا على GitHub، أو احجز جلسة استشارية وتنفيذية عبر صفحة اعمل معنا.',
           variant: 'gradient',
@@ -3807,7 +3805,7 @@ export function buildWebsitePages({
           alignment: 'start',
           title: 'How to Build Your Project with Asaas in Minutes',
           subtitle:
-            'Asaas is a free, open-source plugin for Payload CMS by Bunyaan Ltd (bunyaan.io) that removes months of setup boilerplate so you can focus on your core business. Follow these ordered steps to scaffold with create-asaas-app, connect your MongoDB database and S3 storage, and customize everything in Admin or code.',
+            'Asaas is a free, open-source plugin for Payload CMS by Bunyaan (bunyaan.io) that removes months of setup boilerplate so you can focus on your core business. Follow these ordered steps to scaffold with create-asaas-app, connect your MongoDB database and S3 storage, and customize everything in Admin or code.',
           primaryButton: {
             link: externalDocLink(DOCS_INDEX_URL, 'Read Main Docs on GitHub'),
             variant: 'primary',
@@ -3902,7 +3900,7 @@ export function buildWebsitePages({
           blockType: 'featureCardsGrid',
           alternateBgColor: false,
           title: 'What to Do After Your Project Is Running',
-          subtitle: 'Explore the next guides or get help from Bunyaan Ltd (bunyaan.io).',
+          subtitle: 'Explore the next guides or get help from Bunyaan (bunyaan.io).',
           columns: '3',
           variant: 'elevated',
           items: [
@@ -3922,9 +3920,9 @@ export function buildWebsitePages({
             },
             {
               badge: 'Need Expert Hands?',
-              title: 'Book a Consultation or Hire Bunyaan Ltd',
+              title: 'Book a Consultation or Hire Bunyaan',
               description:
-                'Consult us before or after building, or hire Bunyaan Ltd (UK) for a high-quality proven build — not AI vibe coding.',
+                'Consult us before or after building, or hire Bunyaan (UK) for a high-quality proven build — not AI vibe coding.',
               link: internalPageLink(pageIds, 'work-with-us', 'Work With Us'),
             },
           ],
@@ -3933,7 +3931,7 @@ export function buildWebsitePages({
           blockType: 'ctaBanner',
           title: 'Build With Full Ownership — Code, Infrastructure & Data',
           subtitle:
-            'Explore our full GitHub documentation or reach out to Bunyaan Ltd (bunyaan.io) if you want expert engineering support.',
+            'Explore our full GitHub documentation or reach out to Bunyaan (bunyaan.io) if you want expert engineering support.',
           variant: 'gradient',
           primaryButton: {
             link: externalDocLink(DOCS_INDEX_URL, 'Open Main GitHub Docs'),
@@ -3960,7 +3958,7 @@ export function buildWebsitePages({
           alignment: 'start',
           title: 'كيف تبني مشروعك باستخدام أساس خلال دقائق',
           subtitle:
-            'أساس إضافة مجانية ومفتوحة المصدر لـ Payload CMS من شركة Bunyaan Ltd (bunyaan.io)، تخلّصك من كتابة الأكواد التأسيسية المتكررة لتركّز على جوهر أعمالك. اتبع هذه الخطوات المرتبة لتأسيس مشروعك عبر create-asaas-app، وربط قاعدة البيانات وتخزين S3 السحابي، والانطلاق فوراً.',
+            'أساس إضافة مجانية ومفتوحة المصدر لـ Payload CMS من شركة Bunyaan (bunyaan.io)، تخلّصك من كتابة الأكواد التأسيسية المتكررة لتركّز على جوهر أعمالك. اتبع هذه الخطوات المرتبة لتأسيس مشروعك عبر create-asaas-app، وربط قاعدة البيانات وتخزين S3 السحابي، والانطلاق فوراً.',
           primaryButton: {
             link: externalDocLink(DOCS_INDEX_URL, 'اقرأ التوثيق الرئيسي على GitHub'),
             variant: 'primary',
@@ -4049,7 +4047,7 @@ export function buildWebsitePages({
           blockType: 'featureCardsGrid',
           alternateBgColor: false,
           title: 'الخطوات التالية بعد تشغيل مشروعك',
-          subtitle: 'اكتشف الأدلة المتقدمة أو اطلب مساعدة فريق Bunyaan Ltd.',
+          subtitle: 'اكتشف الأدلة المتقدمة أو اطلب مساعدة فريق Bunyaan.',
           columns: '3',
           variant: 'elevated',
           items: [
@@ -4069,7 +4067,7 @@ export function buildWebsitePages({
             },
             {
               badge: 'تحتاج مساعدة هندسية؟',
-              title: 'احجز استشارة أو وظّف Bunyaan Ltd',
+              title: 'احجز استشارة أو وظّف Bunyaan',
               description:
                 'استشرنا قبل أو بعد التطوير، أو تعاقد معنا لتنفيذ احترافي مختبر بعيداً عن الحلول الهشة.',
               link: internalPageLink(pageIds, 'work-with-us', 'اعمل معنا'),
@@ -4080,7 +4078,7 @@ export function buildWebsitePages({
           blockType: 'ctaBanner',
           title: 'ابنِ مشروعك بملكية كاملة للكود والبنية والبيانات',
           subtitle:
-            'راجع التوثيق الرسمي على GitHub أو تواصل مع شركة Bunyaan Ltd (bunyaan.io) للدعم والاستشارات.',
+            'راجع التوثيق الرسمي على GitHub أو تواصل مع شركة Bunyaan (bunyaan.io) للدعم والاستشارات.',
           variant: 'gradient',
           primaryButton: {
             link: externalDocLink(DOCS_INDEX_URL, 'افتح التوثيق على GitHub'),
@@ -4117,11 +4115,11 @@ export function buildWebsitePages({
             { label: 'Home', url: '/' },
             { label: 'Support Us', url: '/support-us' },
           ],
-          badge: 'Support Free Open Source • Bunyaan Ltd (bunyaan.io)',
+          badge: 'Support Free Open Source • Bunyaan (bunyaan.io)',
           alignment: 'center',
           title: 'Love Asaas? Here Is How You Can Support the Project',
           subtitle:
-            'Asaas is a free, open-source plugin for Payload CMS created and maintained by Bunyaan Ltd (registered UK company — all rights reserved for Bunyaan Ltd). Every contribution — whether a GitHub star, bug report, word-of-mouth recommendation, store purchase, Payload-Realtime subscription, donation, or consultation — directly fuels continued innovation.',
+            'Asaas is a free, open-source plugin for Payload CMS created and maintained by Bunyaan (all rights reserved for Bunyaan). Every contribution — whether a GitHub star, bug report, word-of-mouth recommendation, store purchase, Payload-Realtime subscription, donation, or consultation — directly fuels continued innovation.',
           primaryButton: {
             link: externalDocLink(GITHUB_SUPPORT_URL, 'Support Us on GitHub'),
             variant: 'primary',
@@ -4139,9 +4137,9 @@ export function buildWebsitePages({
           mediaPosition: 'end',
           badge: 'Community-Backed Open Source',
           title: 'Keeping Asaas Free & Actively Maintained',
-          titleHighlight: 'Together With Bunyaan Ltd',
+          titleHighlight: 'Together With Bunyaan',
           description:
-            'Building and maintaining an enterprise-grade WordPress alternative for Payload CMS takes continuous engineering, testing, security updates, and documentation. Whether you contribute code, amplify our reach, test our eCommerce checkout by picking up official merchandise, subscribe to Payload-Realtime, or hire Bunyaan Ltd for consultations — thank you for helping Asaas grow.',
+            'Building and maintaining an enterprise-grade WordPress alternative for Payload CMS takes continuous engineering, testing, security updates, and documentation. Whether you contribute code, amplify our reach, test our eCommerce checkout by picking up official merchandise, subscribe to Payload-Realtime, or hire Bunyaan for consultations — thank you for helping Asaas grow.',
           highlights: [
             { icon: 'code', text: 'Code PRs, error reports & feature ideas sharpen every release' },
             {
@@ -4246,7 +4244,7 @@ export function buildWebsitePages({
               badge: '10 · Professional Services',
               title: 'Book Us for a Demo, Consultation, or Troubleshooting Session',
               description:
-                'Schedule a dedicated 1-on-1 demo, architecture consultation, or troubleshooting session with our Bunyaan Ltd engineering team.',
+                'Schedule a dedicated 1-on-1 demo, architecture consultation, or troubleshooting session with our Bunyaan engineering team.',
               link: internalPageLink(pageIds, 'work-with-us', 'Book a Session / Work With Us'),
             },
           ],
@@ -4265,9 +4263,9 @@ export function buildWebsitePages({
         },
         {
           blockType: 'ctaBanner',
-          title: 'Thank You for Supporting Open Source & Bunyaan Ltd',
+          title: 'Thank You for Supporting Open Source & Bunyaan',
           subtitle:
-            'Visit github.com/bunyaan-tech/Asaas to sponsor, star, and contribute — created & maintained by Bunyaan Ltd (bunyaan.io), UK.',
+            'Visit github.com/bunyaan-tech/Asaas to sponsor, star, and contribute — created & maintained by Bunyaan (bunyaan.io), UK.',
           variant: 'gradient',
           primaryButton: {
             link: externalDocLink(GITHUB_SUPPORT_URL, 'Support on GitHub'),
@@ -4290,11 +4288,11 @@ export function buildWebsitePages({
             { label: 'الرئيسية', url: '/' },
             { label: 'ادعم المشروع', url: '/support-us' },
           ],
-          badge: 'دعم البرمجيات الحرة مفتوحة المصدر • Bunyaan Ltd (bunyaan.io)',
+          badge: 'دعم البرمجيات الحرة مفتوحة المصدر • Bunyaan (bunyaan.io)',
           alignment: 'center',
           title: 'أعجبك مشروع أساس؟ إليك كيف يمكنك دعمنا ومساعدتنا على النمو',
           subtitle:
-            'أساس إضافة مجانية ومفتوحة المصدر لـ Payload CMS من تطوير وصيانة شركة Bunyaan Ltd (شركة بريطانية مسجلة — جميع الحقوق محفوظة لشركة Bunyaan Ltd). كل مساهمة — سواء برمجية أو نشر للمشروع أو شراء منتج من متجرنا أو اشتراك في Payload-Realtime أو تبرع على GitHub أو حجز استشارة — تساهم مباشرة في تطوير المشروع.',
+            'أساس إضافة مجانية ومفتوحة المصدر لـ Payload CMS من تطوير وصيانة شركة Bunyaan ( جميع الحقوق محفوظة  Bunyaan). كل مساهمة — سواء برمجية أو نشر للمشروع أو شراء منتج من متجرنا أو اشتراك في Payload-Realtime أو تبرع على GitHub أو حجز استشارة — تساهم مباشرة في تطوير المشروع.',
           primaryButton: {
             link: externalDocLink(GITHUB_SUPPORT_URL, 'ادعمنا على GitHub'),
             variant: 'primary',
@@ -4312,7 +4310,7 @@ export function buildWebsitePages({
           mediaPosition: 'end',
           badge: 'مفتوح المصدر بدعم المجتمع',
           title: 'نحافظ على أساس مجانياً ومتطوراً باستمرار',
-          titleHighlight: 'بالتعاون مع مجتمعنا وشركة Bunyaan Ltd',
+          titleHighlight: 'بالتعاون مع مجتمعنا وشركة Bunyaan',
           description:
             'يتطلب تطوير وصيانة بديل عصري متكامل لووردبريس على Payload CMS عملاً هندسياً مستمراً وتحديثات أمان وتوثيقاً دقيقاً. يمكنك دعمنا بالمساهمة في الكود، أو التعريف بالمشروع، أو تجربة متجرنا وشراء منتجاتنا، أو الاشتراك في Payload-Realtime، أو التبرع عبر GitHub، أو حجز جلسة استشارية.',
           highlights: [
@@ -4421,7 +4419,7 @@ export function buildWebsitePages({
               badge: '10 · خدمات احترافية',
               title: 'حجز جلسة عرض تعريفي أو استشارة أو حل مشكلات',
               description:
-                'احجز جلسة مباشرة مع فريقنا الهندسي في شركة Bunyaan Ltd للاستشارة أو العرض العملي أو حل التحديات التقنية.',
+                'احجز جلسة مباشرة مع فريقنا الهندسي في شركة Bunyaan للاستشارة أو العرض العملي أو حل التحديات التقنية.',
               link: internalPageLink(pageIds, 'work-with-us', 'احجز جلسة أو اعمل معنا'),
             },
           ],
@@ -4440,9 +4438,9 @@ export function buildWebsitePages({
         },
         {
           blockType: 'ctaBanner',
-          title: 'شكراً لدعمك المصادر المفتوحة وشركة Bunyaan Ltd',
+          title: 'شكراً لدعمك المصادر المفتوحة وشركة Bunyaan',
           subtitle:
-            'زر مستودعنا على github.com/bunyaan-tech/Asaas للمساهمة أو الدعم المالي — من إنشاء وصيانة شركة Bunyaan Ltd (bunyaan.io).',
+            'زر مستودعنا على github.com/bunyaan-tech/Asaas للمساهمة أو الدعم المالي — من إنشاء وصيانة شركة Bunyaan (bunyaan.io).',
           variant: 'gradient',
           primaryButton: {
             link: externalDocLink(GITHUB_SUPPORT_URL, 'ادعمنا على GitHub'),
@@ -4463,12 +4461,12 @@ export function buildWebsitePages({
       slug: 'work-with-us',
       title: { en: 'Work With Us', ar: 'اعمل معنا' },
       metaTitle: {
-        en: 'Work With Us — Consult or Hire Bunyaan Ltd (UK) for Proven Asaas Engineering',
-        ar: 'اعمل معنا — استشر أو وظّف شركة Bunyaan Ltd لبناء مشروعك بجودة هندسية موثوقة',
+        en: 'Work With Us — Consult or Hire Bunyaan (UK) for Proven Asaas Engineering',
+        ar: 'اعمل معنا — استشر أو وظّف شركة Bunyaan لبناء مشروعك بجودة هندسية موثوقة',
       },
       metaDescription: {
-        en: 'Planning to build your next project with Asaas? Book pre/post-development consultations or hire Bunyaan Ltd (bunyaan.io), UK, for high-quality proven engineering builds — not AI vibe coding.',
-        ar: 'هل تخطط لبناء مشروعك القادم باستخدام أساس؟ احجز خدمة استشارية قبل أو بعد التطوير أو وظّف شركة Bunyaan Ltd البريطانية لبناء هندسي متين ومختبر — وليس مجرد كود سريع بالذكاء الاصطناعي.',
+        en: 'Planning to build your next project with Asaas? Book pre/post-development consultations or hire Bunyaan (bunyaan.io), UK, for high-quality proven engineering builds — not AI vibe coding.',
+        ar: 'هل تخطط لبناء مشروعك القادم باستخدام أساس؟ احجز خدمة استشارية قبل أو بعد التطوير أو وظّف شركة Bunyaan البريطانية لبناء هندسي متين ومختبر — وليس مجرد كود سريع بالذكاء الاصطناعي.',
       },
       layoutEn: [
         {
@@ -4479,13 +4477,13 @@ export function buildWebsitePages({
             { label: 'Home', url: '/' },
             { label: 'Work With Us', url: '/work-with-us' },
           ],
-          badge: 'Bunyaan Ltd (UK) • bunyaan.io • Enterprise Delivery & Advisory',
+          badge: 'Bunyaan (UK) • bunyaan.io • Enterprise Delivery & Advisory',
           alignment: 'center',
           title: 'Build Your Next Project With the Creators of Asaas',
           subtitle:
-            'Whether you need architectural consultation before or after development, hands-on troubleshooting, or want to hire Bunyaan Ltd (registered UK company — bunyaan.io) to build your entire platform from start to finish, we deliver battle-tested production engineering — not fragile AI vibe coding.',
+            'Whether you need architectural consultation before or after development, hands-on troubleshooting, or want to hire Bunyaan (bunyaan.io) to build your entire platform from start to finish, we deliver battle-tested production engineering — not fragile AI vibe coding.',
           primaryButton: {
-            link: externalDocLink(BUNYAAN_URL, 'Visit Bunyaan Ltd (bunyaan.io)'),
+            link: externalDocLink(BUNYAAN_URL, 'Visit Bunyaan (bunyaan.io)'),
             variant: 'primary',
             size: 'lg',
           },
@@ -4503,11 +4501,11 @@ export function buildWebsitePages({
           title: 'High-Quality Proven Production Builds —',
           titleHighlight: 'Not Fragile AI Vibe Coding',
           description:
-            'AI coding tools can prototype quickly, but shipping a real revenue-generating business requires disciplined data modeling, Better Auth security boundaries, race-condition-free payments, scalable MongoDB indexing, S3 media pipelines, and automated verification. Bunyaan Ltd brings senior Payload CMS + Next.js engineering to make sure your platform is rock-solid on day one and maintainable for years.',
+            'AI coding tools can prototype quickly, but shipping a real revenue-generating business requires disciplined data modeling, Better Auth security boundaries, race-condition-free payments, scalable MongoDB indexing, S3 media pipelines, and automated verification. Bunyaan brings senior Payload CMS + Next.js engineering to make sure your platform is rock-solid on day one and maintainable for years.',
           highlights: [
             {
               icon: 'shield',
-              text: 'Registered UK company (Bunyaan Ltd — bunyaan.io) & creators of Asaas',
+              text: 'Registered UK company (Bunyaan — bunyaan.io) & creators of Asaas',
             },
             {
               icon: 'code',
@@ -4524,7 +4522,7 @@ export function buildWebsitePages({
           ],
           media: { image: mediaIds.workWithUsHero, fit: 'cover' },
           mediaCaption:
-            'Bunyaan Ltd (bunyaan.io) engineering team, architecture board & review session.',
+            'Bunyaan (bunyaan.io) engineering team, architecture board & review session.',
           primaryButton: {
             link: externalDocLink(BUNYAAN_URL, 'Hire Us via bunyaan.io'),
             variant: 'primary',
@@ -4539,7 +4537,7 @@ export function buildWebsitePages({
         {
           blockType: 'featureCardsGrid',
           alternateBgColor: false,
-          title: 'How You Can Work With Bunyaan Ltd on Your Asaas Project',
+          title: 'How You Can Work With Bunyaan on Your Asaas Project',
           subtitle: 'Detailed engagement options tailored to your stage of development.',
           columns: '3',
           variant: 'elevated',
@@ -4560,10 +4558,10 @@ export function buildWebsitePages({
             },
             {
               badge: 'Full Turnkey Build',
-              title: 'Hire Bunyaan Ltd to Build Your Entire Project',
+              title: 'Hire Bunyaan to Build Your Entire Project',
               description:
                 'Partner with our UK engineering team via bunyaan.io to design, architect, build, test, and launch your custom storefront, portal, or SaaS on Asaas.',
-              link: externalDocLink(BUNYAAN_URL, 'Contact Bunyaan Ltd'),
+              link: externalDocLink(BUNYAAN_URL, 'Contact Bunyaan'),
             },
             {
               badge: 'Custom Engineering',
@@ -4585,11 +4583,11 @@ export function buildWebsitePages({
           blockType: 'comparisonTable',
           alternateBgColor: true,
           badge: 'Engineering Quality Guarantee',
-          title: 'Bunyaan Ltd Proven Build vs. Fragile "AI Vibe Coding"',
+          title: 'Bunyaan Proven Build vs. Fragile "AI Vibe Coding"',
           subtitle:
             'Why businesses trust the creators of Asaas when reliability, security, and long-term ownership matter.',
           columnHeaders: [
-            { title: 'Bunyaan Ltd Proven Build', badge: 'Production Ready', isHighlight: true },
+            { title: 'Bunyaan Proven Build', badge: 'Production Ready', isHighlight: true },
             {
               title: 'Unreviewed AI Vibe Coding',
               badge: 'High Technical Debt',
@@ -4601,7 +4599,7 @@ export function buildWebsitePages({
               categoryName: 'Reliability, Security & Long-Term Ownership',
               features: [
                 {
-                  name: 'Architecture Designed by Asaas Creators (Bunyaan Ltd UK)',
+                  name: 'Architecture Designed by Asaas Creators (Bunyaan UK)',
                   col1Type: 'check',
                   col2Type: 'cross',
                 },
@@ -4685,9 +4683,9 @@ export function buildWebsitePages({
         {
           blockType: 'contactBlock',
           alternateBgColor: false,
-          title: 'Start a Conversation With Bunyaan Ltd (bunyaan.io)',
+          title: 'Start a Conversation With Bunyaan (bunyaan.io)',
           message:
-            'Tell us about your project, whether you would like a pre/post-development consultation, troubleshooting session, or a complete build quote from Bunyaan Ltd.',
+            'Tell us about your project, whether you would like a pre/post-development consultation, troubleshooting session, or a complete build quote from Bunyaan.',
           allowAttachments: true,
           showContactInfo: true,
         },
@@ -4695,10 +4693,10 @@ export function buildWebsitePages({
           blockType: 'ctaBanner',
           title: 'Prefer Building Yourself or Supporting the Open-Source Repo?',
           subtitle:
-            'Check out our create-asaas-app build guide or support github.com/bunyaan-tech/Asaas — All rights reserved for Bunyaan Ltd.',
+            'Check out our create-asaas-app build guide or support github.com/bunyaan-tech/Asaas — All rights reserved for Bunyaan.',
           variant: 'gradient',
           primaryButton: {
-            link: externalDocLink(BUNYAAN_URL, 'Visit Bunyaan Ltd (bunyaan.io)'),
+            link: externalDocLink(BUNYAAN_URL, 'Visit Bunyaan (bunyaan.io)'),
             variant: 'secondary',
             size: 'lg',
           },
@@ -4718,13 +4716,13 @@ export function buildWebsitePages({
             { label: 'الرئيسية', url: '/' },
             { label: 'اعمل معنا', url: '/work-with-us' },
           ],
-          badge: 'شركة Bunyaan Ltd البريطانية • bunyaan.io • التطوير والاستشارات الهندسية',
+          badge: 'شركة Bunyaan البريطانية • bunyaan.io • التطوير والاستشارات الهندسية',
           alignment: 'center',
           title: 'طوّر مشروعك القادم مباشرة مع صنّاع أساس',
           subtitle:
-            'سواء كنت ترغب في حجز استشارة تقنية قبل التطوير أو بعده، أو حل مشكلات برمجية، أو توظيف شركة بنيان المحدودة Bunyaan Ltd (شركة مسجلة في المملكة المتحدة • bunyaan.io) لتطوير مشروعك بالكامل — نقدم لك هندسة برمجية متينة ومختبرة بجودة إنتاجية عالية، وليس مجرد كود سريع هش عبر AI vibe coding.',
+            'سواء كنت ترغب في حجز استشارة تقنية قبل التطوير أو بعده، أو حل مشكلات برمجية، أو توظيف  بنيان  Bunyaan ( bunyaan.io) لتطوير مشروعك بالكامل — نقدم لك هندسة برمجية متينة ومختبرة بجودة إنتاجية عالية، وليس مجرد كود سريع هش عبر AI vibe coding.',
           primaryButton: {
-            link: externalDocLink(BUNYAAN_URL, 'زيارة شركة Bunyaan Ltd (bunyaan.io)'),
+            link: externalDocLink(BUNYAAN_URL, 'زيارة شركة Bunyaan (bunyaan.io)'),
             variant: 'primary',
             size: 'lg',
           },
@@ -4742,11 +4740,11 @@ export function buildWebsitePages({
           title: 'بناء هندسي احترافي ومختبر للإنتاج —',
           titleHighlight: 'وليس مجرد AI Vibe Coding هش',
           description:
-            'أدوات التوليد السريع بالذكاء الاصطناعي مفيدة للنماذج الأولية، لكن بناء مشروع تجاري موثوق يتطلب تصميماً دقيقاً لقواعد البيانات، وحماية Better Auth وصلاحيات RBAC، ومعالجة آمنة للمدفوعات، وفهرسة MongoDB وتخزين S3، واختبارات شاملة. تضمن لك Bunyaan Ltd بنية قوية قابلة للتوسع والصيانة لسنوات.',
+            'أدوات التوليد السريع بالذكاء الاصطناعي مفيدة للنماذج الأولية، لكن بناء مشروع تجاري موثوق يتطلب تصميماً دقيقاً لقواعد البيانات، وحماية Better Auth وصلاحيات RBAC، ومعالجة آمنة للمدفوعات، وفهرسة MongoDB وتخزين S3، واختبارات شاملة. تضمن لك Bunyaan بنية قوية قابلة للتوسع والصيانة لسنوات.',
           highlights: [
             {
               icon: 'shield',
-              text: 'شركة مسجلة في المملكة المتحدة (Bunyaan Ltd — bunyaan.io) ومطوّرو أساس',
+              text: ' (Bunyaan — bunyaan.io) ومطوّرو أساس',
             },
             { icon: 'code', text: 'كود TypeScript نظيف، تحكم صارم بالصلاحيات، وفحص هندسي دقيق' },
             {
@@ -4759,7 +4757,7 @@ export function buildWebsitePages({
             },
           ],
           media: { image: mediaIds.workWithUsHero, fit: 'cover' },
-          mediaCaption: 'فريق Bunyaan Ltd (bunyaan.io) الهندسي وجلسات الاستشارات.',
+          mediaCaption: 'فريق Bunyaan (bunyaan.io) الهندسي وجلسات الاستشارات.',
           primaryButton: {
             link: externalDocLink(BUNYAAN_URL, 'وظّفنا عبر bunyaan.io'),
             variant: 'primary',
@@ -4795,10 +4793,10 @@ export function buildWebsitePages({
             },
             {
               badge: 'تنفيذ المشروع بالكامل',
-              title: 'توظيف شركة Bunyaan Ltd لبناء مشروعك',
+              title: 'توظيف شركة Bunyaan لبناء مشروعك',
               description:
                 'تعاقد مع فريقنا الهندسي عبر bunyaan.io لتصميم وبرمجة واختبار وإطلاق موقعك أو متجرك أو منصتك على أساس من الألف إلى الياء.',
-              link: externalDocLink(BUNYAAN_URL, 'تواصل مع Bunyaan Ltd'),
+              link: externalDocLink(BUNYAAN_URL, 'تواصل مع Bunyaan'),
             },
             {
               badge: 'هندسة مخصصة',
@@ -4820,12 +4818,12 @@ export function buildWebsitePages({
           blockType: 'comparisonTable',
           alternateBgColor: true,
           badge: 'ضمان الجودة الهندسية',
-          title: 'التنفيذ الهندسي الموثوق من Bunyaan Ltd مقابل AI Vibe Coding العشوائي',
+          title: 'التنفيذ الهندسي الموثوق من Bunyaan مقابل AI Vibe Coding العشوائي',
           subtitle:
             'لماذا يثق أصحاب الأعمال بمطوّري أساس عندما تكون الموثوقية والأمان وقابلية التوسع أولوية.',
           columnHeaders: [
             {
-              title: 'تنفيذ Bunyaan Ltd الهندسي الموثوق',
+              title: 'تنفيذ Bunyaan الهندسي الموثوق',
               badge: 'جاهز للإنتاج الحقيقي',
               isHighlight: true,
             },
@@ -4840,7 +4838,7 @@ export function buildWebsitePages({
               categoryName: 'الاعتمادية، الأمان، والاستدامة',
               features: [
                 {
-                  name: 'معمارية مصممة على يد صنّاع أساس (Bunyaan Ltd UK)',
+                  name: 'معمارية مصممة على يد صنّاع أساس (Bunyaan UK)',
                   col1Type: 'check',
                   col2Type: 'cross',
                 },
@@ -4923,7 +4921,7 @@ export function buildWebsitePages({
         {
           blockType: 'contactBlock',
           alternateBgColor: false,
-          title: 'تواصل مباشرة مع شركة Bunyaan Ltd (bunyaan.io)',
+          title: 'تواصل مباشرة مع شركة Bunyaan (bunyaan.io)',
           message:
             'أخبرنا عن مشروعك القادم، أو حدد إذا كنت ترغب في حجز استشارة قبل/بعد التطوير أو التعاقد معنا لبناء المشروع بالكامل.',
           allowAttachments: true,
@@ -4933,10 +4931,10 @@ export function buildWebsitePages({
           blockType: 'ctaBanner',
           title: 'تفضل البناء بنفسك أو دعم المشروع مفتوح المصدر؟',
           subtitle:
-            'راجع دليل create-asaas-app أو ادعمنا على github.com/bunyaan-tech/Asaas — جميع الحقوق محفوظة لشركة Bunyaan Ltd.',
+            'راجع دليل create-asaas-app أو ادعمنا على github.com/bunyaan-tech/Asaas — جميع الحقوق محفوظة لشركة Bunyaan.',
           variant: 'gradient',
           primaryButton: {
-            link: externalDocLink(BUNYAAN_URL, 'زيارة Bunyaan Ltd (bunyaan.io)'),
+            link: externalDocLink(BUNYAAN_URL, 'زيارة Bunyaan (bunyaan.io)'),
             variant: 'secondary',
             size: 'lg',
           },
@@ -5233,7 +5231,7 @@ export function buildWebsitePages({
           blockType: 'ctaBanner',
           title: 'Everything You Need Inside One Admin Panel',
           subtitle:
-            'Start building with create-asaas-app or partner with Bunyaan Ltd (bunyaan.io) for expert architecture and delivery.',
+            'Start building with create-asaas-app or partner with Bunyaan (bunyaan.io) for expert architecture and delivery.',
           variant: 'gradient',
           primaryButton: {
             link: internalPageLink(pageIds, 'how-to-build', 'How to Build Your Project'),
@@ -5519,8 +5517,7 @@ export function buildWebsitePages({
         {
           blockType: 'ctaBanner',
           title: 'كل ما تحتاجه مدمج داخل لوحة تحكم واحدة متكاملة',
-          subtitle:
-            'ابدأ بناء مشروعك عبر create-asaas-app أو تعاون مع شركة Bunyaan Ltd (bunyaan.io).',
+          subtitle: 'ابدأ بناء مشروعك عبر create-asaas-app أو تعاون مع شركة Bunyaan (bunyaan.io).',
           variant: 'gradient',
           primaryButton: {
             link: internalPageLink(pageIds, 'how-to-build', 'كيف تبني مشروعك'),
