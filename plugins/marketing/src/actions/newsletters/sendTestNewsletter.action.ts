@@ -11,6 +11,7 @@ async function renderTestEmailHtml(
   contentHtml: string,
   serverUrl: string,
   readEmailTemplateFn?: ((args: any) => Promise<string | null | undefined>) | null,
+  locale: string = 'en',
 ): Promise<string> {
   // headline is plain text; escape it before placing it in HTML
   const safeHeadline = htmlEscape(headline)
@@ -35,7 +36,7 @@ async function renderTestEmailHtml(
 
   return `
     <!DOCTYPE html>
-    <html lang="en">
+    <html lang="${locale}">
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

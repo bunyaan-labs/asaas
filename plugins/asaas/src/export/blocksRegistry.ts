@@ -85,8 +85,6 @@ export const DEFAULT_BLOCK_GROUPS: Record<string, string> = {
   service: 'Reservations',
   servicesList: 'Reservations',
   'services-list': 'Reservations',
-  bookingWizardPage: 'Reservations',
-  'booking-wizard-page': 'Reservations',
   bookingHistory: 'Reservations',
   'booking-history': 'Reservations',
   bookingDetail: 'Reservations',
@@ -346,11 +344,6 @@ export interface AsaasComponentOverrides {
   submitTestimonial?: React.ComponentType<any>
   'submit-testimonial'?: React.ComponentType<any>
   /**
-   * Custom Booking Wizard (Full Page) block component.
-   */
-  bookingWizardPage?: React.ComponentType<any>
-  'booking-wizard-page'?: React.ComponentType<any>
-  /**
    * Custom Booking History (Appointments) block component.
    */
   bookingHistory?: React.ComponentType<any>
@@ -463,6 +456,32 @@ export interface AsaasComponentOverrides {
    */
   taxBreakdown?: React.ComponentType<any>
   'tax-breakdown'?: React.ComponentType<any>
+
+  /**
+   * Custom Gift Cards List block component.
+   */
+  giftCardsList?: React.ComponentType<any>
+  'gift-cards-list'?: React.ComponentType<any>
+
+  /**
+   * Custom Floating Cart Drawer & Cookie Banner shell components.
+   */
+  cartDrawer?: React.ComponentType<any>
+  'cart-drawer'?: React.ComponentType<any>
+  CartDrawer?: React.ComponentType<any>
+  cookieBanner?: React.ComponentType<any>
+  'cookie-banner'?: React.ComponentType<any>
+  CookieBanner?: React.ComponentType<any>
+
+  /**
+   * Custom Product & Service card components.
+   */
+  productCard?: React.ComponentType<any>
+  'product-card'?: React.ComponentType<any>
+  ProductCard?: React.ComponentType<any>
+  serviceCard?: React.ComponentType<any>
+  'service-card'?: React.ComponentType<any>
+  ServiceCard?: React.ComponentType<any>
 
   /**
    * Any additional arbitrary custom block components.
@@ -774,8 +793,6 @@ export const BLOCK_SLUG_ALIASES: Record<string, string[]> = {
   singleService: ['singleService', 'single-service', 'service'],
   'single-service': ['singleService', 'single-service', 'service'],
   service: ['singleService', 'single-service', 'service'],
-  bookingWizardPage: ['bookingWizardPage', 'booking-wizard-page', 'booking'],
-  'booking-wizard-page': ['bookingWizardPage', 'booking-wizard-page', 'booking'],
   bookingHistory: ['bookingHistory', 'booking-history', 'appointments', 'my-appointments'],
   'booking-history': ['bookingHistory', 'booking-history', 'appointments', 'my-appointments'],
   appointments: ['bookingHistory', 'booking-history', 'appointments', 'my-appointments'],
@@ -839,6 +856,24 @@ export const BLOCK_SLUG_ALIASES: Record<string, string[]> = {
   // Tax & VAT Blocks
   taxBreakdown: ['taxBreakdown', 'tax-breakdown'],
   'tax-breakdown': ['taxBreakdown', 'tax-breakdown'],
+
+  // Gift Cards & Loyalty
+  giftCardsList: ['giftCardsList', 'gift-cards-list'],
+  'gift-cards-list': ['giftCardsList', 'gift-cards-list'],
+
+  // Shell Drawers & Reusable Cards
+  cartDrawer: ['cartDrawer', 'cart-drawer', 'CartDrawer'],
+  'cart-drawer': ['cartDrawer', 'cart-drawer', 'CartDrawer'],
+  CartDrawer: ['cartDrawer', 'cart-drawer', 'CartDrawer'],
+  cookieBanner: ['cookieBanner', 'cookie-banner', 'CookieBanner'],
+  'cookie-banner': ['cookieBanner', 'cookie-banner', 'CookieBanner'],
+  CookieBanner: ['cookieBanner', 'cookie-banner', 'CookieBanner'],
+  productCard: ['productCard', 'product-card', 'ProductCard'],
+  'product-card': ['productCard', 'product-card', 'ProductCard'],
+  ProductCard: ['productCard', 'product-card', 'ProductCard'],
+  serviceCard: ['serviceCard', 'service-card', 'ServiceCard'],
+  'service-card': ['serviceCard', 'service-card', 'ServiceCard'],
+  ServiceCard: ['serviceCard', 'service-card', 'ServiceCard'],
 }
 
 /**

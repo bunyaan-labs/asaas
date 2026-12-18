@@ -133,6 +133,7 @@ export interface SeedCliIO {
   log?: (message: string) => void
   error?: (message: string) => void
   exit?: (code: number) => never
+  onAfterSeed?: (ctx: { payload: Payload; selection: ParsedSeedFlags }) => Promise<void> | void
 }
 
 type CanonicalSeedFlag =
@@ -510,6 +511,10 @@ export async function runSeedCli(configPromise: any, io: SeedCliIO = {}): Promis
       if (selection.media) {
         await seedMedia(payload, { override: selection.override })
       }
+    }
+
+    if (io.onAfterSeed) {
+      await io.onAfterSeed({ payload, selection })
     }
 
     return exit(0)

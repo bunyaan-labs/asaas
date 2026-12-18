@@ -14,6 +14,7 @@ import { Projects } from './collections/Projects'
 import { ProjectsMedia } from './collections/ProjectsMedia'
 import { Courses } from './collections/Courses'
 import { CourseEnrollments } from './collections/CourseEnrollments'
+import { demoExtraBlocks } from './blocks/config'
 import { defaultIsAdmin, defaultIsEditor } from '@bunyaan/asaas/auth'
 
 const filename = fileURLToPath(import.meta.url)
@@ -43,22 +44,27 @@ export default (async () => {
         baseDir: path.resolve(dirname),
       },
     },
-    email: nodemailerAdapter({
-      defaultFromAddress: process.env.SMTP_FROM_EMAIL || '',
-      defaultFromName: process.env.SMTP_FROM_NAME || '',
-      transport: nodemailer.createTransport({
-        service: 'SMTP',
-        host: process.env.SMTP_HOST as string,
-        port: parseInt(process.env.SMTP_PORT as string),
-        auth: {
-          user: process.env.SMTP_USER as string,
-          pass: process.env.SMTP_PASS as string,
-        },
-        tls: {
-          rejectUnauthorized: process.env.SMTP_ALLOW_INSECURE === 'true' ? false : true,
-        },
-      } as TransportOptions) as any,
-    }),
+    ...(process.env.SMTP_HOST?.trim()
+      ? {
+          email: nodemailerAdapter({
+            defaultFromAddress: process.env.SMTP_FROM_EMAIL || '',
+            defaultFromName: process.env.SMTP_FROM_NAME || '',
+            skipVerify: process.env.SMTP_VERIFY !== 'true',
+            transport: nodemailer.createTransport({
+              service: 'SMTP',
+              host: process.env.SMTP_HOST.trim(),
+              port: Number.parseInt(process.env.SMTP_PORT || '587', 10),
+              auth: {
+                user: process.env.SMTP_USER as string,
+                pass: process.env.SMTP_PASS as string,
+              },
+              tls: {
+                rejectUnauthorized: process.env.SMTP_ALLOW_INSECURE === 'true' ? false : true,
+              },
+            } as TransportOptions) as any,
+          }),
+        }
+      : {}),
     db: mongooseAdapter({
       url: databaseURL,
     }),
@@ -70,6 +76,7 @@ export default (async () => {
           analytics: true,
           reservations: true,
         },
+        extraBlocks: demoExtraBlocks,
         collections: [Projects, ProjectsMedia, Courses, CourseEnrollments],
         uploadCollections: [ProjectsMedia],
         // Polymorphic PayableItem Developer Showcase:

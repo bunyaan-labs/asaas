@@ -4,10 +4,12 @@ import type { Config } from 'payload'
 import {
   DEFAULT_LOCALES,
   registerLocales,
+  registerLocaleAliases,
   normalizeLocaleConfig,
   type LocaleConfig,
 } from '../core/utils/localeRegistry'
 import { registerTranslations } from '../essentials/i18n'
+import { registerLocaleFonts, type LocaleFontInput } from '../theme/localeFontsRegistry'
 import type { Translations } from '../essentials/providers/types'
 
 export interface CustomLocalizationOptions {
@@ -38,6 +40,17 @@ export interface CustomLocalizationOptions {
    * Frontend translations to register for custom locales
    */
   translations?: Record<string, Translations>
+  /**
+   * Locale aliases mapping variant tags (or alternate codes) to their base locale code.
+   * E.g. `{ 'en-US': 'en', 'fa-IR': 'fa' }` causes `normalizeToLocaleCode('fa-IR')` to return `'fa'`.
+   */
+  aliases?: Record<string, string>
+  /**
+   * Per-locale font overrides. Each key is a locale code; the value is either a CSS
+   * font-family string or an object with `fontFamily` and an optional `googleFontUrl`.
+   * E.g. `{ fa: { fontFamily: 'Vazirmatn, sans-serif', googleFontUrl: 'https://...' } }`
+   */
+  fonts?: Record<string, string | { fontFamily: string; googleFontUrl?: string }>
 }
 
 /**
@@ -102,6 +115,18 @@ export const mergePayloadLocalization = (
   // Register frontend translations if provided
   if (options.translations) {
     registerTranslations(options.translations)
+  }
+
+  // Register custom locale aliases (e.g. 'en-US' -> 'en', 'fa-IR' -> 'fa')
+  if (options.aliases) {
+    registerLocaleAliases(options.aliases)
+  }
+
+  // Register per-locale font overrides
+  if (options.fonts) {
+    for (const [code, fontValue] of Object.entries(options.fonts)) {
+      registerLocaleFonts(code, fontValue as LocaleFontInput)
+    }
   }
 
   const defaultLocale =

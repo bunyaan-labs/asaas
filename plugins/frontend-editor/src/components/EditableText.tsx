@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { useFrontendEdit } from '../FrontendEdit.provider'
 import { useLocale, detectClientLocale } from '../utils/useLocale'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 import { useRouter } from 'next/navigation'
 import { EDIT_BUTTON_Z_INDEX } from '../utils/constants'
 import { getCsrfHeaders } from '../utils/csrfClient'
@@ -60,10 +61,7 @@ export const EditableText: React.FC<EditableTextProps> = ({
   const { canEdit, editModeActive, locale: contextLocale } = useFrontendEdit()
   const { locale: activeLocale } = useLocale(locale || contextLocale)
   const effectiveLocale = locale || contextLocale || activeLocale || 'en'
-  const isArabic =
-    effectiveLocale === 'ar' ||
-    effectiveLocale.startsWith('ar-') ||
-    effectiveLocale.startsWith('ar_')
+  const isArabic = isRtlLocale(effectiveLocale)
   const router = useRouter()
   const normalised = value ?? ''
   const [isEditing, setIsEditing] = useState(false)

@@ -53,6 +53,8 @@ export {
   normalizeLocaleConfig,
   normalizeToLocaleCode,
   switchLocale,
+  resolveLocale,
+  registerLocaleAliases,
   DEFAULT_LOCALES,
   RTL_LOCALES,
   type LocaleConfig,
@@ -522,7 +524,12 @@ export {
   invalidatePageUrlsCache,
   type PageUrls,
 } from '../core/services/pageUrls.service'
-export { usePageUrls, useOptionalPageUrls, usePageUrl, PageUrlsContext } from '../core/hooks/usePageUrls'
+export {
+  usePageUrls,
+  useOptionalPageUrls,
+  usePageUrl,
+  PageUrlsContext,
+} from '../core/hooks/usePageUrls'
 export { PageUrlsProvider } from '../core/providers/PageUrlsProvider'
 
 // ── Block Registry ──────────────────────────────────────────────────────────

@@ -167,7 +167,7 @@ describe('<ProductCard> variation CTAs, infinite inventory & compact Favourite b
     expect(html).not.toContain('Out of Stock')
   })
 
-  it('renders Add to Cart and View Options both linking to the product options page when product has 2+ variation attributes', () => {
+  it('renders View link and Add to Cart button when product has 2+ variation attributes', () => {
     const html = renderToStaticMarkup(
       <ProductCard
         product={{
@@ -198,13 +198,12 @@ describe('<ProductCard> variation CTAs, infinite inventory & compact Favourite b
       />,
     )
 
+    const viewIdx = html.indexOf('>View<')
     const addIdx = html.indexOf('>Add to Cart<')
-    const optionsIdx = html.indexOf('>View Options<')
-    expect(addIdx).toBeGreaterThan(-1)
-    expect(optionsIdx).toBeGreaterThan(addIdx)
-    expect(html).not.toContain('>View<')
-    expect(html).toContain('<a href="/products/hoodie" class="flex-1">Add to Cart</a>')
-    expect(html).toContain('<a href="/products/hoodie" class="shrink-0">View Options</a>')
+    expect(viewIdx).toBeGreaterThan(-1)
+    expect(addIdx).toBeGreaterThan(viewIdx)
+    expect(html).toContain('<a href="/products/hoodie" class="flex-1">View</a>')
+    expect(html).toContain('<button type="button" class="shrink-0">Add to Cart</button>')
   })
 
   it('treats variable product as Out of Stock when all variations have 0 inventory', () => {
@@ -334,8 +333,8 @@ describe('<ProductCard> variation CTAs, infinite inventory & compact Favourite b
 
       expect(multiShallowHtml).toContain('>Accessories<')
       expect(multiShallowHtml).toContain('>Featured<')
+      expect(multiShallowHtml).toContain('>View<')
       expect(multiShallowHtml).toContain('>Add to Cart<')
-      expect(multiShallowHtml).toContain('>View Options<')
 
       const allErrors = errorSpy.mock.calls.flat().join(' ')
       expect(allErrors).not.toContain('unique "key" prop')
@@ -420,5 +419,226 @@ describe('<ProductCard> variation CTAs, infinite inventory & compact Favourite b
     expect(idxRed).toBeGreaterThan(-1)
     expect(idxRed).toBeLessThan(idxBlue)
     expect(idxBlue).toBeLessThan(idxGreen)
+  })
+
+  it('always shows the FIRST selected variation type on multi-variation cards (Size first even when Color is second)', () => {
+    const html = renderToStaticMarkup(
+      <ProductCard
+        product={{
+          id: 'prod_size_first',
+          slug: 'vintage-tee',
+          title: 'Vintage Wash T-Shirt',
+          enableVariants: true,
+          variantTypes: [
+            {
+              id: 'vt_size',
+              name: 'size',
+              label: 'Size',
+              displayType: 'size',
+              options: [
+                { id: 'opt_s', label: 'Small', value: 's' },
+                { id: 'opt_m', label: 'Medium', value: 'm' },
+                { id: 'opt_l', label: 'Large', value: 'l' },
+              ],
+            },
+            {
+              id: 'vt_color',
+              name: 'color',
+              label: 'Color',
+              displayType: 'color',
+              options: [
+                { id: 'opt_black', label: 'Midnight Black', value: 'black', colorValue: '#1a1a1a' },
+                { id: 'opt_gray', label: 'Heather Gray', value: 'gray', colorValue: '#9ca3af' },
+              ],
+            },
+          ],
+          variants: [
+            { id: 'v1', title: 'Small / Black', inventory: 10, options: ['opt_s', 'opt_black'] },
+            { id: 'v2', title: 'Medium / Gray', inventory: 10, options: ['opt_m', 'opt_gray'] },
+          ],
+        }}
+      />,
+    )
+
+    expect(html).toContain('Size:')
+    expect(html).toContain('>Small<')
+    expect(html).toContain('>Medium<')
+    expect(html).toContain('>Large<')
+    // Must NOT fall back to or show the second variation type (Color)
+    expect(html).not.toContain('Color:')
+    expect(html).not.toContain('background-color:#1a1a1a')
+    expect(html).not.toContain('Midnight Black')
+  })
+
+  it('shows Color swatches when Color is the FIRST selected variation type', () => {
+    const html = renderToStaticMarkup(
+      <ProductCard
+        product={{
+          id: 'prod_color_first',
+          slug: 'heavyweight-tee',
+          title: 'Heavyweight Cotton T-Shirt',
+          enableVariants: true,
+          variantTypes: [
+            {
+              id: 'vt_color',
+              name: 'color',
+              label: 'Color',
+              displayType: 'color',
+              options: [
+                { id: 'opt_black', label: 'Midnight Black', value: 'black', colorValue: '#1a1a1a' },
+                { id: 'opt_white', label: 'Pure White', value: 'white', colorValue: '#f5f5f5' },
+              ],
+            },
+            {
+              id: 'vt_size',
+              name: 'size',
+              label: 'Size',
+              displayType: 'size',
+              options: [
+                { id: 'opt_s', label: 'Small', value: 's' },
+                { id: 'opt_m', label: 'Medium', value: 'm' },
+              ],
+            },
+          ],
+          variants: [
+            { id: 'v1', title: 'Black / S', inventory: 5, options: ['opt_black', 'opt_s'] },
+          ],
+        }}
+      />,
+    )
+
+    expect(html).toContain('Color:')
+    expect(html).toContain('aria-label="Midnight Black"')
+    expect(html).toContain('aria-label="Pure White"')
+    expect(html).not.toContain('Size:')
+    expect(html).not.toContain('>Small<')
+  })
+
+  it('shows non-color text variation type with +N more overflow when first type has >4 options', () => {
+    const html = renderToStaticMarkup(
+      <ProductCard
+        product={{
+          id: 'prod_material_first',
+          slug: 'artisan-polo',
+          title: 'Artisan Knit Polo',
+          enableVariants: true,
+          variantTypes: [
+            {
+              id: 'vt_material',
+              name: 'material',
+              label: 'Material',
+              displayType: 'text',
+              options: [
+                { id: 'm_1', label: 'Organic Cotton', value: 'cotton' },
+                { id: 'm_2', label: 'French Linen', value: 'linen' },
+                { id: 'm_3', label: 'Merino Wool', value: 'merino' },
+                { id: 'm_4', label: 'Bamboo Blend', value: 'bamboo' },
+                { id: 'm_5', label: 'Recycled Poly', value: 'recycled-poly' },
+              ],
+            },
+            {
+              id: 'vt_size',
+              name: 'size',
+              label: 'Size',
+              displayType: 'size',
+              options: [{ id: 'opt_m', label: 'Medium', value: 'm' }],
+            },
+          ],
+          variants: [
+            { id: 'v1', title: 'Cotton / M', inventory: 5, options: ['m_1', 'opt_m'] },
+          ],
+        }}
+      />,
+    )
+
+    expect(html).toContain('Material:')
+    expect(html).toContain('>Organic Cotton<')
+    expect(html).toContain('>French Linen<')
+    expect(html).toContain('>Merino Wool<')
+    expect(html).toContain('>Bamboo Blend<')
+    expect(html).not.toContain('>Recycled Poly<')
+    expect(html).toContain('+1 more')
+    expect(html).not.toContain('Size:')
+  })
+
+  it('renders dropdown and number first variation types cleanly on multi-variation cards', () => {
+    const dropdownHtml = renderToStaticMarkup(
+      <ProductCard
+        product={{
+          id: 'prod_finish_first',
+          slug: 'pour-over-set',
+          title: 'Studio Ceramic Pour-Over Set',
+          enableVariants: true,
+          variantTypes: [
+            {
+              id: 'vt_finish',
+              name: 'finish',
+              label: 'Finish',
+              displayType: 'dropdown',
+              options: [
+                { id: 'f_1', label: 'Matte', value: 'matte' },
+                { id: 'f_2', label: 'Glossy', value: 'glossy' },
+              ],
+            },
+            {
+              id: 'vt_capacity',
+              name: 'capacity',
+              label: 'Capacity',
+              displayType: 'number',
+              options: [{ id: 'c_1', label: '250ml', value: '250ml' }],
+            },
+          ],
+          variants: [
+            { id: 'v1', title: 'Matte / 250ml', inventory: 8, options: ['f_1', 'c_1'] },
+          ],
+        }}
+      />,
+    )
+
+    expect(dropdownHtml).toContain('Finish:')
+    expect(dropdownHtml).toContain('>Matte<')
+    expect(dropdownHtml).toContain('>Glossy<')
+    expect(dropdownHtml).not.toContain('Capacity:')
+
+    const numberHtml = renderToStaticMarkup(
+      <ProductCard
+        product={{
+          id: 'prod_capacity_first',
+          slug: 'travel-tumbler',
+          title: 'Thermal Travel Tumbler',
+          enableVariants: true,
+          variantTypes: [
+            {
+              id: 'vt_capacity',
+              name: 'capacity',
+              label: 'Capacity',
+              displayType: 'number',
+              options: [
+                { id: 'c_2', label: '500ml', value: '500ml', _variantOptions_options_order: 'a1' },
+                { id: 'c_1', label: '250ml', value: '250ml', _variantOptions_options_order: 'a0' },
+              ] as any,
+            },
+            {
+              id: 'vt_finish',
+              name: 'finish',
+              label: 'Finish',
+              displayType: 'dropdown',
+              options: [{ id: 'f_1', label: 'Matte', value: 'matte' }],
+            },
+          ],
+          variants: [
+            { id: 'v1', title: '250ml / Matte', inventory: 12, options: ['c_1', 'f_1'] },
+          ],
+        }}
+      />,
+    )
+
+    expect(numberHtml).toContain('Capacity:')
+    expect(numberHtml).toContain('font-mono')
+    const idx250 = numberHtml.indexOf('>250ml<')
+    const idx500 = numberHtml.indexOf('>500ml<')
+    expect(idx250).toBeGreaterThan(-1)
+    expect(idx250).toBeLessThan(idx500)
+    expect(numberHtml).not.toContain('Finish:')
   })
 })

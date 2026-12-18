@@ -17,6 +17,7 @@ export interface SubscriptionBlockProps {
   id?: string
   blockType?: 'subscription-block' | 'subscriptionBlock'
   alternateBgColor?: boolean
+  locale?: string
   title?: string
   description?: string
   enableNameField?: boolean

@@ -13,6 +13,7 @@ import type { NewsletterCategoryOption } from '../../types'
 
 export type SubscriptionFormProps = {
   className?: string
+  locale?: string
   enableNameField?: boolean
   enableCategorySelection?: boolean
   /** Optional pre-configured categories (IDs or populated category docs) to assign on signup */
@@ -39,6 +40,7 @@ function normalizeIds(
 
 export const SubscriptionForm: React.FC<SubscriptionFormProps> = ({
   className = '',
+  locale,
   enableNameField = false,
   enableCategorySelection = false,
   defaultCategories,
@@ -63,7 +65,7 @@ export const SubscriptionForm: React.FC<SubscriptionFormProps> = ({
   const [selectedCategories, setSelectedCategories] = useState<string[]>(() =>
     enableCategorySelection ? [] : initialCategoryIds,
   )
-  const { t = (k: string, d?: string) => d || k, dir = 'ltr' } = useLocale()
+  const { t = (k: string, d?: string) => d || k, dir = 'ltr' } = useLocale(locale)
 
   useEffect(() => {
     setSelectedCategories(enableCategorySelection ? [] : initialCategoryIds)

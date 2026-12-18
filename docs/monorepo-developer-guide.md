@@ -1,3 +1,7 @@
+← [Back to Documentation](./README.md)
+
+---
+
 # Asaas Monorepo — Developer & AI Agent Guide
 
 > The definitive developer manual and coding standard for human contributors and AI agents working on the **Asaas (أساس) Foundation** and **`@bunyaan`** plugin monorepo.
@@ -442,3 +446,7 @@ If introducing a new public subpath export, configure it in `plugins/asaas/packa
 
 
 
+
+---
+
+← [Back to Documentation](./README.md)

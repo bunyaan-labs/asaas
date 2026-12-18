@@ -60,7 +60,7 @@ export interface PublicPaymentSettings {
 export type EnabledPaymentMethod =
   'stripe' | 'bankTransfer' | 'paypal' | 'moneyTransfer' | 'cash' | 'mollie'
 
-interface PaymentSettingsContextType {
+export interface PaymentSettingsContextType {
   settings: PublicPaymentSettings | null | undefined
   enabledMethods: EnabledPaymentMethod[]
   hasPaymentMethod: boolean
@@ -69,6 +69,9 @@ interface PaymentSettingsContextType {
 }
 
 const PaymentSettingsContext = createContext<PaymentSettingsContextType | undefined>(undefined)
+
+export const useOptionalPaymentSettings = (): PaymentSettingsContextType | null =>
+  useContext(PaymentSettingsContext) ?? null
 
 export const usePaymentSettings = (): PaymentSettingsContextType => {
   const context = useContext(PaymentSettingsContext)

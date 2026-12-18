@@ -76,7 +76,10 @@ export async function migratePages(
     { slug: 'account/orders', title: { en: 'Order History', ar: 'سجل الطلبات' } },
     { slug: 'account/addresses', title: { en: 'Saved Addresses', ar: 'العناوين المحفوظة' } },
     { slug: 'account/notifications', title: { en: 'Notifications', ar: 'الإشعارات' } },
-    { slug: 'account/security', title: { en: 'Security & Two-Factor Auth', ar: 'الأمان والمصادقة الثنائية' } },
+    {
+      slug: 'account/security',
+      title: { en: 'Security & Two-Factor Auth', ar: 'الأمان والمصادقة الثنائية' },
+    },
     { slug: 'account/bookings', title: { en: 'My Bookings', ar: 'حجوزاتي' } },
     { slug: 'account/favourites', title: { en: 'My Favourites', ar: 'المفضلة' } },
     { slug: 'account/reviews', title: { en: 'My Reviews', ar: 'تقييماتي' } },
@@ -124,11 +127,9 @@ export async function migratePages(
     ],
     booking: [
       {
-        blockType: 'bookingWizardPage',
-        title: 'Schedule Your Visit',
-        allowServiceSelection: true,
-        showStepIndicator: true,
-        showSummaryPanel: true,
+        blockType: 'booking-wizard',
+        heading: 'Schedule Your Visit',
+        allowResourceSelection: true,
       },
     ],
     bookings: [

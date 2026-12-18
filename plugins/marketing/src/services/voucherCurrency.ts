@@ -137,7 +137,7 @@ let currencyConfig: VoucherCurrencyConfig = {
  * ```
  */
 export function configureVoucherCurrency(config: VoucherCurrencyConfig): void {
-  if (process.env.NODE_ENV === 'development') {
+  if (process.env.ASAAS_DEBUG === 'true') {
     console.log('[configureVoucherCurrency] Configuring:', {
       baseCurrency: config.baseCurrency,
       hasExchangeRatesProvider: !!config.getExchangeRates,

@@ -1,22 +1,26 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import {
   BookingWizard as BookingWizardIcon,
   type ServiceOption,
   type ResourceOption,
-  } from '@/reservations/components/BookingWizard.client'
+} from '@/reservations/components/BookingWizard.client'
 import { useLocale } from '@/essentials/providers/Locale.provider'
 import { useAppSettings } from '@/essentials/providers/AppSettings.provider'
-import { CalendarCheck as CalendarCheckIcon,
-  Loader as LoaderIcon,
-} from 'lucide-react'
+import { CalendarCheck as CalendarCheckIcon, CalendarOff, Loader as LoaderIcon } from 'lucide-react'
+import { House } from 'lucide-react'
 import { EditableText, useFrontendEdit } from '@bunyaan/payload-frontend-editor/client'
+import { AsaasButton } from '@/ui'
 
 interface BookingWizardBlockComponentProps {
   heading?: string | null
   subheading?: string | null
   defaultService?: any
+  lockService?: boolean
+  allowResourceSelection?: boolean
+  signInCallbackUrl?: string | null
   alternateBgColor?: boolean | null
   pageId?: string | number
   blockId?: string
@@ -28,6 +32,9 @@ export const BookingWizardBlockComponent: React.FC<BookingWizardBlockComponentPr
   heading,
   subheading,
   defaultService,
+  lockService = false,
+  allowResourceSelection = true,
+  signInCallbackUrl,
   alternateBgColor,
   pageId,
   blockId: rawBlockId,
@@ -42,24 +49,42 @@ export const BookingWizardBlockComponent: React.FC<BookingWizardBlockComponentPr
   const { settings } = useAppSettings()
   const enableBookings = settings?.enableEcommerce !== false && settings?.enableBookings !== false
 
-  const [allServices, setAllServices] = useState<ServiceOption[]>([])
+  const searchParams = useSearchParams()
+  const urlServiceId = searchParams?.get('serviceId') || ''
+  const urlResourceId = searchParams?.get('resourceId') || ''
+
+  const initialServiceObj =
+    defaultService && typeof defaultService === 'object' ? (defaultService as ServiceOption) : null
+  const initialServiceId = initialServiceObj?.id ?? null
+  const [allServices, setAllServices] = useState<ServiceOption[]>(
+    initialServiceObj ? [initialServiceObj] : [],
+  )
   const [allResources, setAllResources] = useState<ResourceOption[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!enableBookings) return
+    if (!enableBookings) {
+      setLoading(false)
+      return
+    }
     let cancelled = false
     const localeQuery = locale ? `&locale=${encodeURIComponent(locale)}` : ''
-    Promise.all([
-      fetch(`/api/services?limit=100&where[active][equals]=true&depth=2${localeQuery}`)
-        .then((r) => r.json())
-        .catch(() => ({ docs: [] })),
-      fetch(`/api/resources?limit=100&where[active][equals]=true&depth=2${localeQuery}`)
-        .then((r) => r.json())
-        .catch(() => ({ docs: [] })),
-    ]).then(([servicesData, resourcesData]) => {
+    const hasLockedObject = Boolean(lockService && initialServiceObj)
+    const servicesPromise = hasLockedObject
+      ? Promise.resolve({ docs: [initialServiceObj] })
+      : fetch(`/api/services?limit=100&where[active][equals]=true&depth=2${localeQuery}`)
+          .then((r) => r.json())
+          .catch(() => ({ docs: [] }))
+    const resourcesPromise =
+      !allowResourceSelection && hasLockedObject
+        ? Promise.resolve({ docs: [] })
+        : fetch(`/api/resources?limit=100&where[active][equals]=true&depth=2${localeQuery}`)
+            .then((r) => r.json())
+            .catch(() => ({ docs: [] }))
+
+    Promise.all([servicesPromise, resourcesPromise]).then(([servicesData, resourcesData]) => {
       if (!cancelled) {
-        setAllServices(servicesData?.docs || [])
+        setAllServices(servicesData?.docs || (initialServiceObj ? [initialServiceObj] : []))
         setAllResources(resourcesData?.docs || [])
         setLoading(false)
       }
@@ -67,11 +92,60 @@ export const BookingWizardBlockComponent: React.FC<BookingWizardBlockComponentPr
     return () => {
       cancelled = true
     }
-  }, [enableBookings, locale])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by primitive initialServiceId to avoid redundant refetches on parent re-render
+  }, [enableBookings, locale, lockService, allowResourceSelection, initialServiceId])
 
   if (!enableBookings) {
-    return null
+    const isAr = locale === 'ar'
+    return (
+      <div
+        className="min-h-[60vh] flex items-center justify-center bg-background px-4 py-16"
+        dir={isAr ? 'rtl' : 'ltr'}
+      >
+        <div className="w-full max-w-md text-center flex flex-col items-center gap-6 rounded-3xl border border-border/60 bg-card/60 p-8 shadow-xl backdrop-blur-md">
+          <div
+            className="flex size-20 items-center justify-center rounded-2xl"
+            style={{ backgroundColor: 'color-mix(in oklch, var(--destructive) 15%, transparent)' }}
+          >
+            <CalendarOff className="size-10 text-destructive" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-extrabold text-foreground tracking-tight">
+              {isAr ? 'نظام الحجوزات غير متاح حالياً' : 'Online Bookings Currently Unavailable'}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+              {isAr
+                ? 'نأسف، تم إيقاف استقبال الحجوزات والمواعيد عبر الإنترنت مؤقتاً.'
+                : 'We apologize, online appointment booking is temporarily paused.'}
+            </p>
+          </div>
+          <AsaasButton
+            href="/"
+            variant="primary"
+            size="medium"
+            label={isAr ? 'العودة للرئيسية' : 'Back to Home'}
+            icon={<House className="size-4" />}
+          />
+        </div>
+      </div>
+    )
   }
+
+  // Resolution against allServices happens here, after the loading state clears
+  const resolvedUrlService = urlServiceId
+    ? allServices.find((s) => String(s.id) === String(urlServiceId)) || null
+    : null
+
+  const resolvedDefaultService =
+    resolvedUrlService ??
+    initialServiceObj ??
+    (defaultService != null
+      ? allServices.find((s) => String(s.id) === String(defaultService)) || null
+      : null)
+
+  // resourceId from URL is only applied when serviceId is also present AND resource selection is allowed
+  const initialResourceId =
+    urlServiceId && allowResourceSelection !== false ? urlResourceId : undefined
 
   return (
     <section
@@ -145,12 +219,18 @@ export const BookingWizardBlockComponent: React.FC<BookingWizardBlockComponentPr
           </div>
         ) : (
           <BookingWizardIcon
-            initialService={defaultService || null}
+            initialService={resolvedDefaultService}
+            lockService={Boolean(resolvedDefaultService || resolvedUrlService)}
+            allowResourceSelection={allowResourceSelection}
             allServices={allServices}
             allResources={allResources}
             locale={locale}
             confirmationSlug={(settings as any)?.orderConfirmationSlug || 'order-confirmation'}
             checkoutSlug={(settings as any)?.checkoutSlug || 'checkout'}
+            signInCallbackUrl={signInCallbackUrl}
+            pageId={pageId !== undefined ? String(pageId) : undefined}
+            blockId={blockId}
+            {...(initialResourceId !== undefined ? { initialResourceId } : {})}
           />
         )}
       </div>

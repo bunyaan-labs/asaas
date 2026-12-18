@@ -1,3 +1,7 @@
+← [Back to Documentation](../README.md)
+
+---
+
 # Block System Architecture
 
 ## Block-Centric UI Principle
@@ -79,3 +83,7 @@ All extension points are exported from `@bunyaan/asaas`:
 | `getComponentOverride(key)` | Checked in `RenderBlocks` before the default registry |
 | `getVisibleBlocks()` | Query blocks currently visible in the page builder picker |
 | `getBlocksByCategory(category)` | Filter the rich registry by category |
+
+---
+
+← [Back to Documentation](../README.md)

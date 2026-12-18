@@ -648,7 +648,6 @@ export interface PageTemplate {
             blockName?: string | null;
             blockType: 'submitTestimonial';
           }
-        | BookingWizardPageBlockProps
         | OrderConfirmationBlockProps
         | AdsenseBlockProps
         | SubscriptionBlockProps
@@ -676,6 +675,10 @@ export interface PageTemplate {
             alternateBgColor?: boolean | null;
             heading?: string | null;
             subheading?: string | null;
+            /**
+             * When unchecked, the specialist/resource step is hidden and any available resource is assigned automatically.
+             */
+            allowResourceSelection?: boolean | null;
             /**
              * If selected, the wizard opens directly to the date/time step for this service
              */
@@ -710,6 +713,9 @@ export interface PageTemplate {
         | PublicProfileBlockProps
         | TaxBreakdownBlockProps
         | NewsletterUnsubscribeBlockProps
+        | PlatformBookingBlockProps
+        | PlatformCheckoutBlockProps
+        | LearningHeroBlockProps
       )[]
     | null;
   updatedAt: string;
@@ -2245,6 +2251,10 @@ export interface Variant {
 export interface SingleServiceBlockProps {
   service?: (string | null) | Service;
   showReviews?: boolean | null;
+  /**
+   * When enabled, visitors can pick a specialist or resource before choosing a date and time. When disabled, that step is skipped and hidden from the booking steps.
+   */
+  allowResourceSelection?: boolean | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'singleService';
@@ -2257,6 +2267,7 @@ export interface Service {
   id: string;
   name: string;
   businessType?: ('clinic' | 'salon' | 'hotel' | 'restaurant' | 'event' | 'consultation' | 'general') | null;
+  category?: (string | null) | Category;
   featured?: boolean | null;
   badge?: string | null;
   /**
@@ -2830,7 +2841,6 @@ export interface Page {
             blockName?: string | null;
             blockType: 'submitTestimonial';
           }
-        | BookingWizardPageBlockProps
         | OrderConfirmationBlockProps
         | AdsenseBlockProps
         | SubscriptionBlockProps
@@ -2858,6 +2868,10 @@ export interface Page {
             alternateBgColor?: boolean | null;
             heading?: string | null;
             subheading?: string | null;
+            /**
+             * When unchecked, the specialist/resource step is hidden and any available resource is assigned automatically.
+             */
+            allowResourceSelection?: boolean | null;
             /**
              * If selected, the wizard opens directly to the date/time step for this service
              */
@@ -2892,6 +2906,9 @@ export interface Page {
         | PublicProfileBlockProps
         | TaxBreakdownBlockProps
         | NewsletterUnsubscribeBlockProps
+        | PlatformBookingBlockProps
+        | PlatformCheckoutBlockProps
+        | LearningHeroBlockProps
       )[]
     | null;
   meta?: {
@@ -4525,36 +4542,6 @@ export interface SearchResultsBlockProps {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BookingWizardPageBlockProps".
- */
-export interface BookingWizardPageBlockProps {
-  title?: string | null;
-  subtitle?: string | null;
-  steps?: ('service' | 'date-time' | 'details' | 'payment' | 'summary')[] | null;
-  allowServiceSelection?: boolean | null;
-  showStepIndicator?: boolean | null;
-  showSummaryPanel?: boolean | null;
-  /**
-   * Slug of the CMS page to redirect to after a free or pay-on-arrival booking. Must match a page slug in the database.
-   */
-  confirmationSlug?: string | null;
-  /**
-   * Slug of the CMS checkout page for paid bookings that require upfront payment. Must match a page slug in the database.
-   */
-  checkoutSlug?: string | null;
-  stepLabels?: {
-    service?: string | null;
-    dateTime?: string | null;
-    details?: string | null;
-    payment?: string | null;
-    summary?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'bookingWizardPage';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "OrderConfirmationBlockProps".
  */
 export interface OrderConfirmationBlockProps {
@@ -5078,6 +5065,125 @@ export interface NewsletterUnsubscribeBlockProps {
   id?: string | null;
   blockName?: string | null;
   blockType: 'newsletterUnsubscribe';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PlatformBookingBlockProps".
+ */
+export interface PlatformBookingBlockProps {
+  alternateBgColor?: boolean | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  subtitle?: string | null;
+  /**
+   * Optionally lock or preselect a featured service when this block loads.
+   */
+  defaultService?: (string | null) | Service;
+  /**
+   * When unchecked, the specialist selector is hidden and availability automatically picks the best match.
+   */
+  allowResourceSelection?: boolean | null;
+  showSearchFilter?: boolean | null;
+  /**
+   * Custom or built-in checkout route slug for paid bookings (defaults to "platform-checkout").
+   */
+  checkoutSlug?: string | null;
+  /**
+   * Overrides the Website Settings order confirmation slug for instant/free bookings.
+   */
+  confirmationSlug?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'platformBooking';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PlatformCheckoutBlockProps".
+ */
+export interface PlatformCheckoutBlockProps {
+  alternateBgColor?: boolean | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  subtitle?: string | null;
+  /**
+   * Where users are sent when cancelling a pending booking checkout (defaults to "platform-booking").
+   */
+  returnBookingSlug?: string | null;
+  confirmationSlug?: string | null;
+  showPromoCode?: boolean | null;
+  showTrustStrip?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'platformCheckout';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LearningHeroBlockProps".
+ */
+export interface LearningHeroBlockProps {
+  alternateBgColor?: boolean | null;
+  /**
+   * Main display title shown above the highlighted accent line. Supports line breaks and live inline editing.
+   */
+  headline?: string | null;
+  headlineAccent?: string | null;
+  subtitle?: string | null;
+  ctaButton?: {
+    link?: {
+      type?: ('reference' | 'custom') | null;
+      newTab?: boolean | null;
+      reference?:
+        | ({
+            relationTo: 'pages';
+            value: string | Page;
+          } | null)
+        | ({
+            relationTo: 'posts';
+            value: string | Post;
+          } | null);
+      url?: string | null;
+      label?: string | null;
+    };
+    variant?: ('primary' | 'secondary' | 'outline' | 'link') | null;
+    size?: ('default' | 'sm' | 'lg' | 'icon') | null;
+    bgColour?: string | null;
+    textColour?: string | null;
+    icon?: {
+      /**
+       * Enter a Lucide React icon name (from lucide.dev/icons), e.g. ArrowRight, Sparkles, ExternalLink, Download, Rocket, Check, Star, Zap (PascalCase or kebab-case like arrow-right).
+       */
+      name?: string | null;
+    };
+    iconPosition?: ('left' | 'right') | null;
+  };
+  primaryStatValue?: string | null;
+  primaryStatLabel?: string | null;
+  secondaryStatValue?: string | null;
+  secondaryStatLabel?: string | null;
+  /**
+   * Supports independent EN and AR images via Frontend Editor (<EditableImage locale={...} />).
+   */
+  heroImage?: {
+    image?: (string | null) | PageMedia;
+    fit?: ('cover' | 'contain' | 'fill') | null;
+  };
+  floatingStatValue?: string | null;
+  floatingStatLabel?: string | null;
+  showChartCard?: boolean | null;
+  chartTitle?: string | null;
+  chartScaleTop?: string | null;
+  chartScaleMid?: string | null;
+  chartScaleLow?: string | null;
+  chartBars?:
+    | {
+        label?: string | null;
+        percentage?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'learningHero';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -8847,7 +8953,6 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        bookingWizardPage?: T | BookingWizardPageBlockPropsSelect<T>;
         orderConfirmation?: T | OrderConfirmationBlockPropsSelect<T>;
         adsenseBlock?: T | AdsenseBlockPropsSelect<T>;
         subscriptionBlock?: T | SubscriptionBlockPropsSelect<T>;
@@ -8875,6 +8980,7 @@ export interface PagesSelect<T extends boolean = true> {
               alternateBgColor?: T;
               heading?: T;
               subheading?: T;
+              allowResourceSelection?: T;
               defaultService?: T;
               id?: T;
               blockName?: T;
@@ -8906,6 +9012,9 @@ export interface PagesSelect<T extends boolean = true> {
         publicProfile?: T | PublicProfileBlockPropsSelect<T>;
         taxBreakdown?: T | TaxBreakdownBlockPropsSelect<T>;
         newsletterUnsubscribe?: T | NewsletterUnsubscribeBlockPropsSelect<T>;
+        platformBooking?: T | PlatformBookingBlockPropsSelect<T>;
+        platformCheckout?: T | PlatformCheckoutBlockPropsSelect<T>;
+        learningHero?: T | LearningHeroBlockPropsSelect<T>;
       };
   meta?:
     | T
@@ -8951,6 +9060,7 @@ export interface SingleProductBlockPropsSelect<T extends boolean = true> {
 export interface SingleServiceBlockPropsSelect<T extends boolean = true> {
   service?: T;
   showReviews?: T;
+  allowResourceSelection?: T;
   id?: T;
   blockName?: T;
 }
@@ -10431,31 +10541,6 @@ export interface SearchResultsBlockPropsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BookingWizardPageBlockProps_select".
- */
-export interface BookingWizardPageBlockPropsSelect<T extends boolean = true> {
-  title?: T;
-  subtitle?: T;
-  steps?: T;
-  allowServiceSelection?: T;
-  showStepIndicator?: T;
-  showSummaryPanel?: T;
-  confirmationSlug?: T;
-  checkoutSlug?: T;
-  stepLabels?:
-    | T
-    | {
-        service?: T;
-        dateTime?: T;
-        details?: T;
-        payment?: T;
-        summary?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "OrderConfirmationBlockProps_select".
  */
 export interface OrderConfirmationBlockPropsSelect<T extends boolean = true> {
@@ -10725,6 +10810,98 @@ export interface NewsletterUnsubscribeBlockPropsSelect<T extends boolean = true>
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PlatformBookingBlockProps_select".
+ */
+export interface PlatformBookingBlockPropsSelect<T extends boolean = true> {
+  alternateBgColor?: T;
+  eyebrow?: T;
+  heading?: T;
+  subtitle?: T;
+  defaultService?: T;
+  allowResourceSelection?: T;
+  showSearchFilter?: T;
+  checkoutSlug?: T;
+  confirmationSlug?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PlatformCheckoutBlockProps_select".
+ */
+export interface PlatformCheckoutBlockPropsSelect<T extends boolean = true> {
+  alternateBgColor?: T;
+  eyebrow?: T;
+  heading?: T;
+  subtitle?: T;
+  returnBookingSlug?: T;
+  confirmationSlug?: T;
+  showPromoCode?: T;
+  showTrustStrip?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LearningHeroBlockProps_select".
+ */
+export interface LearningHeroBlockPropsSelect<T extends boolean = true> {
+  alternateBgColor?: T;
+  headline?: T;
+  headlineAccent?: T;
+  subtitle?: T;
+  ctaButton?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        variant?: T;
+        size?: T;
+        bgColour?: T;
+        textColour?: T;
+        icon?:
+          | T
+          | {
+              name?: T;
+            };
+        iconPosition?: T;
+      };
+  primaryStatValue?: T;
+  primaryStatLabel?: T;
+  secondaryStatValue?: T;
+  secondaryStatLabel?: T;
+  heroImage?:
+    | T
+    | {
+        image?: T;
+        fit?: T;
+      };
+  floatingStatValue?: T;
+  floatingStatLabel?: T;
+  showChartCard?: T;
+  chartTitle?: T;
+  chartScaleTop?: T;
+  chartScaleMid?: T;
+  chartScaleLow?: T;
+  chartBars?:
+    | T
+    | {
+        label?: T;
+        percentage?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "page-templates_select".
  */
 export interface PageTemplatesSelect<T extends boolean = true> {
@@ -10792,7 +10969,6 @@ export interface PageTemplatesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        bookingWizardPage?: T | BookingWizardPageBlockPropsSelect<T>;
         orderConfirmation?: T | OrderConfirmationBlockPropsSelect<T>;
         adsenseBlock?: T | AdsenseBlockPropsSelect<T>;
         subscriptionBlock?: T | SubscriptionBlockPropsSelect<T>;
@@ -10820,6 +10996,7 @@ export interface PageTemplatesSelect<T extends boolean = true> {
               alternateBgColor?: T;
               heading?: T;
               subheading?: T;
+              allowResourceSelection?: T;
               defaultService?: T;
               id?: T;
               blockName?: T;
@@ -10851,6 +11028,9 @@ export interface PageTemplatesSelect<T extends boolean = true> {
         publicProfile?: T | PublicProfileBlockPropsSelect<T>;
         taxBreakdown?: T | TaxBreakdownBlockPropsSelect<T>;
         newsletterUnsubscribe?: T | NewsletterUnsubscribeBlockPropsSelect<T>;
+        platformBooking?: T | PlatformBookingBlockPropsSelect<T>;
+        platformCheckout?: T | PlatformCheckoutBlockPropsSelect<T>;
+        learningHero?: T | LearningHeroBlockPropsSelect<T>;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -12038,6 +12218,7 @@ export interface DeletionLogsSelect<T extends boolean = true> {
 export interface ServicesSelect<T extends boolean = true> {
   name?: T;
   businessType?: T;
+  category?: T;
   featured?: T;
   badge?: T;
   thumbnail?: T;

@@ -42,9 +42,9 @@ The master full-stack platform plugin for **Payload CMS 3.x** and **Next.js 16 (
 
 | Category                           | Included Packages                                                                                                                                                                                                                                                                                                                                   |
 | :--------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Official Payload Plugins**       | `@payloadcms/plugin-ecommerce@^3.96.0`, `@payloadcms/plugin-stripe@^3.96.0`, `@payloadcms/plugin-search@3.96.0`, `@payloadcms/plugin-seo@3.96.0`, `@payloadcms/plugin-nested-docs@3.96.0`, `@payloadcms/plugin-redirects@3.96.0`, `@payloadcms/plugin-form-builder@3.96.0`, `@payloadcms/storage-s3@^3.96.0`, `@payloadcms/richtext-lexical@3.96.0` |
+| **Official Payload Plugins**       | `@payloadcms/plugin-ecommerce@^3.97.0`, `@payloadcms/plugin-stripe@^3.97.0`, `@payloadcms/plugin-search@3.97.0`, `@payloadcms/plugin-seo@3.97.0`, `@payloadcms/plugin-nested-docs@3.97.0`, `@payloadcms/plugin-redirects@3.97.0`, `@payloadcms/plugin-form-builder@3.97.0`, `@payloadcms/storage-s3@^3.97.0`, `@payloadcms/richtext-lexical@3.97.0` |
 | **Companion `@bunyaan/*` Plugins** | `@bunyaan/payload-categorization`, `@bunyaan/payload-frontend-editor`, `@bunyaan/payload-gamifications`, `@bunyaan/payload-marketing`, `@bunyaan/payload-social`, `@bunyaan/payload-realtime`, `@bunyaan/payload-multisites` _(opt-in)_, `@bunyaan/payload-ai`                                                                                      |
-| **Third-Party Integrations**       | `@delmaredigital/payload-better-auth@^0.13.2`, `payload-reserve@^4.4.2`, `payload-plugin-related-items@^1.0.5`                                                                                                                                                                                                                                      |
+| **Third-Party Integrations**       | `@delmaredigital/payload-better-auth@^0.15.1`, `payload-reserve@^4.4.3`, `payload-plugin-related-items@^1.0.5`                                                                                                                                                                                                                                      |
 
 ---
 
@@ -59,14 +59,14 @@ pnpm create @bunyaan/asaas-app my-app
 ### Option 2: Install into an Existing Payload CMS v3 + Next.js 16 Project
 
 ```bash
-pnpm add @bunyaan/asaas payload@3.96.0 @payloadcms/next@3.96.0 @payloadcms/ui@3.96.0 @payloadcms/db-mongodb@3.96.0 @payloadcms/email-nodemailer@^3.96.0 @payloadcms/richtext-lexical@3.96.0 next@16.5.1 react@19.3.1 react-dom@19.3.1 sharp nodemailer
+pnpm add @bunyaan/asaas payload@3.97.0 @payloadcms/next@3.97.0 @payloadcms/ui@3.97.0 @payloadcms/db-mongodb@3.97.0 @payloadcms/email-nodemailer@^3.97.0 @payloadcms/richtext-lexical@3.97.0 next@16.5.3 react@19.3.1 react-dom@19.3.1 sharp nodemailer
 ```
 
 #### Peer Dependencies (`plugins/asaas/package.json`)
 
-- `payload@^3.96.0`
-- `@payloadcms/ui@^3.96.0`
-- `next@^16.5.1`
+- `payload@^3.97.0`
+- `@payloadcms/ui@^3.97.0`
+- `next@^16.5.3`
 - `react@^19.3.1`
 - `react-dom@^19.3.1`
 
@@ -172,7 +172,270 @@ Every built-in and custom frontend feature in **`@bunyaan/asaas`** follows a str
 9. **Feature-Specific Dynamic Pages (`Website Settings` Slugs + `seedPages`)**: Whenever a feature introduces a dedicated route (such as `two-factor`, `two-factor/setup`, `account/security`, `forgot-password`, `password-reset`), register its configurable slug field in **Website Settings** (`twoFactorSlug`, `twoFactorSetupSlug`, `securitySlug`, etc.), expose it on `PageUrls` (`pageUrls.service.ts` / `usePageUrls()`), and seed + sync the CMS page in `seedPages.ts` and `migratePages.ts`.
 10. **Code-Level Block Hiding & Custom Block Extensibility**: Every block can be hidden via code (`asaasPlugin({ hideBlocks })`, `hideBlock('slug')`, `extendAsaasPlugin({ hiddenBlocks })`) across both `pages` and `page-templates` (`resolvePageBlocks()`), and developers can easily register or override blocks (`extraBlocks`, `blocks`, `registerBlock()`, `registerBlockComponents()`, `extendAsaasPlugin({ blocks, components })`, `<RenderBlocks components={...} />`).
 
-> See **[2.0 CMS Pages & Routing](../../packages/create-asaas-app/template/docs/2.0-cms-pages-and-routing.md)**, **[2.8 Block Development Guide](../../packages/create-asaas-app/template/docs/2.8-block-development-guide.md)**, and **[.agents/AGENTS.md](../../packages/create-asaas-app/template/.agents/AGENTS.md)** for full implementation templates and checklists.
+> See **[2.0 CMS Pages & Routing](../../packages/create-asaas-app/template/docs/guides/pages-routing.md)**, **[2.8 Block Development Guide](../../packages/create-asaas-app/template/docs/guides/blocks.md)**, and **[.agents/AGENTS.md](../../packages/create-asaas-app/template/.agents/AGENTS.md)** for full implementation templates and checklists.
+
+---
+
+## Database-Driven Page Architecture
+
+**Asaas is designed so that all pages are 100% database-driven and controlled from the CMS.**
+
+Unlike traditional Next.js applications where you create route files (`pages/about.tsx` or `app/about/page.tsx`) for each page, Asaas stores all pages as documents in the database. The frontend uses a single catch-all route (`[...slug]`) that dynamically renders any page based on its database content.
+
+### How It Works
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                        Asaas Page Routing Flow                       │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│   User visits /about                                                 │
+│         ↓                                                            │
+│   [...slug] catch-all route (AsaasCatchAllPage)                      │
+│         ↓                                                            │
+│   Query `pages` collection where slug = "about"                      │
+│         ↓                                                            │
+│   Fetch page document with layout (blocks array)                     │
+│         ↓                                                            │
+│   <RenderBlocks blocks={page.layout} />                              │
+│         ↓                                                            │
+│   Rendered page with all configured blocks                           │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+**Benefits:**
+
+- **Editors control everything** — pages, URLs, layouts, and content — without touching code
+- **No deploy needed** for content changes
+- **Consistent architecture** across all page types
+- **Full localization support** built-in
+- **SEO fields** managed per-page in the admin panel
+
+### The `pages` Collection
+
+All standalone CMS pages are stored in the `pages` collection:
+
+| Field     | Purpose                                                |
+| --------- | ------------------------------------------------------ |
+| `title`   | Page title (localized)                                 |
+| `slug`    | URL path (e.g., `about`, `contact`, `services/dental`) |
+| `layout`  | Array of blocks that compose the page content          |
+| `meta`    | SEO fields (title, description, image)                 |
+| `_status` | `published` or `draft`                                 |
+
+**Special slugs:**
+
+- `home` — Renders at `/` (site root)
+- Nested slugs like `services/dental` create hierarchical URLs
+
+### The `page-templates` Collection
+
+For collection detail pages (individual products, services, posts), Asaas uses `page-templates`:
+
+| Field            | Purpose                                             |
+| ---------------- | --------------------------------------------------- |
+| `title`          | Template name (admin reference)                     |
+| `collectionSlug` | Target collection (`products`, `services`, `posts`) |
+| `onSlug`         | Optional: apply only to a specific item slug        |
+| `isDefault`      | Use as the default template for the collection      |
+| `layout`         | Block layout for detail pages                       |
+
+**Example flow:**
+
+```
+User visits /products/blue-widget
+        ↓
+[...slug] catch-all route
+        ↓
+Looks up "blue-widget" in `products` collection
+        ↓
+Finds page-template where collectionSlug = "products"
+        ↓
+Renders product data + template blocks
+```
+
+### Page Slugs Configuration (Website Settings)
+
+Special feature pages (cart, checkout, login, account) have configurable URLs via **Admin → Website Settings → Page Slugs**:
+
+| Feature         | Setting              | Default           | URL                |
+| --------------- | -------------------- | ----------------- | ------------------ |
+| Cart            | `cartSlug`           | `cart`            | `/cart`            |
+| Checkout        | `checkoutSlug`       | `checkout`        | `/checkout`        |
+| Account         | `accountSlug`        | `account`         | `/account`         |
+| Login           | `loginSlug`          | `login`           | `/login`           |
+| Signup          | `signupSlug`         | `signup`          | `/signup`          |
+| Booking         | `bookingSlug`        | `booking`         | `/booking`         |
+| Services        | `servicesSlug`       | `services`        | `/services`        |
+| Products        | `productsSlug`       | `products`        | `/products`        |
+| Two-Factor      | `twoFactorSlug`      | `two-factor`      | `/two-factor`      |
+| Forgot Password | `forgotPasswordSlug` | `forgot-password` | `/forgot-password` |
+
+**Why configurable?**
+
+- A clinic might want `/appointments` instead of `/booking`
+- An Arabic site might want `/السلة` instead of `/cart`
+- A multi-tenant setup might need `/store/cart`
+
+**Access in code:**
+
+```tsx
+// Client components
+import { usePageUrls } from '@bunyaan/asaas/views'
+
+function MyComponent() {
+  const urls = usePageUrls()
+  return <a href={urls.cart}>View Cart ({urls.checkout})</a>
+}
+
+// Server components / actions
+import { getPageUrls } from '@bunyaan/asaas/core'
+
+async function ServerComponent() {
+  const urls = await getPageUrls()
+  // urls.cart, urls.checkout, urls.account, etc.
+}
+```
+
+### The `seedPages` Script
+
+Asaas includes a `seedPages` function that creates essential pages with pre-configured block layouts:
+
+```typescript
+import { seedPages } from '@bunyaan/asaas/seed'
+
+// In a seed script or migration
+await seedPages(payload, {
+  locale: 'en', // Primary locale
+  override: false, // Don't overwrite existing pages
+  silent: false, // Log progress
+})
+```
+
+**What it creates:**
+
+- Home, About, Contact, Features pages
+- Cart, Checkout, Account, Login, Signup pages
+- Services, Booking, Products pages
+- Two-Factor, Two-Factor Setup, Account Security pages
+- Forgot Password, Reset Password pages
+
+**When to use:**
+
+1. **New project setup** — Run once to bootstrap all essential pages
+2. **After adding features** — Reseed to get new feature pages
+3. **Development reset** — Recreate pages with fresh defaults
+
+**Run via CLI:**
+
+```bash
+# Using pnpm script (if configured in package.json)
+pnpm seed
+
+# Or run the seed script directly
+pnpm payload run src/scripts/seed.ts
+```
+
+**Example seed script (`src/scripts/seed.ts`):**
+
+```typescript
+import { getPayload } from 'payload'
+import config from '@payload-config'
+import { seedPages } from '@bunyaan/asaas/seed'
+
+async function seed() {
+  const payload = await getPayload({ config })
+
+  console.log('🌱 Seeding pages...')
+  const result = await seedPages(payload, {
+    locale: 'en',
+    override: false, // Set true to overwrite existing
+  })
+
+  console.log(`✅ Created: ${result.created.join(', ')}`)
+  console.log(`⏭️ Skipped: ${result.skipped.join(', ')}`)
+
+  process.exit(0)
+}
+
+seed()
+```
+
+---
+
+## Bundled Plugin Ecosystem
+
+`@bunyaan/asaas` bundles and pre-configures a comprehensive ecosystem of plugins organized into four categories:
+
+### Official Payload Plugins
+
+| Plugin        | Package                            | Purpose                              |
+| ------------- | ---------------------------------- | ------------------------------------ |
+| SEO           | `@payloadcms/plugin-seo`           | Meta tags, OG images, canonical URLs |
+| Redirects     | `@payloadcms/plugin-redirects`     | URL redirect management              |
+| Nested Docs   | `@payloadcms/plugin-nested-docs`   | Hierarchical documents, breadcrumbs  |
+| Form Builder  | `@payloadcms/plugin-form-builder`  | Dynamic form creation                |
+| Search        | `@payloadcms/plugin-search`        | Full-text search indexing            |
+| S3 Storage    | `@payloadcms/storage-s3`           | S3/R2 file uploads                   |
+| Stripe        | `@payloadcms/plugin-stripe`        | Stripe payment integration           |
+| eCommerce     | `@payloadcms/plugin-ecommerce`     | Products, variants, orders, carts    |
+| Import/Export | `@payloadcms/plugin-import-export` | CSV/JSON data import/export          |
+| Sentry        | `@payloadcms/plugin-sentry`        | Error tracking                       |
+| MCP           | `@payloadcms/plugin-mcp`           | AI Model Context Protocol            |
+
+### Third-Party Plugins
+
+| Plugin        | Package                               | Purpose                        |
+| ------------- | ------------------------------------- | ------------------------------ |
+| Better Auth   | `@delmaredigital/payload-better-auth` | OAuth, passkeys, 2FA, sessions |
+| Reserve       | `payload-reserve`                     | Service booking & scheduling   |
+| Related Items | `payload-plugin-related-items`        | Content similarity suggestions |
+
+### Bunyaan Ecosystem Plugins (`@bunyaan/*`)
+
+| Plugin          | Package                            | Purpose                             |
+| --------------- | ---------------------------------- | ----------------------------------- |
+| Categorization  | `@bunyaan/payload-categorization`  | Hierarchical categories & tags      |
+| Frontend Editor | `@bunyaan/payload-frontend-editor` | Inline visual editing               |
+| Gamification    | `@bunyaan/payload-gamification`    | Badges, points, achievements        |
+| Marketing       | `@bunyaan/payload-marketing`       | Newsletters, announcements          |
+| Social          | `@bunyaan/payload-social`          | Likes, ratings, reviews, shares     |
+| Realtime        | `@bunyaan/payload-realtime`        | WebSocket events                    |
+| AI              | `@bunyaan/payload-ai`              | AI content generation               |
+| Multisites      | `@bunyaan/payload-multisites`      | Multi-tenant fleet control (opt-in) |
+
+### Plugin Configuration Paradigms
+
+All plugins support three configuration approaches:
+
+```typescript
+asaasPlugin({
+  plugins: {
+    // 1. Disable entirely
+    sentry: false,
+
+    // 2. Partial override (deep-merged with defaults)
+    seo: {
+      generateTitle: ({ doc }) => `${doc.title} | My Site`,
+    },
+
+    // 3. Transform callback (full control)
+    social: (defaults) => ({
+      ...defaults,
+      collections: {
+        ...defaults.collections,
+        courses: { likes: true, ratings: true, reviews: true },
+      },
+    }),
+
+    // Add custom plugins
+    additional: [myCustomPlugin()],
+  },
+})
+```
+
+> See **[Plugin Ecosystem Guide](../../packages/create-asaas-app/template/docs/guides/plugins.md)** for detailed configuration options for each plugin.
 
 ---
 
@@ -284,6 +547,47 @@ export const viewport = asaasViewport
 | `adminSlots` / `adminFeatures` / `dashboard`                           | Inject custom React components into dashboard widgets, collection actions, and sidebars; customize quick actions/stats |
 | `paths` / `sitemap` / `debug` / `licenseKey` / `billingPortalUrl`      | Override auth/storefront paths, XML sitemap rules, category-filtered debug logging, and Bunyaan Cloud licensing        |
 
+### Hiding Collections, Globals & Blocks
+
+Keep your admin panel clean by hiding unused items:
+
+```typescript
+asaasPlugin({
+  // Global hides (all users)
+  hideCollections: ['faqs', 'announcements'],
+  hideGlobals: ['analytics'],
+  hideBlocks: ['adsense-block', 'pricing-table'],
+
+  // Role-based hides
+  hideCollectionsByRole: {
+    editor: ['users', 'orders', 'transactions'],
+    member: ['users', 'orders', 'products'],
+  },
+  hideGlobalsByRole: {
+    editor: ['payment-settings', 'auth-settings'],
+  },
+
+  // Advanced: allowlists and custom matchers
+  adminVisibility: {
+    roles: {
+      'store-manager': {
+        match: (user) => user.role === 'store-manager',
+        showCollections: ['products', 'orders', 'shipping-zones'], // Only these
+        hideGlobals: ['theme', 'analytics'],
+      },
+    },
+  },
+})
+```
+
+**Predicate formats** — All hide options accept:
+
+- Array of slugs: `['products', 'orders']`
+- Boolean mapping: `{ products: true, orders: true }`
+- Predicate function: `(slug, user) => slug.startsWith('social-')`
+
+> See **[Features & Visibility Guide](../../packages/create-asaas-app/template/docs/guides/features-visibility.md)** for complete configuration options and module-to-entity mappings.
+
 ### 4. Bundled Plugin Controls (`options.plugins`)
 
 Every bundled official, third-party, and `@bunyaan/*` plugin under `options.plugins` supports the **Three Configuration Paradigms**:
@@ -355,12 +659,32 @@ Configurable keys: `plugins.seo`, `plugins.redirects`, `plugins.search`, `plugin
 
 Complete developer architecture guides and CMS admin/content manuals live in the documentation library (`packages/create-asaas-app/template/docs`):
 
-- 📖 **[Master Documentation Index](../../packages/create-asaas-app/template/docs/index.md)**
-- 🚀 **[1.0 Project Setup Guide](../../packages/create-asaas-app/template/docs/1.0-project-setup-guide.md)** · **[1.1 Architecture & Design Philosophy](../../packages/create-asaas-app/template/docs/1.1-architecture.md)** · **[1.2 Plugin Ecosystem Controls](../../packages/create-asaas-app/template/docs/1.2-plugin-ecosystem-controls.md)** · **[1.3 Dokploy Deployment](../../packages/create-asaas-app/template/docs/1.3-deployment-dokploy-guide.md)**
-- 🎨 **[2.0 CMS Pages & Routing](../../packages/create-asaas-app/template/docs/2.0-cms-pages-and-routing.md)** · **[2.1 Interactive Blocks & Services](../../packages/create-asaas-app/template/docs/2.1-interactive-blocks-and-services.md)** · **[2.2 Admin Panel & Components](../../packages/create-asaas-app/template/docs/2.2-admin-panel-and-components.md)** · **[2.3 Custom Fields](../../packages/create-asaas-app/template/docs/2.3-custom-fields-reference.md)** · **[2.4 Theme System](../../packages/create-asaas-app/template/docs/2.4-theme-system.md)** · **[2.5 Locale & i18n](../../packages/create-asaas-app/template/docs/2.5-locale-and-i18n-system.md)** · **[2.6 Media Storage](../../packages/create-asaas-app/template/docs/2.6-media-storage.md)** · **[2.8 Block Development](../../packages/create-asaas-app/template/docs/2.8-block-development-guide.md)** · **[2.9 Custom Header & Footer](../../packages/create-asaas-app/template/docs/2.9-custom-header-and-footer.md)**
-- 🔐 **[3.0 Authentication & RBAC](../../packages/create-asaas-app/template/docs/3.0-authentication-and-rbac.md)** · **[3.1 CAPTCHA Security](../../packages/create-asaas-app/template/docs/3.1-captcha-security.md)** · **[3.2 API Routes & Server Actions](../../packages/create-asaas-app/template/docs/3.2-api-routes-and-server-actions.md)**
-- 💳 **[4.0 Money Contract](../../packages/create-asaas-app/template/docs/4.0-money-contract.md)** · **[4.1 Currency System](../../packages/create-asaas-app/template/docs/4.1-currency-system.md)** · **[4.2 eCommerce System](../../packages/create-asaas-app/template/docs/4.2-ecommerce-system.md)** · **[4.3 Shipping Zones](../../packages/create-asaas-app/template/docs/4.3-shipping-system.md)** · **[4.4 Payment System](../../packages/create-asaas-app/template/docs/4.4-payment-system.md)** · **[4.5 Payment Architecture](../../packages/create-asaas-app/template/docs/4.5-payment-architecture.md)** · **[4.6 Reservations & Bookings](../../packages/create-asaas-app/template/docs/4.6-reservations-and-bookings.md)**
-- 🤝 **[5.0–5.4 Community, Marketing & Inline Editing](../../packages/create-asaas-app/template/docs/index.md#part-5--taxonomy-community-marketing--editing)** · **[6.0–6.3 Notifications & Alerts](../../packages/create-asaas-app/template/docs/index.md#part-6--notifications-realtime--alerts)** · **[7.0–7.3 AI, Search & Ecosystem Plugins](../../packages/create-asaas-app/template/docs/index.md#part-7--ai-search--ecosystem-plugins)**
+- 📖 **[Master Documentation Index](../../packages/create-asaas-app/template/docs/README.md)**
+
+### Getting Started
+
+- 🚀 **[Installation](../../packages/create-asaas-app/template/docs/getting-started/01-installation.md)**
+- 📁 **[Project Structure](../../packages/create-asaas-app/template/docs/getting-started/02-project-structure.md)**
+- ▶️ **[First Run](../../packages/create-asaas-app/template/docs/getting-started/03-first-run.md)**
+- 🌐 **[Deployment](../../packages/create-asaas-app/template/docs/getting-started/04-deployment.md)**
+
+### Feature Guides
+
+- 🎨 **[Themes](../../packages/create-asaas-app/template/docs/guides/themes.md)** · **[Locale & i18n](../../packages/create-asaas-app/template/docs/guides/locale.md)** · **[Currency](../../packages/create-asaas-app/template/docs/guides/currency.md)**
+- 📄 **[Pages & Routing](../../packages/create-asaas-app/template/docs/guides/pages-routing.md)** · **[Blocks](../../packages/create-asaas-app/template/docs/guides/blocks.md)** · **[Plugin Ecosystem](../../packages/create-asaas-app/template/docs/guides/plugins.md)** · **[Features & Visibility](../../packages/create-asaas-app/template/docs/guides/features-visibility.md)**
+- 🔐 **[Authentication](../../packages/create-asaas-app/template/docs/guides/authentication.md)** · **[Payments](../../packages/create-asaas-app/template/docs/guides/payments.md)** · **[E-commerce](../../packages/create-asaas-app/template/docs/guides/ecommerce.md)** · **[Bookings](../../packages/create-asaas-app/template/docs/guides/bookings.md)**
+- ✏️ **[Frontend Editor](../../packages/create-asaas-app/template/docs/guides/frontend-editor.md)** · **[Media Storage](../../packages/create-asaas-app/template/docs/guides/media-storage.md)** · **[Search](../../packages/create-asaas-app/template/docs/guides/search.md)**
+- 🎮 **[Gamification](../../packages/create-asaas-app/template/docs/guides/gamification.md)** · **[Social](../../packages/create-asaas-app/template/docs/guides/social.md)** · **[Marketing](../../packages/create-asaas-app/template/docs/guides/marketing.md)**
+- 🔔 **[Notifications](../../packages/create-asaas-app/template/docs/guides/notifications.md)** · **[AI Copilot](../../packages/create-asaas-app/template/docs/guides/ai-copilot.md)**
+
+### Tutorial: Build a Clinic Website
+
+- **[Part 0–10](../../packages/create-asaas-app/template/docs/tutorial/)**: Setup → Pages → Locale → Currency → Services → Booking → Payments → Custom Blocks → Auth → Launch
+- **[Part 11](../../packages/create-asaas-app/template/docs/tutorial/11-custom-booking-block.md)**: Custom Booking UI · **[Part 12](../../packages/create-asaas-app/template/docs/tutorial/12-custom-checkout-block.md)**: Custom Checkout UI · **[Part 13](../../packages/create-asaas-app/template/docs/tutorial/13-email-templates.md)**: Email Templates
+
+### API Reference
+
+- **[SDK Hooks](../../packages/create-asaas-app/template/docs/api/sdk-hooks.md)** · **[UI Components](../../packages/create-asaas-app/template/docs/api/ui-components.md)** · **[Custom Fields](../../packages/create-asaas-app/template/docs/api/custom-fields.md)** · **[Server Utilities](../../packages/create-asaas-app/template/docs/api/server-utilities.md)** · **[Providers](../../packages/create-asaas-app/template/docs/api/providers.md)**
 
 ---
 

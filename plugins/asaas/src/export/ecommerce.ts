@@ -56,12 +56,19 @@ export {
   formatVariantAutoTitle,
   resolveAutoVariantTitleUpdate,
   computeRemainingVariantCombinations,
+  getPrimaryVariantTypePreview,
   type VariantOptionChoice,
   type VariantTypeChoiceGroup,
   type DuplicateVariantComboMatch,
   type RemainingVariantCombination,
   type RemainingVariantCombinationsResult,
+  type PrimaryVariantPreviewDisplayType,
+  type PrimaryVariantTypePreview,
 } from '../ecommerce/utils/variantVisibility'
+export {
+  PrimaryVariantPreview,
+  type PrimaryVariantPreviewProps,
+} from '../ecommerce/components/variants/PrimaryVariantPreview'
 export { OrderConfirmationClient } from '../ecommerce/blocks/order-confirmation/OrderConfirmationClient'
 export { HeaderCartButton } from '../ecommerce/components/cart/HeaderCartButton'
 export {

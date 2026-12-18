@@ -27,6 +27,7 @@ export function userAIPreferencesField(_options: ResolvedAIOptions): Field {
       {
         name: 'language',
         type: 'select',
+        // TODO: Replace with dynamic options from locale registry in a future enhancement
         options: [
           { label: 'Auto (browser)', value: 'auto' },
           { label: 'English', value: 'en' },

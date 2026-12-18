@@ -78,11 +78,23 @@ test('CLI: non-empty existing project informs user and exits without changes whe
     })
 
     assert.equal(result.status, 0)
-    assert.ok(result.stdout.includes('is an existing project and is not empty'), 'Must inform user that project is not empty')
-    assert.ok(result.stdout.includes('will not override or replace any existing files'), 'Must inform user it will not override')
-    assert.ok(result.stdout.includes('No changes made. Exiting.'), 'Must exit cleanly when declined')
+    assert.ok(
+      result.stdout.includes('is an existing project and is not empty'),
+      'Must inform user that project is not empty',
+    )
+    assert.ok(
+      result.stdout.includes('will not override or replace any existing files'),
+      'Must inform user it will not override',
+    )
+    assert.ok(
+      result.stdout.includes('No changes made. Exiting.'),
+      'Must exit cleanly when declined',
+    )
     assert.ok(!fs.existsSync(path.join(tmpDir, 'docs')), 'Docs should not be created when declined')
-    assert.equal(fs.readFileSync(path.join(tmpDir, 'package.json'), 'utf8'), '{"name":"existing-app"}')
+    assert.equal(
+      fs.readFileSync(path.join(tmpDir, 'package.json'), 'utf8'),
+      '{"name":"existing-app"}',
+    )
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true })
   }
@@ -100,12 +112,24 @@ test('CLI: non-empty existing project informs user and replaces docs files when 
     })
 
     assert.equal(result.status, 0)
-    assert.ok(result.stdout.includes('is an existing project and is not empty'), 'Must inform user that project is not empty')
+    assert.ok(
+      result.stdout.includes('is an existing project and is not empty'),
+      'Must inform user that project is not empty',
+    )
     assert.ok(result.stdout.includes('Successfully updated'), 'Must report updated docs count')
-    assert.ok(fs.existsSync(path.join(tmpDir, 'docs', '1.1-architecture.md')), 'Must write updated docs')
+    assert.ok(
+      fs.existsSync(path.join(tmpDir, 'docs', '1.1-architecture.md')),
+      'Must write updated docs',
+    )
     // Existing code/config must NOT be touched
-    assert.equal(fs.readFileSync(path.join(tmpDir, 'package.json'), 'utf8'), '{"name":"existing-app"}')
-    assert.ok(!fs.existsSync(path.join(tmpDir, '.env')), 'Must not overwrite or create .env in existing project')
+    assert.equal(
+      fs.readFileSync(path.join(tmpDir, 'package.json'), 'utf8'),
+      '{"name":"existing-app"}',
+    )
+    assert.ok(
+      !fs.existsSync(path.join(tmpDir, '.env')),
+      'Must not overwrite or create .env in existing project',
+    )
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true })
   }
@@ -114,15 +138,12 @@ test('CLI: non-empty existing project informs user and replaces docs files when 
 test('throws if template docs directory does not exist', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'create-asaas-app-fail-'))
   try {
-    assert.throws(
-      () => {
-        updateDocsFiles({
-          targetDir: tmpDir,
-          templateDir: path.join(tmpDir, 'non-existent-template'),
-        })
-      },
-      /Template docs directory not found/,
-    )
+    assert.throws(() => {
+      updateDocsFiles({
+        targetDir: tmpDir,
+        templateDir: path.join(tmpDir, 'non-existent-template'),
+      })
+    }, /Template docs directory not found/)
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true })
   }
@@ -138,7 +159,10 @@ test('scaffoldProject leaves multisites disabled by default', () => {
     })
 
     const payloadConfig = fs.readFileSync(path.join(tmpDir, 'src', 'payload.config.ts'), 'utf8')
-    assert.ok(payloadConfig.includes('multisites: false,'), 'Default scaffold must set multisites: false')
+    assert.ok(
+      payloadConfig.includes('multisites: false,'),
+      'Default scaffold must set multisites: false',
+    )
 
     const customScss = fs.readFileSync(
       path.join(tmpDir, 'src', 'app', '(payload)', 'custom.scss'),
@@ -263,7 +287,10 @@ test('scaffoldProject produces a standalone app with required dependencies and n
       path.join('src', 'app', '(frontend)', 'globals.css'),
     ]) {
       const content = fs.readFileSync(path.join(tmpDir, relFile), 'utf8')
-      assert.ok(!content.includes('plugins/'), `${relFile} must not reference monorepo plugins/ paths`)
+      assert.ok(
+        !content.includes('plugins/'),
+        `${relFile} must not reference monorepo plugins/ paths`,
+      )
     }
 
     const importMap = fs.readFileSync(
@@ -381,7 +408,11 @@ test('seed prompt helpers and command formatting enforce conditional mock-data p
   assert.equal(questions[1].name, 'seedMockData')
   assert.equal(typeof questions[1].type, 'function')
   assert.equal(questions[1].type(false), null, 'Must skip mock data prompt when seedPages is false')
-  assert.equal(questions[1].type(true), 'confirm', 'Must ask mock data prompt when seedPages is true')
+  assert.equal(
+    questions[1].type(true),
+    'confirm',
+    'Must ask mock data prompt when seedPages is true',
+  )
 
   assert.equal(resolveSeedModeFromAnswers({ seedPages: false }), 'none')
   assert.equal(resolveSeedModeFromAnswers({ seedPages: false, seedMockData: true }), 'none')
@@ -594,12 +625,12 @@ test('syncTemplateVersions syncs @bunyaan/* per workspace package and React/Next
         '@bunyaan/asaas': '^1.0.0',
         '@bunyaan/payload-ai': '^1.0.0',
         '@bunyaan/payload-social': '^1.0.0',
-        '@payloadcms/db-mongodb': '3.96.0',
-        '@payloadcms/plugin-ecommerce': '3.96.0',
-        next: '16.5.1',
-        payload: '3.96.0',
+        '@payloadcms/db-mongodb': '3.97.0',
+        '@payloadcms/plugin-ecommerce': '3.97.0',
+        next: '16.5.3',
+        payload: '3.97.0',
         'payload-plugin-related-items': '^1.0.5',
-        'payload-reserve': '^4.4.2',
+        'payload-reserve': '3',
         react: '19.3.1',
         'react-dom': '19.3.1',
         sharp: '0.35.5',

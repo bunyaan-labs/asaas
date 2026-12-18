@@ -25,7 +25,11 @@ export async function resolveSourcePage({
 
     // 1. If document has an explicitly assigned page-template or legacy page
     if (assignedPage) {
-      if (typeof assignedPage === 'object' && assignedPage.layout) {
+      if (
+        typeof assignedPage === 'object' &&
+        assignedPage.layout &&
+        (draft || !isDraftDocument(assignedPage))
+      ) {
         return assignedPage
       }
       const pageId =

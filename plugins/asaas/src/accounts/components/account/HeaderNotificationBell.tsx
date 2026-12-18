@@ -24,6 +24,45 @@ interface BellAlertItem {
   createdAt?: string
 }
 
+const BELL_CACHE_TTL_MS = 5_000
+let cachedBellAlerts: { docs: BellAlertItem[]; unseenCount: number; expiresAt: number } | null =
+  null
+let inflightBellAlerts: Promise<{ docs: BellAlertItem[]; unseenCount: number }> | null = null
+
+async function fetchDropdownAlertsShared(force = false): Promise<{
+  docs: BellAlertItem[]
+  unseenCount: number
+}> {
+  const now = Date.now()
+  if (!force && cachedBellAlerts && cachedBellAlerts.expiresAt > now) {
+    return cachedBellAlerts
+  }
+  if (!force && inflightBellAlerts) {
+    return inflightBellAlerts
+  }
+
+  const reqPromise = getDropdownAlertsAction({ limit: 8, status: 'active' }).then((res) => {
+    const normalized = {
+      docs: Array.isArray(res?.docs) ? (res.docs as BellAlertItem[]) : [],
+      unseenCount: Number(res?.unseenCount || 0),
+    }
+    cachedBellAlerts = {
+      ...normalized,
+      expiresAt: Date.now() + BELL_CACHE_TTL_MS,
+    }
+    return normalized
+  })
+
+  if (!force) {
+    inflightBellAlerts = reqPromise.finally(() => {
+      inflightBellAlerts = null
+    })
+    return inflightBellAlerts
+  }
+
+  return reqPromise
+}
+
 function formatAlertDate(dateStr?: string, locale: string = 'en'): string {
   if (!dateStr) return ''
   try {
@@ -62,34 +101,39 @@ export const HeaderNotificationBell: React.FC<HeaderNotificationBellProps> = ({
   const [alerts, setAlerts] = useState<BellAlertItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
 
-  const refreshAlerts = useCallback(async () => {
-    if (!isLoggedIn) return
-    setIsLoading(true)
-    try {
-      const res = await getDropdownAlertsAction({ limit: 8, status: 'active' })
-      setAlerts(Array.isArray(res?.docs) ? res.docs : [])
-      setUnreadCount(Number(res?.unseenCount || 0))
-    } catch {
-      // Fail quietly on transient network blips
-    } finally {
-      setIsLoading(false)
-    }
-  }, [isLoggedIn])
+  const refreshAlerts = useCallback(
+    async (force = false) => {
+      if (!isLoggedIn) return
+      setIsLoading(true)
+      try {
+        const res = await fetchDropdownAlertsShared(force)
+        setAlerts(res.docs)
+        setUnreadCount(res.unseenCount)
+      } catch {
+        // Fail quietly on transient network blips
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    [isLoggedIn],
+  )
 
   useEffect(() => {
     if (!isLoggedIn) {
+      cachedBellAlerts = null
       setAlerts([])
       setUnreadCount(0)
       setIsOpen(false)
       return
     }
-    void refreshAlerts()
+    void refreshAlerts(false)
   }, [isLoggedIn, refreshAlerts])
 
   useEffect(() => {
     if (!isLoggedIn || typeof window === 'undefined') return
     const handleLiveAlert = (e: Event) => {
       const incoming = (e as CustomEvent<BellAlertItem>).detail
+      cachedBellAlerts = null
       if (incoming?.title) {
         setAlerts((prev) => {
           const filtered = prev.filter((item) => String(item.id) !== String(incoming.id))
@@ -99,7 +143,7 @@ export const HeaderNotificationBell: React.FC<HeaderNotificationBellProps> = ({
       }
       // Also sync with authoritative persisted alerts shortly after dispatch
       setTimeout(() => {
-        void refreshAlerts()
+        void refreshAlerts(true)
       }, 350)
     }
 
@@ -137,11 +181,12 @@ export const HeaderNotificationBell: React.FC<HeaderNotificationBellProps> = ({
     const next = !isOpen
     setIsOpen(next)
     if (next) {
-      void refreshAlerts()
+      void refreshAlerts(false)
     }
   }
 
   const handleMarkAllRead = async () => {
+    cachedBellAlerts = null
     setUnreadCount(0)
     setAlerts((prev) => prev.map((a) => ({ ...a, seen: true })))
     await markAlertsAsSeenAction().catch(() => {})
@@ -149,6 +194,7 @@ export const HeaderNotificationBell: React.FC<HeaderNotificationBellProps> = ({
 
   const handleAlertClick = async (alert: BellAlertItem) => {
     if (!alert.seen) {
+      cachedBellAlerts = null
       setAlerts((prev) =>
         prev.map((item) => (String(item.id) === String(alert.id) ? { ...item, seen: true } : item)),
       )
@@ -164,6 +210,7 @@ export const HeaderNotificationBell: React.FC<HeaderNotificationBellProps> = ({
   const handleDismiss = async (e: React.MouseEvent, alert: BellAlertItem) => {
     e.stopPropagation()
     e.preventDefault()
+    cachedBellAlerts = null
     setAlerts((prev) => prev.filter((item) => String(item.id) !== String(alert.id)))
     if (!alert.seen) {
       setUnreadCount((c) => Math.max(0, c - 1))

@@ -7,6 +7,7 @@ import { refreshChartAction } from '../../../insights/refreshChartAction'
 import { ChartDataTable } from './ChartDataTable'
 import { ChartModal } from './ChartModal'
 import { useAIDateFormat } from '../../hooks/useAIDateFormat'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 
 // ─── Minimal ErrorBoundary to prevent chart errors from crashing the panel ───
 
@@ -92,7 +93,7 @@ export function ChartCard({ spec: initialSpec, locale: propLocale }: ChartCardPr
   const { effectiveLocale: dateLocale, dateFormat } = useAIDateFormat()
   const locale =
     propLocale ?? ((typeof document !== 'undefined' ? document.documentElement.lang : 'en') || 'en')
-  const isRTL = locale === 'ar' || locale === 'he' || locale === 'fa'
+  const isRTL = isRtlLocale(locale)
 
   // Build formatters
   const formatters = useMemo(() => {

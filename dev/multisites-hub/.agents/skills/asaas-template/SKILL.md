@@ -672,23 +672,23 @@ For auto-generated dynamic views that are not built with page blocks:
 
 Never use relative `../../` imports. Use the published subpaths:
 
-| Subpath                       | Contents & Key Exports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@bunyaan/asaas`              | `asaasPlugin`, `LicenseManager`, `useTheme`, `ThemeToggle`, `getHeaderData`, `getFooterData`, `buildHeaderGlobal`, `buildFooterGlobal`                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `@bunyaan/asaas/ui`           | `<AsaasButton>`, `<ThemeToggle>`, `<ThemeSelector>`, `useTheme`, `<ImageMedia>`, `<MediaRenderer>`, `<UserProfile>`, `<SearchBar>`, `<Pagination>`, `<AsaasModal>`, `<Price>`, `<CurrencyMenu>`                                                                                                                                                                                                                                                                                                                                                     |
-| `@bunyaan/asaas/blocks`       | `registerBlockComponent`, `findBlockComponent`, `resolvePageBlocks`, `BLOCK_SLUG_ALIASES`, `RenderBlocks`, `AsaasPage`                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `@bunyaan/asaas/core`         | `cn`, `deepMerge`, `createAsaasUploadCollection`, auth role checks, dynamic icon loader, 31-currency registry (`CURRENCY_MAP`, `formatAmount`, `toSmallestUnit`)                                                                                                                                                                                                                                                                                                                                                                                    |
-| `@bunyaan/asaas/fields`       | `buttonField`, `link`, `linkGroup`, `categoryField`, `editableImageField`, `relationalMediaPreviewField`, `colourPickerField`, `iconField`, `countryField`, `currencyField`, `payableFields`, `telephoneField`, `seoField`, `seoTab`, `parentField`, `breadcrumbsField`, validators                                                                                                                                                                                                                                                                 |
-| `@bunyaan/asaas/utils`        | `cn`, `getServerSideURL`, `getCachedGlobal`, `getRequestLocale`, `getHeaderData`, `getFooterData`, `normalizeHex`, `pickForeground`, `switchLocale`                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `@bunyaan/asaas/content`      | `Header`, `Footer`, `buildHeaderGlobal`, `buildFooterGlobal`, `getHeaderData`, `getFooterData`, `AsaasHeader`, `AsaasFooter`, Pages, Posts, FAQs, RichText helpers                                                                                                                                                                                                                                                                                                                                                                                  |
-| `@bunyaan/asaas/theme`        | `useTheme`, `ThemeProvider`, `ThemeToggle`, `ThemeSelector`, `ThemeVariables`, palettes, `normalizeHex`, `pickForeground`                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `@bunyaan/asaas/payments`     | Payment adapters (Stripe, PayPal, Mollie, Cash), transactions, refunds, subscriptions, connect accounts                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `@bunyaan/asaas/analytics`    | Analytics global, tracking endpoints, country visits map, page view counter                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `@bunyaan/asaas/reservations` | Booking engine, appointment slots, reservation collection                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `@bunyaan/asaas/ecommerce`    | Multi-currency helpers, product importer, order management, cash checkout                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `@bunyaan/asaas/accounts`     | Users, Profiles, NotificationPreferences collections, session helpers                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `@bunyaan/asaas/admin`        | Admin dashboard components, custom cells, navigation icons                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `@bunyaan/asaas/licensing`    | `LicenseManager` validation and billing portal integration                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Subpath                       | Contents & Key Exports                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@bunyaan/asaas`              | `asaasPlugin`, `LicenseManager`, `useTheme`, `ThemeToggle`, `getHeaderData`, `getFooterData`, `buildHeaderGlobal`, `buildFooterGlobal`                                                                                                                                                                                                                                                                                                                                                      |
+| `@bunyaan/asaas/ui`           | `<AsaasButton>`, `<ThemeToggle>`, `<ThemeSelector>`, `useTheme`, `<ImageMedia>`, `<MediaRenderer>`, `<UserProfile>`, `<SearchBar>`, `<Pagination>`, `<AsaasModal>`, `<Price>`, `<CurrencyMenu>`                                                                                                                                                                                                                                                                                             |
+| `@bunyaan/asaas/blocks`       | `registerBlockComponent`, `findBlockComponent`, `resolvePageBlocks`, `BLOCK_SLUG_ALIASES`, `RenderBlocks`, `AsaasPage`                                                                                                                                                                                                                                                                                                                                                                      |
+| `@bunyaan/asaas/core`         | `cn`, `deepMerge`, `createAsaasUploadCollection`, auth role checks, dynamic icon loader, 31-currency registry (`CURRENCY_MAP`, `formatAmount`, `toSmallestUnit`)                                                                                                                                                                                                                                                                                                                            |
+| `@bunyaan/asaas/fields`       | `buttonField`, `link`, `linkGroup`, `categoryField`, `editableImageField`, `relationalMediaPreviewField`, `colourPickerField`, `iconField`, `countryField`, `currencyField`, `payableFields`, `telephoneField`, `seoField`, `seoTab`, `parentField`, `breadcrumbsField`, validators                                                                                                                                                                                                         |
+| `@bunyaan/asaas/utils`        | `cn`, `getServerSideURL`, `getCachedGlobal`, `getRequestLocale`, `getHeaderData`, `getFooterData`, `normalizeHex`, `pickForeground`, `switchLocale`                                                                                                                                                                                                                                                                                                                                         |
+| `@bunyaan/asaas/content`      | `Header`, `Footer`, `buildHeaderGlobal`, `buildFooterGlobal`, `getHeaderData`, `getFooterData`, `AsaasHeader`, `AsaasFooter`, Pages, Posts, FAQs, RichText helpers                                                                                                                                                                                                                                                                                                                          |
+| `@bunyaan/asaas/theme`        | `useTheme`, `ThemeProvider`, `ThemeToggle`, `ThemeSelector`, `ThemeVariables`, palettes, `normalizeHex`, `pickForeground`                                                                                                                                                                                                                                                                                                                                                                   |
+| `@bunyaan/asaas/payments`     | Payment adapters (Stripe, PayPal, Mollie, Cash), transactions, refunds, subscriptions, connect accounts                                                                                                                                                                                                                                                                                                                                                                                     |
+| `@bunyaan/asaas/analytics`    | Analytics global, tracking endpoints, country visits map, page view counter                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `@bunyaan/asaas/reservations` | Booking engine, appointment slots, reservation collection                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `@bunyaan/asaas/ecommerce`    | Multi-currency helpers, product importer, order management, cash checkout                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `@bunyaan/asaas/accounts`     | Users, Profiles, NotificationPreferences collections, session helpers                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `@bunyaan/asaas/admin`        | Admin dashboard components, custom cells, navigation icons                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `@bunyaan/asaas/licensing`    | `LicenseManager` validation and billing portal integration                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `@bunyaan/asaas/server`       | `resolvePrice`, `validateCheckoutPricing`, `triggerFxSyncAction`, `registerPayableCollection`, `getPayableRegistry`, `productToPayableItem`, `serviceToPayableItem`, `docToPayableItem`, `cancelOrderService`, `raiseOrderIssueService`, `getUserOrdersService`, `getUserFavouritesService`, `submitCustomerRefundRequest`, `claimGuestOrderService`, `cancelUserBooking`, `rescheduleUserBooking`, `getUserBookingsService`, `getUserBookingByIdService`, `getDocument`, `getCachedGlobal` |
 
 ---
@@ -1626,14 +1626,14 @@ import { useCurrency, Price } from '@bunyaan/asaas/blocks'
 
 export function MyCustomBlock() {
   const {
-    currency,            // Read active ISO 4217 code (e.g. 'USD', 'EUR')
-    setCurrency,         // Function to switch website currency
-    defaultCurrency,     // Store primary base currency (e.g. 'USD')
+    currency, // Read active ISO 4217 code (e.g. 'USD', 'EUR')
+    setCurrency, // Function to switch website currency
+    defaultCurrency, // Store primary base currency (e.g. 'USD')
     supportedCurrencies, // All enabled currencies (e.g. ['USD', 'EUR', 'GBP'])
-    conversionMode,      // 'manual' | 'static_rates' | 'live_api'
-    rates,               // Exchange rate table
-    resolvePrice,        // Polymorphic price resolver
-    formatPrice,         // Currency string formatter
+    conversionMode, // 'manual' | 'static_rates' | 'live_api'
+    rates, // Exchange rate table
+    resolvePrice, // Polymorphic price resolver
+    formatPrice, // Currency string formatter
   } = useCurrency()
 
   return (
@@ -1649,6 +1649,7 @@ export function MyCustomBlock() {
 #### 2. Authoring Custom Blocks That Change the Currency
 
 Custom blocks (such as currency bar announcements, localized header selectors, or floating currency switchers) can change the site currency by calling `setCurrency(code)`:
+
 - Validates the currency against `supportedCurrencies`.
 - Writes browser cookies (`currency` and `asaas_currency`, 1-year max-age, SameSite=Lax, path=/).
 - Immediately and synchronously updates the React context across all rendered pricing blocks on the page without requiring a full page reload.
@@ -1657,6 +1658,7 @@ Custom blocks (such as currency bar announcements, localized header selectors, o
 #### 3. Authoring Custom Blocks That Display Multi-Currency Prices
 
 When authoring custom blocks that render catalog items, courses, or services:
+
 - **Drop-in Component**: Use `<Price doc={item} />` or `<Price amount={amountInSmallestUnits} currency={currency} />`. `<Price />` automatically consumes `useCurrency()` and updates live when the currency changes.
 - **Programmatic Resolver**: Use `resolvePrice(item)` to get `{ available, amount, amountSmallest, currency, formatted, hasDiscount, compareAtAmount, discountPercent }` for custom cart additions, badges, or checkout payloads.
 
@@ -1670,7 +1672,11 @@ export function CustomCourseCard({ course }: { course: any }) {
   return (
     <div className="rounded-lg border p-4 bg-card text-card-foreground">
       <h3>{course.title}</h3>
-      <Price doc={course} showOriginalPrice={true} badgeClassName="text-emerald-700 bg-emerald-50" />
+      <Price
+        doc={course}
+        showOriginalPrice={true}
+        badgeClassName="text-emerald-700 bg-emerald-50"
+      />
       <button onClick={() => addToCart({ id: course.id, unitPrice: priceInfo.amountSmallest })}>
         Enroll — {priceInfo.formatted}
       </button>
@@ -1683,7 +1689,7 @@ export function CustomCourseCard({ course }: { course: any }) {
 
 ## 7. Reservations & Booking Subsystem Architecture
 
-The Booking Subsystem in `@bunyaan/asaas` provides an enterprise appointment scheduling engine wrapped around **`payload-reserve` (4.4.2)** with direct checkout integration, multi-currency support, dynamic time-of-day slot grouping, and automated practitioner load balancing.
+The Booking Subsystem in `@bunyaan/asaas` provides an enterprise appointment scheduling engine wrapped around **`payload-reserve` (4.5.0)** with direct checkout integration, multi-currency support, dynamic time-of-day slot grouping, and automated practitioner load balancing.
 
 ### 1. The Unified Golden Scheduling Formula (CRITICAL AGENT RULE)
 
@@ -1691,28 +1697,29 @@ The Booking Subsystem in `@bunyaan/asaas` provides an enterprise appointment sch
 
 1. **First Slot Start Time**:
    $$\text{First Slot Start} = \text{Shift Open Time} + \text{Preparation Buffer Before}$$
-   *If a practitioner's shift opens at 09:00 and the service requires 15 minutes of preparation, the practitioner prepares from 09:00 to 09:15, and the client's appointment starts at 09:15.*
+   _If a practitioner's shift opens at 09:00 and the service requires 15 minutes of preparation, the practitioner prepares from 09:00 to 09:15, and the client's appointment starts at 09:15._
 
 2. **Step Between Slot Starts**:
    $$\text{Slot Step} = \text{Duration} + \text{Preparation Buffer Before} + \text{Turnover Buffer After}$$
-   *Example: 60 min session + 15 min buffer before + 0 min buffer after = 75 min step (`09:15–10:15`, `10:30–11:30`).*
+   _Example: 60 min session + 15 min buffer before + 0 min buffer after = 75 min step (`09:15–10:15`, `10:30–11:30`)._
 
 3. **Shift Close Boundary**:
    $$\text{Slot Start} + \text{Duration} + \text{Turnover Buffer After} \le \text{Shift Close Time}$$
-   *Guarantees that an appointment and its post-session turnover/cleanup never bleed beyond the practitioner's official shift.*
+   _Guarantees that an appointment and its post-session turnover/cleanup never bleed beyond the practitioner's official shift._
 
-4. **Dual-Window Conflict Checking (`payload-reserve` 4.4.2)**:
-   * **Candidate Effective Window**: `[candStart - bufferBefore, candEnd + bufferAfter]`
-   * **Existing Reservation Effective Window**: `[existStart - existBufferBefore, existEnd + existBufferAfter]`
-   * Conflict condition: $\max(\text{candStart}_{\text{eff}}, \text{existStart}_{\text{eff}}) < \min(\text{candEnd}_{\text{eff}}, \text{existEnd}_{\text{eff}})$.
+4. **Dual-Window Conflict Checking (`payload-reserve` 4.5.0)**:
+   - **Candidate Effective Window**: `[candStart - bufferBefore, candEnd + bufferAfter]`
+   - **Existing Reservation Effective Window**: `[existStart - existBufferBefore, existEnd + existBufferAfter]`
+   - Conflict condition: $\max(\text{candStart}_{\text{eff}}, \text{existStart}_{\text{eff}}) < \min(\text{candEnd}_{\text{eff}}, \text{existEnd}_{\text{eff}})$.
 
 ### 2. Smart Practitioner Auto-Assignment ("Any Specialist")
 
 When a user selects "Any Specialist" (`resourceId: null`):
-* `finalizeBookingAction` queries candidate practitioners linked to the service (either via `service.resources` or `resources` specifying `services: { in: [serviceId] }`).
-* Pre-flight checks verify zero conflicts using `checkBookingConflict`.
-* **Fair Load Balancing**: The practitioner with the lowest count of active appointments for today is assigned (`finalResourceId`).
-* Prevents `resource: This field is required` Payload validation errors and ensures instant confirmation on checkout.
+
+- `finalizeBookingAction` queries candidate practitioners linked to the service (either via `service.resources` or `resources` specifying `services: { in: [serviceId] }`).
+- Pre-flight checks verify zero conflicts using `checkBookingConflict`.
+- **Fair Load Balancing**: The practitioner with the lowest count of active appointments for today is assigned (`finalResourceId`).
+- Prevents `resource: This field is required` Payload validation errors and ensures instant confirmation on checkout.
 
 ### 3. Server Actions & Client Components
 

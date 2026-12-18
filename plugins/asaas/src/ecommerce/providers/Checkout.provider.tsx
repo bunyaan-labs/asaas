@@ -10,7 +10,7 @@ import type {
   PaymentSuccessData,
 } from '@/payments'
 
-interface CheckoutContextType {
+export interface CheckoutContextType {
   checkoutData: CheckoutData | null
   cartItems: CheckoutItem[] | null
   subtotal: number
@@ -202,6 +202,8 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   return <CheckoutContext.Provider value={value}>{children}</CheckoutContext.Provider>
 }
+
+export const useOptionalCheckout = (): CheckoutContextType | null => useContext(CheckoutContext)
 
 export const useCheckout = (): CheckoutContextType => {
   const ctx = useContext(CheckoutContext)

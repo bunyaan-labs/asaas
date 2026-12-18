@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { useTranslation } from '@payloadcms/ui'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 
 const CONTENT = {
   en: {
@@ -51,8 +52,8 @@ function InfoIcon() {
  */
 export const VoucherCurrencyGuidance: React.FC = () => {
   const translation = useTranslation?.()
-  const uiLang: 'en' | 'ar' = translation?.i18n?.language?.startsWith('ar') ? 'ar' : 'en'
-  const content = CONTENT[uiLang]
+  const uiLang: string = translation?.i18n?.language?.startsWith('ar') ? 'ar' : 'en'
+  const content = (CONTENT as unknown as Record<string, typeof CONTENT.en>)[uiLang] ?? CONTENT.en
 
   return (
     <div
@@ -64,7 +65,7 @@ export const VoucherCurrencyGuidance: React.FC = () => {
         backgroundColor: 'var(--theme-elevation-50, #f8fafc)',
         border: '1px solid var(--theme-elevation-150, #e2e8f0)',
         borderRadius: 'var(--style-radius-m, 8px)',
-        direction: uiLang === 'ar' ? 'rtl' : 'ltr',
+        direction: isRtlLocale(uiLang) ? 'rtl' : 'ltr',
       }}
     >
       <div

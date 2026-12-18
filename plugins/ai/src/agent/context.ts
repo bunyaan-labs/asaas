@@ -22,7 +22,7 @@ export interface AgentContext {
   readonly user: AuthenticatedUser
   readonly channel: 'admin' | 'whatsapp' | 'telegram' | 'mcp'
   readonly conversationId: string
-  readonly locale: 'en' | 'ar'
+  readonly locale: string
   readonly timezone: string
   readonly now: Date
   readonly pageContext?: {
@@ -67,7 +67,7 @@ export async function createAgentContext(
     user: AuthenticatedUser
     channel: 'admin' | 'whatsapp' | 'telegram' | 'mcp'
     conversationId: string
-    locale: 'en' | 'ar'
+    locale: string
     timezone: string
     now?: Date
     pageContext?: {

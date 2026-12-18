@@ -15,8 +15,10 @@ export interface AsaasPluginExtension {
   /** Override built-in component implementations. */
   components?: {
     ProductCard?: ComponentType<any>
+    ServiceCard?: ComponentType<any>
     CartDrawer?: ComponentType<any>
     CheckoutFlow?: ComponentType<any>
+    CookieBanner?: ComponentType<any>
     [key: string]: ComponentType<any> | undefined
   }
 }

@@ -100,6 +100,7 @@ export interface ServiceOption {
     avatar?: any
     title?: string | null
   }> | null
+  category?: { id: string; name?: string | Record<string, string>; slug?: string } | string | null
   [key: string]: unknown
 }
 
@@ -124,6 +125,8 @@ export interface BookingWizardStepLabels {
 interface BookingWizardProps {
   initialService?: ServiceOption | null
   initialResourceId?: string | null
+  lockService?: boolean
+  allowResourceSelection?: boolean
   allServices: ServiceOption[]
   allResources?: ResourceOption[]
   locale: string
@@ -134,6 +137,8 @@ interface BookingWizardProps {
   confirmationSlug?: string | null
   /** Slug of the checkout page for paid bookings (default: 'checkout') */
   checkoutSlug?: string | null
+  /** Optional path to return to after signing in when guest booking is disabled */
+  signInCallbackUrl?: string | null
   className?: string
 }
 
@@ -147,6 +152,11 @@ interface BookingInfo {
   notes: string
 }
 
+interface CategoryTab {
+  id: string
+  label: string
+}
+
 // ---------------------------------------------------------------------------
 // Step Indicator
 // ---------------------------------------------------------------------------
@@ -154,6 +164,7 @@ interface BookingInfo {
 const STEPS: WizardStep[] = ['service', 'resource', 'datetime', 'info', 'confirm']
 
 function StepIndicator({
+  steps,
   currentStep,
   t,
   stepLabels,
@@ -161,6 +172,7 @@ function StepIndicator({
   blockId,
   locale,
 }: {
+  steps: WizardStep[]
   currentStep: WizardStep
   t: (k: string) => string
   stepLabels?: BookingWizardStepLabels | null
@@ -193,7 +205,11 @@ function StepIndicator({
   const stepFieldMap: Partial<
     Record<
       WizardStep,
-      { field: `stepLabels.${keyof BookingWizardStepLabels}`; raw?: string | null; fallback: string }
+      {
+        field: `stepLabels.${keyof BookingWizardStepLabels}`
+        raw?: string | null
+        fallback: string
+      }
     >
   > = {
     service: {
@@ -223,7 +239,7 @@ function StepIndicator({
     },
   }
 
-  const currentIdx = STEPS.indexOf(currentStep)
+  const currentIdx = steps.indexOf(currentStep)
 
   return (
     <nav
@@ -231,7 +247,7 @@ function StepIndicator({
       aria-label="Booking steps"
     >
       <div className="flex items-center justify-between w-full">
-        {STEPS.map((step, idx) => {
+        {steps.map((step, idx) => {
           const isDone = idx < currentIdx
           const isActive = idx === currentIdx
           const editableMeta = stepFieldMap[step]
@@ -278,7 +294,7 @@ function StepIndicator({
                 </span>
               </div>
 
-              {idx < STEPS.length - 1 && (
+              {idx < steps.length - 1 && (
                 <div
                   className={cn(
                     'h-0.5 flex-1 mx-1.5 sm:mx-3 rounded-full transition-all duration-500',
@@ -316,6 +332,8 @@ function StepIndicator({
 export const BookingWizard: React.FC<BookingWizardProps> = ({
   initialService = null,
   initialResourceId = null,
+  lockService = false,
+  allowResourceSelection = true,
   allServices,
   allResources = [],
   locale,
@@ -324,6 +342,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   blockId = '',
   confirmationSlug = 'order-confirmation',
   checkoutSlug = 'checkout',
+  signInCallbackUrl,
   className,
 }) => {
   const { t, dir } = useLocale()
@@ -334,7 +353,13 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const { startCheckout, addToCart, replaceCartItems } = useCheckout()
   const isRtl = dir === 'rtl'
 
-  const [step, setStep] = useState<WizardStep>(initialService ? 'resource' : 'service')
+  const activeSteps = useMemo<WizardStep[]>(
+    () => (allowResourceSelection ? STEPS : STEPS.filter((s) => s !== 'resource')),
+    [allowResourceSelection],
+  )
+  const initialUnlockedStep: WizardStep = allowResourceSelection ? 'resource' : 'datetime'
+
+  const [step, setStep] = useState<WizardStep>(initialService ? initialUnlockedStep : 'service')
   const [selectedService, setSelectedService] = useState<ServiceOption | null>(initialService)
   const [selectedResource, setSelectedResource] = useState<ResourceOption | null>(
     initialResourceId
@@ -343,6 +368,11 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   )
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
   const [selectedTime, setSelectedTime] = useState<string | null>(null)
+  const [monthAvailability, setMonthAvailability] = useState<Record<
+    string,
+    { available: boolean }
+  > | null>(null)
+  const [loadingMonthAvailability, setLoadingMonthAvailability] = useState(false)
   const [bookingInfo, setBookingInfo] = useState<BookingInfo>({
     name: '',
     email: '',
@@ -357,6 +387,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const [availableSlots, setAvailableSlots] = useState<PublicSlotItem[]>([])
   const [loadingSlots, setLoadingSlots] = useState(false)
   const [slotRefreshKey, setSlotRefreshKey] = useState(0)
+  const [displayedMonth, setDisplayedMonth] = useState<Date>(() => new Date())
 
   // Release any leftover uncommitted hold from an abandoned/backed-out checkout
   // so the same customer is never locked out of re-booking their own selected slot.
@@ -376,6 +407,21 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     selectedService?.allowGuestBooking === 'disabled' && !sessionData?.user
   const loginPath = `/${(appSettings?.loginSlug || 'login').trim().replace(/^\/+/, '')}`
   const bookingPagePath = `/${(appSettings?.bookingSlug || 'booking').trim().replace(/^\/+/, '')}`
+  const signInCallbackPath = signInCallbackUrl || bookingPagePath
+  const isServiceLocked = Boolean(lockService && (initialService || selectedService))
+  const minStepIndex = isServiceLocked ? activeSteps.indexOf(initialUnlockedStep) : 0
+
+  useEffect(() => {
+    if (!allowResourceSelection) {
+      setSelectedResource((prev) => (prev ? null : prev))
+      setStep((curr) => (curr === 'resource' ? 'datetime' : curr))
+    }
+    if (!initialService) return
+    setSelectedService((prev) =>
+      prev && String(prev.id) === String(initialService.id) ? prev : initialService,
+    )
+    setStep((curr) => (curr === 'service' ? initialUnlockedStep : curr))
+  }, [initialService, allowResourceSelection, initialUnlockedStep])
   const nowForUtc = new Date()
   const utcToday = new Date(
     nowForUtc.getUTCFullYear(),
@@ -438,6 +484,34 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     slotRefreshKey,
   ])
 
+  // Monthly availability fetch: marks calendar days as available/unavailable
+  useEffect(() => {
+    if (!selectedService?.id) {
+      setMonthAvailability(null)
+      return
+    }
+    const controller = new AbortController()
+    setLoadingMonthAvailability(true)
+
+    const year = displayedMonth.getFullYear()
+    const month = String(displayedMonth.getMonth() + 1).padStart(2, '0')
+    const monthStr = `${year}-${month}`
+
+    const params = new URLSearchParams({ serviceId: String(selectedService.id), month: monthStr })
+    if (selectedResource?.id) params.set('resourceId', String(selectedResource.id))
+    if (locale) params.set('locale', locale)
+
+    fetch(`/api/availability/monthly?${params.toString()}`, { signal: controller.signal })
+      .then((res) => res.json())
+      .then((data: any) => {
+        if (data?.success) setMonthAvailability(data.days)
+      })
+      .catch(() => setMonthAvailability(null))
+      .finally(() => setLoadingMonthAvailability(false))
+
+    return () => controller.abort()
+  }, [selectedService?.id, selectedResource?.id, displayedMonth, locale])
+
   // Dynamically group only available slots into Morning, Afternoon, Evening
   const activePeriods = useMemo(() => {
     if (!availableSlots || availableSlots.length === 0) return []
@@ -477,6 +551,53 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     ].filter((p) => p.slots.length > 0)
   }, [availableSlots])
 
+  // Derive unique category tabs from services data
+  const categoryTabs = useMemo((): CategoryTab[] | null => {
+    const categoryMap = new Map<
+      string,
+      { id: string; name?: string | Record<string, string>; slug?: string }
+    >()
+
+    for (const svc of allServices) {
+      const cat = svc.category
+      if (cat && typeof cat === 'object' && 'id' in cat && cat.id) {
+        if (!categoryMap.has(String(cat.id))) {
+          categoryMap.set(
+            String(cat.id),
+            cat as { id: string; name?: string | Record<string, string>; slug?: string },
+          )
+        }
+      }
+    }
+
+    if (categoryMap.size === 0) return null
+
+    const allLabel =
+      t('booking.allCategories') !== 'booking.allCategories' ? t('booking.allCategories') : 'All'
+
+    const tabs: CategoryTab[] = [{ id: 'all', label: allLabel }]
+
+    for (const [id, cat] of categoryMap) {
+      let label = 'Unnamed'
+      if (cat.name) {
+        if (typeof cat.name === 'object') {
+          label =
+            (cat.name as Record<string, string>)[locale] ??
+            (cat.name as Record<string, string>)['en'] ??
+            (cat.name as Record<string, string>)['ar'] ??
+            'Unnamed'
+        } else {
+          label = cat.name
+        }
+      } else if (cat.slug) {
+        label = cat.slug
+      }
+      tabs.push({ id, label })
+    }
+
+    return tabs
+  }, [allServices, locale, t])
+
   // Filter services by search and business type tab
   const filteredServices = useMemo(() => {
     const filterLower = searchFilter.toLowerCase()
@@ -485,7 +606,16 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
       const descStr = getLocalizedText(s.shortDescription, locale).toLowerCase()
       const matchesSearch =
         !searchFilter || nameStr.includes(filterLower) || descStr.includes(filterLower)
-      const matchesCategory = activeCategoryTab === 'all' || s.businessType === activeCategoryTab
+      let matchesCategory = true
+      if (activeCategoryTab !== 'all') {
+        const catId =
+          s.category && typeof s.category === 'object' && 'id' in s.category
+            ? String(s.category.id)
+            : typeof s.category === 'string'
+              ? s.category
+              : null
+        matchesCategory = catId === activeCategoryTab
+      }
       return matchesSearch && matchesCategory
     })
   }, [allServices, searchFilter, activeCategoryTab, locale])
@@ -545,15 +675,32 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     guestBookingDisabled,
   ])
 
+  const disabledDays = useMemo(() => {
+    const matchers: (Date | { before: Date })[] = [{ before: utcToday }]
+    if (monthAvailability) {
+      for (const [dateStr, { available }] of Object.entries(monthAvailability)) {
+        if (!available) {
+          const [y, m, d] = dateStr.split('-').map(Number)
+          matchers.push(new Date(y, m - 1, d))
+        }
+      }
+    }
+    return matchers
+  }, [monthAvailability, utcToday])
+
   const goNext = useCallback(() => {
-    const idx = STEPS.indexOf(step)
-    if (idx < STEPS.length - 1) setStep(STEPS[idx + 1] as WizardStep)
-  }, [step])
+    const idx = activeSteps.indexOf(step)
+    if (idx !== -1 && idx < activeSteps.length - 1) {
+      setStep(activeSteps[idx + 1] as WizardStep)
+    }
+  }, [activeSteps, step])
 
   const goBack = useCallback(() => {
-    const idx = STEPS.indexOf(step)
-    if (idx > 0) setStep(STEPS[idx - 1] as WizardStep)
-  }, [step])
+    const idx = activeSteps.indexOf(step)
+    if (idx > minStepIndex) {
+      setStep(activeSteps[idx - 1] as WizardStep)
+    }
+  }, [activeSteps, step, minStepIndex])
 
   // Final Action: Process booking or initiate direct payment checkout
   const handleConfirm = useCallback(async () => {
@@ -613,9 +760,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
         })
 
         if (!result || !result.success) {
-          throw new Error(
-            result?.message || 'Could not complete reservation. Please try again.',
-          )
+          throw new Error(result?.message || 'Could not complete reservation. Please try again.')
         }
 
         const resId = result.reservationId || 'CONFIRMED'
@@ -643,8 +788,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 status: 'confirmed',
                 paymentMode: pricing.mode,
                 paymentStatus:
-                  result.reservation?.paymentStatus ||
-                  (pricing.isPayOnArrival ? 'unpaid' : 'free'),
+                  result.reservation?.paymentStatus || (pricing.isPayOnArrival ? 'unpaid' : 'free'),
                 amountPaid: result.reservation?.amountPaid ?? 0,
                 remainingBalance: result.reservation?.remainingBalance ?? pricing.balanceDue,
                 currency: pricing.currency,
@@ -880,59 +1024,110 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                     ? t('booking.bookAppointment')
                     : 'Online Booking & Scheduling'}
                 </h1>
-                <p className="text-xs text-muted-foreground font-medium">
-                  {selectedService
-                    ? getLocalizedText(selectedService.name, locale)
-                    : t('booking.selectServiceFirst') !== 'booking.selectServiceFirst'
-                      ? t('booking.selectServiceFirst')
-                      : 'Choose your service to get started'}
-                </p>
+                {/* When a service is locked/pre-selected show a prominent service identity chip;
+                    otherwise show the generic "choose your service" hint */}
+                {isServiceLocked && selectedService ? (
+                  <div className="flex items-center gap-2 mt-1.5">
+                    {selectedService.thumbnail && (
+                      <div className="size-6 shrink-0 overflow-hidden rounded-lg border border-border/60">
+                        <MediaRenderer
+                          src={selectedService.thumbnail}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <span className="text-sm font-extrabold text-foreground">
+                      {getLocalizedText(selectedService.name, locale)}
+                    </span>
+                    {selectedService.duration && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 text-[11px] font-bold">
+                        <ClockIcon className="size-3" />
+                        {selectedService.duration}
+                        {locale === 'ar' ? ' دقيقة' : ' min'}
+                      </span>
+                    )}
+                    {selectedService.badge && (
+                      <span className="inline-flex items-center rounded-full bg-muted/70 text-muted-foreground border border-border/50 px-2 py-0.5 text-[11px] font-bold">
+                        {getLocalizedText(selectedService.badge, locale)}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground font-medium">
+                    {selectedService
+                      ? getLocalizedText(selectedService.name, locale)
+                      : t('booking.selectServiceFirst') !== 'booking.selectServiceFirst'
+                        ? t('booking.selectServiceFirst')
+                        : 'Choose your service to get started'}
+                  </p>
+                )}
               </div>
             </div>
 
-            {/* Price Badge in Header */}
+            {/* Price & Payment Method — prominent when service is selected */}
             {selectedService && (
               <div
                 className={cn(
-                  'flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-black shadow-sm border backdrop-blur-md',
+                  'flex flex-col items-end gap-1.5 rounded-2xl px-4 py-3 border backdrop-blur-md shadow-sm shrink-0',
                   !pricing.currencyAvailable
-                    ? 'bg-amber-500/10 text-amber-800 dark:text-amber-200 border-amber-500/30'
-                    : 'bg-primary/10 text-primary border-primary/20',
+                    ? 'bg-amber-500/10 border-amber-500/30'
+                    : 'bg-primary/5 border-primary/20',
                 )}
               >
-                <CreditCard className="size-4" />
-                <span className={!pricing.currencyAvailable ? undefined : 'text-foreground'}>
-                  {!pricing.currencyAvailable
-                    ? locale === 'ar'
-                      ? `غير متاح بـ ${pricing.currency}`
-                      : `Unavailable (${pricing.currency})`
-                    : pricing.isFree
-                      ? t('booking.free') !== 'booking.free'
-                        ? t('booking.free')
-                        : 'Free'
-                      : `${pricing.currency} ${pricing.fullPrice.toFixed(2)}`}
-                </span>
-                {pricing.currencyAvailable && pricing.isPayOnArrival && (
-                  <span className="rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/25 text-[10px] px-1.5 py-0.5 font-extrabold">
-                    {t('booking.payOnArrival') !== 'booking.payOnArrival'
-                      ? t('booking.payOnArrival')
-                      : locale === 'ar'
+                {/* Price — large and bold */}
+                <div className="flex items-center gap-2">
+                  <CreditCard className="size-4 text-primary shrink-0" />
+                  <span
+                    className={cn(
+                      'text-base font-black leading-none',
+                      !pricing.currencyAvailable
+                        ? 'text-amber-800 dark:text-amber-200'
+                        : 'text-foreground',
+                    )}
+                  >
+                    {!pricing.currencyAvailable
+                      ? locale === 'ar'
+                        ? `غير متاح بـ ${pricing.currency}`
+                        : `Unavailable (${pricing.currency})`
+                      : pricing.isFree
+                        ? t('booking.free') !== 'booking.free'
+                          ? t('booking.free')
+                          : 'Free'
+                        : `${pricing.currency} ${pricing.fullPrice.toFixed(2)}`}
+                  </span>
+                </div>
+
+                {/* Payment method — colour-coded pill */}
+                {pricing.currencyAvailable && (
+                  <span
+                    className={cn(
+                      'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border',
+                      pricing.isPayOnArrival
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-500/25'
+                        : pricing.isDeposit
+                          ? 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/25'
+                          : pricing.isFullPayment
+                            ? 'bg-primary/15 text-primary border-primary/25'
+                            : 'bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/25',
+                    )}
+                  >
+                    {pricing.isPayOnArrival
+                      ? locale === 'ar'
                         ? 'الدفع عند الحضور'
-                        : 'Pay on Arrival'}
-                  </span>
-                )}
-                {pricing.currencyAvailable && pricing.isDeposit && (
-                  <span className="rounded-md bg-primary text-primary-foreground text-[10px] px-1.5 py-0.5 font-extrabold">
-                    {t('booking.deposit') !== 'booking.deposit' ? t('booking.deposit') : 'Deposit'}
-                  </span>
-                )}
-                {pricing.currencyAvailable && pricing.isFullPayment && (
-                  <span className="rounded-md bg-primary/15 text-primary text-[10px] px-1.5 py-0.5 font-extrabold">
-                    {t('booking.payOnline') !== 'booking.payOnline'
-                      ? t('booking.payOnline')
-                      : locale === 'ar'
-                        ? 'الدفع أونلاين'
-                        : 'Pay Online'}
+                        : 'Pay on Arrival'
+                      : pricing.isDeposit
+                        ? t('booking.deposit') !== 'booking.deposit'
+                          ? t('booking.deposit')
+                          : locale === 'ar'
+                            ? 'دفعة مقدمة مطلوبة'
+                            : 'Deposit Required'
+                        : pricing.isFullPayment
+                          ? locale === 'ar'
+                            ? 'الدفع أونلاين'
+                            : 'Pay Online'
+                          : locale === 'ar'
+                            ? 'بدون دفع مسبق'
+                            : 'No Payment Required'}
                   </span>
                 )}
               </div>
@@ -940,6 +1135,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           </div>
 
           <StepIndicator
+            steps={activeSteps}
             currentStep={step}
             t={t}
             stepLabels={stepLabels}
@@ -998,73 +1194,25 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               </div>
 
               {/* Category Filter Pills */}
-              <div className="flex gap-2 overflow-x-auto pb-1 text-xs scrollbar-none">
-                {[
-                  {
-                    id: 'all',
-                    label:
-                      t('booking.allCategories') !== 'booking.allCategories'
-                        ? t('booking.allCategories')
-                        : 'All Services',
-                  },
-                  {
-                    id: 'clinic',
-                    label:
-                      t('booking.categoryClinic') !== 'booking.categoryClinic'
-                        ? t('booking.categoryClinic')
-                        : 'Clinic & Medical',
-                  },
-                  {
-                    id: 'salon',
-                    label:
-                      t('booking.categorySalon') !== 'booking.categorySalon'
-                        ? t('booking.categorySalon')
-                        : 'Salon & Spa',
-                  },
-                  {
-                    id: 'hotel',
-                    label:
-                      t('booking.categoryHotel') !== 'booking.categoryHotel'
-                        ? t('booking.categoryHotel')
-                        : 'Hospitality',
-                  },
-                  {
-                    id: 'restaurant',
-                    label:
-                      t('booking.categoryRestaurant') !== 'booking.categoryRestaurant'
-                        ? t('booking.categoryRestaurant')
-                        : 'Dining',
-                  },
-                  {
-                    id: 'event',
-                    label:
-                      t('booking.categoryEvent') !== 'booking.categoryEvent'
-                        ? t('booking.categoryEvent')
-                        : 'Events',
-                  },
-                  {
-                    id: 'consultation',
-                    label:
-                      t('booking.categoryConsultation') !== 'booking.categoryConsultation'
-                        ? t('booking.categoryConsultation')
-                        : 'Consultation',
-                  },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveCategoryTab(tab.id)}
-                    className={cn(
-                      'rounded-2xl px-4 py-2 font-extrabold transition-all whitespace-nowrap',
-                      activeCategoryTab === tab.id
-                        ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/25 scale-105'
-                        : 'bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/60',
-                    )}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+              {categoryTabs && categoryTabs.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto pb-1 text-xs scrollbar-none">
+                  {categoryTabs.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveCategoryTab(tab.id)}
+                      className={cn(
+                        'rounded-2xl px-4 py-2 font-extrabold transition-all whitespace-nowrap',
+                        activeCategoryTab === tab.id
+                          ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/25 scale-105'
+                          : 'bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/60',
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {/* Services List Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[480px] overflow-y-auto p-1">
@@ -1201,7 +1349,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           )}
 
           {/* ── STEP 2: Resource / Staff Selection ─────────────────── */}
-          {step === 'resource' && (
+          {allowResourceSelection && step === 'resource' && (
             <div className="p-6 sm:p-8 flex flex-col gap-6 relative z-10">
               <div>
                 <h2 className="text-xl font-heading font-extrabold text-foreground tracking-tight">
@@ -1312,7 +1460,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 <h2 className="text-xl font-heading font-extrabold text-foreground tracking-tight">
                   {t('booking.selectDateTime') !== 'booking.selectDateTime'
                     ? t('booking.selectDateTime')
-                    : '3. Pick Date & Time Slot'}
+                    : `${activeSteps.indexOf('datetime') + 1}. Pick Date & Time Slot`}
                 </h2>
                 <p className="text-xs text-muted-foreground mt-1">
                   {t('booking.selectDateTimeDesc') !== 'booking.selectDateTimeDesc'
@@ -1323,12 +1471,19 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 {/* Calendar Container */}
-                <div className="lg:col-span-6 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-md p-6 flex flex-col items-center shadow-lg">
+                <div className="relative lg:col-span-6 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-md p-6 flex flex-col items-center shadow-lg">
+                  {loadingMonthAvailability && (
+                    <div className="absolute top-3 end-3 flex items-center justify-center rounded-full bg-primary/10 border border-primary/20 p-1.5 shadow-sm z-10">
+                      <LoaderIcon className="size-4 animate-spin text-primary" />
+                    </div>
+                  )}
                   <DayPicker
                     mode="single"
                     selected={selectedDate}
                     onSelect={setSelectedDate}
-                    disabled={{ before: utcToday }}
+                    onMonthChange={setDisplayedMonth}
+                    month={displayedMonth}
+                    disabled={disabledDays}
                     className="rdp-asaas"
                   />
                 </div>
@@ -1531,7 +1686,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 <h2 className="text-xl font-heading font-extrabold text-foreground tracking-tight">
                   {t('booking.yourDetails') !== 'booking.yourDetails'
                     ? t('booking.yourDetails')
-                    : '4. Your Contact Details'}
+                    : `${activeSteps.indexOf('info') + 1}. Your Contact Details`}
                 </h2>
                 <p className="text-xs text-muted-foreground mt-1">
                   {t('booking.yourDetailsDesc') !== 'booking.yourDetailsDesc'
@@ -1551,7 +1706,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                     </span>
                   </div>
                   <AsaasButton
-                    href={`${loginPath}?callbackUrl=${encodeURIComponent(bookingPagePath)}`}
+                    href={`${loginPath}?callbackUrl=${encodeURIComponent(signInCallbackPath)}`}
                     variant="primary"
                     size="small"
                     label={locale === 'ar' ? 'تسجيل الدخول' : 'Sign In'}
@@ -1682,7 +1837,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 <h2 className="text-xl font-heading font-extrabold text-foreground tracking-tight">
                   {t('booking.reviewBooking') !== 'booking.reviewBooking'
                     ? t('booking.reviewBooking')
-                    : '5. Review & Confirm Booking'}
+                    : `${activeSteps.indexOf('confirm') + 1}. Review & Confirm Booking`}
                 </h2>
                 <p className="text-xs text-muted-foreground mt-1">
                   {t('booking.reviewBookingDesc') !== 'booking.reviewBookingDesc'
@@ -1718,31 +1873,33 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 </div>
 
                 {/* Staff / Resource */}
-                <div className="p-4 sm:p-5 flex items-center justify-between">
-                  <div className="flex items-center gap-3.5">
-                    <div className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20 shadow-sm shrink-0">
-                      <UserIcon className="size-6 text-primary" />
+                {allowResourceSelection && (
+                  <div className="p-4 sm:p-5 flex items-center justify-between">
+                    <div className="flex items-center gap-3.5">
+                      <div className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20 shadow-sm shrink-0">
+                        <UserIcon className="size-6 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground font-semibold">
+                          {t('booking.assignedStaff') !== 'booking.assignedStaff'
+                            ? t('booking.assignedStaff')
+                            : 'Specialist'}
+                        </p>
+                        <p className="font-heading font-extrabold text-sm sm:text-base text-foreground">
+                          {getLocalizedText(selectedResource?.name, locale) ||
+                            (t('booking.anyAvailableStaff') !== 'booking.anyAvailableStaff'
+                              ? t('booking.anyAvailableStaff')
+                              : 'Any Available Specialist')}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground font-semibold">
-                        {t('booking.assignedStaff') !== 'booking.assignedStaff'
-                          ? t('booking.assignedStaff')
-                          : 'Specialist'}
-                      </p>
-                      <p className="font-heading font-extrabold text-sm sm:text-base text-foreground">
-                        {getLocalizedText(selectedResource?.name, locale) ||
-                          (t('booking.anyAvailableStaff') !== 'booking.anyAvailableStaff'
-                            ? t('booking.anyAvailableStaff')
-                            : 'Any Available Specialist')}
-                      </p>
-                    </div>
+                    {selectedResource?.title && (
+                      <span className="text-xs text-primary font-extrabold">
+                        {getLocalizedText(selectedResource.title, locale)}
+                      </span>
+                    )}
                   </div>
-                  {selectedResource?.title && (
-                    <span className="text-xs text-primary font-extrabold">
-                      {getLocalizedText(selectedResource.title, locale)}
-                    </span>
-                  )}
-                </div>
+                )}
 
                 {/* Date & Time */}
                 <div className="p-4 sm:p-5 flex items-center justify-between">
@@ -1907,7 +2064,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                     </span>
                   </div>
                   <AsaasButton
-                    href={`${loginPath}?callbackUrl=${encodeURIComponent(bookingPagePath)}`}
+                    href={`${loginPath}?callbackUrl=${encodeURIComponent(signInCallbackPath)}`}
                     variant="primary"
                     size="small"
                     label={locale === 'ar' ? 'تسجيل الدخول' : 'Sign In'}
@@ -1925,17 +2082,24 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           )}
 
           {/* ── Currency Unavailability Guard (Intermediate Steps) ─── */}
-          {step !== 'service' && step !== 'confirm' && selectedService && !pricing.currencyAvailable && (
-            <div className="mx-6 sm:mx-8 mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-semibold text-amber-800 dark:text-amber-200 relative z-10">
-              {locale === 'ar'
-                ? `هذه الخدمة غير مسعّرة بعملة ${pricing.currency} حالياً. يرجى تغيير العملة من القائمة أو العودة لاختيار خدمة أخرى.`
-                : `This service is not priced in ${pricing.currency}. Please switch your currency or go back to choose another service.`}
-            </div>
-          )}
+          {step !== 'service' &&
+            step !== 'confirm' &&
+            selectedService &&
+            !pricing.currencyAvailable && (
+              <div className="mx-6 sm:mx-8 mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-semibold text-amber-800 dark:text-amber-200 relative z-10">
+                {isServiceLocked
+                  ? locale === 'ar'
+                    ? `هذه الخدمة غير مسعّرة بعملة ${pricing.currency} حالياً. يرجى تغيير العملة من القائمة للمتابعة.`
+                    : `This service is not priced in ${pricing.currency}. Please switch your currency to continue.`
+                  : locale === 'ar'
+                    ? `هذه الخدمة غير مسعّرة بعملة ${pricing.currency} حالياً. يرجى تغيير العملة من القائمة أو العودة لاختيار خدمة أخرى.`
+                    : `This service is not priced in ${pricing.currency}. Please switch your currency or go back to choose another service.`}
+              </div>
+            )}
 
           {/* ── Wizard Navigation Footer ───────────────────────────── */}
           <div className="flex items-center justify-between border-t border-border/60 bg-card/60 backdrop-blur-md px-6 sm:px-8 py-5">
-            {step !== 'service' ? (
+            {activeSteps.indexOf(step) > minStepIndex ? (
               <button
                 type="button"
                 onClick={goBack}

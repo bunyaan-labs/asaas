@@ -137,6 +137,16 @@ A curated collection of skills and execution guidelines for AI coding agents ope
 
 ---
 
+### 7. `custom-ui-sdk`
+
+> Unified Headless Storefront & Block SDK guide (`@bunyaan/asaas/sdk`, `@bunyaan/asaas/sdk/server`, `@bunyaan/asaas/sdk/schema`) for building bespoke brand UI blocks, replacing generic Asaas blocks and drawers (`BookingWizard`, `Cart` / `CartDrawer`, `Checkout`, `OrderConfirmation`, `Account`, `Security/2FA`, `Profile`, `ProductCard`, `ServiceCard`, `NotFound`), and creating custom Headers & Footers while preserving theme tokens, EN/AR RTL, multi-currency, inline editing, and Payload access control.
+
+**When to use:** Building custom branded UI blocks or custom Header/Footer/Drawer replacements in a consumer Asaas app, connecting UI to bookings/checkout/commerce/social/marketing/search/accounts/security via `useAsaas()`, `asaas`, `asaasServer`, `defineBlock()`, `useBookingFlow()`, `useCheckoutFlow()`, `useOrderConfirmation()`, `useAccountSecurity()`, `useCatalog()`, `useSocialEngagement()`, or `useUserPortal()`.
+
+[View full documentation →](skills/custom-ui-sdk/SKILL.md)
+
+---
+
 ## Workspace Rules
 
 See [`.agents/AGENTS.md`](AGENTS.md) for mandatory coding standards, strict separation of concerns, and tool usage rules.

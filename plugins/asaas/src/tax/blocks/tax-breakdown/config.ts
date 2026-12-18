@@ -15,7 +15,7 @@ export const TaxBreakdownBlock: Block = {
     plural: t.plural,
   },
   admin: {
-    group: 'Tax & VAT',
+    group: 'eCommerce',
   },
   fields: [
     {

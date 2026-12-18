@@ -52,6 +52,18 @@ The master platform plugin provides clean, tree-shakeable subpath exports. Alway
 
 ```ts
 import { asaasPlugin } from '@bunyaan/asaas'
+import {
+  useAsaas,
+  asaas,
+  useBookingFlow,
+  useCheckoutFlow,
+  useOrderConfirmation,
+  useAccountSecurity,
+  useCatalog,
+  useUserPortal,
+} from '@bunyaan/asaas/sdk'
+import { asaasServer } from '@bunyaan/asaas/sdk/server'
+import { defineBlock, commonBlockFields } from '@bunyaan/asaas/sdk/schema'
 import { AsaasButton, ImageMedia, SearchBar, Pagination } from '@bunyaan/asaas/ui'
 import { buttonField, categoryField, currencyField, iconField, link } from '@bunyaan/asaas/fields'
 import { cn, getServerSideURL, getCachedGlobal, getRequestLocale } from '@bunyaan/asaas/utils'
@@ -62,7 +74,7 @@ import { LicenseManager } from '@bunyaan/asaas/licensing'
 ```
 
 All `@bunyaan/asaas` subpaths are resolved directly from `plugins/asaas/src/export/*`:
-`./core`, `./ui`, `./admin`, `./adminVisibility`, `./licensing`, `./payments`, `./analytics`, `./reservations`, `./ecommerce`, `./accounts`, `./content`, `./form-builder`, `./essentials`, `./theme`, `./search`, `./collections`, `./globals`, `./blocks`, `./blocks/registry`, `./views`, `./providers`, `./client`, `./fields`, `./pagination`, `./plugins`, `./auth`, `./notifications`, `./multisites`, `./multisites/client`, `./multisites/admin`, `./multisites.scss`, `./seed`, `./payload-config`, `./utils`, `./server`, `./export/*`.
+`./core`, `./ui`, `./sdk`, `./sdk/server`, `./sdk/schema`, `./admin`, `./adminVisibility`, `./licensing`, `./payments`, `./analytics`, `./reservations`, `./ecommerce`, `./accounts`, `./content`, `./form-builder`, `./essentials`, `./theme`, `./search`, `./collections`, `./globals`, `./blocks`, `./blocks/registry`, `./views`, `./providers`, `./client`, `./fields`, `./pagination`, `./plugins`, `./auth`, `./notifications`, `./multisites`, `./multisites/client`, `./multisites/admin`, `./multisites.scss`, `./seed`, `./payload-config`, `./utils`, `./server`, `./export/*`.
 
 ---
 
@@ -441,7 +453,7 @@ Image uploads **MUST** use `page-media` collection:
 { name: 'image', type: 'upload', relationTo: 'page-media' }
 ```
 
-> **Full block development guide**: See [2.8 Block Development Guide](../docs/2.8-block-development-guide.md) and `.agents/skills/block-development/SKILL.md` for complete templates and examples.
+> **Full block & custom UI development guides**: See [2.8 Block Development Guide](../docs/2.8-block-development-guide.md), [2.12 Custom Blocks, Headers & Footers SDK](../docs/2.12-custom-blocks-headers-footers-sdk.md), `.agents/skills/block-development/SKILL.md`, and `.agents/skills/custom-ui-sdk/SKILL.md` for complete SDK references, Header/Footer customization, and block replacement examples.
 
 ### 10. Role-Based Access Control Architecture (Admin, Editor, Member)
 

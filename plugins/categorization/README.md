@@ -36,8 +36,8 @@ npm install @bunyaan/payload-categorization
 
 ### Peer Dependencies
 
-- `payload@^3.96.0`, `@payloadcms/ui@^3.96.0`, `react@^19.3.1`, `react-dom@^19.3.1`
-- `next@^16.5.1` _(optional)_
+- `payload@^3.97.0`, `@payloadcms/ui@^3.97.0`, `react@^19.3.1`, `react-dom@^19.3.1`
+- `next@^16.5.3` _(optional)_
 
 ### Provided Collections, Views, Fields & Exports
 

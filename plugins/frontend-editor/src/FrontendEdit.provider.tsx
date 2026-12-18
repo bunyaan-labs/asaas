@@ -27,6 +27,12 @@ export interface FrontendEditContextValue {
   toggleEditMode: () => void
   /** Currently active frontend locale code (e.g. 'en', 'ar') */
   locale: string
+  /** Set the active frontend locale */
+  setLocale: (code: string) => void
+  /** Available locales for the frontend locale switcher */
+  availableLocales: LocaleConfig[]
+  /** Text direction derived from the active locale */
+  dir: LocaleDirection
 }
 
 export const FrontendEditContext = createContext<FrontendEditContextValue>({
@@ -35,7 +41,13 @@ export const FrontendEditContext = createContext<FrontendEditContextValue>({
   editModeActive: false,
   isEditModeActive: false,
   toggleEditMode: () => {},
-  locale: 'en',
+  locale: detectClientLocale(),
+  setLocale: () => {},
+  availableLocales: [
+    { code: 'en', label: 'English' },
+    { code: 'ar', label: 'العربية', rtl: true },
+  ],
+  dir: 'ltr',
 })
 
 export const useFrontendEdit = () => useContext(FrontendEditContext)
@@ -58,6 +70,11 @@ export interface FrontendEditProviderProps {
    * If omitted, will be auto-detected from <html> attributes (lang, dir) and cookies.
    */
   locale?: string
+  /**
+   * Available locales for the frontend locale switcher.
+   * @default [{ code: 'en', label: 'English' }, { code: 'ar', label: 'العربية', rtl: true }]
+   */
+  availableLocales?: LocaleConfig[]
 }
 
 /**
@@ -88,7 +105,13 @@ function extractUser(data: unknown): EditableUser | null {
   }
 }
 
-import { detectClientLocale } from './utils/useLocale'
+import {
+  detectClientLocale,
+  isRtlLocale,
+  getLocaleDirection,
+  LocaleConfig,
+  LocaleDirection,
+} from '@bunyaan/locale-utils'
 
 // Module-level flag: the editor CSS is static and only needs to be injected once per browser session.
 // Subsequent remounts (e.g. navigation) skip re-injection since the style element persists in <head>.
@@ -173,12 +196,19 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
   allowedRoles = ['admin', 'editor'],
   meEndpoint = '/api/users/me',
   locale: localeProp,
+  availableLocales = [
+    { code: 'en', label: 'English' },
+    { code: 'ar', label: 'العربية', rtl: true },
+  ],
 }) => {
   const [user, setUser] = useState<EditableUser | null>(null)
   const [editModeActive, setEditModeActive] = useState(false)
-  const [activeLocale, setActiveLocale] = useState<string>(() => {
-    return localeProp || detectClientLocale()
-  })
+  // Use a stable server-safe default to prevent SSR hydration mismatches.
+  // `detectClientLocale()` reads `document.lang` which exists only in the browser,
+  // so calling it inside useState would return 'en' on the server but 'ar' on the
+  // client — causing React to unmount the entire page on locale switch.
+  // The useEffect below syncs the actual locale after hydration.
+  const [activeLocale, setActiveLocale] = useState<string>(localeProp || 'en')
 
   // Synchronize locale from prop or observe DOM lang/dir changes
   useEffect(() => {
@@ -310,6 +340,9 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
         isEditModeActive: editModeActive,
         toggleEditMode,
         locale: activeLocale,
+        setLocale: (code: string) => setActiveLocale(code),
+        availableLocales,
+        dir: getLocaleDirection(activeLocale),
       }}
     >
       {children}

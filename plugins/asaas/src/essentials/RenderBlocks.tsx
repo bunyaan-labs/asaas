@@ -48,7 +48,6 @@ import { BookingDetailBlock } from '@/reservations/blocks/booking-detail/Compone
 import { ServicesListBlock } from '@/reservations/blocks/services-list/Component'
 import { SearchResultsBlock } from '@/search/blocks/search-results/Component'
 import { SubmitTestimonialBlock } from '@/testimonials/blocks/submit-testimonial/Component'
-import { BookingWizardPageBlock } from '@/reservations/blocks/booking-wizard-page/Component'
 import { OrderConfirmationBlock } from '@/ecommerce/blocks/order-confirmation/Component'
 import { HeroSplitBlock } from '@/content/blocks/hero-split/HeroSplitBlock'
 import { StatsBlock } from '@/content/blocks/stats-block/StatsBlock'
@@ -76,7 +75,9 @@ import { NotificationsListBlock } from '@/accounts/blocks/notifications-list/Com
 import { BookingsListBlock } from '@/accounts/blocks/bookings-list/Component'
 import { FavouritesListBlock } from '@/accounts/blocks/favourites-list/Component'
 import { ReviewsListBlock } from '@/accounts/blocks/reviews-list/Component'
+import { GiftCardsListBlock } from '@/accounts/blocks/gift-cards-list/Component'
 import { NewsletterUnsubscribeBlock } from '@/content/blocks/newsletter-unsubscribe/Component'
+import { TaxBreakdownBlock } from '@/tax/blocks/tax-breakdown/Component'
 
 import {
   findBlockComponent,
@@ -158,7 +159,6 @@ export const defaultBlockComponents: Record<string, React.ComponentType<any>> = 
   searchResults: SearchResultsBlock,
   submitTestimonial: SubmitTestimonialBlock,
   'submit-testimonial': SubmitTestimonialBlock,
-  bookingWizardPage: BookingWizardPageBlock,
   orderConfirmation: OrderConfirmationBlock,
   'order-confirmation': OrderConfirmationBlock,
   bookingHistory: BookingHistoryBlock,
@@ -210,8 +210,12 @@ export const defaultBlockComponents: Record<string, React.ComponentType<any>> = 
   'favourites-list': FavouritesListBlock,
   reviewsList: ReviewsListBlock,
   'reviews-list': ReviewsListBlock,
+  giftCardsList: GiftCardsListBlock,
+  'gift-cards-list': GiftCardsListBlock,
   newsletterUnsubscribe: NewsletterUnsubscribeBlock,
   'newsletter-unsubscribe': NewsletterUnsubscribeBlock,
+  taxBreakdown: TaxBreakdownBlock,
+  'tax-breakdown': TaxBreakdownBlock,
 }
 
 const blockComponents = defaultBlockComponents

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 import { AlertCard, type AlertCardData } from './AlertCard'
 import { getUserAlertsAction, markAlertsAsSeenAction } from '../actions/alerts.action'
 
@@ -83,7 +84,7 @@ export const AlertsWidget: React.FC<AlertsWidgetProps> = ({
     setResolvedLocale(resolveLocale(propLocale))
   }, [propLocale])
 
-  const isArabic = resolvedLocale.toLowerCase().startsWith('ar')
+  const isArabic = isRtlLocale(resolvedLocale)
   const t = isArabic ? WIDGET_TRANSLATIONS.ar : WIDGET_TRANSLATIONS.en
 
   const fetchAlerts = useCallback(async () => {
@@ -104,9 +105,7 @@ export const AlertsWidget: React.FC<AlertsWidgetProps> = ({
           console.error('[AlertsWidget] Failed to mark alerts as seen:', err),
         )
         // Mark them as seen locally
-        setAlerts((prev) =>
-          prev.map((a) => (unseenIds.includes(a.id) ? { ...a, seen: true } : a)),
-        )
+        setAlerts((prev) => prev.map((a) => (unseenIds.includes(a.id) ? { ...a, seen: true } : a)))
         // Broadcast so NotificationBellAction decrements unseen count immediately
         if (typeof window !== 'undefined') {
           window.dispatchEvent(
@@ -133,9 +132,7 @@ export const AlertsWidget: React.FC<AlertsWidgetProps> = ({
         markAlertsAsSeenAction(unseenIds).catch((err) =>
           console.error('[AlertsWidget] Failed to mark initial alerts as seen:', err),
         )
-        setAlerts((prev) =>
-          prev.map((a) => (unseenIds.includes(a.id) ? { ...a, seen: true } : a)),
-        )
+        setAlerts((prev) => prev.map((a) => (unseenIds.includes(a.id) ? { ...a, seen: true } : a)))
         if (typeof window !== 'undefined') {
           window.dispatchEvent(
             new CustomEvent('asaas:alerts:seen', {
@@ -341,9 +338,7 @@ export const AlertsWidget: React.FC<AlertsWidgetProps> = ({
                 onDismiss={handleDismiss}
                 onMarkSeen={(id) => {
                   setAlerts((prev) =>
-                    prev.map((a) =>
-                      String(a.id) === String(id) ? { ...a, seen: true } : a,
-                    ),
+                    prev.map((a) => (String(a.id) === String(id) ? { ...a, seen: true } : a)),
                   )
                 }}
               />

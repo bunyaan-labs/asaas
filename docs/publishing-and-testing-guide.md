@@ -1,3 +1,7 @@
+← [Back to Documentation](./README.md)
+
+---
+
 # Publishing & Testing Guide for @bunyaan Plugins
 
 > Complete step-by-step instructions for testing, packaging, and publishing all `@bunyaan/*` Payload CMS plugins to the npm registry—both all at once and individually.
@@ -243,3 +247,7 @@ Before publishing to npm, verify the following checklist:
    Ensure `version` in `package.json` is bumped and does not conflict with an already published version on npm.
 5. **Clean Working Tree**:
    Ensure there are no untracked or uncommitted changes when running changeset releases.
+
+---
+
+← [Back to Documentation](./README.md)

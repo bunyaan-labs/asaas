@@ -4,6 +4,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useFrontendEdit } from '../FrontendEdit.provider'
 import { useLocale, detectClientLocale } from '../utils/useLocale'
+import { isRtlLocale } from '@bunyaan/locale-utils'
 import { useRouter } from 'next/navigation'
 import {
   resolveMediaUrl,
@@ -124,10 +125,7 @@ export const EditableImage: React.FC<EditableImageProps> = ({
   const { canEdit, editModeActive, locale: contextLocale } = useFrontendEdit()
   const { locale: activeLocale } = useLocale(locale || contextLocale)
   const effectiveLocale = locale || contextLocale || activeLocale || 'en'
-  const isArabic =
-    effectiveLocale === 'ar' ||
-    effectiveLocale.startsWith('ar-') ||
-    effectiveLocale.startsWith('ar_')
+  const isArabic = isRtlLocale(effectiveLocale)
   const router = useRouter()
 
   const actualValue = value && typeof value === 'object' && 'image' in value ? value.image : value

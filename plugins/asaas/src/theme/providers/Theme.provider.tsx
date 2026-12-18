@@ -16,7 +16,7 @@
  * so they serialise safely across the server → client boundary.
  */
 
-import React, { createContext, useCallback, use, useState, useMemo } from 'react'
+import React, { createContext, useCallback, use, useEffect, useState, useMemo } from 'react'
 
 import type {
   ThemeMode,
@@ -80,6 +80,12 @@ export const ThemeProvider = ({
     document.documentElement.setAttribute('data-theme', resolved)
     return resolved
   })
+
+  useEffect(() => {
+    if (themeMode && typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-theme', themeMode)
+    }
+  }, [themeMode])
 
   const setThemeMode = useCallback((mode: ThemeMode | null) => {
     if (mode === null) {

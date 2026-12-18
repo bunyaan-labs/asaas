@@ -30,11 +30,15 @@ import type { PublicAppSettings } from '@/essentials/actions/getAppSettings'
 import { CartProvider } from '@/ecommerce/providers/Cart.provider'
 import { CheckoutProvider } from '@/ecommerce/providers/Checkout.provider'
 import { Toaster } from '@/ui'
-import { CookieConsentProvider } from '@bunyaan/payload-marketing/client'
+import { CookieConsentProvider, MarketingLocaleProvider } from '@bunyaan/payload-marketing/client'
 
 const FrontendEditBridge: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { locale } = useLocale()
-  return <FrontendEditProvider locale={locale}>{children}</FrontendEditProvider>
+  return (
+    <MarketingLocaleProvider locale={locale}>
+      <FrontendEditProvider locale={locale}>{children}</FrontendEditProvider>
+    </MarketingLocaleProvider>
+  )
 }
 
 export const Providers: React.FC<{

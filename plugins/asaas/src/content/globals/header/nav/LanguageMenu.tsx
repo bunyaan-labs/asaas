@@ -2,7 +2,6 @@
 
 import React from 'react'
 import { ChevronDown } from 'lucide-react'
-import { useRouter } from 'next/navigation'
 
 import {
   DropdownMenu,
@@ -12,11 +11,11 @@ import {
 } from '@/ui'
 
 import { useLocale } from '@/essentials/providers/Locale.provider'
-import type { AppLocale } from '@/essentials/providers/types'
 import {
   getLocaleLabel,
   getSupportedLocales,
   normalizeToLocaleCode,
+  switchLocale,
 } from '../../../../core/utils/localeRegistry'
 
 export const LanguageMenu: React.FC<{
@@ -25,8 +24,7 @@ export const LanguageMenu: React.FC<{
   contentClassName?: string
   onSelect?: () => void
 }> = ({ languages, triggerClassName, contentClassName, onSelect }) => {
-  const router = useRouter()
-  const { locale: rawValue, setLocale } = useLocale()
+  const { locale: rawValue } = useLocale()
   const value = normalizeToLocaleCode(rawValue)
 
   const availableLocales = React.useMemo(() => {
@@ -66,12 +64,8 @@ export const LanguageMenu: React.FC<{
 
   const onChange = (next: string) => {
     const code = normalizeToLocaleCode(next)
-    setLocale(code as AppLocale)
     onSelect?.()
-    router.refresh()
-    if (typeof window !== 'undefined') {
-      window.location.reload()
-    }
+    switchLocale(code, { reload: true })
   }
 
   const activeLabel = getLocaleLabel(value, value) || value?.toUpperCase()

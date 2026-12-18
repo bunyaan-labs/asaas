@@ -19,7 +19,7 @@
 [![pnpm](https://img.shields.io/badge/pnpm-v10.5-orange?logo=pnpm)](https://pnpm.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-[**Demo**](https://asaas.foundation) · [**Docs**](packages/create-asaas-app/template/docs/index.md) · [**Road Map**](plugins/asaas/TODO.md) · [**Support the Project**](https://asaas.foundation/support-us)
+[**Demo**](https://asaas.foundation) · [**Docs**](packages/create-asaas-app/template/docs) · [**Road Map**](plugins/asaas/TODO.md) · [**Support the Project**](https://asaas.foundation/support-us)
 
 **Asaas (أساس — meaning "Foundation")** is an open, composable web platform ecosystem and Turborepo monorepo designed to take teams from idea to production in days rather than months. Built natively on **Payload CMS v3**, **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, and **TypeScript**, Asaas brings together content publishing, multi-currency commerce, booking workflows, community engagement, real-time messaging, inline visual editing, AI tooling, multilingual RTL/LTR theming, and zero-boilerplate delivery inside a clean suite of interoperable `@bunyaan` npm packages.
 
@@ -79,10 +79,22 @@ Each package below has its own isolated README covering installation, configurat
 
 ### Application Developer & CMS Admin Documentation
 
-All end-user documentation—covering architecture, design philosophy, plugin configuration, collections, globals, blocks, fields, hooks, deployment, and CMS Admin workflows—is organized in sequence under the main documentation index:
+All end-user documentation—covering architecture, design philosophy, plugin configuration, collections, globals, blocks, fields, hooks, deployment, and CMS Admin workflows—is organized under the main documentation index:
 
-- 📖 **[Main Documentation Index (`packages/create-asaas-app/template/docs/index.md`)](packages/create-asaas-app/template/docs/index.md)**
-- 🧩 **[Frontend UI & Block Architecture Principles](packages/create-asaas-app/template/docs/2.8-block-development-guide.md)** · **[CMS Pages & Routing](packages/create-asaas-app/template/docs/2.0-cms-pages-and-routing.md)** · **[AI Agent Rules (`.agents/AGENTS.md`)](packages/create-asaas-app/template/.agents/AGENTS.md)** — All frontend UI lives inside decoupled Payload Blocks rendered dynamically via `pages` / `page-templates`, using `@bunyaan/asaas/ui`, dual light/dark semantic tokens, RTL/LTR localization, Frontend Inline Editing, Website Settings slugs + `seedPages`, and code-level block hiding/extensibility.
+- 📖 **[Main Documentation Index](packages/create-asaas-app/template/docs/README.md)** — Start here for app developers
+- 🏥 **[Tutorial: Build a Clinic Website](packages/create-asaas-app/template/docs/tutorial/00-overview.md)** — Step-by-step guide building a complete booking website
+- 📚 **[API Reference](packages/create-asaas-app/template/docs/api/README.md)** — SDK hooks, UI components, blocks, fields, server utilities, providers
+- 🧩 **[Feature Guides](packages/create-asaas-app/template/docs/guides/)** — Authentication, payments, e-commerce, bookings, notifications, and more
+
+### Contributor Documentation
+
+For contributors working on the monorepo itself:
+
+- 🛠️ **[Contributor Docs Index](docs/README.md)** — Start here for monorepo contributors
+- 📐 **[Monorepo Developer Guide](docs/monorepo-developer-guide.md)** — Repository layout, core vs. user-land boundaries, and export conventions
+- 💻 **[Build & Run Guide](docs/build-and-run.md)** — Running workspace tasks and local test harnesses
+- 🚀 **[Publishing & Testing Guide](docs/publishing-and-testing-guide.md)** — Tarball verification (`pnpm pack`), Changesets, and npm releases
+- 📐 **[Architecture Docs](docs/architecture/)** — System design and plugin architecture
 
 ### Creating a New Project with Bunyaan Asaas
 
@@ -92,7 +104,7 @@ If you want to build an application powered by Bunyaan Asaas rather than contrib
 pnpm create @bunyaan/asaas-app my-app
 ```
 
-See [`packages/create-asaas-app/README.md`](packages/create-asaas-app/README.md) for CLI options and [`packages/create-asaas-app/template/docs/1.0-project-setup-guide.md`](packages/create-asaas-app/template/docs/1.0-project-setup-guide.md) for setup details.
+See [`packages/create-asaas-app/README.md`](packages/create-asaas-app/README.md) for CLI options and the [Getting Started guides](packages/create-asaas-app/template/docs/getting-started/) for setup details.
 
 ---
 
