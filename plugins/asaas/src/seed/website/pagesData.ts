@@ -4505,7 +4505,7 @@ export function buildWebsitePages({
           highlights: [
             {
               icon: 'shield',
-              text: 'Registered UK company (Bunyaan — bunyaan.io) & creators of Asaas',
+              text: '(Bunyaan — bunyaan.io) & creators of Asaas',
             },
             {
               icon: 'code',

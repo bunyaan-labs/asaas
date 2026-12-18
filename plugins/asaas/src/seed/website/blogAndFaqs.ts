@@ -514,7 +514,7 @@ export async function seedWebsiteFaqs(
       en: {
         question: 'Is Asaas free and open-source, and who created and maintains it?',
         answer:
-          'Yes. Asaas is a free, open-source plugin for Payload CMS hosted at https://github.com/bunyaan-tech/Asaas. It is created and maintained by Bunyaan, company (https://bunyaan.io), with all rights reserved for Bunyaan.',
+          'Yes. Asaas is a free, open-source plugin for Payload CMS hosted at https://github.com/bunyaan-tech/Asaas. It is created and maintained by Bunyaan, (https://bunyaan.io), with all rights reserved for Bunyaan.',
       },
       ar: {
         question: 'هل إضافة أساس مجانية ومفتوحة المصدر، ومن أنشأها ويتولى صيانتها؟',
