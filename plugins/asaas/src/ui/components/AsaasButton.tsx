@@ -455,10 +455,11 @@ export const AsaasButton = React.memo(
     //
     // IMPORTANT: If `label` is already a React element (e.g., an EditableText passed by the parent),
     // we render it as-is to avoid nested EditableText components which would cause rendering issues.
-    // The `editable` prop only applies when `label` is a string.
+    // The `editable` prop only applies when `label` is a string or empty.
+    //
+    // When editable is provided and edit mode is active, we show EditableText even if label is empty,
+    // so admins can discover and edit hidden buttons.
     const renderLabel = () => {
-      if (!label && !editable) return null
-
       // If label is a React element, render it directly without wrapping
       // This handles cases where the parent already passes an EditableText as the label
       if (React.isValidElement(label)) {
@@ -471,11 +472,9 @@ export const AsaasButton = React.memo(
 
       const labelText = typeof label === 'string' ? label : ''
 
-      // Use EditableText only when:
-      // 1. editable config is provided
-      // 2. edit mode is active
-      // 3. label is a string (not a React element)
-      if (editable && editModeActive && typeof label === 'string') {
+      // Use EditableText when editable config is provided and edit mode is active
+      // This allows admins to edit empty/hidden button labels
+      if (editable && editModeActive) {
         return (
           <EditableText
             value={labelText}
@@ -490,12 +489,19 @@ export const AsaasButton = React.memo(
         )
       }
 
+      // No label and no editable config - render nothing
+      if (!label) return null
+
       return (
         <span dir={dir} className={isIconOnly ? 'sr-only' : undefined}>
           {label}
         </span>
       )
     }
+
+    // In edit mode with editable config, always render the button even without label/href
+    // so admins can discover hidden buttons
+    const shouldRenderInEditMode = editable && editModeActive
 
     const innerContent = (
       <span className={cn('flex items-center justify-center gap-2 flex-row')}>
