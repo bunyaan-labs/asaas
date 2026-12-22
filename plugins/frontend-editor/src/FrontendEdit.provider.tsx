@@ -298,14 +298,14 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
     const viewportHeight = window.innerHeight
     const viewportWidth = window.innerWidth
 
-    // Find a stable anchor element near the top-center of the visible area
-    const findStableAnchor = (): { element: Element; offsetFromTop: number } | null => {
-      // Sample points in the upper-middle portion of viewport (more likely to be stable)
+    // Find a stable anchor element in the visible viewport
+    // This element's viewport position should stay constant after the toggle
+    const findStableAnchor = (): { element: Element; viewportTop: number } | null => {
       const samplePoints = [
-        { x: viewportWidth / 2, y: viewportHeight * 0.25 },
-        { x: viewportWidth / 2, y: viewportHeight * 0.4 },
-        { x: viewportWidth / 3, y: viewportHeight * 0.3 },
-        { x: (viewportWidth * 2) / 3, y: viewportHeight * 0.3 },
+        { x: viewportWidth / 2, y: viewportHeight * 0.3 },
+        { x: viewportWidth / 2, y: viewportHeight * 0.5 },
+        { x: viewportWidth / 3, y: viewportHeight * 0.4 },
+        { x: (viewportWidth * 2) / 3, y: viewportHeight * 0.4 },
       ]
 
       for (const point of samplePoints) {
@@ -315,20 +315,20 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
           const tagName = element.tagName.toLowerCase()
           const rect = element.getBoundingClientRect()
 
-          // Prefer semantic/structural elements that won't change much
+          // Prefer structural elements unlikely to change size
           const isStableElement =
-            ['section', 'article', 'main', 'div', 'figure', 'header'].includes(tagName) ||
-            ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(tagName) ||
+            ['section', 'article', 'main', 'figure', 'header', 'footer', 'nav'].includes(tagName) ||
+            ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p'].includes(tagName) ||
             tagName === 'img'
 
           if (
             isStableElement &&
-            rect.height >= 40 &&
-            rect.width >= 100 &&
+            rect.height >= 20 &&
+            rect.width >= 50 &&
             rect.top < viewportHeight &&
             rect.bottom > 0
           ) {
-            return { element, offsetFromTop: rect.top }
+            return { element, viewportTop: rect.top }
           }
 
           element = element.parentElement
@@ -340,61 +340,50 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
 
     const anchor = findStableAnchor()
     const scrollYBefore = window.scrollY
-
-    // Temporarily lock scroll position to prevent visible jump
-    const htmlEl = document.documentElement
     const bodyEl = document.body
 
-    // Store original styles
-    const originalHtmlOverflow = htmlEl.style.overflow
-    const originalBodyOverflow = bodyEl.style.overflow
-    const originalHtmlPosition = htmlEl.style.position
-    const originalBodyPosition = bodyEl.style.position
-    const originalHtmlTop = htmlEl.style.top
-    const originalBodyTop = bodyEl.style.top
-    const originalHtmlWidth = htmlEl.style.width
-    const originalBodyWidth = bodyEl.style.width
+    // Store original body styles
+    const originalPosition = bodyEl.style.position
+    const originalTop = bodyEl.style.top
+    const originalWidth = bodyEl.style.width
+    const originalOverflow = bodyEl.style.overflow
 
-    // Lock the body in place to prevent scroll jump
+    // Lock body to prevent visible scroll jump during React re-render
     bodyEl.style.position = 'fixed'
     bodyEl.style.top = `-${scrollYBefore}px`
     bodyEl.style.width = '100%'
     bodyEl.style.overflow = 'hidden'
 
-    // Toggle edit mode
+    // Toggle edit mode - React will re-render
     setEditModeActive((v) => !v)
 
-    // Restore scroll position after React updates
-    const unlockAndRestore = () => {
-      // Restore original styles
-      htmlEl.style.overflow = originalHtmlOverflow
-      bodyEl.style.overflow = originalBodyOverflow
-      htmlEl.style.position = originalHtmlPosition
-      bodyEl.style.position = originalBodyPosition
-      htmlEl.style.top = originalHtmlTop
-      bodyEl.style.top = originalBodyTop
-      htmlEl.style.width = originalHtmlWidth
-      bodyEl.style.width = originalBodyWidth
-
-      // Restore scroll position
-      window.scrollTo(0, scrollYBefore)
-
-      // Fine-tune based on anchor if available
-      if (anchor && anchor.element.isConnected) {
-        requestAnimationFrame(() => {
-          const newRect = anchor.element.getBoundingClientRect()
-          const deltaY = newRect.top - anchor.offsetFromTop
-          if (Math.abs(deltaY) > 1) {
-            window.scrollBy({ top: deltaY, behavior: 'instant' })
-          }
-        })
-      }
-    }
-
-    // Wait for React to finish updating, then unlock
+    // After React update, unlock body and correct scroll position using anchor
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        unlockAndRestore()
+        // Restore original body styles
+        bodyEl.style.position = originalPosition
+        bodyEl.style.top = originalTop
+        bodyEl.style.width = originalWidth
+        bodyEl.style.overflow = originalOverflow
+
+        // First restore scroll roughly
+        window.scrollTo({ top: scrollYBefore, behavior: 'instant' })
+
+        // Force layout recalculation
+        void bodyEl.offsetHeight
+
+        // Now use anchor to correct for cumulative layout shift
+        if (anchor && anchor.element.isConnected) {
+          const newRect = anchor.element.getBoundingClientRect()
+          const drift = newRect.top - anchor.viewportTop
+
+          if (Math.abs(drift) > 2) {
+            window.scrollTo({
+              top: scrollYBefore + drift,
+              behavior: 'instant',
+            })
+          }
+        }
       })
     })
   }, [])

@@ -684,52 +684,49 @@ export const EditableText: React.FC<EditableTextProps> = ({
   )
 
   return (
-    // Outer wrapper — allows the component to take full width if needed by parent
-    // but the edit button is positioned relative to the inner text wrapper
+    // Wrapper — inline-block with fit-content ensures the edit button hugs the text
+    // even when parent uses text-center or is wider than the text content
     <span
       role="group"
       aria-label={`Editable field: ${field}`}
       data-editable="text"
-      className="group"
+      className="group relative inline-block"
+      style={{
+        width: 'fit-content',
+        maxWidth: '100%',
+        outline: '2px dashed #3b82f6',
+        outlineOffset: '2px',
+        borderRadius: '2px',
+      }}
     >
-      {/* Inner wrapper — only as wide as the text content, positions the edit button */}
-      <span
-        className="relative inline"
-        style={{
-          outline: '2px dashed #3b82f6',
-          outlineOffset: '2px',
-          borderRadius: '2px',
+      {textContent}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          handleEdit()
         }}
+        data-editable-control="button"
+        title={isArabic ? 'تعديل هذا النص' : 'Edit this text'}
+        className={
+          'absolute -end-7 top-0 z-[2147483640] flex h-6 w-6 items-center justify-center rounded-full ' +
+          'bg-primary text-primary-foreground shadow-md ' +
+          'transition-all duration-150 hover:scale-110 active:scale-95 ' +
+          'opacity-100 cursor-pointer pointer-events-auto'
+        }
+        style={{ zIndex: EDIT_BUTTON_Z_INDEX }}
+        aria-label={isArabic ? 'تعديل النص' : 'Edit text'}
       >
-        {textContent}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            handleEdit()
-          }}
-          data-editable-control="button"
-          title={isArabic ? 'تعديل هذا النص' : 'Edit this text'}
-          className={
-            'absolute -end-7 top-0 z-[2147483640] flex h-6 w-6 items-center justify-center rounded-full ' +
-            'bg-primary text-primary-foreground shadow-md ' +
-            'transition-all duration-150 hover:scale-110 active:scale-95 ' +
-            'opacity-100 cursor-pointer pointer-events-auto'
-          }
-          style={{ zIndex: EDIT_BUTTON_Z_INDEX }}
-          aria-label={isArabic ? 'تعديل النص' : 'Edit text'}
-        >
-          <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-            />
-          </svg>
-        </button>
-      </span>
+        <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+          />
+        </svg>
+      </button>
     </span>
   )
 }
