@@ -46,31 +46,44 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
   onSettingsOpen,
   openSettingsBlockId,
 }) => {
-  const { canEdit, editModeActive, locale: contextLocale } = useFrontendEdit()
+  const {
+    canEdit,
+    editModeActive,
+    locale: contextLocale,
+    openSettingsBlockId: contextOpenSettingsBlockId,
+    setOpenSettingsBlockId: setContextOpenSettingsBlockId,
+  } = useFrontendEdit()
   const router = useRouter()
   const [isMoving, setIsMoving] = useState(false)
 
-  // Local state for settings popup if not managed externally
-  const [localSettingsOpen, setLocalSettingsOpen] = useState(false)
-
-  // Use external state if provided, otherwise use local state
-  const settingsOpen =
-    openSettingsBlockId !== undefined ? openSettingsBlockId === blockId : localSettingsOpen
+  // Use externally managed popup state if supplied, otherwise coordinate via FrontendEditProvider
+  // so only one block settings panel can be open across the page at a time.
+  const isExternallyControlled = openSettingsBlockId !== undefined
+  const settingsOpen = isExternallyControlled
+    ? openSettingsBlockId === blockId
+    : contextOpenSettingsBlockId === blockId
 
   const handleSettingsOpenChange = useCallback(
     (open: boolean) => {
-      if (onSettingsOpen && open) {
-        onSettingsOpen(blockId)
-      } else if (openSettingsBlockId !== undefined) {
-        // If using external state and closing, notify parent with empty
-        if (!open && onSettingsOpen) {
-          onSettingsOpen('')
+      if (isExternallyControlled) {
+        if (onSettingsOpen) {
+          onSettingsOpen(open ? blockId : '')
         }
-      } else {
-        setLocalSettingsOpen(open)
+        return
+      }
+      if (open) {
+        setContextOpenSettingsBlockId(blockId)
+      } else if (contextOpenSettingsBlockId === blockId) {
+        setContextOpenSettingsBlockId(null)
       }
     },
-    [blockId, onSettingsOpen, openSettingsBlockId],
+    [
+      blockId,
+      isExternallyControlled,
+      onSettingsOpen,
+      contextOpenSettingsBlockId,
+      setContextOpenSettingsBlockId,
+    ],
   )
 
   // Debug logging to understand why controls might not be visible

@@ -14,6 +14,7 @@ import {
   resolveScrollCorrection,
   type ScrollAnchorSnapshot,
 } from './utils/scrollAnchor'
+import { applyBlockPreviewOverrides } from './utils/blockPreview'
 
 interface EditableUser {
   /** Payload user id — the only identity data needed for access decisions */
@@ -46,6 +47,18 @@ export interface FrontendEditContextValue {
   availableLocales: LocaleConfig[]
   /** Text direction derived from the active locale */
   dir: LocaleDirection
+  /** Unsaved live-preview field overrides keyed by blockId -> dottedFieldPath -> value */
+  blockPreviewOverrides: Record<string, Record<string, unknown>>
+  /** Set a single dotted field override for live previewing a block */
+  setBlockPreviewField: (blockId: string, fieldPath: string, value: unknown) => void
+  /** Clear all live-preview overrides for a block (revert to saved props) */
+  clearBlockPreview: (blockId: string) => void
+  /** Reports whether a block type has a client-side live preview renderer */
+  isBlockPreviewable: (blockType: string) => boolean
+  /** ID of the block whose settings panel is currently open (ensures one panel at a time) */
+  openSettingsBlockId: string | null
+  /** Open or close the settings panel for a specific block */
+  setOpenSettingsBlockId: (blockId: string | null) => void
 }
 
 export const FrontendEditContext = createContext<FrontendEditContextValue>({
@@ -61,9 +74,41 @@ export const FrontendEditContext = createContext<FrontendEditContextValue>({
     { code: 'ar', label: 'العربية', rtl: true },
   ],
   dir: 'ltr',
+  blockPreviewOverrides: {},
+  setBlockPreviewField: () => {},
+  clearBlockPreview: () => {},
+  isBlockPreviewable: () => false,
+  openSettingsBlockId: null,
+  setOpenSettingsBlockId: () => {},
 })
 
 export const useFrontendEdit = () => useContext(FrontendEditContext)
+
+/**
+ * Returns active unsaved live-preview overrides for a single block (or undefined).
+ */
+export function useBlockPreviewOverrides(
+  blockId?: string,
+): Record<string, unknown> | undefined {
+  const { editModeActive, canEdit, blockPreviewOverrides } = useFrontendEdit()
+  if (!canEdit || !editModeActive || !blockId) return undefined
+  return blockPreviewOverrides[blockId]
+}
+
+/**
+ * Merges active live-preview overrides into a block's props without mutating them.
+ * Allows custom client blocks to support zero-remount live preview directly.
+ */
+export function useBlockPreviewProps<T extends Record<string, unknown>>(
+  blockId: string | undefined,
+  baseProps: T,
+): T {
+  const overrides = useBlockPreviewOverrides(blockId)
+  return React.useMemo(
+    () => applyBlockPreviewOverrides(baseProps, overrides),
+    [baseProps, overrides],
+  )
+}
 
 export interface FrontendEditProviderProps {
   children: React.ReactNode
@@ -88,6 +133,11 @@ export interface FrontendEditProviderProps {
    * @default [{ code: 'en', label: 'English' }, { code: 'ar', label: 'العربية', rtl: true }]
    */
   availableLocales?: LocaleConfig[]
+  /**
+   * Optional predicate indicating whether a block slug supports client-side
+   * live preview when editing block settings.
+   */
+  isBlockPreviewable?: (blockType: string) => boolean
 }
 
 /**
@@ -204,9 +254,14 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
     { code: 'en', label: 'English' },
     { code: 'ar', label: 'العربية', rtl: true },
   ],
+  isBlockPreviewable: isBlockPreviewableProp,
 }) => {
   const [user, setUser] = useState<EditableUser | null>(null)
   const [editModeActive, setEditModeActive] = useState(false)
+  const [blockPreviewOverrides, setBlockPreviewOverrides] = useState<
+    Record<string, Record<string, unknown>>
+  >({})
+  const [openSettingsBlockId, setOpenSettingsBlockId] = useState<string | null>(null)
   const pendingAnchorRef = useRef<ScrollAnchorSnapshot | null>(null)
   const isFirstLayoutEffectRef = useRef(true)
   // Use a stable server-safe default to prevent SSR hydration mismatches.
@@ -298,6 +353,43 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
   const canEdit =
     user !== null &&
     (allowedRoles.length === 0 || user.roles.some((role) => allowedRoles.includes(role)))
+
+  const setBlockPreviewField = useCallback(
+    (blockId: string, fieldPath: string, value: unknown) => {
+      if (!blockId || !fieldPath) return
+      setBlockPreviewOverrides((prev) => ({
+        ...prev,
+        [blockId]: {
+          ...prev[blockId],
+          [fieldPath]: value,
+        },
+      }))
+    },
+    [],
+  )
+
+  const clearBlockPreview = useCallback((blockId: string) => {
+    if (!blockId) return
+    setBlockPreviewOverrides((prev) => {
+      if (!(blockId in prev)) return prev
+      const next = { ...prev }
+      delete next[blockId]
+      return next
+    })
+  }, [])
+
+  const isBlockPreviewable = useCallback(
+    (blockType: string) => (isBlockPreviewableProp ? isBlockPreviewableProp(blockType) : false),
+    [isBlockPreviewableProp],
+  )
+
+  // Clear unsaved block previews and close any settings panel when leaving edit mode
+  useEffect(() => {
+    if (!editModeActive) {
+      setOpenSettingsBlockId(null)
+      setBlockPreviewOverrides((prev) => (Object.keys(prev).length === 0 ? prev : {}))
+    }
+  }, [editModeActive])
 
   const toggleEditMode = useCallback(() => {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -397,6 +489,12 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
         setLocale: (code: string) => setActiveLocale(code),
         availableLocales,
         dir: getLocaleDirection(activeLocale),
+        blockPreviewOverrides,
+        setBlockPreviewField,
+        clearBlockPreview,
+        isBlockPreviewable,
+        openSettingsBlockId,
+        setOpenSettingsBlockId,
       }}
     >
       {children}
