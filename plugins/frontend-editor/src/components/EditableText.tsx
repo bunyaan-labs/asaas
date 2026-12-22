@@ -1,11 +1,12 @@
 'use client'
 
 import React, { useState, useRef, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { useFrontendEdit } from '../FrontendEdit.provider'
 import { useLocale, detectClientLocale } from '../utils/useLocale'
 import { isRtlLocale } from '@bunyaan/locale-utils'
 import { useRouter } from 'next/navigation'
-import { EDIT_BUTTON_Z_INDEX } from '../utils/constants'
+import { EDIT_BUTTON_Z_INDEX, POPOVER_Z_INDEX } from '../utils/constants'
 import { getCsrfHeaders } from '../utils/csrfClient'
 
 export interface EditableTextProps {
@@ -19,7 +20,7 @@ export interface EditableTextProps {
   field: string
   /** Locale code to save to (e.g. Applocale). If omitted, defaults to the active website locale. */
   locale?: string
-  /** Whether this field is a textarea (multiline) */
+  /** Whether this field allows multiple lines (Enter inserts newline; Ctrl/Cmd+Enter saves) */
   multiline?: boolean
   /** Extra class names applied to the outer wrapper */
   className?: string
@@ -42,6 +43,28 @@ export interface EditableTextProps {
   placeholder?: string
   /** Polymorphic element tag (e.g. 'span', 'p', 'h1', etc.) */
   as?: React.ElementType
+}
+
+function readEditableText(el: HTMLElement, multiline: boolean): string {
+  const raw = (el.textContent ?? '').replace(/\r\n/g, '\n')
+  return multiline ? raw : raw.replace(/\n+/g, ' ')
+}
+
+function placeCaretAtEnd(el: HTMLElement) {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return
+  const selection = window.getSelection()
+  if (!selection) return
+  const range = document.createRange()
+  range.selectNodeContents(el)
+  range.collapse(false)
+  selection.removeAllRanges()
+  selection.addRange(range)
+}
+
+function isTransparentColor(value: string | undefined | null): boolean {
+  if (!value) return false
+  const normalized = value.trim().toLowerCase()
+  return normalized === 'transparent' || normalized === 'rgba(0, 0, 0, 0)'
 }
 
 export const EditableText: React.FC<EditableTextProps> = ({
@@ -70,7 +93,15 @@ export const EditableText: React.FC<EditableTextProps> = ({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [clipboardStatus, setClipboardStatus] = useState<'copied' | 'pasted' | null>(null)
-  const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null)
+  const [caretOverride, setCaretOverride] = useState<string | null>(null)
+  const [toolbarCoords, setToolbarCoords] = useState<{
+    top: number
+    left: number
+    placement: 'bottom' | 'top'
+  } | null>(null)
+
+  const editorRef = useRef<HTMLElement>(null)
+  const toolbarRef = useRef<HTMLDivElement>(null)
   const statusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Prevents the useEffect from reverting saved value after a successful API save
   const justSaved = useRef(false)
@@ -82,7 +113,6 @@ export const EditableText: React.FC<EditableTextProps> = ({
       if (statusTimeoutRef.current) {
         clearTimeout(statusTimeoutRef.current)
       }
-      // Abort any pending save on unmount
       saveAbortRef.current?.abort()
     }
   }, [])
@@ -112,17 +142,101 @@ export const EditableText: React.FC<EditableTextProps> = ({
     }
   }, [value, isEditing])
 
-  // Auto-focus when editing starts
+  // Exit editing cleanly if global edit mode is disabled
   useEffect(() => {
-    if (isEditing) {
-      inputRef.current?.focus()
-      const el = inputRef.current
-      if (el) {
-        const len = (el as HTMLInputElement).value.length
-        ;(el as HTMLInputElement).setSelectionRange(len, len)
+    if (!editModeActive && isEditing) {
+      setIsEditing(false)
+      setError(null)
+      setClipboardStatus(null)
+    }
+  }, [editModeActive, isEditing])
+
+  // Position the floating action bar directly below (or above) the inline text
+  const updateToolbarCoords = useCallback(() => {
+    const el = editorRef.current
+    if (!el || typeof window === 'undefined') return
+    const rect = el.getBoundingClientRect()
+    const toolbarEl = toolbarRef.current
+    const toolbarWidth = toolbarEl ? toolbarEl.offsetWidth : 280
+    const toolbarHeight = toolbarEl ? toolbarEl.offsetHeight : 44
+    const margin = 8
+
+    let left = isArabic ? rect.right - toolbarWidth : rect.left
+    if (left + toolbarWidth > window.innerWidth - margin) {
+      left = Math.max(margin, window.innerWidth - toolbarWidth - margin)
+    }
+    if (left < margin) {
+      left = margin
+    }
+
+    let top = rect.bottom + margin
+    let placement: 'bottom' | 'top' = 'bottom'
+    if (top + toolbarHeight > window.innerHeight - margin && rect.top > toolbarHeight + margin) {
+      top = Math.max(margin, rect.top - toolbarHeight - margin)
+      placement = 'top'
+    }
+
+    setToolbarCoords({ top, left, placement })
+  }, [isArabic])
+
+  // Populate contentEditable once on entering edit mode (avoids React cursor jumps or mid-edit resets)
+  const savedRef = useRef(saved)
+  savedRef.current = saved
+
+  useEffect(() => {
+    if (!isEditing) {
+      setCaretOverride(null)
+      return
+    }
+
+    const el = editorRef.current
+    if (!el) return
+
+    el.textContent = savedRef.current
+    el.focus()
+    placeCaretAtEnd(el)
+
+    if (typeof window !== 'undefined') {
+      const cs = window.getComputedStyle(el)
+      const fill = cs.getPropertyValue('-webkit-text-fill-color')
+      if (isTransparentColor(cs.color) || isTransparentColor(fill)) {
+        setCaretOverride('var(--primary, #3b82f6)')
+      } else {
+        setCaretOverride(null)
       }
     }
   }, [isEditing])
+
+  // Track toolbar position while editing
+  useEffect(() => {
+    if (!isEditing) {
+      setToolbarCoords(null)
+      return
+    }
+
+    updateToolbarCoords()
+    const rafId =
+      typeof requestAnimationFrame === 'function'
+        ? requestAnimationFrame(() => updateToolbarCoords())
+        : 0
+
+    window.addEventListener('scroll', updateToolbarCoords, true)
+    window.addEventListener('resize', updateToolbarCoords)
+    return () => {
+      if (rafId && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(rafId)
+      }
+      window.removeEventListener('scroll', updateToolbarCoords, true)
+      window.removeEventListener('resize', updateToolbarCoords)
+    }
+  }, [isEditing, updateToolbarCoords])
+
+  // Reposition toolbar when error banner changes its height
+  useEffect(() => {
+    if (isEditing) {
+      updateToolbarCoords()
+    }
+  }, [isEditing, error, updateToolbarCoords])
 
   const handleEdit = useCallback(() => {
     setDraft(saved)
@@ -139,7 +253,8 @@ export const EditableText: React.FC<EditableTextProps> = ({
   }, [saved])
 
   const handleSave = useCallback(async () => {
-    if (draft === saved) {
+    const latestDraft = editorRef.current ? readEditableText(editorRef.current, multiline) : draft
+    if (latestDraft === saved) {
       setClipboardStatus(null)
       setIsEditing(false)
       return
@@ -149,6 +264,7 @@ export const EditableText: React.FC<EditableTextProps> = ({
     saveAbortRef.current = new AbortController()
     const { signal } = saveAbortRef.current
 
+    setDraft(latestDraft)
     setLoading(true)
     setError(null)
     try {
@@ -165,12 +281,11 @@ export const EditableText: React.FC<EditableTextProps> = ({
             pageId: String(pageId),
             blockId,
             field,
-            value: draft,
+            value: latestDraft,
             locale: targetSaveLocale,
           }),
         })
       } catch (fetchErr: unknown) {
-        // Don't show an error for intentional cancellation
         if (fetchErr instanceof DOMException && fetchErr.name === 'AbortError') return
         throw new Error('Network error — check your connection and try again')
       }
@@ -184,10 +299,10 @@ export const EditableText: React.FC<EditableTextProps> = ({
 
       // Optimistic update — show new value immediately
       justSaved.current = true
-      setSaved(draft)
+      setSaved(latestDraft)
       setClipboardStatus(null)
       setIsEditing(false)
-      onSave?.(draft)
+      onSave?.(latestDraft)
 
       // Sync server state so subsequent re-renders have the correct value
       router.refresh()
@@ -196,7 +311,19 @@ export const EditableText: React.FC<EditableTextProps> = ({
     } finally {
       setLoading(false)
     }
-  }, [draft, saved, pageId, blockId, field, locale, contextLocale, activeLocale, onSave, router])
+  }, [
+    draft,
+    saved,
+    multiline,
+    pageId,
+    blockId,
+    field,
+    locale,
+    contextLocale,
+    activeLocale,
+    onSave,
+    router,
+  ])
 
   const handleDismissError = useCallback(() => {
     setError(null)
@@ -224,12 +351,13 @@ export const EditableText: React.FC<EditableTextProps> = ({
     async (e: React.MouseEvent<HTMLButtonElement>) => {
       e.preventDefault()
       e.stopPropagation()
+      const currentText = editorRef.current ? readEditableText(editorRef.current, multiline) : draft
       try {
         if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(draft)
+          await navigator.clipboard.writeText(currentText)
         } else if (typeof document !== 'undefined') {
           const helper = document.createElement('textarea')
-          helper.value = draft
+          helper.value = currentText
           helper.setAttribute('readonly', '')
           helper.style.position = 'fixed'
           helper.style.opacity = '0'
@@ -252,10 +380,10 @@ export const EditableText: React.FC<EditableTextProps> = ({
             : 'Could not copy to clipboard — select text and press Ctrl+C / Cmd+C',
         )
       } finally {
-        inputRef.current?.focus()
+        editorRef.current?.focus()
       }
     },
-    [draft, isArabic, showClipboardStatus],
+    [draft, isArabic, multiline, showClipboardStatus],
   )
 
   const handlePaste = useCallback(
@@ -267,41 +395,81 @@ export const EditableText: React.FC<EditableTextProps> = ({
           throw new Error('Clipboard read unavailable')
         }
         const rawText = await navigator.clipboard.readText()
-        const normalizedText = multiline ? rawText : rawText.replace(/\r?\n+/g, ' ')
+        const normalizedText = multiline
+          ? rawText.replace(/\r\n/g, '\n')
+          : rawText.replace(/\r?\n+/g, ' ')
+        if (editorRef.current) {
+          editorRef.current.textContent = normalizedText
+          editorRef.current.focus()
+          placeCaretAtEnd(editorRef.current)
+        }
         setDraft(normalizedText)
         setError(null)
         showClipboardStatus('pasted')
-        if (typeof requestAnimationFrame === 'function') {
-          requestAnimationFrame(() => {
-            const el = inputRef.current
-            if (el) {
-              el.focus()
-              const len = normalizedText.length
-              el.setSelectionRange(len, len)
-            }
-          })
-        } else {
-          inputRef.current?.focus()
-        }
+        updateToolbarCoords()
       } catch {
         setError(
           isArabic
-            ? 'تعذر اللصق من الحافظة — انقر داخل الحقل واستخدم Ctrl+V للصق'
-            : 'Clipboard read blocked — click inside the field and press Ctrl+V / Cmd+V',
+            ? 'تعذر اللصق من الحافظة — انقر داخل النص واستخدم Ctrl+V للصق'
+            : 'Clipboard read blocked — click inside the text and press Ctrl+V / Cmd+V',
         )
-        inputRef.current?.focus()
+        editorRef.current?.focus()
       }
     },
-    [isArabic, multiline, showClipboardStatus],
+    [isArabic, multiline, showClipboardStatus, updateToolbarCoords],
+  )
+
+  const handleInlineInput = useCallback(
+    (e: React.FormEvent<HTMLElement>) => {
+      const next = readEditableText(e.currentTarget, multiline)
+      setDraft(next)
+      updateToolbarCoords()
+    },
+    [multiline, updateToolbarCoords],
+  )
+
+  // Always force plain text on paste so rich HTML formatting from external sources is stripped
+  const handleInlinePaste = useCallback(
+    (e: React.ClipboardEvent<HTMLElement>) => {
+      e.preventDefault()
+      const rawText = e.clipboardData?.getData('text/plain') ?? ''
+      const normalized = multiline
+        ? rawText.replace(/\r\n/g, '\n')
+        : rawText.replace(/\r?\n+/g, ' ')
+
+      const selection = window.getSelection()
+      if (selection && selection.rangeCount > 0) {
+        const range = selection.getRangeAt(0)
+        range.deleteContents()
+        const textNode = document.createTextNode(normalized)
+        range.insertNode(textNode)
+        range.setStartAfter(textNode)
+        range.collapse(true)
+        selection.removeAllRanges()
+        selection.addRange(range)
+      } else if (editorRef.current) {
+        editorRef.current.textContent = `${editorRef.current.textContent ?? ''}${normalized}`
+        placeCaretAtEnd(editorRef.current)
+      }
+
+      if (editorRef.current) {
+        setDraft(readEditableText(editorRef.current, multiline))
+        updateToolbarCoords()
+      }
+    },
+    [multiline, updateToolbarCoords],
   )
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' && !multiline) {
+      e.stopPropagation()
+      if (e.key === 'Enter' && (!multiline || e.metaKey || e.ctrlKey)) {
         e.preventDefault()
-        handleSave()
+        void handleSave()
+        return
       }
       if (e.key === 'Escape') {
+        e.preventDefault()
         handleCancel()
       }
     },
@@ -342,40 +510,12 @@ export const EditableText: React.FC<EditableTextProps> = ({
     return <>{saved}</>
   }
 
-  // Edit mode — show input
+  // Active in-place WYSIWYG editing — inherits parent font-size, weight, color, line-height, and alignment
   if (isEditing) {
-    const inputClass =
-      'min-w-0 flex-1 rounded-md border border-primary bg-white px-3 py-2 text-black placeholder:text-slate-500 ' +
-      'outline-none ring-2 ring-primary/30 focus:ring-primary transition-all text-[15px] font-normal tracking-normal normal-case'
-
-    const inputStyle: React.CSSProperties = {
-      backgroundColor: '#ffffff',
-      color: '#000000',
-      WebkitTextFillColor: '#000000',
-      caretColor: '#000000',
-      fontSize: '15px',
-      fontWeight: 400,
-      lineHeight: '1.5',
-      letterSpacing: 'normal',
-      textTransform: 'none',
-      ...(multiline ? { minHeight: '132px' } : { minHeight: '40px' }),
-    }
-
-    const containerStyle: React.CSSProperties = {
-      zIndex: EDIT_BUTTON_Z_INDEX,
-      overflow: 'visible',
-      width: '100%',
-      minWidth: multiline ? 'min(640px, 92vw)' : 'min(480px, 90vw)',
-      maxWidth: '94vw',
-      boxSizing: 'border-box',
-      backgroundColor: '#ffffff',
-      color: '#000000',
-      WebkitTextFillColor: 'initial',
-      textTransform: 'none',
-      letterSpacing: 'normal',
-      whiteSpace: 'normal',
-      textAlign: 'start',
-    }
+    const isCopied = clipboardStatus === 'copied'
+    const isPasted = clipboardStatus === 'pasted'
+    const isEmptyDraft = draft.length === 0
+    const placeholderText = placeholder || (isArabic ? 'فارغ' : 'Empty')
 
     const clipboardBtnStyle = (active: boolean): React.CSSProperties =>
       active
@@ -390,177 +530,59 @@ export const EditableText: React.FC<EditableTextProps> = ({
             borderColor: '#cbd5e1',
           }
 
-    const isCopied = clipboardStatus === 'copied'
-    const isPasted = clipboardStatus === 'pasted'
-
-    return (
-      <span
-        data-editable="text-active"
+    const toolbarNode = toolbarCoords ? (
+      <div
+        ref={toolbarRef}
+        data-editable-control="text-toolbar"
         dir={isArabic ? 'rtl' : 'ltr'}
-        className="relative inline-block rounded-xl bg-white p-3 text-black shadow-2xl border border-primary/40 ring-1 ring-primary/20"
-        style={containerStyle}
+        onMouseDown={(e) => {
+          // Keep caret & selection inside the editable text when clicking action buttons
+          e.preventDefault()
+          e.stopPropagation()
+        }}
         onClick={(e) => {
           e.preventDefault()
           e.stopPropagation()
         }}
-        onKeyDown={(e) => e.stopPropagation()}
+        style={{
+          position: 'fixed',
+          top: toolbarCoords.top,
+          left: toolbarCoords.left,
+          zIndex: POPOVER_Z_INDEX,
+          maxWidth: 'calc(100vw - 16px)',
+          backgroundColor: '#ffffff',
+          color: '#0f172a',
+          border: '1px solid rgba(148, 163, 184, 0.55)',
+          borderRadius: '10px',
+          boxShadow: '0 10px 28px rgba(15, 23, 42, 0.22)',
+          padding: '6px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '6px',
+          fontSize: '12px',
+          fontWeight: 500,
+          lineHeight: '1.25',
+          letterSpacing: 'normal',
+          textTransform: 'none',
+        }}
       >
-        <span className="flex w-full items-start gap-2">
-          {multiline ? (
-            <textarea
-              ref={inputRef as React.Ref<HTMLTextAreaElement>}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={handleKeyDown}
-              rows={5}
-              placeholder={placeholder}
-              className={`${inputClass} resize-y`}
-              style={inputStyle}
-              disabled={loading}
-              aria-label={`Edit ${field}`}
-              aria-invalid={error ? 'true' : 'false'}
-              aria-describedby={error ? 'editable-text-error' : undefined}
-            />
-          ) : (
-            <input
-              ref={inputRef as React.Ref<HTMLInputElement>}
-              type="text"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={placeholder}
-              className={inputClass}
-              style={inputStyle}
-              disabled={loading}
-              aria-label={`Edit ${field}`}
-              aria-invalid={error ? 'true' : 'false'}
-              aria-describedby={error ? 'editable-text-error' : undefined}
-            />
-          )}
-
-          <span
-            className={
-              multiline
-                ? 'flex shrink-0 flex-col gap-1.5'
-                : 'flex shrink-0 items-center gap-1.5 self-center'
-            }
-          >
-            <button
-              type="button"
-              data-editable-action="copy"
-              onClick={handleCopy}
-              disabled={loading || draft.length === 0}
-              title={
-                isCopied
-                  ? isArabic
-                    ? 'تم النسخ!'
-                    : 'Copied!'
-                  : isArabic
-                    ? 'نسخ النص'
-                    : 'Copy text'
-              }
-              aria-label={isArabic ? 'نسخ النص' : 'Copy text'}
-              className="inline-flex h-9 items-center justify-center gap-1 rounded-md border px-2.5 text-xs font-medium shadow-xs transition-colors hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
-              style={clipboardBtnStyle(isCopied)}
-            >
-              {isCopied ? (
-                <svg
-                  className="h-3.5 w-3.5 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-              ) : (
-                <svg
-                  className="h-3.5 w-3.5 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" strokeWidth={2} />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
-                  />
-                </svg>
-              )}
-              <span className={multiline ? '' : 'hidden sm:inline'}>
-                {isCopied ? (isArabic ? 'تم النسخ' : 'Copied') : isArabic ? 'نسخ' : 'Copy'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              data-editable-action="paste"
-              onClick={handlePaste}
-              disabled={loading}
-              title={
-                isPasted
-                  ? isArabic
-                    ? 'تم اللصق!'
-                    : 'Pasted!'
-                  : isArabic
-                    ? 'لصق النص'
-                    : 'Paste text'
-              }
-              aria-label={isArabic ? 'لصق النص' : 'Paste text'}
-              className="inline-flex h-9 items-center justify-center gap-1 rounded-md border px-2.5 text-xs font-medium shadow-xs transition-colors hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
-              style={clipboardBtnStyle(isPasted)}
-            >
-              {isPasted ? (
-                <svg
-                  className="h-3.5 w-3.5 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-              ) : (
-                <svg
-                  className="h-3.5 w-3.5 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <rect width="8" height="4" x="8" y="2" rx="1" ry="1" strokeWidth={2} />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"
-                  />
-                </svg>
-              )}
-              <span className={multiline ? '' : 'hidden sm:inline'}>
-                {isPasted ? (isArabic ? 'تم اللصق' : 'Pasted') : isArabic ? 'لصق' : 'Paste'}
-              </span>
-            </button>
-          </span>
-        </span>
-
         {error && (
-          <span
+          <div
             id="editable-text-error"
             role="alert"
-            className="mt-1.5 flex items-start gap-1.5 rounded-md bg-red-50 border border-red-200 px-2 py-1.5"
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '6px',
+              borderRadius: '6px',
+              backgroundColor: '#fef2f2',
+              border: '1px solid #fecaca',
+              padding: '4px 8px',
+              maxWidth: '300px',
+            }}
           >
             <svg
-              className="mt-0.5 h-3 w-3 shrink-0 text-red-500"
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -572,14 +594,20 @@ export const EditableText: React.FC<EditableTextProps> = ({
                 d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
-            <span className="flex-1 text-xs text-red-700">{error}</span>
+            <span style={{ flex: 1, fontSize: '11px', color: '#b91c1c' }}>{error}</span>
             <button
               type="button"
               onClick={handleDismissError}
-              className="shrink-0 text-red-500 hover:text-red-700 cursor-pointer"
               aria-label="Dismiss error"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: '#ef4444',
+                cursor: 'pointer',
+                padding: 0,
+              }}
             >
-              <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -588,50 +616,34 @@ export const EditableText: React.FC<EditableTextProps> = ({
                 />
               </svg>
             </button>
-          </span>
+          </div>
         )}
 
-        <span className="mt-2.5 flex items-center gap-2">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'nowrap' }}>
           <button
             type="button"
+            data-editable-action="save"
             onClick={handleSaveClick}
             disabled={loading}
-            className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 shadow-xs cursor-pointer"
           >
-            {loading ? (
-              <svg
-                className="h-3 w-3 animate-spin"
-                fill="none"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-              </svg>
-            ) : (
-              <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M5 13l4 4L19 7"
-                />
-              </svg>
-            )}
-            {loading ? (isArabic ? 'جارٍ الحفظ…' : 'Saving…') : isArabic ? 'حفظ' : 'Save'}
+            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+            {isArabic ? 'حفظ' : 'Save'}
           </button>
+
           <button
             type="button"
+            data-editable-action="cancel"
             onClick={handleCancelClick}
             disabled={loading}
-            className="inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
             style={{
               backgroundColor: '#ffffff',
               color: '#111827',
@@ -648,15 +660,137 @@ export const EditableText: React.FC<EditableTextProps> = ({
             </svg>
             {isArabic ? 'إلغاء' : 'Cancel'}
           </button>
-        </span>
-      </span>
+
+          <button
+            type="button"
+            data-editable-action="copy"
+            onClick={handleCopy}
+            disabled={loading || isEmptyDraft}
+            title={
+              isCopied
+                ? isArabic
+                  ? 'تم النسخ!'
+                  : 'Copied!'
+                : isArabic
+                  ? 'نسخ النص'
+                  : 'Copy text'
+            }
+            aria-label={isArabic ? 'نسخ النص' : 'Copy text'}
+            className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-medium shadow-xs transition-colors hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+            style={clipboardBtnStyle(isCopied)}
+          >
+            {isCopied ? (
+              <svg className="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+            ) : (
+              <svg className="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" strokeWidth={2} />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+                />
+              </svg>
+            )}
+            <span>{isCopied ? (isArabic ? 'تم النسخ' : 'Copied') : isArabic ? 'نسخ' : 'Copy'}</span>
+          </button>
+
+          <button
+            type="button"
+            data-editable-action="paste"
+            onClick={handlePaste}
+            disabled={loading}
+            title={
+              isPasted
+                ? isArabic
+                  ? 'تم اللصق!'
+                  : 'Pasted!'
+                : isArabic
+                  ? 'لصق النص'
+                  : 'Paste text'
+            }
+            aria-label={isArabic ? 'لصق النص' : 'Paste text'}
+            className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-medium shadow-xs transition-colors hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+            style={clipboardBtnStyle(isPasted)}
+          >
+            {isPasted ? (
+              <svg className="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+            ) : (
+              <svg className="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <rect width="8" height="4" x="8" y="2" rx="1" ry="1" strokeWidth={2} />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"
+                />
+              </svg>
+            )}
+            <span>{isPasted ? (isArabic ? 'تم اللصق' : 'Pasted') : isArabic ? 'لصق' : 'Paste'}</span>
+          </button>
+        </div>
+      </div>
+    ) : null
+
+    const InlineTag = Component as React.ElementType
+
+    return (
+      <>
+        <InlineTag
+          key="editing"
+          ref={editorRef}
+          data-editable="text-active"
+          data-empty={isEmptyDraft ? 'true' : 'false'}
+          data-placeholder={placeholderText}
+          role="textbox"
+          aria-multiline={multiline ? 'true' : 'false'}
+          aria-label={`Edit ${field}`}
+          aria-invalid={error ? 'true' : 'false'}
+          aria-describedby={error ? 'editable-text-error' : undefined}
+          contentEditable="plaintext-only"
+          suppressContentEditableWarning
+          spellCheck
+          className={className}
+          style={{
+            display: 'inline-block',
+            minWidth: isEmptyDraft ? '3ch' : undefined,
+            maxWidth: '100%',
+            whiteSpace: multiline ? 'pre-wrap' : undefined,
+            wordBreak: 'break-word',
+            caretColor: caretOverride ?? 'currentColor',
+          }}
+          onInput={handleInlineInput}
+          onPaste={handleInlinePaste}
+          onKeyDown={handleKeyDown}
+          onClick={(e: React.MouseEvent) => {
+            e.preventDefault()
+            e.stopPropagation()
+          }}
+        />
+        {toolbarNode && typeof document !== 'undefined'
+          ? createPortal(toolbarNode, document.body)
+          : toolbarNode}
+      </>
     )
   }
 
   // View mode with edit button overlay
   const isEmpty = !saved || saved.trim() === '' || !normalised || normalised.trim() === ''
 
-  // Render the text content
   const textContent = isEmpty ? (
     <span
       className="select-none italic opacity-40"
@@ -684,9 +818,8 @@ export const EditableText: React.FC<EditableTextProps> = ({
   )
 
   return (
-    // Wrapper — inline-block with fit-content ensures the edit button hugs the text
-    // even when parent uses text-center or is wider than the text content
     <span
+      key="view"
       role="group"
       aria-label={`Editable field: ${field}`}
       data-editable="text"

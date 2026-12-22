@@ -205,28 +205,18 @@ const FRONTEND_EDITOR_ACTIVE_CSS = `
                 position: relative !important;
                 z-index: 2147483640 !important;
                 overflow: visible !important;
-                background-color: #ffffff !important;
-                -webkit-text-fill-color: initial !important;
-                white-space: normal !important;
+                outline: 2px solid #3b82f6 !important;
+                outline-offset: 2px !important;
+                border-radius: 3px !important;
+                background: transparent !important;
+                cursor: text !important;
               }
 
-              [data-frontend-edit-active="true"] [data-editable="text-active"] * {
-                -webkit-text-fill-color: initial;
-              }
-
-              [data-frontend-edit-active="true"] [data-editable="text-active"] input,
-              [data-frontend-edit-active="true"] [data-editable="text-active"] textarea {
-                background-color: #ffffff !important;
-                color: #000000 !important;
-                -webkit-text-fill-color: #000000 !important;
-                caret-color: #000000 !important;
-              }
-
-              [data-frontend-edit-active="true"] [data-editable="text-active"] input::placeholder,
-              [data-frontend-edit-active="true"] [data-editable="text-active"] textarea::placeholder {
-                color: #64748b !important;
-                -webkit-text-fill-color: #64748b !important;
-                opacity: 1 !important;
+              [data-frontend-edit-active="true"] [data-editable="text-active"][data-empty="true"]::before {
+                content: attr(data-placeholder);
+                opacity: 0.45;
+                font-style: italic;
+                pointer-events: none;
               }
 
               [data-frontend-edit-active="true"] [data-editable="image"] {
