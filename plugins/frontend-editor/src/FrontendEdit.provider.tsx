@@ -305,7 +305,74 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
     (allowedRoles.length === 0 || user.roles.some((role) => allowedRoles.includes(role)))
 
   const toggleEditMode = useCallback(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      setEditModeActive((v) => !v)
+      return
+    }
+
+    // Find an element near the center of the viewport to use as an anchor
+    // This helps maintain visual continuity when layout shifts occur
+    const viewportCenterY = window.innerHeight / 2
+    const viewportCenterX = window.innerWidth / 2
+
+    // Get element at center of viewport (or close to it)
+    let anchorElement: Element | null = document.elementFromPoint(viewportCenterX, viewportCenterY)
+
+    // Walk up to find a reasonable anchor (avoid tiny inline elements)
+    while (
+      anchorElement &&
+      anchorElement !== document.body &&
+      anchorElement !== document.documentElement
+    ) {
+      const rect = anchorElement.getBoundingClientRect()
+      // Use this element if it's reasonably sized
+      if (rect.height >= 50 && rect.width >= 100) break
+      anchorElement = anchorElement.parentElement
+    }
+
+    // Store the anchor element's position relative to viewport before toggle
+    let anchorRect: DOMRect | null = null
+    let anchorOffsetFromTop = 0
+
+    if (
+      anchorElement &&
+      anchorElement !== document.body &&
+      anchorElement !== document.documentElement
+    ) {
+      anchorRect = anchorElement.getBoundingClientRect()
+      anchorOffsetFromTop = anchorRect.top
+    }
+
+    // Store current scroll position as fallback
+    const scrollY = window.scrollY
+
+    // Toggle edit mode
     setEditModeActive((v) => !v)
+
+    // After React re-renders, restore scroll position
+    // Use requestAnimationFrame to wait for the DOM update
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (
+          anchorElement &&
+          anchorRect &&
+          anchorElement !== document.body &&
+          anchorElement !== document.documentElement
+        ) {
+          // Get the anchor element's new position
+          const newRect = anchorElement.getBoundingClientRect()
+          // Calculate how much it moved
+          const deltaY = newRect.top - anchorOffsetFromTop
+          // Adjust scroll to compensate
+          if (Math.abs(deltaY) > 1) {
+            window.scrollBy({ top: deltaY, behavior: 'instant' })
+          }
+        } else {
+          // Fallback: just restore the original scroll position
+          window.scrollTo({ top: scrollY, behavior: 'instant' })
+        }
+      })
+    })
   }, [])
 
   // Inject the editor CSS once into document.head on first activation.
