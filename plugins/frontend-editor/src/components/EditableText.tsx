@@ -660,17 +660,17 @@ export const EditableText: React.FC<EditableTextProps> = ({
     // Only minimal positioning classes here — NO className override so that the
     // parent element (h1, h2, p, …) fully controls font-size, weight, color, etc.
     // The blue outline shows the field is editable without touching any text styling.
+    // Using outline instead of border/padding to avoid layout shift when toggling edit mode.
     <span
       role="group"
       aria-label={`Editable field: ${field}`}
       data-editable="text"
-      className="group relative inline-block"
+      className="group relative inline"
       style={{
         outline: '2px dashed #3b82f6',
-        outlineOffset: '3px',
-        borderRadius: '3px',
-        padding: '0 4px',
-        overflow: 'visible',
+        outlineOffset: '2px',
+        borderRadius: '2px',
+        // No padding to avoid layout shift
       }}
     >
       {isEmpty ? (

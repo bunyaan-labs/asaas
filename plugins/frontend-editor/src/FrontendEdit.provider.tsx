@@ -133,26 +133,7 @@ const FRONTEND_EDITOR_ACTIVE_CSS = `
               }
 
               /* Frontend Editor Active Styles: Allow editing controls to overflow containers and stay on top of all DOM elements */
-              [data-frontend-edit-active="true"] [data-editable],
-              [data-frontend-edit-active="true"] [data-editable-container],
-              [data-frontend-edit-active="true"] .group:has([data-editable]),
-              [data-frontend-edit-active="true"] button:has([data-editable]),
-              [data-frontend-edit-active="true"] a:has([data-editable]),
-              [data-frontend-edit-active="true"] .overflow-hidden:has([data-editable]),
-              [data-frontend-edit-active="true"] .overflow-x-hidden:has([data-editable]),
-              [data-frontend-edit-active="true"] .overflow-y-hidden:has([data-editable]),
-              [data-frontend-edit-active="true"] .overflow-clip:has([data-editable]),
-              [data-frontend-edit-active="true"] [style*="overflow: hidden"]:has([data-editable]),
-              [data-frontend-edit-active="true"] [style*="overflow:hidden"]:has([data-editable]) {
-                overflow: visible !important;
-              }
-
-              [data-frontend-edit-active="true"] .truncate:has([data-editable="text-active"]) {
-                overflow: visible !important;
-                text-overflow: clip !important;
-                white-space: normal !important;
-              }
-
+              /* Use overflow: visible only on specific editable elements, not containers, to minimize layout shift */
               [data-frontend-edit-active="true"] [data-editable-control] {
                 z-index: 2147483640 !important;
                 pointer-events: auto !important;
@@ -160,7 +141,6 @@ const FRONTEND_EDITOR_ACTIVE_CSS = `
 
               [data-frontend-edit-active="true"] [data-editable="text"] {
                 position: relative !important;
-                overflow: visible !important;
               }
 
               [data-frontend-edit-active="true"] [data-editable="text-active"] {
@@ -193,12 +173,17 @@ const FRONTEND_EDITOR_ACTIVE_CSS = `
 
               [data-frontend-edit-active="true"] [data-editable="image"] {
                 position: relative !important;
-                overflow: visible !important;
               }
 
               [data-frontend-edit-active="true"] [data-editable="background"] {
                 position: relative !important;
+              }
+              
+              /* Only apply overflow:visible to elements that actually need it (when actively editing) */
+              [data-frontend-edit-active="true"] .truncate:has([data-editable="text-active"]) {
                 overflow: visible !important;
+                text-overflow: clip !important;
+                white-space: normal !important;
               }
             `
 
@@ -310,69 +295,78 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
       return
     }
 
-    // Find an element near the center of the viewport to use as an anchor
-    // This helps maintain visual continuity when layout shifts occur
-    const viewportCenterY = window.innerHeight / 2
-    const viewportCenterX = window.innerWidth / 2
+    const viewportHeight = window.innerHeight
+    const viewportWidth = window.innerWidth
 
-    // Get element at center of viewport (or close to it)
-    let anchorElement: Element | null = document.elementFromPoint(viewportCenterX, viewportCenterY)
+    // Find a stable anchor element near the top-center of the visible area
+    const findStableAnchor = (): { element: Element; offsetFromTop: number } | null => {
+      // Sample points in the upper-middle portion of viewport (more likely to be stable)
+      const samplePoints = [
+        { x: viewportWidth / 2, y: viewportHeight * 0.25 },
+        { x: viewportWidth / 2, y: viewportHeight * 0.4 },
+        { x: viewportWidth / 3, y: viewportHeight * 0.3 },
+        { x: (viewportWidth * 2) / 3, y: viewportHeight * 0.3 },
+      ]
 
-    // Walk up to find a reasonable anchor (avoid tiny inline elements)
-    while (
-      anchorElement &&
-      anchorElement !== document.body &&
-      anchorElement !== document.documentElement
-    ) {
-      const rect = anchorElement.getBoundingClientRect()
-      // Use this element if it's reasonably sized
-      if (rect.height >= 50 && rect.width >= 100) break
-      anchorElement = anchorElement.parentElement
+      for (const point of samplePoints) {
+        let element = document.elementFromPoint(point.x, point.y)
+
+        while (element && element !== document.body && element !== document.documentElement) {
+          const tagName = element.tagName.toLowerCase()
+          const rect = element.getBoundingClientRect()
+
+          // Prefer semantic/structural elements that won't change much
+          const isStableElement =
+            ['section', 'article', 'main', 'div', 'figure', 'header'].includes(tagName) ||
+            ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(tagName) ||
+            tagName === 'img'
+
+          if (
+            isStableElement &&
+            rect.height >= 40 &&
+            rect.width >= 100 &&
+            rect.top < viewportHeight &&
+            rect.bottom > 0
+          ) {
+            return { element, offsetFromTop: rect.top }
+          }
+
+          element = element.parentElement
+        }
+      }
+
+      return null
     }
 
-    // Store the anchor element's position relative to viewport before toggle
-    let anchorRect: DOMRect | null = null
-    let anchorOffsetFromTop = 0
-
-    if (
-      anchorElement &&
-      anchorElement !== document.body &&
-      anchorElement !== document.documentElement
-    ) {
-      anchorRect = anchorElement.getBoundingClientRect()
-      anchorOffsetFromTop = anchorRect.top
-    }
-
-    // Store current scroll position as fallback
-    const scrollY = window.scrollY
+    const anchor = findStableAnchor()
+    const scrollYBefore = window.scrollY
 
     // Toggle edit mode
     setEditModeActive((v) => !v)
 
-    // After React re-renders, restore scroll position
-    // Use requestAnimationFrame to wait for the DOM update
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (
-          anchorElement &&
-          anchorRect &&
-          anchorElement !== document.body &&
-          anchorElement !== document.documentElement
-        ) {
-          // Get the anchor element's new position
-          const newRect = anchorElement.getBoundingClientRect()
-          // Calculate how much it moved
-          const deltaY = newRect.top - anchorOffsetFromTop
-          // Adjust scroll to compensate
-          if (Math.abs(deltaY) > 1) {
-            window.scrollBy({ top: deltaY, behavior: 'instant' })
-          }
-        } else {
-          // Fallback: just restore the original scroll position
-          window.scrollTo({ top: scrollY, behavior: 'instant' })
+    // Restore scroll position after DOM updates
+    const restoreScroll = () => {
+      if (anchor && anchor.element.isConnected) {
+        const newRect = anchor.element.getBoundingClientRect()
+        const deltaY = newRect.top - anchor.offsetFromTop
+        if (Math.abs(deltaY) > 1) {
+          window.scrollBy({ top: deltaY, behavior: 'instant' })
         }
+      }
+    }
+
+    // Multiple attempts to catch all layout shifts
+    requestAnimationFrame(() => {
+      restoreScroll()
+      requestAnimationFrame(() => {
+        restoreScroll()
       })
     })
+
+    // Catch delayed CSS transitions and lazy-loaded content
+    setTimeout(restoreScroll, 50)
+    setTimeout(restoreScroll, 150)
+    setTimeout(restoreScroll, 300)
   }, [])
 
   // Inject the editor CSS once into document.head on first activation.
