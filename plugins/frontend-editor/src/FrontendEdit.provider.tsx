@@ -341,32 +341,62 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
     const anchor = findStableAnchor()
     const scrollYBefore = window.scrollY
 
+    // Temporarily lock scroll position to prevent visible jump
+    const htmlEl = document.documentElement
+    const bodyEl = document.body
+
+    // Store original styles
+    const originalHtmlOverflow = htmlEl.style.overflow
+    const originalBodyOverflow = bodyEl.style.overflow
+    const originalHtmlPosition = htmlEl.style.position
+    const originalBodyPosition = bodyEl.style.position
+    const originalHtmlTop = htmlEl.style.top
+    const originalBodyTop = bodyEl.style.top
+    const originalHtmlWidth = htmlEl.style.width
+    const originalBodyWidth = bodyEl.style.width
+
+    // Lock the body in place to prevent scroll jump
+    bodyEl.style.position = 'fixed'
+    bodyEl.style.top = `-${scrollYBefore}px`
+    bodyEl.style.width = '100%'
+    bodyEl.style.overflow = 'hidden'
+
     // Toggle edit mode
     setEditModeActive((v) => !v)
 
-    // Restore scroll position after DOM updates
-    const restoreScroll = () => {
+    // Restore scroll position after React updates
+    const unlockAndRestore = () => {
+      // Restore original styles
+      htmlEl.style.overflow = originalHtmlOverflow
+      bodyEl.style.overflow = originalBodyOverflow
+      htmlEl.style.position = originalHtmlPosition
+      bodyEl.style.position = originalBodyPosition
+      htmlEl.style.top = originalHtmlTop
+      bodyEl.style.top = originalBodyTop
+      htmlEl.style.width = originalHtmlWidth
+      bodyEl.style.width = originalBodyWidth
+
+      // Restore scroll position
+      window.scrollTo(0, scrollYBefore)
+
+      // Fine-tune based on anchor if available
       if (anchor && anchor.element.isConnected) {
-        const newRect = anchor.element.getBoundingClientRect()
-        const deltaY = newRect.top - anchor.offsetFromTop
-        if (Math.abs(deltaY) > 1) {
-          window.scrollBy({ top: deltaY, behavior: 'instant' })
-        }
+        requestAnimationFrame(() => {
+          const newRect = anchor.element.getBoundingClientRect()
+          const deltaY = newRect.top - anchor.offsetFromTop
+          if (Math.abs(deltaY) > 1) {
+            window.scrollBy({ top: deltaY, behavior: 'instant' })
+          }
+        })
       }
     }
 
-    // Multiple attempts to catch all layout shifts
+    // Wait for React to finish updating, then unlock
     requestAnimationFrame(() => {
-      restoreScroll()
       requestAnimationFrame(() => {
-        restoreScroll()
+        unlockAndRestore()
       })
     })
-
-    // Catch delayed CSS transitions and lazy-loaded content
-    setTimeout(restoreScroll, 50)
-    setTimeout(restoreScroll, 150)
-    setTimeout(restoreScroll, 300)
   }, [])
 
   // Inject the editor CSS once into document.head on first activation.
