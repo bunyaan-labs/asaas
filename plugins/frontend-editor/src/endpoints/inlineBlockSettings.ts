@@ -23,7 +23,6 @@ const EXCLUDED_FIELD_TYPES = new Set([
   'relationship',
   'array',
   'blocks',
-  'group', // groups are flattened, not shown as a whole
   'tabs',
   'collapsible',
   'row',
@@ -33,6 +32,38 @@ const EXCLUDED_FIELD_TYPES = new Set([
 
 /** Field types we support in block settings */
 const SUPPORTED_FIELD_TYPES = new Set(['select', 'checkbox', 'number', 'date', 'radio'])
+
+/** Field names that indicate an EditableBackground field (edited directly on page) */
+const EDITABLE_BACKGROUND_FIELD_NAMES = new Set([
+  'background',
+  'backgroundImage',
+  'bgImage',
+  'heroBackground',
+  'sectionBackground',
+])
+
+/** Check if a group field is likely an EditableBackground field */
+function isEditableBackgroundField(field: Field): boolean {
+  if (!('name' in field) || typeof field.name !== 'string') return false
+
+  // Check by field name
+  if (EDITABLE_BACKGROUND_FIELD_NAMES.has(field.name)) return true
+
+  // Check if it's a group with image/variant/fit subfields (EditableBackground pattern)
+  if (field.type === 'group' && 'fields' in field && Array.isArray(field.fields)) {
+    const subFieldNames = new Set(
+      field.fields
+        .filter((f): f is Field & { name: string } => 'name' in f && typeof f.name === 'string')
+        .map((f) => f.name),
+    )
+    // EditableBackground typically has: image + (variant or fit)
+    const hasImage = subFieldNames.has('image')
+    const hasVariantOrFit = subFieldNames.has('variant') || subFieldNames.has('fit')
+    if (hasImage && hasVariantOrFit) return true
+  }
+
+  return false
+}
 
 function isSelectField(
   field: Field,
@@ -67,7 +98,7 @@ function normalizeOptions(
   })
 }
 
-/** Extracts editable fields from a block's field config, flattening groups one level */
+/** Extracts editable fields from a block's field config, preserving group hierarchy */
 function extractEditableFields(fields: Field[], prefix = ''): BlockFieldSchema[] {
   const result: BlockFieldSchema[] = []
 
@@ -83,12 +114,38 @@ function extractEditableFields(fields: Field[], prefix = ''): BlockFieldSchema[]
 
     const fieldPath = prefix ? `${prefix}.${field.name}` : field.name
 
-    // Skip excluded types
-    if (EXCLUDED_FIELD_TYPES.has(field.type)) {
-      // For groups, flatten one level
-      if (field.type === 'group' && 'fields' in field && Array.isArray(field.fields)) {
-        result.push(...extractEditableFields(field.fields as Field[], fieldPath))
+    // Skip EditableBackground fields (edited directly on the page)
+    if (isEditableBackgroundField(field)) {
+      continue
+    }
+
+    // Handle groups - preserve hierarchy instead of flattening
+    if (field.type === 'group' && 'fields' in field && Array.isArray(field.fields)) {
+      const nestedFields = extractEditableFields(field.fields as Field[], fieldPath)
+
+      // Only include the group if it has editable nested fields
+      if (nestedFields.length > 0) {
+        // Handle localized labels
+        let labelText: string = field.name
+        if (typeof field.label === 'string') {
+          labelText = field.label
+        } else if (field.label && typeof field.label === 'object') {
+          const labelObj = field.label as Record<string, string>
+          labelText = labelObj.en || labelObj.ar || Object.values(labelObj)[0] || field.name
+        }
+
+        result.push({
+          name: fieldPath,
+          type: 'group',
+          label: labelText,
+          fields: nestedFields,
+        })
       }
+      continue
+    }
+
+    // Skip other excluded types
+    if (EXCLUDED_FIELD_TYPES.has(field.type)) {
       continue
     }
 
@@ -284,11 +341,21 @@ async function handleGet(
   // Extract editable fields
   const editableFields = extractEditableFields(blockFields)
 
-  // Get current values
+  // Get current values (including nested group fields)
   const values: Record<string, unknown> = {}
-  for (const field of editableFields) {
-    values[field.name] = getNestedValue(block, field.name)
+  const blockData = block // capture in local const to satisfy TS
+
+  function collectValues(fields: BlockFieldSchema[]) {
+    for (const field of fields) {
+      if (field.type === 'group' && field.fields) {
+        // Recursively collect values from group fields
+        collectValues(field.fields)
+      } else {
+        values[field.name] = getNestedValue(blockData, field.name)
+      }
+    }
   }
+  collectValues(editableFields)
 
   const schema: BlockSettingsSchema = {
     blockType,
@@ -413,7 +480,21 @@ async function handlePost(
 
   // Extract editable fields to validate against
   const editableFields = extractEditableFields(blockFields)
-  const allowedFieldNames = new Set(editableFields.map((f) => f.name))
+
+  // Build a flat map of all editable field names (including nested) and their schemas
+  const fieldSchemaMap = new Map<string, BlockFieldSchema>()
+  function buildFieldMap(fields: BlockFieldSchema[]) {
+    for (const field of fields) {
+      if (field.type === 'group' && field.fields) {
+        buildFieldMap(field.fields)
+      } else {
+        fieldSchemaMap.set(field.name, field)
+      }
+    }
+  }
+  buildFieldMap(editableFields)
+
+  const allowedFieldNames = new Set(fieldSchemaMap.keys())
 
   // Validate and apply updates
   const validationErrors: Array<{ field: string; message: string }> = []
@@ -430,7 +511,7 @@ async function handlePost(
     }
 
     // Basic type validation
-    const fieldSchema = editableFields.find((f) => f.name === fieldName)
+    const fieldSchema = fieldSchemaMap.get(fieldName)
     if (fieldSchema) {
       if (
         fieldSchema.required &&

@@ -219,8 +219,8 @@ export interface InlineMoveBlockResponse {
 export interface BlockFieldSchema {
   /** Field name (dot-notation path within the block) */
   name: string
-  /** Field type: select, checkbox, number, date, radio */
-  type: 'select' | 'checkbox' | 'number' | 'date' | 'radio'
+  /** Field type: select, checkbox, number, date, radio, group */
+  type: 'select' | 'checkbox' | 'number' | 'date' | 'radio' | 'group'
   /** Human-readable label */
   label: string
   /** Options for select/radio fields */
@@ -229,6 +229,8 @@ export interface BlockFieldSchema {
   required?: boolean
   /** Default value for the field */
   defaultValue?: unknown
+  /** Nested fields for group type */
+  fields?: BlockFieldSchema[]
 }
 
 /** Schema describing the editable fields for a block */
