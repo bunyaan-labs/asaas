@@ -233,6 +233,7 @@ export const BlockSettingsPopup: React.FC<BlockSettingsPopupProps> = ({
                       onChange={(value) => handleFieldChange(field.name, value)}
                       getValue={(path) => values[path]}
                       onChangeByPath={(path, value) => handleFieldChange(path, value)}
+                      allValues={values}
                     />
                     {getFieldError(field.name) && (
                       <p style={{ color: '#f87171', fontSize: '12px', marginTop: '4px' }}>
