@@ -73,9 +73,10 @@ const GroupField: React.FC<{
   return (
     <div
       style={{
-        border: '1px solid rgba(255, 255, 255, 0.15)',
+        border: '1px solid rgba(99, 102, 241, 0.4)',
         borderRadius: '8px',
         overflow: 'hidden',
+        backgroundColor: 'rgba(30, 41, 59, 0.5)',
       }}
     >
       {/* Group Header */}
@@ -87,16 +88,32 @@ const GroupField: React.FC<{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '8px 12px',
-          backgroundColor: 'rgba(255, 255, 255, 0.05)',
+          padding: '10px 12px',
+          backgroundColor: 'rgba(99, 102, 241, 0.15)',
           border: 'none',
           cursor: 'pointer',
-          color: '#e5e7eb',
+          color: '#c7d2fe',
           fontSize: '12px',
           fontWeight: 600,
+          letterSpacing: '0.025em',
         }}
       >
-        <span>{field.label}</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <svg
+            style={{ width: '12px', height: '12px', opacity: 0.8 }}
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M4 6h16M4 12h16M4 18h7"
+            />
+          </svg>
+          {field.label}
+        </span>
         <svg
           style={{
             width: '14px',
@@ -120,7 +137,8 @@ const GroupField: React.FC<{
             display: 'flex',
             flexDirection: 'column',
             gap: '12px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+            backgroundColor: 'rgba(15, 23, 42, 0.4)',
+            borderTop: '1px solid rgba(99, 102, 241, 0.2)',
           }}
         >
           {visibleFields.map((nestedField) => (
