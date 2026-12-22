@@ -656,76 +656,80 @@ export const EditableText: React.FC<EditableTextProps> = ({
   // View mode with edit button overlay
   const isEmpty = !saved || saved.trim() === '' || !normalised || normalised.trim() === ''
 
+  // Render the text content
+  const textContent = isEmpty ? (
+    <span
+      className="select-none italic opacity-40"
+      style={{ color: 'var(--muted-foreground, #888)' }}
+      aria-label={
+        placeholder ||
+        (isArabic
+          ? 'حقل فارغ — انقر فوق أيقونة التعديل لإضافة نص'
+          : 'Empty field — click the edit icon to add text')
+      }
+    >
+      {placeholder || (isArabic ? 'فارغ' : 'Empty')}
+    </span>
+  ) : multiline && typeof saved === 'string' ? (
+    <span className="whitespace-pre-wrap" style={{ whiteSpace: 'pre-wrap' }}>
+      {saved.split(/\r?\n/).map((line, i, arr) => (
+        <React.Fragment key={i}>
+          {line}
+          {i < arr.length - 1 && <br />}
+        </React.Fragment>
+      ))}
+    </span>
+  ) : (
+    <>{saved}</>
+  )
+
   return (
-    // Only minimal positioning classes here — NO className override so that the
-    // parent element (h1, h2, p, …) fully controls font-size, weight, color, etc.
-    // The blue outline shows the field is editable without touching any text styling.
-    // Using outline instead of border/padding to avoid layout shift when toggling edit mode.
+    // Outer wrapper — allows the component to take full width if needed by parent
+    // but the edit button is positioned relative to the inner text wrapper
     <span
       role="group"
       aria-label={`Editable field: ${field}`}
       data-editable="text"
-      className="group relative inline"
-      style={{
-        outline: '2px dashed #3b82f6',
-        outlineOffset: '2px',
-        borderRadius: '2px',
-        // No padding to avoid layout shift
-      }}
+      className="group"
     >
-      {isEmpty ? (
-        <span
-          className="select-none italic opacity-40"
-          style={{ color: 'var(--muted-foreground, #888)' }}
-          aria-label={
-            placeholder ||
-            (isArabic
-              ? 'حقل فارغ — انقر فوق أيقونة التعديل لإضافة نص'
-              : 'Empty field — click the edit icon to add text')
-          }
-        >
-          {placeholder || (isArabic ? 'فارغ' : 'Empty')}
-        </span>
-      ) : // Bare text — inherits font-size, weight, color, line-height from the parent element
-      multiline && typeof saved === 'string' ? (
-        <span className="whitespace-pre-wrap" style={{ whiteSpace: 'pre-wrap' }}>
-          {saved.split(/\r?\n/).map((line, i, arr) => (
-            <React.Fragment key={i}>
-              {line}
-              {i < arr.length - 1 && <br />}
-            </React.Fragment>
-          ))}
-        </span>
-      ) : (
-        <>{saved}</>
-      )}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.preventDefault()
-          e.stopPropagation()
-          handleEdit()
+      {/* Inner wrapper — only as wide as the text content, positions the edit button */}
+      <span
+        className="relative inline"
+        style={{
+          outline: '2px dashed #3b82f6',
+          outlineOffset: '2px',
+          borderRadius: '2px',
         }}
-        data-editable-control="button"
-        title={isArabic ? 'تعديل هذا النص' : 'Edit this text'}
-        className={
-          'absolute -end-7 top-0 z-[2147483640] flex h-6 w-6 items-center justify-center rounded-full ' +
-          'bg-primary text-primary-foreground shadow-md ' +
-          'transition-all duration-150 hover:scale-110 active:scale-95 ' +
-          'opacity-100 cursor-pointer pointer-events-auto'
-        }
-        style={{ zIndex: EDIT_BUTTON_Z_INDEX }}
-        aria-label={isArabic ? 'تعديل النص' : 'Edit text'}
       >
-        <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-          />
-        </svg>
-      </button>
+        {textContent}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            handleEdit()
+          }}
+          data-editable-control="button"
+          title={isArabic ? 'تعديل هذا النص' : 'Edit this text'}
+          className={
+            'absolute -end-7 top-0 z-[2147483640] flex h-6 w-6 items-center justify-center rounded-full ' +
+            'bg-primary text-primary-foreground shadow-md ' +
+            'transition-all duration-150 hover:scale-110 active:scale-95 ' +
+            'opacity-100 cursor-pointer pointer-events-auto'
+          }
+          style={{ zIndex: EDIT_BUTTON_Z_INDEX }}
+          aria-label={isArabic ? 'تعديل النص' : 'Edit text'}
+        >
+          <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+            />
+          </svg>
+        </button>
+      </span>
     </span>
   )
 }
