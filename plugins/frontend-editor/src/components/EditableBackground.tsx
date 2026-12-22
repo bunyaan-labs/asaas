@@ -457,23 +457,17 @@ export const EditableBackground: React.FC<EditableBackgroundProps> = ({
     router,
   ])
 
-  // ── Non-edit mode: render normally ────────────────────────────────────────
-  if (!editable || !canEdit || !editModeActive) {
-    return (
-      <Tag className={className} style={computedStyle} dir={dir} id={id}>
-        {children}
-      </Tag>
-    )
-  }
+  const isEditable = Boolean(editable && canEdit && editModeActive)
 
   // Live background computed style during in-place editing
-  const liveStyle = isEditing
-    ? buildStyle(previewUrl || displayUrl, variantDraft, fitDraft)
-    : computedStyle
+  const liveStyle =
+    isEditable && isEditing
+      ? buildStyle(previewUrl || displayUrl, variantDraft, fitDraft)
+      : computedStyle
 
   // ── Inplace Floating Popover ─────────────────────────────────────────────
   const popoverNode =
-    isEditing && popoverCoords ? (
+    isEditable && isEditing && popoverCoords ? (
       <div
         ref={popoverRef}
         className="fixed z-[2147483645] w-80 max-w-[calc(100vw-32px)] rounded-2xl border border-border/80 bg-background/95 p-4 shadow-2xl backdrop-blur-xl transition-all animate-in fade-in zoom-in-95 duration-150"
@@ -531,7 +525,7 @@ export const EditableBackground: React.FC<EditableBackgroundProps> = ({
 
         <div className="space-y-3">
           {/* Variant Type */}
-          {editable.variantField && (
+          {editable?.variantField && (
             <div>
               <label className="block text-[11px] font-semibold text-muted-foreground mb-1.5">
                 {isArabic ? 'نوع الخلفية' : 'Background Type'}
@@ -705,74 +699,82 @@ export const EditableBackground: React.FC<EditableBackgroundProps> = ({
       </div>
     ) : null
 
-  // ── Render: edit mode ─────────────────────────────────────────────────────
+  // ── Render: keep a stable <Tag> root so toggling edit mode never remounts children ──
   return (
     <>
       <Tag
         ref={containerRef}
         className={className}
-        data-editable="background"
-        style={{
-          ...liveStyle,
-          outline: isEditing ? '2px solid #3b82f6' : '2px dashed #3b82f6',
-          outlineOffset: '2px',
-          position: 'relative' as const,
-          overflow: 'visible',
-          transition: 'background-image 0.2s ease, background-color 0.2s ease',
-        }}
+        {...(isEditable ? { 'data-editable': 'background' } : {})}
+        style={
+          isEditable
+            ? {
+                ...liveStyle,
+                outline: isEditing ? '2px solid #3b82f6' : '2px dashed #3b82f6',
+                outlineOffset: '2px',
+                position: 'relative' as const,
+                overflow: 'visible',
+                transition: 'background-image 0.2s ease, background-color 0.2s ease',
+              }
+            : computedStyle
+        }
         dir={dir}
         id={id}
       >
         {children}
 
         {/* ── Camera button (edit mode) ──────────────────────────────────── */}
-        <button
-          ref={buttonRef}
-          type="button"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            setIsEditing((prev) => !prev)
-          }}
-          data-editable-control="button"
-          title={isArabic ? 'تغيير صورة الخلفية' : 'Change background image'}
-          className={
-            'absolute end-4 top-4 z-[2147483640] flex h-10 w-10 items-center justify-center rounded-full ' +
-            'bg-primary text-primary-foreground shadow-xl ' +
-            'transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer pointer-events-auto ' +
-            (isEditing
-              ? 'ring-2 ring-white ring-offset-2 ring-offset-primary shadow-primary/40'
-              : 'opacity-90 hover:opacity-100')
-          }
-          style={{ zIndex: EDIT_BUTTON_Z_INDEX }}
-          aria-label={isArabic ? 'تغيير صورة الخلفية' : 'Change background image'}
-          aria-expanded={isEditing}
-        >
-          {isEditing ? (
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          ) : (
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-              />
-            </svg>
-          )}
-        </button>
+        {isEditable ? (
+          <button
+            ref={buttonRef}
+            type="button"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              setIsEditing((prev) => !prev)
+            }}
+            data-editable-control="button"
+            title={isArabic ? 'تغيير صورة الخلفية' : 'Change background image'}
+            className={
+              'absolute end-4 top-4 z-[2147483640] flex h-10 w-10 items-center justify-center rounded-full ' +
+              'bg-primary text-primary-foreground shadow-xl ' +
+              'transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer pointer-events-auto ' +
+              (isEditing
+                ? 'ring-2 ring-white ring-offset-2 ring-offset-primary shadow-primary/40'
+                : 'opacity-90 hover:opacity-100')
+            }
+            style={{ zIndex: EDIT_BUTTON_Z_INDEX }}
+            aria-label={isArabic ? 'تغيير صورة الخلفية' : 'Change background image'}
+            aria-expanded={isEditing}
+          >
+            {isEditing ? (
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            ) : (
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
+              </svg>
+            )}
+          </button>
+        ) : null}
       </Tag>
 
-      {popoverNode && typeof document !== 'undefined'
-        ? createPortal(popoverNode, document.body)
-        : popoverNode}
+      {isEditable && popoverNode
+        ? typeof document !== 'undefined'
+          ? createPortal(popoverNode, document.body)
+          : popoverNode
+        : null}
     </>
   )
 }

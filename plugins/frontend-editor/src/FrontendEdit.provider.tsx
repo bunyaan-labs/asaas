@@ -1,6 +1,19 @@
 'use client'
 
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react'
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from 'react'
+import {
+  captureScrollAnchor,
+  resolveScrollCorrection,
+  type ScrollAnchorSnapshot,
+} from './utils/scrollAnchor'
 
 interface EditableUser {
   /** Payload user id — the only identity data needed for access decisions */
@@ -121,15 +134,10 @@ let cssInjected = false
 // All rules are scoped to [data-frontend-edit-active="true"] so they are harmless
 // when edit mode is inactive.
 const FRONTEND_EDITOR_ACTIVE_CSS = `
-              /* Prevent horizontal scrollbar on the page */
-              [data-frontend-edit-active="true"] {
-                overflow-x: hidden !important;
-              }
-              
+              /* Prevent horizontal scrollbar without forcing overflow-y: auto (which creates a scroll container and disrupts sticky positioning / scroll anchoring) */
               html[data-frontend-edit-active="true"],
               body[data-frontend-edit-active="true"] {
-                overflow-x: hidden !important;
-                max-width: 100vw !important;
+                overflow-x: clip !important;
               }
 
               /* Frontend Editor Active Styles: Allow editing controls to overflow containers and stay on top of all DOM elements */
@@ -199,6 +207,8 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
 }) => {
   const [user, setUser] = useState<EditableUser | null>(null)
   const [editModeActive, setEditModeActive] = useState(false)
+  const pendingAnchorRef = useRef<ScrollAnchorSnapshot | null>(null)
+  const isFirstLayoutEffectRef = useRef(true)
   // Use a stable server-safe default to prevent SSR hydration mismatches.
   // `detectClientLocale()` reads `document.lang` which exists only in the browser,
   // so calling it inside useState would return 'en' on the server but 'ar' on the
@@ -295,97 +305,8 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
       return
     }
 
-    const viewportHeight = window.innerHeight
-    const viewportWidth = window.innerWidth
-
-    // Find a stable anchor element in the visible viewport
-    // This element's viewport position should stay constant after the toggle
-    const findStableAnchor = (): { element: Element; viewportTop: number } | null => {
-      const samplePoints = [
-        { x: viewportWidth / 2, y: viewportHeight * 0.3 },
-        { x: viewportWidth / 2, y: viewportHeight * 0.5 },
-        { x: viewportWidth / 3, y: viewportHeight * 0.4 },
-        { x: (viewportWidth * 2) / 3, y: viewportHeight * 0.4 },
-      ]
-
-      for (const point of samplePoints) {
-        let element = document.elementFromPoint(point.x, point.y)
-
-        while (element && element !== document.body && element !== document.documentElement) {
-          const tagName = element.tagName.toLowerCase()
-          const rect = element.getBoundingClientRect()
-
-          // Prefer structural elements unlikely to change size
-          const isStableElement =
-            ['section', 'article', 'main', 'figure', 'header', 'footer', 'nav'].includes(tagName) ||
-            ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p'].includes(tagName) ||
-            tagName === 'img'
-
-          if (
-            isStableElement &&
-            rect.height >= 20 &&
-            rect.width >= 50 &&
-            rect.top < viewportHeight &&
-            rect.bottom > 0
-          ) {
-            return { element, viewportTop: rect.top }
-          }
-
-          element = element.parentElement
-        }
-      }
-
-      return null
-    }
-
-    const anchor = findStableAnchor()
-    const scrollYBefore = window.scrollY
-    const bodyEl = document.body
-
-    // Store original body styles
-    const originalPosition = bodyEl.style.position
-    const originalTop = bodyEl.style.top
-    const originalWidth = bodyEl.style.width
-    const originalOverflow = bodyEl.style.overflow
-
-    // Lock body to prevent visible scroll jump during React re-render
-    bodyEl.style.position = 'fixed'
-    bodyEl.style.top = `-${scrollYBefore}px`
-    bodyEl.style.width = '100%'
-    bodyEl.style.overflow = 'hidden'
-
-    // Toggle edit mode - React will re-render
+    pendingAnchorRef.current = captureScrollAnchor(document, window)
     setEditModeActive((v) => !v)
-
-    // After React update, unlock body and correct scroll position using anchor
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        // Restore original body styles
-        bodyEl.style.position = originalPosition
-        bodyEl.style.top = originalTop
-        bodyEl.style.width = originalWidth
-        bodyEl.style.overflow = originalOverflow
-
-        // First restore scroll roughly
-        window.scrollTo({ top: scrollYBefore, behavior: 'instant' })
-
-        // Force layout recalculation
-        void bodyEl.offsetHeight
-
-        // Now use anchor to correct for cumulative layout shift
-        if (anchor && anchor.element.isConnected) {
-          const newRect = anchor.element.getBoundingClientRect()
-          const drift = newRect.top - anchor.viewportTop
-
-          if (Math.abs(drift) > 2) {
-            window.scrollTo({
-              top: scrollYBefore + drift,
-              behavior: 'instant',
-            })
-          }
-        }
-      })
-    })
   }, [])
 
   // Inject the editor CSS once into document.head on first activation.
@@ -405,8 +326,10 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
     cssInjected = true
   }, [])
 
-  useEffect(() => {
-    if (typeof document === 'undefined') return
+  // Sync the edit-mode attribute and compensate any layout shift synchronously
+  // before the browser paints, avoiding body position:fixed scroll-to-0 flicker.
+  useLayoutEffect(() => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return
 
     if (editModeActive) {
       document.body.setAttribute('data-frontend-edit-active', 'true')
@@ -416,11 +339,51 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
       document.documentElement.removeAttribute('data-frontend-edit-active')
     }
 
+    if (isFirstLayoutEffectRef.current) {
+      isFirstLayoutEffectRef.current = false
+      return
+    }
+
+    const anchor = pendingAnchorRef.current
+    pendingAnchorRef.current = null
+    if (!anchor) return
+
+    const applyCorrection = () => {
+      const nextTop = resolveScrollCorrection(anchor, document, window)
+      if (nextTop !== null) {
+        window.scrollTo({ top: nextTop, behavior: 'instant' })
+      }
+      return window.scrollY
+    }
+
+    const scrollYAfterSync = applyCorrection()
+
+    // One guarded follow-up check in case a child reacts to editModeActive in useEffect
+    let rafId = 0
+    if (typeof requestAnimationFrame === 'function') {
+      rafId = requestAnimationFrame(() => {
+        // Do not fight manual user scrolling between frames
+        if (Math.abs(window.scrollY - scrollYAfterSync) <= 1) {
+          applyCorrection()
+        }
+      })
+    }
+
     return () => {
+      if (rafId && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(rafId)
+      }
+    }
+  }, [editModeActive])
+
+  // Ensure edit-mode attributes are removed when the provider unmounts
+  useEffect(() => {
+    return () => {
+      if (typeof document === 'undefined') return
       document.body.removeAttribute('data-frontend-edit-active')
       document.documentElement.removeAttribute('data-frontend-edit-active')
     }
-  }, [editModeActive])
+  }, [])
 
   return (
     <FrontendEditContext.Provider
