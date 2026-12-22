@@ -217,8 +217,50 @@ function sanitizeOptionalText(
   return sanitizeText(value, sanitizeMode === 'allowBasic' ? 'allowBasic' : 'stripHtml')
 }
 
+function resolveTargetMediaCollection(
+  req: PayloadRequest,
+  feConfig: ResolvedFrontendEditorConfig,
+  explicitCollection: string | null,
+  schemaRelationTo?: string,
+): { ok: true; collection: string } | { ok: false; error: string } {
+  if (explicitCollection && !isValidUploadCollection(req, explicitCollection)) {
+    return { ok: false, error: `Invalid or non-upload collection: "${explicitCollection}"` }
+  }
+
+  let targetMediaCollection = 'page-media'
+
+  if (explicitCollection && isValidUploadCollection(req, explicitCollection)) {
+    targetMediaCollection = explicitCollection
+  } else if (schemaRelationTo && isValidUploadCollection(req, schemaRelationTo)) {
+    targetMediaCollection = schemaRelationTo
+  } else if (feConfig.collections.media && isValidUploadCollection(req, feConfig.collections.media)) {
+    targetMediaCollection = feConfig.collections.media
+  } else if (isValidUploadCollection(req, 'page-media')) {
+    targetMediaCollection = 'page-media'
+  } else if (isValidUploadCollection(req, 'media')) {
+    targetMediaCollection = 'media'
+  }
+
+  return { ok: true, collection: targetMediaCollection }
+}
+
+function getDefaultFeConfig(req: PayloadRequest): ResolvedFrontendEditorConfig {
+  return (
+    (req.payload.config.custom?.frontendEditor as ResolvedFrontendEditorConfig | undefined) ?? {
+      collections: { pages: 'pages', media: 'media' },
+      fields: { layout: 'layout' },
+      roleChecks: { isAdmin: () => false, isEditor: () => false },
+      csrfProtection: false,
+      allowedFields: undefined,
+      rateLimiter: undefined,
+      sanitizeMode: 'stripHtml' as const,
+    }
+  )
+}
+
 interface ParsedImageForm {
-  file: File
+  file: File | null
+  mediaId: string | null
   pageId: string
   blockId: string
   field: string
@@ -235,11 +277,18 @@ function parseImageForm(
   formData: FormData,
 ): { ok: true; data: ParsedImageForm } | { ok: false; error: string } {
   const file = formData.get('file')
+  const rawMediaId = formData.get('mediaId')
   const pageId = formData.get('pageId')
   const blockId = formData.get('blockId')
   const field = formData.get('field')
 
-  if (!(file instanceof File)) return { ok: false, error: 'file must be a File' }
+  const validFile = file instanceof File ? file : null
+  const mediaId =
+    typeof rawMediaId === 'string' && rawMediaId.trim() ? rawMediaId.trim() : null
+
+  if (!validFile && !mediaId) {
+    return { ok: false, error: 'Either file (File) or mediaId (string) is required' }
+  }
   if (typeof pageId !== 'string' || !pageId.trim())
     return { ok: false, error: 'pageId must be a non-empty string' }
   if (typeof blockId !== 'string' || !blockId.trim())
@@ -259,7 +308,8 @@ function parseImageForm(
   return {
     ok: true,
     data: {
-      file,
+      file: validFile,
+      mediaId,
       pageId: pageId.trim(),
       blockId: blockId.trim(),
       field: field.trim(),
@@ -279,13 +329,152 @@ function parseImageForm(
   }
 }
 
-// ── Endpoint ─────────────────────────────────────────────────────────────────
+// ── Endpoints ────────────────────────────────────────────────────────────────
+
+/**
+ * GET /api/inline-edit-image
+ *
+ * Lists existing images from the upload collection referenced by a block's
+ * image field (or an explicit valid upload `collection` query param), so
+ * admins can reuse server media directly inside the Frontend Editor popover.
+ */
+export const inlineEditImageListEndpoint: Endpoint = {
+  path: '/inline-edit-image',
+  method: 'get',
+  handler: async (req: PayloadRequest): Promise<Response> => {
+    try {
+      if (!req.user) {
+        return secureJsonResponse({ success: false, error: 'Unauthorized' }, { status: 401 })
+      }
+
+      const { isAdmin, isEditor } = getRoleChecksFromRequest(req)
+      if (!isAdmin(req.user) && !isEditor(req.user)) {
+        return secureJsonResponse({ success: false, error: 'Forbidden' }, { status: 403 })
+      }
+
+      const feConfig = getDefaultFeConfig(req)
+      const url = new URL(req.url || '', 'http://localhost')
+      const pageId = url.searchParams.get('pageId')?.trim() || ''
+      const blockId = url.searchParams.get('blockId')?.trim() || ''
+      const field = url.searchParams.get('field')?.trim() || ''
+      const explicitCollection = url.searchParams.get('collection')?.trim() || null
+      const locale = url.searchParams.get('locale')?.trim() || undefined
+      const query = url.searchParams.get('q')?.trim() || ''
+      const rawPage = Number(url.searchParams.get('page') || '1')
+      const rawLimit = Number(url.searchParams.get('limit') || '18')
+      const pageNum = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1
+      const limit = Number.isFinite(rawLimit)
+        ? Math.min(48, Math.max(1, Math.floor(rawLimit)))
+        : 18
+
+      let schemaRelationTo: string | undefined
+      if (pageId && blockId && field) {
+        const targetLocale = resolveInlineEditTargetLocale(req, locale)
+        const page = await findInlineEditPage(req, feConfig, pageId, targetLocale)
+        if (page) {
+          const layout = page[feConfig.fields.layout]
+          if (Array.isArray(layout)) {
+            const block = layout.find((b) => (b as { id?: string }).id === blockId) as
+              | Record<string, unknown>
+              | undefined
+            const blockType = (block?.blockType as string | undefined) ?? ''
+            if (blockType) {
+              const pagesCollection = req.payload.config.collections.find(
+                (c) => c.slug === feConfig.collections.pages,
+              )
+              const layoutFieldDef = pagesCollection
+                ? findNamedField(pagesCollection.fields as FieldLike[], feConfig.fields.layout)
+                : undefined
+              const blockConfig =
+                layoutFieldDef &&
+                layoutFieldDef.type === 'blocks' &&
+                Array.isArray(layoutFieldDef.blocks)
+                  ? layoutFieldDef.blocks.find((b) => b.slug === blockType)
+                  : undefined
+              const resolved = resolveUploadTarget(blockConfig?.fields, field)
+              schemaRelationTo = resolved.relationTo
+            }
+          }
+        }
+      }
+
+      const resolvedCollection = resolveTargetMediaCollection(
+        req,
+        feConfig,
+        explicitCollection,
+        schemaRelationTo,
+      )
+      if (!resolvedCollection.ok) {
+        return secureJsonResponse(
+          { success: false, error: resolvedCollection.error },
+          { status: 400 },
+        )
+      }
+
+      const filters: Array<Record<string, unknown>> = [{ mimeType: { contains: 'image/' } }]
+      if (query) {
+        filters.push({
+          or: [{ filename: { contains: query } }, { alt: { contains: query } }],
+        })
+      }
+
+      const result = await req.payload.find({
+        collection: resolvedCollection.collection as CollectionSlug,
+        where: (filters.length === 1 ? filters[0] : { and: filters }) as any,
+        page: pageNum,
+        limit,
+        sort: '-createdAt',
+        depth: 0,
+        req,
+        overrideAccess: true,
+      })
+
+      const docs = (result.docs || []).map((rawDoc) => {
+        const doc = rawDoc as unknown as Record<string, unknown>
+        const sizes = doc.sizes as Record<string, { url?: string | null } | undefined> | undefined
+        const thumbnailURL =
+          sizes?.thumbnail?.url ||
+          sizes?.card?.url ||
+          (typeof doc.thumbnailURL === 'string' ? doc.thumbnailURL : null) ||
+          (typeof doc.url === 'string' ? doc.url : null)
+
+        return {
+          id: String(doc.id ?? ''),
+          url: typeof doc.url === 'string' ? doc.url : null,
+          thumbnailURL,
+          alt: typeof doc.alt === 'string' ? doc.alt : '',
+          filename: typeof doc.filename === 'string' ? doc.filename : '',
+          mimeType: typeof doc.mimeType === 'string' ? doc.mimeType : null,
+          width: typeof doc.width === 'number' ? doc.width : null,
+          height: typeof doc.height === 'number' ? doc.height : null,
+        }
+      })
+
+      return secureJsonResponse({
+        success: true,
+        collection: resolvedCollection.collection,
+        docs,
+        totalDocs: result.totalDocs ?? docs.length,
+        page: result.page ?? pageNum,
+        totalPages: result.totalPages ?? 1,
+        hasNextPage: Boolean(result.hasNextPage),
+      })
+    } catch (error: unknown) {
+      req.payload.logger?.error?.(`[inline-edit-image GET] Error: ${String(error)}`)
+      return secureJsonResponse(
+        { success: false, error: 'An internal error occurred' },
+        { status: 500 },
+      )
+    }
+  },
+}
 
 /**
  * POST /api/inline-edit-image
  *
- * Uploads a new image to the configured media collection and updates a
- * single upload field inside a layout block on a page.
+ * Uploads a new image OR attaches an existing media document (`mediaId`) from
+ * the referenced media collection and updates a single upload field inside a
+ * layout block on a page.
  * Reads all configuration from `req.payload.config.custom.frontendEditor`.
  */
 export const inlineEditImageEndpoint: Endpoint = {
@@ -304,16 +493,7 @@ export const inlineEditImageEndpoint: Endpoint = {
       }
 
       // ── Resolve plugin config ──────────────────────────────────────────────
-      const feConfig = (req.payload.config.custom?.frontendEditor as
-        | ResolvedFrontendEditorConfig
-        | undefined) ?? {
-        collections: { pages: 'pages', media: 'media' },
-        fields: { layout: 'layout' },
-        csrfProtection: false,
-        allowedFields: undefined,
-        rateLimiter: undefined,
-        sanitizeMode: 'stripHtml' as const,
-      }
+      const feConfig = getDefaultFeConfig(req)
 
       // ── CSRF check (optional) ──────────────────────────────────────────────
       if (feConfig.csrfProtection && !checkCsrf(req)) {
@@ -340,6 +520,7 @@ export const inlineEditImageEndpoint: Endpoint = {
       }
       const {
         file,
+        mediaId,
         pageId,
         blockId,
         field,
@@ -352,22 +533,25 @@ export const inlineEditImageEndpoint: Endpoint = {
         variantValue,
       } = parsed.data
 
-      // ── Validate file size & MIME type before buffering ───────────────────
-      if (file.size <= 0) {
-        return secureJsonResponse({ error: 'Uploaded image file is empty' }, { status: 400 })
-      }
-      if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
-        return secureJsonResponse(
-          { error: `Image file exceeds maximum allowed size of ${MAX_IMAGE_UPLOAD_BYTES} bytes` },
-          { status: 413 },
-        )
-      }
-      const normalizedMime = (file.type || '').split(';')[0]!.trim().toLowerCase()
-      if (!ALLOWED_IMAGE_MIME_TYPES.has(normalizedMime)) {
-        return secureJsonResponse(
-          { error: `Unsupported image MIME type: "${file.type || 'unknown'}"` },
-          { status: 400 },
-        )
+      // ── Validate file size & MIME type when uploading a new file ──────────
+      let normalizedMime = ''
+      if (file) {
+        if (file.size <= 0) {
+          return secureJsonResponse({ error: 'Uploaded image file is empty' }, { status: 400 })
+        }
+        if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+          return secureJsonResponse(
+            { error: `Image file exceeds maximum allowed size of ${MAX_IMAGE_UPLOAD_BYTES} bytes` },
+            { status: 413 },
+          )
+        }
+        normalizedMime = (file.type || '').split(';')[0]!.trim().toLowerCase()
+        if (!ALLOWED_IMAGE_MIME_TYPES.has(normalizedMime)) {
+          return secureJsonResponse(
+            { error: `Unsupported image MIME type: "${file.type || 'unknown'}"` },
+            { status: 400 },
+          )
+        }
       }
       if (fitValue !== null && !ALLOWED_IMAGE_FIT_VALUES.has(fitValue)) {
         return secureJsonResponse({ error: `Invalid fit value: "${fitValue}"` }, { status: 400 })
@@ -428,29 +612,16 @@ export const inlineEditImageEndpoint: Endpoint = {
       }
 
       // ── Resolve target upload collection ──────────────────────────────────
-      if (collection && !isValidUploadCollection(req, collection)) {
-        return secureJsonResponse(
-          { error: `Invalid or non-upload collection: "${collection}"` },
-          { status: 400 },
-        )
+      const resolvedCollection = resolveTargetMediaCollection(
+        req,
+        feConfig,
+        collection,
+        resolved.relationTo,
+      )
+      if (!resolvedCollection.ok) {
+        return secureJsonResponse({ error: resolvedCollection.error }, { status: 400 })
       }
-
-      let targetMediaCollection = 'page-media'
-
-      if (collection && isValidUploadCollection(req, collection)) {
-        targetMediaCollection = collection
-      } else if (resolved.relationTo && isValidUploadCollection(req, resolved.relationTo)) {
-        targetMediaCollection = resolved.relationTo
-      } else if (
-        feConfig.collections.media &&
-        isValidUploadCollection(req, feConfig.collections.media)
-      ) {
-        targetMediaCollection = feConfig.collections.media
-      } else if (isValidUploadCollection(req, 'page-media')) {
-        targetMediaCollection = 'page-media'
-      } else if (isValidUploadCollection(req, 'media')) {
-        targetMediaCollection = 'media'
-      }
+      const targetMediaCollection = resolvedCollection.collection
 
       // ── allowedFields checks ──────────────────────────────────────────────
       if (!isFieldAllowedByConfig(feConfig.allowedFields, blockType, targetField, field)) {
@@ -484,28 +655,67 @@ export const inlineEditImageEndpoint: Endpoint = {
         }
       }
 
-      const safeAlt = sanitizeOptionalText(alt || file.name, feConfig.sanitizeMode) || 'image'
+      // ── Upload new image OR reference existing media document ────────────
+      let mediaDoc: Record<string, unknown>
 
-      // ── Upload image to resolved media collection ─────────────────────────
-      const buffer = Buffer.from(await file.arrayBuffer())
-      const media = await req.payload.create({
-        collection: targetMediaCollection as CollectionSlug,
-        data: { alt: safeAlt },
-        file: {
-          data: buffer,
-          mimetype: normalizedMime,
-          name: file.name,
-          size: file.size,
-        },
-        req,
-        overrideAccess: true,
-      })
+      if (file) {
+        const safeAlt = sanitizeOptionalText(alt || file.name, feConfig.sanitizeMode) || 'image'
+        const buffer = Buffer.from(await file.arrayBuffer())
+        const created = await req.payload.create({
+          collection: targetMediaCollection as CollectionSlug,
+          data: { alt: safeAlt },
+          file: {
+            data: buffer,
+            mimetype: normalizedMime,
+            name: file.name,
+            size: file.size,
+          },
+          req,
+          overrideAccess: true,
+        })
+        mediaDoc = created as unknown as Record<string, unknown>
+      } else {
+        let existing: unknown
+        try {
+          existing = await req.payload.findByID({
+            collection: targetMediaCollection as CollectionSlug,
+            id: mediaId!,
+            depth: 0,
+            req,
+            overrideAccess: true,
+          })
+        } catch (err: unknown) {
+          const e = err as { status?: number; name?: string } | null
+          if (e?.status === 404 || e?.name === 'NotFound') {
+            return secureJsonResponse(
+              { error: `Media item '${mediaId}' not found in '${targetMediaCollection}'` },
+              { status: 404 },
+            )
+          }
+          throw err
+        }
 
-      const mediaDoc = media as unknown as Record<string, unknown>
+        if (!existing || typeof existing !== 'object') {
+          return secureJsonResponse(
+            { error: `Media item '${mediaId}' not found in '${targetMediaCollection}'` },
+            { status: 404 },
+          )
+        }
+
+        mediaDoc = existing as Record<string, unknown>
+        const existingMime =
+          typeof mediaDoc.mimeType === 'string' ? mediaDoc.mimeType.toLowerCase() : ''
+        if (existingMime && !existingMime.startsWith('image/')) {
+          return secureJsonResponse(
+            { error: `Selected media item is not an image (${existingMime})` },
+            { status: 400 },
+          )
+        }
+      }
 
       // ── Apply update ───────────────────────────────────────────────────────
       const updatedBlock = { ...block }
-      setNestedField(updatedBlock, targetField, media.id)
+      setNestedField(updatedBlock, targetField, mediaDoc.id)
 
       if (targetFitField && fitValue) {
         // Only set targetFitField on the block if it exists in the block schema
@@ -532,8 +742,9 @@ export const inlineEditImageEndpoint: Endpoint = {
 
       return secureJsonResponse({
         success: true,
+        collection: targetMediaCollection,
         media: {
-          id: media.id,
+          id: mediaDoc.id,
           url: mediaDoc.url ?? null,
           alt: mediaDoc.alt ?? null,
           filename: mediaDoc.filename ?? null,

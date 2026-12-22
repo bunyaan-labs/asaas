@@ -1,6 +1,20 @@
 'use client'
 
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react'
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from 'react'
+import {
+  captureScrollAnchor,
+  resolveScrollCorrection,
+  type ScrollAnchorSnapshot,
+} from './utils/scrollAnchor'
+import { applyBlockPreviewOverrides } from './utils/blockPreview'
 
 interface EditableUser {
   /** Payload user id — the only identity data needed for access decisions */
@@ -33,6 +47,18 @@ export interface FrontendEditContextValue {
   availableLocales: LocaleConfig[]
   /** Text direction derived from the active locale */
   dir: LocaleDirection
+  /** Unsaved live-preview field overrides keyed by blockId -> dottedFieldPath -> value */
+  blockPreviewOverrides: Record<string, Record<string, unknown>>
+  /** Set a single dotted field override for live previewing a block */
+  setBlockPreviewField: (blockId: string, fieldPath: string, value: unknown) => void
+  /** Clear all live-preview overrides for a block (revert to saved props) */
+  clearBlockPreview: (blockId: string) => void
+  /** Reports whether a block type has a client-side live preview renderer */
+  isBlockPreviewable: (blockType: string) => boolean
+  /** ID of the block whose settings panel is currently open (ensures one panel at a time) */
+  openSettingsBlockId: string | null
+  /** Open or close the settings panel for a specific block */
+  setOpenSettingsBlockId: (blockId: string | null) => void
 }
 
 export const FrontendEditContext = createContext<FrontendEditContextValue>({
@@ -48,9 +74,41 @@ export const FrontendEditContext = createContext<FrontendEditContextValue>({
     { code: 'ar', label: 'العربية', rtl: true },
   ],
   dir: 'ltr',
+  blockPreviewOverrides: {},
+  setBlockPreviewField: () => {},
+  clearBlockPreview: () => {},
+  isBlockPreviewable: () => false,
+  openSettingsBlockId: null,
+  setOpenSettingsBlockId: () => {},
 })
 
 export const useFrontendEdit = () => useContext(FrontendEditContext)
+
+/**
+ * Returns active unsaved live-preview overrides for a single block (or undefined).
+ */
+export function useBlockPreviewOverrides(
+  blockId?: string,
+): Record<string, unknown> | undefined {
+  const { editModeActive, canEdit, blockPreviewOverrides } = useFrontendEdit()
+  if (!canEdit || !editModeActive || !blockId) return undefined
+  return blockPreviewOverrides[blockId]
+}
+
+/**
+ * Merges active live-preview overrides into a block's props without mutating them.
+ * Allows custom client blocks to support zero-remount live preview directly.
+ */
+export function useBlockPreviewProps<T extends Record<string, unknown>>(
+  blockId: string | undefined,
+  baseProps: T,
+): T {
+  const overrides = useBlockPreviewOverrides(blockId)
+  return React.useMemo(
+    () => applyBlockPreviewOverrides(baseProps, overrides),
+    [baseProps, overrides],
+  )
+}
 
 export interface FrontendEditProviderProps {
   children: React.ReactNode
@@ -75,6 +133,11 @@ export interface FrontendEditProviderProps {
    * @default [{ code: 'en', label: 'English' }, { code: 'ar', label: 'العربية', rtl: true }]
    */
   availableLocales?: LocaleConfig[]
+  /**
+   * Optional predicate indicating whether a block slug supports client-side
+   * live preview when editing block settings.
+   */
+  isBlockPreviewable?: (blockType: string) => boolean
 }
 
 /**
@@ -121,38 +184,14 @@ let cssInjected = false
 // All rules are scoped to [data-frontend-edit-active="true"] so they are harmless
 // when edit mode is inactive.
 const FRONTEND_EDITOR_ACTIVE_CSS = `
-              /* Prevent horizontal scrollbar on the page */
-              [data-frontend-edit-active="true"] {
-                overflow-x: hidden !important;
-              }
-              
+              /* Prevent horizontal scrollbar without forcing overflow-y: auto (which creates a scroll container and disrupts sticky positioning / scroll anchoring) */
               html[data-frontend-edit-active="true"],
               body[data-frontend-edit-active="true"] {
-                overflow-x: hidden !important;
-                max-width: 100vw !important;
+                overflow-x: clip !important;
               }
 
               /* Frontend Editor Active Styles: Allow editing controls to overflow containers and stay on top of all DOM elements */
-              [data-frontend-edit-active="true"] [data-editable],
-              [data-frontend-edit-active="true"] [data-editable-container],
-              [data-frontend-edit-active="true"] .group:has([data-editable]),
-              [data-frontend-edit-active="true"] button:has([data-editable]),
-              [data-frontend-edit-active="true"] a:has([data-editable]),
-              [data-frontend-edit-active="true"] .overflow-hidden:has([data-editable]),
-              [data-frontend-edit-active="true"] .overflow-x-hidden:has([data-editable]),
-              [data-frontend-edit-active="true"] .overflow-y-hidden:has([data-editable]),
-              [data-frontend-edit-active="true"] .overflow-clip:has([data-editable]),
-              [data-frontend-edit-active="true"] [style*="overflow: hidden"]:has([data-editable]),
-              [data-frontend-edit-active="true"] [style*="overflow:hidden"]:has([data-editable]) {
-                overflow: visible !important;
-              }
-
-              [data-frontend-edit-active="true"] .truncate:has([data-editable="text-active"]) {
-                overflow: visible !important;
-                text-overflow: clip !important;
-                white-space: normal !important;
-              }
-
+              /* Use overflow: visible only on specific editable elements, not containers, to minimize layout shift */
               [data-frontend-edit-active="true"] [data-editable-control] {
                 z-index: 2147483640 !important;
                 pointer-events: auto !important;
@@ -160,45 +199,39 @@ const FRONTEND_EDITOR_ACTIVE_CSS = `
 
               [data-frontend-edit-active="true"] [data-editable="text"] {
                 position: relative !important;
-                overflow: visible !important;
               }
 
               [data-frontend-edit-active="true"] [data-editable="text-active"] {
                 position: relative !important;
                 z-index: 2147483640 !important;
                 overflow: visible !important;
-                background-color: #ffffff !important;
-                -webkit-text-fill-color: initial !important;
-                white-space: normal !important;
+                outline: 2px solid #3b82f6 !important;
+                outline-offset: 2px !important;
+                border-radius: 3px !important;
+                background: transparent !important;
+                cursor: text !important;
               }
 
-              [data-frontend-edit-active="true"] [data-editable="text-active"] * {
-                -webkit-text-fill-color: initial;
-              }
-
-              [data-frontend-edit-active="true"] [data-editable="text-active"] input,
-              [data-frontend-edit-active="true"] [data-editable="text-active"] textarea {
-                background-color: #ffffff !important;
-                color: #000000 !important;
-                -webkit-text-fill-color: #000000 !important;
-                caret-color: #000000 !important;
-              }
-
-              [data-frontend-edit-active="true"] [data-editable="text-active"] input::placeholder,
-              [data-frontend-edit-active="true"] [data-editable="text-active"] textarea::placeholder {
-                color: #64748b !important;
-                -webkit-text-fill-color: #64748b !important;
-                opacity: 1 !important;
+              [data-frontend-edit-active="true"] [data-editable="text-active"][data-empty="true"]::before {
+                content: attr(data-placeholder);
+                opacity: 0.45;
+                font-style: italic;
+                pointer-events: none;
               }
 
               [data-frontend-edit-active="true"] [data-editable="image"] {
                 position: relative !important;
-                overflow: visible !important;
               }
 
               [data-frontend-edit-active="true"] [data-editable="background"] {
                 position: relative !important;
+              }
+              
+              /* Only apply overflow:visible to elements that actually need it (when actively editing) */
+              [data-frontend-edit-active="true"] .truncate:has([data-editable="text-active"]) {
                 overflow: visible !important;
+                text-overflow: clip !important;
+                white-space: normal !important;
               }
             `
 
@@ -211,9 +244,16 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
     { code: 'en', label: 'English' },
     { code: 'ar', label: 'العربية', rtl: true },
   ],
+  isBlockPreviewable: isBlockPreviewableProp,
 }) => {
   const [user, setUser] = useState<EditableUser | null>(null)
   const [editModeActive, setEditModeActive] = useState(false)
+  const [blockPreviewOverrides, setBlockPreviewOverrides] = useState<
+    Record<string, Record<string, unknown>>
+  >({})
+  const [openSettingsBlockId, setOpenSettingsBlockId] = useState<string | null>(null)
+  const pendingAnchorRef = useRef<ScrollAnchorSnapshot | null>(null)
+  const isFirstLayoutEffectRef = useRef(true)
   // Use a stable server-safe default to prevent SSR hydration mismatches.
   // `detectClientLocale()` reads `document.lang` which exists only in the browser,
   // so calling it inside useState would return 'en' on the server but 'ar' on the
@@ -304,7 +344,50 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
     user !== null &&
     (allowedRoles.length === 0 || user.roles.some((role) => allowedRoles.includes(role)))
 
+  const setBlockPreviewField = useCallback(
+    (blockId: string, fieldPath: string, value: unknown) => {
+      if (!blockId || !fieldPath) return
+      setBlockPreviewOverrides((prev) => ({
+        ...prev,
+        [blockId]: {
+          ...prev[blockId],
+          [fieldPath]: value,
+        },
+      }))
+    },
+    [],
+  )
+
+  const clearBlockPreview = useCallback((blockId: string) => {
+    if (!blockId) return
+    setBlockPreviewOverrides((prev) => {
+      if (!(blockId in prev)) return prev
+      const next = { ...prev }
+      delete next[blockId]
+      return next
+    })
+  }, [])
+
+  const isBlockPreviewable = useCallback(
+    (blockType: string) => (isBlockPreviewableProp ? isBlockPreviewableProp(blockType) : false),
+    [isBlockPreviewableProp],
+  )
+
+  // Clear unsaved block previews and close any settings panel when leaving edit mode
+  useEffect(() => {
+    if (!editModeActive) {
+      setOpenSettingsBlockId(null)
+      setBlockPreviewOverrides((prev) => (Object.keys(prev).length === 0 ? prev : {}))
+    }
+  }, [editModeActive])
+
   const toggleEditMode = useCallback(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      setEditModeActive((v) => !v)
+      return
+    }
+
+    pendingAnchorRef.current = captureScrollAnchor(document, window)
     setEditModeActive((v) => !v)
   }, [])
 
@@ -325,8 +408,10 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
     cssInjected = true
   }, [])
 
-  useEffect(() => {
-    if (typeof document === 'undefined') return
+  // Sync the edit-mode attribute and compensate any layout shift synchronously
+  // before the browser paints, avoiding body position:fixed scroll-to-0 flicker.
+  useLayoutEffect(() => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return
 
     if (editModeActive) {
       document.body.setAttribute('data-frontend-edit-active', 'true')
@@ -336,11 +421,51 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
       document.documentElement.removeAttribute('data-frontend-edit-active')
     }
 
+    if (isFirstLayoutEffectRef.current) {
+      isFirstLayoutEffectRef.current = false
+      return
+    }
+
+    const anchor = pendingAnchorRef.current
+    pendingAnchorRef.current = null
+    if (!anchor) return
+
+    const applyCorrection = () => {
+      const nextTop = resolveScrollCorrection(anchor, document, window)
+      if (nextTop !== null) {
+        window.scrollTo({ top: nextTop, behavior: 'instant' })
+      }
+      return window.scrollY
+    }
+
+    const scrollYAfterSync = applyCorrection()
+
+    // One guarded follow-up check in case a child reacts to editModeActive in useEffect
+    let rafId = 0
+    if (typeof requestAnimationFrame === 'function') {
+      rafId = requestAnimationFrame(() => {
+        // Do not fight manual user scrolling between frames
+        if (Math.abs(window.scrollY - scrollYAfterSync) <= 1) {
+          applyCorrection()
+        }
+      })
+    }
+
     return () => {
+      if (rafId && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(rafId)
+      }
+    }
+  }, [editModeActive])
+
+  // Ensure edit-mode attributes are removed when the provider unmounts
+  useEffect(() => {
+    return () => {
+      if (typeof document === 'undefined') return
       document.body.removeAttribute('data-frontend-edit-active')
       document.documentElement.removeAttribute('data-frontend-edit-active')
     }
-  }, [editModeActive])
+  }, [])
 
   return (
     <FrontendEditContext.Provider
@@ -354,6 +479,12 @@ export const FrontendEditProvider: React.FC<FrontendEditProviderProps> = ({
         setLocale: (code: string) => setActiveLocale(code),
         availableLocales,
         dir: getLocaleDirection(activeLocale),
+        blockPreviewOverrides,
+        setBlockPreviewField,
+        clearBlockPreview,
+        isBlockPreviewable,
+        openSettingsBlockId,
+        setOpenSettingsBlockId,
       }}
     >
       {children}

@@ -110,68 +110,76 @@ export const HeroVideoBlock: React.FC<HeroVideoBlockProps> = (props) => {
           secondaryButton?.link?.label ||
           (canEdit && editModeActive && (primaryButton || secondaryButton)) ? (
             <div className="mt-6 md:mt-8 flex flex-wrap items-center justify-center gap-4">
-              {(primaryButton?.link?.label || (canEdit && editModeActive)) &&
-                primaryButton &&
-                (() => {
-                  const btn = primaryButton
-                  const resolved = resolveLink(btn.link)
-                  return resolved?.href ? (
-                    <AsaasButton
-                      href={resolved.href}
-                      newTab={resolved.newTab}
-                      {...resolveButtonFieldProps(btn, {
-                        variant: 'primary',
-                        size: 'large',
-                      })}
-                      label={
-                        pageId && blockId ? (
-                          <EditableText
-                            value={btn.link?.label ?? ''}
-                            pageId={pageId}
-                            blockId={blockId}
-                            field="primaryButton.link.label"
-                            locale={locale}
-                            placeholder={resolved.label}
-                            as="span"
-                          />
-                        ) : (
-                          resolved.label
-                        )
-                      }
-                    />
-                  ) : null
-                })()}
-              {(secondaryButton?.link?.label || (canEdit && editModeActive)) &&
-                secondaryButton &&
-                (() => {
-                  const btn = secondaryButton
-                  const resolved = resolveLink(btn.link)
-                  return resolved?.href ? (
-                    <AsaasButton
-                      href={resolved.href}
-                      newTab={resolved.newTab}
-                      {...resolveButtonFieldProps(btn, {
-                        variant: 'secondary',
-                        size: 'large',
-                      })}
-                      label={
-                        pageId && blockId ? (
-                          <EditableText
-                            value={btn.link?.label ?? ''}
-                            pageId={pageId}
-                            blockId={blockId}
-                            field="secondaryButton.link.label"
-                            locale={locale}
-                            placeholder={resolved.label}
-                            as="span"
-                          />
-                        ) : (
-                          resolved.label
-                        )
-                      }
-                    />
-                  ) : null
-                })()}
+              {(() => {
+                const btn = primaryButton
+                const resolved = btn?.link ? resolveLink(btn.link) : null
+                const hasContent = resolved?.href || btn?.link?.label
+                const showInEditMode = canEdit && editModeActive
+
+                if (!hasContent && !showInEditMode) return null
+
+                return (
+                  <AsaasButton
+                    href={resolved?.href || '#'}
+                    newTab={resolved?.newTab}
+                    {...resolveButtonFieldProps(btn, {
+                      variant: 'primary',
+                      size: 'large',
+                    })}
+                    className={!resolved?.href && showInEditMode ? 'opacity-60' : undefined}
+                    label={
+                      pageId && blockId ? (
+                        <EditableText
+                          value={btn?.link?.label ?? ''}
+                          pageId={pageId}
+                          blockId={blockId}
+                          field="primaryButton.link.label"
+                          locale={locale}
+                          placeholder="Primary Button"
+                          as="span"
+                        />
+                      ) : (
+                        resolved?.label || 'Primary Button'
+                      )
+                    }
+                  />
+                )
+              })()}
+              {(() => {
+                const btn = secondaryButton
+                const resolved = btn?.link ? resolveLink(btn.link) : null
+                const hasContent = resolved?.href || btn?.link?.label
+                const showInEditMode = canEdit && editModeActive
+
+                if (!hasContent && !showInEditMode) return null
+
+                return (
+                  <AsaasButton
+                    href={resolved?.href || '#'}
+                    newTab={resolved?.newTab}
+                    {...resolveButtonFieldProps(btn, {
+                      variant: 'secondary',
+                      size: 'large',
+                    })}
+                    className={!resolved?.href && showInEditMode ? 'opacity-60' : undefined}
+                    label={
+                      pageId && blockId ? (
+                        <EditableText
+                          value={btn?.link?.label ?? ''}
+                          pageId={pageId}
+                          blockId={blockId}
+                          field="secondaryButton.link.label"
+                          locale={locale}
+                          placeholder="Secondary Button"
+                          as="span"
+                        />
+                      ) : (
+                        resolved?.label || 'Secondary Button'
+                      )
+                    }
+                  />
+                )
+              })()}
             </div>
           ) : null}
         </div>

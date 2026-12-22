@@ -2,6 +2,7 @@
 export {
   AsaasButton,
   type AsaasButtonProps,
+  type AsaasButtonEditableConfig,
   type ButtonVariantName,
   type ButtonVariantStyle,
 } from '../ui/components/AsaasButton'

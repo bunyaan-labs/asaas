@@ -31,8 +31,9 @@ export interface BlockControlsProps {
 /**
  * BlockControls — Wraps a block with up/down reorder buttons visible in edit mode.
  *
- * When edit mode is inactive or the user lacks edit permissions, renders children
- * directly without any wrapper (passthrough mode).
+ * Always keeps a stable root wrapper element (`display: contents` when edit mode
+ * is inactive) and stable sibling slot for `children` so toggling edit mode never
+ * unmounts/remounts blocks, resets fetched client state, or breaks scroll anchoring.
  */
 export const BlockControls: React.FC<BlockControlsProps> = ({
   pageId,
@@ -45,31 +46,44 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
   onSettingsOpen,
   openSettingsBlockId,
 }) => {
-  const { canEdit, editModeActive, locale: contextLocale } = useFrontendEdit()
+  const {
+    canEdit,
+    editModeActive,
+    locale: contextLocale,
+    openSettingsBlockId: contextOpenSettingsBlockId,
+    setOpenSettingsBlockId: setContextOpenSettingsBlockId,
+  } = useFrontendEdit()
   const router = useRouter()
   const [isMoving, setIsMoving] = useState(false)
 
-  // Local state for settings popup if not managed externally
-  const [localSettingsOpen, setLocalSettingsOpen] = useState(false)
-
-  // Use external state if provided, otherwise use local state
-  const settingsOpen =
-    openSettingsBlockId !== undefined ? openSettingsBlockId === blockId : localSettingsOpen
+  // Use externally managed popup state if supplied, otherwise coordinate via FrontendEditProvider
+  // so only one block settings panel can be open across the page at a time.
+  const isExternallyControlled = openSettingsBlockId !== undefined
+  const settingsOpen = isExternallyControlled
+    ? openSettingsBlockId === blockId
+    : contextOpenSettingsBlockId === blockId
 
   const handleSettingsOpenChange = useCallback(
     (open: boolean) => {
-      if (onSettingsOpen && open) {
-        onSettingsOpen(blockId)
-      } else if (openSettingsBlockId !== undefined) {
-        // If using external state and closing, notify parent with empty
-        if (!open && onSettingsOpen) {
-          onSettingsOpen('')
+      if (isExternallyControlled) {
+        if (onSettingsOpen) {
+          onSettingsOpen(open ? blockId : '')
         }
-      } else {
-        setLocalSettingsOpen(open)
+        return
+      }
+      if (open) {
+        setContextOpenSettingsBlockId(blockId)
+      } else if (contextOpenSettingsBlockId === blockId) {
+        setContextOpenSettingsBlockId(null)
       }
     },
-    [blockId, onSettingsOpen, openSettingsBlockId],
+    [
+      blockId,
+      isExternallyControlled,
+      onSettingsOpen,
+      contextOpenSettingsBlockId,
+      setContextOpenSettingsBlockId,
+    ],
   )
 
   // Debug logging to understand why controls might not be visible
@@ -125,83 +139,85 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
     [isMoving, pageId, blockId, effectiveLocale, router],
   )
 
-  // Passthrough when not editable
-  if (!canEdit || !editModeActive) {
-    return <>{children}</>
-  }
-
+  const isEditable = canEdit && editModeActive
   const isFirst = blockIndex === 0
   const isLast = blockIndex === totalBlocks - 1
 
   return (
-    <div className={`group/block relative w-full max-w-full ${className || ''}`}>
+    <div
+      className={
+        isEditable ? `group/block relative w-full max-w-full ${className || ''}`.trim() : 'contents'
+      }
+    >
       {/* Controls panel — positioned inside the block at the top-start corner */}
-      <div
-        className="flex flex-col gap-1 rounded-lg p-1 shadow-lg"
-        style={{
-          position: 'absolute',
-          left: '1rem',
-          top: '1rem',
-          zIndex: EDIT_BUTTON_Z_INDEX,
-          backgroundColor: '#1f2937', // neutral dark gray (gray-800)
-          border: '1px solid rgba(255, 255, 255, 0.3)',
-        }}
-        data-editable-control="block-reorder"
-      >
-        {/* Move Up Button */}
-        <button
-          type="button"
-          onClick={() => handleMove('up')}
-          disabled={isFirst || isMoving}
-          title="Move block up"
-          aria-label="Move block up"
-          className="flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 cursor-pointer hover:bg-white/20 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ color: '#ffffff' }}
+      {isEditable ? (
+        <div
+          className="flex flex-col gap-1 rounded-lg p-1 shadow-lg"
+          style={{
+            position: 'absolute',
+            left: '1rem',
+            top: '1rem',
+            zIndex: EDIT_BUTTON_Z_INDEX,
+            backgroundColor: '#1f2937', // neutral dark gray (gray-800)
+            border: '1px solid rgba(255, 255, 255, 0.3)',
+          }}
+          data-editable-control="block-reorder"
         >
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2.5}
+          {/* Move Up Button */}
+          <button
+            type="button"
+            onClick={() => handleMove('up')}
+            disabled={isFirst || isMoving}
+            title="Move block up"
+            aria-label="Move block up"
+            className="flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 cursor-pointer hover:bg-white/20 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+            style={{ color: '#ffffff' }}
           >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
-          </svg>
-        </button>
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2.5}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
+            </svg>
+          </button>
 
-        {/* Move Down Button */}
-        <button
-          type="button"
-          onClick={() => handleMove('down')}
-          disabled={isLast || isMoving}
-          title="Move block down"
-          aria-label="Move block down"
-          className="flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 cursor-pointer hover:bg-white/20 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ color: '#ffffff' }}
-        >
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2.5}
+          {/* Move Down Button */}
+          <button
+            type="button"
+            onClick={() => handleMove('down')}
+            disabled={isLast || isMoving}
+            title="Move block down"
+            aria-label="Move block down"
+            className="flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 cursor-pointer hover:bg-white/20 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+            style={{ color: '#ffffff' }}
           >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2.5}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
 
-        {/* Block Settings Button */}
-        <BlockSettingsPopup
-          pageId={pageId}
-          blockId={blockId}
-          locale={effectiveLocale}
-          open={settingsOpen}
-          onOpenChange={handleSettingsOpenChange}
-        />
-      </div>
+          {/* Block Settings Button */}
+          <BlockSettingsPopup
+            pageId={pageId}
+            blockId={blockId}
+            locale={effectiveLocale}
+            open={settingsOpen}
+            onOpenChange={handleSettingsOpenChange}
+          />
+        </div>
+      ) : null}
 
       {/* Loading overlay */}
-      {isMoving && (
+      {isEditable && isMoving ? (
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/50"
           style={{ zIndex: EDIT_BUTTON_Z_INDEX - 1 }}
@@ -223,7 +239,7 @@ export const BlockControls: React.FC<BlockControlsProps> = ({
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
           </svg>
         </div>
-      )}
+      ) : null}
 
       {children}
     </div>
