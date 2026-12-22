@@ -18,6 +18,8 @@ export interface FieldRendererProps {
   onChangeByPath?: (path: string, value: unknown) => void
   /** All current values in the form (for condition evaluation) */
   allValues?: Record<string, unknown>
+  /** Whether this is a top-level field (not nested inside another group) */
+  isTopLevel?: boolean
 }
 
 /**
@@ -57,8 +59,11 @@ const GroupField: React.FC<{
   getValue: (path: string) => unknown
   onChangeByPath: (path: string, value: unknown) => void
   allValues: Record<string, unknown>
-}> = ({ field, getValue, onChangeByPath, allValues }) => {
-  const [isExpanded, setIsExpanded] = useState(true)
+  /** Top-level groups start collapsed, nested groups start expanded */
+  isTopLevel?: boolean
+}> = ({ field, getValue, onChangeByPath, allValues, isTopLevel = false }) => {
+  // Top-level groups start collapsed, nested groups start expanded
+  const [isExpanded, setIsExpanded] = useState(!isTopLevel)
 
   if (!field.fields || field.fields.length === 0) return null
 
@@ -150,6 +155,7 @@ const GroupField: React.FC<{
               getValue={getValue}
               onChangeByPath={onChangeByPath}
               allValues={allValues}
+              isTopLevel={false}
             />
           ))}
         </div>
@@ -165,6 +171,7 @@ export const FieldRenderer: React.FC<FieldRendererProps> = ({
   getValue,
   onChangeByPath,
   allValues = {},
+  isTopLevel = false,
 }) => {
   // Check condition - if not met, don't render
   if (!evaluateCondition(field.condition, allValues, field.name)) {
@@ -183,6 +190,7 @@ export const FieldRenderer: React.FC<FieldRendererProps> = ({
         getValue={getValue}
         onChangeByPath={onChangeByPath}
         allValues={allValues}
+        isTopLevel={isTopLevel}
       />
     )
   }
