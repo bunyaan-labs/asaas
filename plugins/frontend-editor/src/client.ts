@@ -26,4 +26,9 @@ export {
   EMPTY_IMAGE_SVG_DATA_URI,
   type MediaValue,
 } from './utils/media'
+export {
+  useIsEditMode,
+  shouldRenderInEditMode,
+  editModePlaceholderProps,
+} from './utils/editModeHelpers'
 export * from './components'

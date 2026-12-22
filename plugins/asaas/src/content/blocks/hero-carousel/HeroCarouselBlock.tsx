@@ -8,7 +8,11 @@ import { useLocale } from '@/essentials/providers/Locale.provider'
 import { resolveLink, resolveButtonFieldProps } from '@/core'
 import { MultilineText } from '@/ui'
 
-import { EditableText, EditableImage, useFrontendEdit } from '@bunyaan/payload-frontend-editor/client'
+import {
+  EditableText,
+  EditableImage,
+  useFrontendEdit,
+} from '@bunyaan/payload-frontend-editor/client'
 
 const CarouselSlide = React.memo<{
   slide: NonNullable<HeroCarouselBlockProps['slides']>[number]
@@ -60,67 +64,76 @@ const CarouselSlide = React.memo<{
           slide.secondaryButton?.link?.label ||
           (canEdit && editModeActive && (slide.primaryButton || slide.secondaryButton)) ? (
             <div className="mt-6 md:mt-8 flex flex-wrap items-center justify-center gap-3 md:gap-4">
-              {slide.primaryButton &&
-                (() => {
-                  const btn = slide.primaryButton
-                  const resolved = resolveLink(btn.link)
-                  return resolved?.href ? (
-                    <AsaasButton
-                      href={resolved.href}
-                      newTab={resolved.newTab}
-                      {...resolveButtonFieldProps(btn, {
-                        variant: 'primary',
-                        size: 'large',
-                      })}
-                      label={
-                        pageId && blockId ? (
-                          <EditableText
-                            value={btn.link?.label ?? ''}
-                            pageId={pageId}
-                            blockId={blockId}
-                            field={`slides.${slideIndex}.primaryButton.link.label`}
-                            locale={locale}
-                            placeholder={resolved.label}
-                            as="span"
-                          />
-                        ) : (
-                          resolved.label
-                        )
-                      }
-                    />
-                  ) : null
-                })()}
-              {(slide.secondaryButton?.link?.label || (canEdit && editModeActive)) &&
-                slide.secondaryButton &&
-                (() => {
-                  const btn = slide.secondaryButton
-                  const resolved = resolveLink(btn.link)
-                  return resolved?.href ? (
-                    <AsaasButton
-                      href={resolved.href}
-                      newTab={resolved.newTab}
-                      {...resolveButtonFieldProps(btn, {
-                        variant: 'secondary',
-                        size: 'large',
-                      })}
-                      label={
-                        pageId && blockId ? (
-                          <EditableText
-                            value={btn.link?.label ?? ''}
-                            pageId={pageId}
-                            blockId={blockId}
-                            field={`slides.${slideIndex}.secondaryButton.link.label`}
-                            locale={locale}
-                            placeholder={resolved.label}
-                            as="span"
-                          />
-                        ) : (
-                          resolved.label
-                        )
-                      }
-                    />
-                  ) : null
-                })()}
+              {(() => {
+                const btn = slide.primaryButton
+                const resolved = btn?.link ? resolveLink(btn.link) : null
+                const hasContent = resolved?.href || btn?.link?.label
+                const showInEditMode = canEdit && editModeActive
+
+                if (!hasContent && !showInEditMode) return null
+
+                return (
+                  <AsaasButton
+                    href={resolved?.href || '#'}
+                    newTab={resolved?.newTab}
+                    {...resolveButtonFieldProps(btn, {
+                      variant: 'primary',
+                      size: 'large',
+                    })}
+                    className={!resolved?.href && showInEditMode ? 'opacity-60' : undefined}
+                    label={
+                      pageId && blockId ? (
+                        <EditableText
+                          value={btn?.link?.label ?? ''}
+                          pageId={pageId}
+                          blockId={blockId}
+                          field={`slides.${slideIndex}.primaryButton.link.label`}
+                          locale={locale}
+                          placeholder="Primary Button"
+                          as="span"
+                        />
+                      ) : (
+                        resolved?.label || 'Primary Button'
+                      )
+                    }
+                  />
+                )
+              })()}
+              {(() => {
+                const btn = slide.secondaryButton
+                const resolved = btn?.link ? resolveLink(btn.link) : null
+                const hasContent = resolved?.href || btn?.link?.label
+                const showInEditMode = canEdit && editModeActive
+
+                if (!hasContent && !showInEditMode) return null
+
+                return (
+                  <AsaasButton
+                    href={resolved?.href || '#'}
+                    newTab={resolved?.newTab}
+                    {...resolveButtonFieldProps(btn, {
+                      variant: 'secondary',
+                      size: 'large',
+                    })}
+                    className={!resolved?.href && showInEditMode ? 'opacity-60' : undefined}
+                    label={
+                      pageId && blockId ? (
+                        <EditableText
+                          value={btn?.link?.label ?? ''}
+                          pageId={pageId}
+                          blockId={blockId}
+                          field={`slides.${slideIndex}.secondaryButton.link.label`}
+                          locale={locale}
+                          placeholder="Secondary Button"
+                          as="span"
+                        />
+                      ) : (
+                        resolved?.label || 'Secondary Button'
+                      )
+                    }
+                  />
+                )
+              })()}
             </div>
           ) : null}
         </div>

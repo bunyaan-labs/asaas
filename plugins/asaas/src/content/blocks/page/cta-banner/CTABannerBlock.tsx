@@ -109,75 +109,87 @@ export const CTABannerBlock: React.FC<CTABannerBlockProps> = (props) => {
           </div>
 
           <div className="flex flex-col items-center justify-center gap-4 pt-4 sm:flex-row">
-            {(primaryButton?.link?.label || (canEdit && editModeActive)) &&
-              primaryButton &&
-              (() => {
-                const btn = primaryButton
-                const resolved = resolveLink(btn.link)
-                const pageId = (props as any).pageId ?? ''
-                const blockId = props.id ?? ''
-                return resolved?.href ? (
-                  <AsaasButton
-                    href={resolved.href}
-                    newTab={resolved.newTab}
-                    {...resolveButtonFieldProps(btn, {
-                      variant: 'primary',
-                      size: 'large',
-                      ...(!btn.variant || btn.variant === 'primary' ? primaryBtnOverrides : {}),
-                    })}
-                    label={
-                      pageId && blockId ? (
-                        <EditableText
-                          value={btn.link?.label ?? ''}
-                          pageId={pageId}
-                          blockId={blockId}
-                          field="primaryButton.link.label"
-                          locale={locale}
-                          placeholder={resolved.label}
-                          as="span"
-                        />
-                      ) : (
-                        resolved.label
-                      )
-                    }
-                  />
-                ) : null
-              })()}
+            {(() => {
+              const btn = primaryButton
+              const resolved = btn?.link ? resolveLink(btn.link) : null
+              const pageId = (props as any).pageId ?? ''
+              const blockId = props.id ?? ''
+              const hasContent = resolved?.href || btn?.link?.label
+              const showInEditMode = canEdit && editModeActive
 
-            {(secondaryButton?.link?.label || (canEdit && editModeActive)) &&
-              secondaryButton &&
-              (() => {
-                const btn = secondaryButton
-                const resolved = resolveLink(btn.link)
-                const pageId = (props as any).pageId ?? ''
-                const blockId = props.id ?? ''
-                return resolved?.href ? (
-                  <AsaasButton
-                    href={resolved.href}
-                    newTab={resolved.newTab}
-                    {...resolveButtonFieldProps(btn, {
-                      variant: 'outline',
-                      size: 'large',
-                      ...(!btn.variant || btn.variant === 'outline' ? secondaryBtnOverrides : {}),
-                    })}
-                    label={
-                      pageId && blockId ? (
-                        <EditableText
-                          value={btn.link?.label ?? ''}
-                          pageId={pageId}
-                          blockId={blockId}
-                          field="secondaryButton.link.label"
-                          locale={locale}
-                          placeholder={resolved.label}
-                          as="span"
-                        />
-                      ) : (
-                        resolved.label
-                      )
-                    }
-                  />
-                ) : null
-              })()}
+              // Show button if it has content OR if we're in edit mode
+              if (!hasContent && !showInEditMode) return null
+
+              return (
+                <AsaasButton
+                  href={resolved?.href || '#'}
+                  newTab={resolved?.newTab}
+                  {...resolveButtonFieldProps(btn, {
+                    variant: 'primary',
+                    size: 'large',
+                    ...(!btn?.variant || btn?.variant === 'primary' ? primaryBtnOverrides : {}),
+                  })}
+                  // In edit mode without href, show as disabled-looking but still editable
+                  className={!resolved?.href && showInEditMode ? 'opacity-60' : undefined}
+                  label={
+                    pageId && blockId ? (
+                      <EditableText
+                        value={btn?.link?.label ?? ''}
+                        pageId={pageId}
+                        blockId={blockId}
+                        field="primaryButton.link.label"
+                        locale={locale}
+                        placeholder="Primary Button"
+                        as="span"
+                      />
+                    ) : (
+                      resolved?.label || 'Primary Button'
+                    )
+                  }
+                />
+              )
+            })()}
+
+            {(() => {
+              const btn = secondaryButton
+              const resolved = btn?.link ? resolveLink(btn.link) : null
+              const pageId = (props as any).pageId ?? ''
+              const blockId = props.id ?? ''
+              const hasContent = resolved?.href || btn?.link?.label
+              const showInEditMode = canEdit && editModeActive
+
+              // Show button if it has content OR if we're in edit mode
+              if (!hasContent && !showInEditMode) return null
+
+              return (
+                <AsaasButton
+                  href={resolved?.href || '#'}
+                  newTab={resolved?.newTab}
+                  {...resolveButtonFieldProps(btn, {
+                    variant: 'outline',
+                    size: 'large',
+                    ...(!btn?.variant || btn?.variant === 'outline' ? secondaryBtnOverrides : {}),
+                  })}
+                  // In edit mode without href, show as disabled-looking but still editable
+                  className={!resolved?.href && showInEditMode ? 'opacity-60' : undefined}
+                  label={
+                    pageId && blockId ? (
+                      <EditableText
+                        value={btn?.link?.label ?? ''}
+                        pageId={pageId}
+                        blockId={blockId}
+                        field="secondaryButton.link.label"
+                        locale={locale}
+                        placeholder="Secondary Button"
+                        as="span"
+                      />
+                    ) : (
+                      resolved?.label || 'Secondary Button'
+                    )
+                  }
+                />
+              )
+            })()}
           </div>
         </div>
       </div>
