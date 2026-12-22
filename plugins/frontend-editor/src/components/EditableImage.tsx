@@ -14,6 +14,7 @@ import {
   sanitizeImageUrl,
 } from '../utils/media'
 import { EmptyImagePlaceholder } from './EmptyImagePlaceholder'
+import { MediaLibraryPicker, type MediaLibraryItem } from './MediaLibraryPicker'
 import Image from 'next/image'
 import { EDIT_BUTTON_Z_INDEX, POPOVER_Z_INDEX } from '../utils/constants'
 import { getCsrfHeaders } from '../utils/csrfClient'
@@ -153,9 +154,12 @@ export const EditableImage: React.FC<EditableImageProps> = ({
         : `${field}Fit`)
 
   const [isEditing, setIsEditing] = useState(false)
+  const [sourceTab, setSourceTab] = useState<'upload' | 'library'>('upload')
   const [displayUrl, setDisplayUrl] = useState<string | null>(currentUrl)
   const [displayFit, setDisplayFit] = useState<string>(actualFit)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [selectedExistingMedia, setSelectedExistingMedia] = useState<MediaLibraryItem | null>(null)
+  const [resolvedMediaCollection, setResolvedMediaCollection] = useState<string>(collection || '')
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [altDraft, setAltDraft] = useState(altText)
   const [fitDraft, setFitDraft] = useState<ImageFit>(actualFit as ImageFit)
@@ -208,9 +212,12 @@ export const EditableImage: React.FC<EditableImageProps> = ({
     const anchor = buttonRef.current || containerRef.current
     if (!anchor) return
     const rect = anchor.getBoundingClientRect()
-    const popoverWidth = 320
-    const estimatedHeight = 280
-    const margin = 8
+    const margin = 12
+    const maxViewportHeight = Math.max(200, window.innerHeight - margin * 2)
+    const popoverWidth = Math.min(352, Math.max(260, window.innerWidth - margin * 2))
+    const fallbackHeight = sourceTab === 'library' ? 580 : 340
+    const measuredHeight = popoverRef.current?.offsetHeight || fallbackHeight
+    const effectiveHeight = Math.min(measuredHeight, maxViewportHeight)
 
     let left = isArabic ? rect.left : rect.right - popoverWidth
 
@@ -220,20 +227,28 @@ export const EditableImage: React.FC<EditableImageProps> = ({
       left = Math.max(margin, window.innerWidth - popoverWidth - margin)
     }
 
-    // Prefer below the anchor, otherwise above if clipped
-    let top = rect.bottom + margin
+    // Prefer below the anchor, otherwise above if clipped, then clamp strictly inside viewport
+    let top = rect.bottom + 8
     let placement: 'bottom' | 'top' = 'bottom'
 
     if (
-      top + estimatedHeight > window.innerHeight - margin &&
-      rect.top > estimatedHeight + margin
+      top + effectiveHeight > window.innerHeight - margin &&
+      rect.top > effectiveHeight + 8
     ) {
-      top = Math.max(margin, rect.top - estimatedHeight - margin)
+      top = Math.max(margin, rect.top - effectiveHeight - 8)
       placement = 'top'
     }
+    top = Math.max(margin, Math.min(top, window.innerHeight - margin - effectiveHeight))
 
-    setPopoverCoords({ top, left, placement })
-  }, [isArabic])
+    setPopoverCoords((prev) =>
+      prev &&
+      Math.abs(prev.top - top) < 1 &&
+      Math.abs(prev.left - left) < 1 &&
+      prev.placement === placement
+        ? prev
+        : { top, left, placement },
+    )
+  }, [isArabic, sourceTab])
 
   // Reposition on scroll and resize while editing
   useEffect(() => {
@@ -242,17 +257,35 @@ export const EditableImage: React.FC<EditableImageProps> = ({
       return
     }
     updateCoords()
+    const rafId =
+      typeof requestAnimationFrame === 'function' ? requestAnimationFrame(updateCoords) : 0
+
     window.addEventListener('scroll', updateCoords, true)
     window.addEventListener('resize', updateCoords)
     return () => {
+      if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId)
       window.removeEventListener('scroll', updateCoords, true)
       window.removeEventListener('resize', updateCoords)
     }
   }, [isEditing, updateCoords])
 
+  // Re-clamp once the popover mounts and whenever its height changes (e.g. Library images load)
+  const hasPopoverCoords = Boolean(popoverCoords)
+  useEffect(() => {
+    if (!isEditing || !hasPopoverCoords) return
+    const el = popoverRef.current
+    if (!el) return
+    updateCoords()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => updateCoords())
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [isEditing, hasPopoverCoords, updateCoords])
+
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null
     setSelectedFile(file)
+    setSelectedExistingMedia(null)
     setError(null)
     setImageLoadError(false)
     if (file) {
@@ -265,10 +298,29 @@ export const EditableImage: React.FC<EditableImageProps> = ({
     }
   }, [])
 
+  const handleSelectExistingMedia = useCallback(
+    (item: MediaLibraryItem, resolvedCol: string) => {
+      setSelectedFile(null)
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl)
+      }
+      setPreviewUrl(null)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      setSelectedExistingMedia(item)
+      if (resolvedCol) setResolvedMediaCollection(resolvedCol)
+      setAltDraft(item.alt || item.filename.replace(/\.[^.]+$/, ''))
+      setError(null)
+      setImageLoadError(false)
+    },
+    [previewUrl],
+  )
+
   // Explicitly cancel: revert all draft selections and close popover without saving
   const handleCancel = useCallback(() => {
     setIsEditing(false)
+    setSourceTab('upload')
     setSelectedFile(null)
+    setSelectedExistingMedia(null)
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl)
     }
@@ -317,11 +369,17 @@ export const EditableImage: React.FC<EditableImageProps> = ({
 
   const handleSave = useCallback(async () => {
     const mediaId = actualValue && typeof actualValue === 'object' ? actualValue.id : null
+    const currentMediaIdStr = mediaId != null ? String(mediaId) : ''
+    const hasExistingSelection = Boolean(
+      selectedExistingMedia && selectedExistingMedia.id !== currentMediaIdStr,
+    )
     const fitChanged = fitDraft !== actualFit
-    const altChanged = altDraft !== altText
+    const altChanged = selectedExistingMedia
+      ? altDraft !== (selectedExistingMedia.alt ?? '')
+      : altDraft !== altText
     const hasFile = !!selectedFile
 
-    if (!hasFile && !fitChanged && !altChanged) {
+    if (!hasFile && !hasExistingSelection && !fitChanged && !altChanged) {
       setIsEditing(false)
       return
     }
@@ -335,14 +393,18 @@ export const EditableImage: React.FC<EditableImageProps> = ({
     try {
       const targetSaveLocale =
         locale || contextLocale || activeLocale || detectClientLocale() || 'en'
-      if (hasFile) {
-        // ── Full upload: new image + optional fit + alt ────────────────────
+      if (hasFile || (hasExistingSelection && selectedExistingMedia)) {
+        // ── Upload new file OR link an existing server media document ──────
         const form = new FormData()
-        form.append('file', selectedFile!)
+        if (hasFile) {
+          form.append('file', selectedFile!)
+          form.append('alt', altDraft || selectedFile!.name)
+        } else if (selectedExistingMedia) {
+          form.append('mediaId', selectedExistingMedia.id)
+        }
         form.append('pageId', String(pageId))
         form.append('blockId', blockId)
         form.append('field', effectiveUploadField)
-        form.append('alt', altDraft || selectedFile!.name)
         form.append('locale', targetSaveLocale)
         if (collection) {
           form.append('collection', collection)
@@ -364,15 +426,39 @@ export const EditableImage: React.FC<EditableImageProps> = ({
           const d = await res.json().catch(() => ({}))
           throw new Error(d?.error || `HTTP ${res.status}`)
         }
-        const { media } = await res.json()
+        const { media, collection: returnedCol } = await res.json()
+
+        // If user selected an existing image AND edited its alt text, persist alt too
+        const targetCol = returnedCol || resolvedMediaCollection || collection || 'page-media'
+        if (!hasFile && selectedExistingMedia && altChanged) {
+          const altRes = await fetch(`/api/${targetCol}/${selectedExistingMedia.id}`, {
+            method: 'PATCH',
+            credentials: 'include',
+            signal,
+            headers: { 'Content-Type': 'application/json', ...getCsrfHeaders() },
+            body: JSON.stringify({ alt: altDraft }),
+          })
+          if (signal.aborted) return
+          if (!altRes.ok) {
+            const d = await altRes.json().catch(() => ({}))
+            throw new Error(d?.error || `HTTP ${altRes.status}`)
+          }
+        }
 
         justSaved.current = true
         setDisplayUrl(media.url)
         setDisplayFit(fitDraft)
         setIsEditing(false)
+        setSourceTab('upload')
         setSelectedFile(null)
+        setSelectedExistingMedia(null)
         setPreviewUrl(null)
-        onSave?.({ id: String(media.id), url: media.url, alt: media.alt, fit: fitDraft })
+        onSave?.({
+          id: String(media.id),
+          url: media.url,
+          alt: hasFile ? media.alt : altDraft,
+          fit: fitDraft,
+        })
       } else {
         // ── Metadata only: save fit and/or alt without a new upload ────────
         const tasks: Promise<Response>[] = []
@@ -437,6 +523,8 @@ export const EditableImage: React.FC<EditableImageProps> = ({
     }
   }, [
     selectedFile,
+    selectedExistingMedia,
+    resolvedMediaCollection,
     actualValue,
     pageId,
     blockId,
@@ -518,7 +606,19 @@ export const EditableImage: React.FC<EditableImageProps> = ({
   }
 
   // Active live image source and fit — ONLY use preview drafts while actively editing!
-  const liveUrl = isEditing && previewUrl ? previewUrl : displayUrl
+  const currentMediaIdStr =
+    actualValue && typeof actualValue === 'object' && actualValue.id != null
+      ? String(actualValue.id)
+      : ''
+  const hasExistingSelection = Boolean(
+    selectedExistingMedia && selectedExistingMedia.id !== currentMediaIdStr,
+  )
+  const altHasChanged = selectedExistingMedia
+    ? altDraft !== (selectedExistingMedia.alt ?? '')
+    : altDraft !== altText
+  const liveUrl = isEditing
+    ? previewUrl || selectedExistingMedia?.url || displayUrl
+    : displayUrl
   const liveFit = isEditing
     ? (fitDraft as ImageFit) || (displayFit as ImageFit) || 'cover'
     : (displayFit as ImageFit) || 'cover'
@@ -528,12 +628,18 @@ export const EditableImage: React.FC<EditableImageProps> = ({
     isEditing && popoverCoords ? (
       <div
         ref={popoverRef}
-        className="fixed z-[2147483645] w-80 max-w-[calc(100vw-32px)] rounded-2xl border border-border/80 bg-background/95 p-4 shadow-2xl backdrop-blur-xl transition-all animate-in fade-in zoom-in-95 duration-150"
+        className="fixed z-[2147483645] rounded-2xl border border-border/80 bg-background/95 p-4 shadow-2xl backdrop-blur-xl transition-all animate-in fade-in zoom-in-95 duration-150"
         style={{
           position: 'fixed',
           top: popoverCoords.top,
           left: popoverCoords.left,
+          width: 'min(352px, calc(100vw - 24px))',
+          maxHeight: 'calc(100vh - 24px)',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
           zIndex: POPOVER_Z_INDEX,
+          boxSizing: 'border-box',
         }}
         onClick={(e) => e.stopPropagation()}
         dir={isArabic ? 'rtl' : 'ltr'}
@@ -541,7 +647,10 @@ export const EditableImage: React.FC<EditableImageProps> = ({
         aria-label={isArabic ? 'إعدادات الصورة' : 'Image Settings'}
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-border/70">
+        <div
+          className="flex items-center justify-between pb-2.5 mb-3 border-b border-border/70"
+          style={{ flexShrink: 0 }}
+        >
           <div className="flex items-center gap-2 text-xs font-bold text-foreground">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary">
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -581,46 +690,99 @@ export const EditableImage: React.FC<EditableImageProps> = ({
           onChange={handleFileChange}
         />
 
-        <div className="space-y-3">
-          {/* File Picker */}
-          <div>
-            <label className="block text-[11px] font-semibold text-muted-foreground mb-1.5">
-              {isArabic ? 'ملف الصورة' : 'Image File'}
-            </label>
-            {selectedFile ? (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/40 bg-primary/5 px-3 py-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-sm">📎</span>
-                  <span className="truncate text-xs font-semibold text-foreground">
-                    {selectedFile.name}
-                  </span>
+        <div
+          className="space-y-3"
+          style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingInlineEnd: '2px' }}
+        >
+          {/* Source mode tabs: Upload from device vs Choose from server library */}
+          <div
+            className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1"
+            role="tablist"
+            aria-label={isArabic ? 'مصدر الصورة' : 'Image source'}
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sourceTab === 'upload'}
+              data-testid="image-tab-upload"
+              onClick={() => setSourceTab('upload')}
+              className={
+                'rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ' +
+                (sourceTab === 'upload'
+                  ? 'bg-background text-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground')
+              }
+            >
+              {isArabic ? 'رفع من الجهاز' : 'Upload'}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sourceTab === 'library'}
+              data-testid="image-tab-library"
+              onClick={() => setSourceTab('library')}
+              className={
+                'rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ' +
+                (sourceTab === 'library'
+                  ? 'bg-background text-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground')
+              }
+            >
+              {isArabic ? 'مكتبة الخادم' : 'Library'}
+            </button>
+          </div>
+
+          {sourceTab === 'upload' ? (
+            <div>
+              <label className="block text-[11px] font-semibold text-muted-foreground mb-1.5">
+                {isArabic ? 'ملف الصورة' : 'Image File'}
+              </label>
+              {selectedFile ? (
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/40 bg-primary/5 px-3 py-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-sm">📎</span>
+                    <span className="truncate text-xs font-semibold text-foreground">
+                      {selectedFile.name}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="text-xs font-bold text-primary hover:underline shrink-0 cursor-pointer"
+                  >
+                    {isArabic ? 'تغيير' : 'Change'}
+                  </button>
                 </div>
+              ) : (
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="text-xs font-bold text-primary hover:underline shrink-0 cursor-pointer"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 px-3 py-2.5 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors cursor-pointer"
                 >
-                  {isArabic ? 'تغيير' : 'Change'}
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 4v16m8-8H4"
+                    />
+                  </svg>
+                  <span>{isArabic ? 'اختيار صورة من الجهاز' : 'Choose image from device'}</span>
                 </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 px-3 py-2.5 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors cursor-pointer"
-              >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 4v16m8-8H4"
-                  />
-                </svg>
-                <span>{isArabic ? 'اختيار صورة من الجهاز' : 'Choose image from device'}</span>
-              </button>
-            )}
-          </div>
+              )}
+            </div>
+          ) : (
+            <MediaLibraryPicker
+              pageId={pageId}
+              blockId={blockId}
+              field={effectiveUploadField}
+              collection={collection}
+              locale={effectiveLocale}
+              selectedMediaId={selectedExistingMedia?.id || currentMediaIdStr || null}
+              isArabic={isArabic}
+              onSelect={handleSelectExistingMedia}
+            />
+          )}
 
           {/* Image Position / Fit Option (Cover, Fit, Contain) — ALWAYS available */}
           <div>
@@ -676,7 +838,8 @@ export const EditableImage: React.FC<EditableImageProps> = ({
               type="button"
               onClick={handleSave}
               disabled={
-                loading || (!selectedFile && fitDraft === actualFit && altDraft === altText)
+                loading ||
+                (!selectedFile && !hasExistingSelection && fitDraft === actualFit && !altHasChanged)
               }
               className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 disabled:opacity-40 shadow-sm cursor-pointer transition-opacity"
             >
