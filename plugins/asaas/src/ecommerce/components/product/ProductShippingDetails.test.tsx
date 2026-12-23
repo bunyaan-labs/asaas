@@ -167,11 +167,11 @@ describe('ProductShippingDetails component', () => {
     expect(html).not.toContain('Global Express Air')
   })
 
-  it('correctly handles whole currency units (e.g. rateUSD: 5 -> $5.00) matching checkout page without dividing by 100', () => {
-    const wholeUnitsZones = [
+  it('formats smallest-unit shipping rates (e.g. rateUSD: 500 -> $5.00) matching checkout page', () => {
+    const smallestUnitsZones = [
       {
-        id: 'zone-whole',
-        name: 'Whole Units Zone',
+        id: 'zone-smallest',
+        name: 'Smallest Units Zone',
         zoneType: 'local',
         enabled: true,
         countries: ['US'],
@@ -181,29 +181,27 @@ describe('ProductShippingDetails component', () => {
             code: 'economy',
             enabled: true,
             pricingType: 'flat',
-            rates: { rateUSD: 5 }, // entered as 5 (meaning $5.00)
+            rates: { rateUSD: 500 }, // 500 cents = $5.00
           },
           {
             title: 'Courier Express',
             code: 'courier',
             enabled: true,
             pricingType: 'free_over_amount',
-            rates: { rateUSD: 20 }, // entered as 20 (meaning $20.00)
-            freeThresholds: { freeAboveUSD: 75 }, // entered as 75 (meaning $75.00)
+            rates: { rateUSD: 2000 }, // 2000 cents = $20.00
+            freeThresholds: { freeAboveUSD: 7500 }, // 7500 cents = $75.00
           },
         ],
       },
     ]
 
     const html = renderToStaticMarkup(
-      <ProductShippingDetails product={baseProduct} shippingZones={wholeUnitsZones} />,
+      <ProductShippingDetails product={baseProduct} shippingZones={smallestUnitsZones} />,
     )
 
-    // Must be $5.00 and $20.00 (NOT $0.05 or $0.20)
     expect(html).toContain('$5.00')
     expect(html).toContain('$20.00')
-    expect(html).not.toContain('$0.05')
-    expect(html).not.toContain('$0.20')
+    expect(html).not.toContain('$500.00')
     expect(html).toContain('Free delivery on orders over $75.00')
   })
 

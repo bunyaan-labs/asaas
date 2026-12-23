@@ -1,6 +1,5 @@
+import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 import React from 'react'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 import { getRequestLocale } from '@/core'
 import { appSettingsCache } from '@/essentials/actions/getAppSettings'
 import { RenderBlocks } from '@/essentials/RenderBlocks'
@@ -16,7 +15,7 @@ export default async function AsaasNotFound(props?: AsaasNotFoundPageProps) {
     const settings = await appSettingsCache()
     const notFoundSlug = settings?.notFoundSlug ?? '404'
     locale = await getRequestLocale()
-    const payload = await getPayload({ config: configPromise })
+    const payload = await getResolvedPayload()
     const res = await payload.find({
       collection: 'pages',
       where: { slug: { equals: notFoundSlug } },

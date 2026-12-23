@@ -148,8 +148,8 @@ describe('serviceToPayableItem (money-contract.md §2.3, §2.5 & §9.4)', () => 
     const service = {
       id: 'svc_dental',
       name: 'Dental Consultation',
-      price: 180,
-      currency: 'SAR',
+      priceInSAR: 18000,
+      priceInSAREnabled: true,
       paymentRequirement: 'full',
       duration: 45,
     }
@@ -170,11 +170,11 @@ describe('serviceToPayableItem (money-contract.md §2.3, §2.5 & §9.4)', () => 
     const fixedService = {
       id: 'svc_fixed',
       name: 'VIP Styling',
-      price: 180,
-      currency: 'SAR',
+      priceInSAR: 18000,
+      priceInSAREnabled: true,
       paymentRequirement: 'deposit',
       depositType: 'fixed',
-      depositAmount: 50,
+      depositAmount: 5000,
     }
 
     const fixedItem = serviceToPayableItem(fixedService, {
@@ -188,8 +188,8 @@ describe('serviceToPayableItem (money-contract.md §2.3, §2.5 & §9.4)', () => 
     const pctService = {
       id: 'svc_pct',
       name: 'Laser Session',
-      price: 199,
-      currency: 'SAR',
+      priceInSAR: 19900,
+      priceInSAREnabled: true,
       paymentRequirement: 'deposit',
       depositType: 'percentage',
       depositAmount: 30,
@@ -208,8 +208,8 @@ describe('serviceToPayableItem (money-contract.md §2.3, §2.5 & §9.4)', () => 
     const service = {
       id: 'svc_coaching',
       name: 'Architecture Review',
-      price: 100,
-      currency: 'USD',
+      priceInUSD: 10000,
+      priceInUSDEnabled: true,
       paymentRequirement: 'full',
     }
 
@@ -219,7 +219,7 @@ describe('serviceToPayableItem (money-contract.md §2.3, §2.5 & §9.4)', () => 
         storeCurrency: 'USD',
         conversionMode: 'manual',
       }),
-    ).toThrow(/not available for payment in SAR/i)
+    ).toThrow(/not available for purchase in SAR/i)
 
     const converted = serviceToPayableItem(service, {
       targetCurrency: 'SAR',

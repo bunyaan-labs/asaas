@@ -1,7 +1,6 @@
 'use server'
+import { getResolvedPayload } from '../../core/utils/getResolvedPayload'
 
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
 import { getTaxSettings, getEnabledTaxes } from '../services/getTaxSettings'
 import type { CheckoutTax } from '@/payments'
 
@@ -35,7 +34,7 @@ export async function getCheckoutTaxesAction(input?: CheckoutTaxesInput): Promis
   error?: string
 }> {
   try {
-    const payload = await getPayload({ config: configPromise })
+    const payload = await getResolvedPayload()
     const settings = await getTaxSettings(payload)
 
     if (!settings.taxEnabled) {
@@ -103,7 +102,7 @@ export async function getAllTaxesAction(): Promise<{
   error?: string
 }> {
   try {
-    const payload = await getPayload({ config: configPromise })
+    const payload = await getResolvedPayload()
     const enabledTaxes = await getEnabledTaxes(payload)
 
     const taxes: CheckoutTax[] = enabledTaxes.map((tax) => ({

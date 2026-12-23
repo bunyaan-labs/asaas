@@ -1,7 +1,6 @@
 'use server'
+import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { signPortalToken } from '../../utils/portalToken'
 import { ASAAS_SLUGS } from '../asaas/constants'
 
@@ -31,7 +30,7 @@ export async function requestGuestPortalLink(email: string): Promise<RequestGues
   }
 
   try {
-    const payload = await getPayload({ config })
+    const payload = await getResolvedPayload()
 
     const result = await payload.find({
       collection: ASAAS_SLUGS.subscriptions,

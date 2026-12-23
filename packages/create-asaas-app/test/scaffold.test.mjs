@@ -30,9 +30,10 @@ test('updateDocsFiles updates docs without modifying other project files', () =>
     fs.writeFileSync(codeFile, 'export const secretCode = 42', 'utf8')
 
     const docsDir = path.join(tmpDir, 'docs')
-    fs.mkdirSync(docsDir, { recursive: true })
-    const outdatedDoc = path.join(docsDir, '1.1-architecture.md')
-    fs.writeFileSync(outdatedDoc, '# Old Architecture Draft', 'utf8')
+    const outdatedDocDir = path.join(docsDir, 'getting-started')
+    fs.mkdirSync(outdatedDocDir, { recursive: true })
+    const outdatedDoc = path.join(outdatedDocDir, '02-project-structure.md')
+    fs.writeFileSync(outdatedDoc, '# Old Project Structure Draft', 'utf8')
 
     const customUserDoc = path.join(docsDir, 'custom-internal-notes.md')
     fs.writeFileSync(customUserDoc, '# Internal Developer Notes', 'utf8')
@@ -51,16 +52,16 @@ test('updateDocsFiles updates docs without modifying other project files', () =>
     assert.equal(fs.readFileSync(codeFile, 'utf8'), 'export const secretCode = 42')
 
     // Outdated doc must be replaced with the latest template version
-    const updatedArchContent = fs.readFileSync(outdatedDoc, 'utf8')
-    assert.notEqual(updatedArchContent, '# Old Architecture Draft')
-    assert.ok(updatedArchContent.includes('Architecture') || updatedArchContent.length > 50)
+    const updatedDocContent = fs.readFileSync(outdatedDoc, 'utf8')
+    assert.notEqual(updatedDocContent, '# Old Project Structure Draft')
+    assert.ok(updatedDocContent.includes('Project Structure') || updatedDocContent.length > 50)
 
     // Custom user doc should not be deleted
     assert.equal(fs.readFileSync(customUserDoc, 'utf8'), '# Internal Developer Notes')
 
     // Other template docs should be present
-    assert.ok(fs.existsSync(path.join(docsDir, '4.2-ecommerce-system.md')))
-    assert.ok(fs.existsSync(path.join(docsDir, '4.0-money-contract.md')))
+    assert.ok(fs.existsSync(path.join(docsDir, 'guides', 'ecommerce.md')))
+    assert.ok(fs.existsSync(path.join(docsDir, 'guides', 'multi-currency.md')))
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true })
   }
@@ -118,7 +119,7 @@ test('CLI: non-empty existing project informs user and replaces docs files when 
     )
     assert.ok(result.stdout.includes('Successfully updated'), 'Must report updated docs count')
     assert.ok(
-      fs.existsSync(path.join(tmpDir, 'docs', '1.1-architecture.md')),
+      fs.existsSync(path.join(tmpDir, 'docs', 'getting-started', '02-project-structure.md')),
       'Must write updated docs',
     )
     // Existing code/config must NOT be touched
@@ -175,10 +176,10 @@ test('scaffoldProject leaves multisites disabled by default', () => {
     assert.ok(envExample.includes('#MULTISITES_HUB_URL='))
 
     const msDoc = fs.readFileSync(
-      path.join(tmpDir, 'docs', '6.4-multisites-network-control-plane.md'),
+      path.join(tmpDir, 'docs', 'guides', 'multisites.md'),
       'utf8',
     )
-    assert.ok(msDoc.includes('Disabled by Default'))
+    assert.ok(msDoc.includes('plugins.multisites: false'))
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true })
   }

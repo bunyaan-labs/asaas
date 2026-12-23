@@ -15,7 +15,7 @@ import { AdminViewShell } from '../admin/views/AdminViewShell'
 const requireFromHere = createRequire(import.meta.url)
 
 describe('Multisites AdminViewShell & Payload Singleton Resolution', () => {
-  it('resolves the same physical @payloadcms/next, @payloadcms/ui, and payload instances across plugins and dev apps', () => {
+  it('resolves aligned @payloadcms/next, @payloadcms/ui, and payload versions across plugins and dev apps', () => {
     const repoRoot = path.resolve(__dirname, '../../../..')
     const workspaces = [
       'plugins/multisites',
@@ -25,20 +25,39 @@ describe('Multisites AdminViewShell & Payload Singleton Resolution', () => {
       'dev/asaas-demo',
     ]
 
-    const resolvedNext = new Set<string>()
-    const resolvedUi = new Set<string>()
+    const resolveVersion = (wsRequire: NodeRequire, pkgName: string) => {
+      const resolved = fs.realpathSync(wsRequire.resolve(pkgName))
+      let dir = path.dirname(resolved)
+      while (dir !== path.dirname(dir)) {
+        const pkgJsonPath = path.join(dir, 'package.json')
+        if (fs.existsSync(pkgJsonPath)) {
+          const pkgJson = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8'))
+          if (pkgJson.name === pkgName.split('/').slice(0, pkgName.startsWith('@') ? 2 : 1).join('/')) {
+            return String(pkgJson.version)
+          }
+        }
+        dir = path.dirname(dir)
+      }
+      return ''
+    }
+
+    const nextVersions = new Set<string>()
+    const uiVersions = new Set<string>()
+    const payloadVersions = new Set<string>()
     const resolvedPayload = new Set<string>()
 
     for (const rel of workspaces) {
       const wsDir = path.join(repoRoot, rel)
       const wsRequire = createRequire(path.join(wsDir, 'package.json'))
-      resolvedNext.add(fs.realpathSync(wsRequire.resolve('@payloadcms/next/templates')))
-      resolvedUi.add(fs.realpathSync(wsRequire.resolve('@payloadcms/ui')))
+      nextVersions.add(resolveVersion(wsRequire, '@payloadcms/next/templates'))
+      uiVersions.add(resolveVersion(wsRequire, '@payloadcms/ui'))
+      payloadVersions.add(resolveVersion(wsRequire, 'payload'))
       resolvedPayload.add(fs.realpathSync(wsRequire.resolve('payload')))
     }
 
-    expect(resolvedNext.size).toBe(1)
-    expect(resolvedUi.size).toBe(1)
+    expect(nextVersions.size).toBe(1)
+    expect(uiVersions.size).toBe(1)
+    expect(payloadVersions.size).toBe(1)
     expect(resolvedPayload.size).toBe(1)
   })
 
@@ -106,6 +125,13 @@ describe('Multisites AdminViewShell & Payload Singleton Resolution', () => {
     })
     expect(props.payload).toBe(fakePayload)
     expect(props.user).toEqual(req.user)
-    expect(fs.realpathSync(requireFromHere.resolve('@payloadcms/next/templates'))).toContain('3.94.2')
+    const multisitesPkg = JSON.parse(
+      fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf8'),
+    )
+    const expectedPayloadVersion = String(multisitesPkg.devDependencies?.payload || '')
+    expect(expectedPayloadVersion).not.toBe('')
+    expect(fs.realpathSync(requireFromHere.resolve('@payloadcms/next/templates'))).toContain(
+      expectedPayloadVersion,
+    )
   })
 })

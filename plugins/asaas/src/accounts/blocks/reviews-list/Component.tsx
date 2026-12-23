@@ -1,7 +1,6 @@
+import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 import React from 'react'
 import { headers } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { getServerSession } from '@delmaredigital/payload-better-auth'
 import {
   UserReviewsClient,
@@ -40,7 +39,7 @@ export const ReviewsListBlock: React.FC<ReviewsListBlockProps> = async (props) =
     allowDelete = true,
   } = props
 
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
   const headersList = await headers()
   const session = await getServerSession(payload, headersList)
   const pageUrls = await getPageUrls()

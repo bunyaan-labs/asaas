@@ -1,6 +1,5 @@
+import { getResolvedPayload } from '../../core/utils/getResolvedPayload'
 import React from 'react'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { getRelated } from 'payload-plugin-related-items'
 import { ProductCard, type ProductCardData } from '@/ecommerce/components/ProductCard'
 import {
@@ -18,7 +17,7 @@ interface RelatedProductsProps {
 }
 
 export const RelatedProducts = async ({ docId, categoryId, limit = 4 }: RelatedProductsProps) => {
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
   const locale = await getRequestLocale()
   const dict = (i18n[locale as keyof typeof i18n] || i18n.en) as any
   const heading = dict?.productsView?.relatedProducts || 'Related Products'

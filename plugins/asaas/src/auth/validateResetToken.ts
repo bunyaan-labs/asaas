@@ -1,5 +1,4 @@
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getResolvedPayload } from '../core/utils/getResolvedPayload'
 
 export interface TokenValidationResult {
   valid: boolean
@@ -17,7 +16,7 @@ export async function validateResetToken(token?: string | null): Promise<TokenVa
   const cleanToken = token.trim()
 
   try {
-    const payload = await getPayload({ config })
+    const payload = await getResolvedPayload()
     const result = await payload.find({
       collection: 'verifications',
       where: {

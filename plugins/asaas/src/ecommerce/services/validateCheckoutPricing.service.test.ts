@@ -261,8 +261,8 @@ describe('Phase 5: Polymorphic PayableRegistry, validateCheckoutPricing & Course
             {
               id: 'svc_mentor',
               name: '1-on-1 Code Review',
-              price: 120, // MAJOR units ($120.00)
-              currency: 'USD',
+              priceInUSD: 12000,
+              priceInUSDEnabled: true,
               paymentRequirement: 'deposit',
               depositType: 'percentage',
               depositAmount: 25, // 25% = $30.00 = 3000 cents
@@ -375,9 +375,9 @@ describe('Phase 5: Polymorphic PayableRegistry, validateCheckoutPricing & Course
     expect(res.deliveryFeeInSmallestUnit).toBe(500)
     expect(res.totalInSmallestUnit).toBe(18299)
 
-    // 1 batch query per collection (courses, products, services, variants) — zero findByID calls
+    // 1 batch query per collection (courses, products, services, variants, variant-options) — zero findByID calls
     expect(spies.findByIDSpy).not.toHaveBeenCalled()
-    expect(spies.findSpy).toHaveBeenCalledTimes(4)
+    expect(spies.findSpy).toHaveBeenCalledTimes(5)
   })
 
   it('enforces custom validateAvailability, rate pinning (§5.6), and rejects unknown payable collections', async () => {

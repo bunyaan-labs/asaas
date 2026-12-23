@@ -3,8 +3,7 @@
 import { toSmallestUnit } from '@/core'
 import type { AdapterBaseArgs, CreateIntentResult } from '../../types'
 import { headers as getHeaders } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 import { callStripe } from './stripeProxy.action'
 import type { PaymentGateway } from '../../types'
 import type Stripe from 'stripe'
@@ -86,7 +85,7 @@ async function createPaymentIntent(
     subscriptionInterval,
   } = input
 
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
   const headers = await getHeaders()
   const { user } = await payload.auth({ headers })
 

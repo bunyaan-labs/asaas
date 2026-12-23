@@ -1,6 +1,5 @@
+import { getResolvedPayload } from '../../core/utils/getResolvedPayload'
 import React from 'react'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { getRelated } from 'payload-plugin-related-items'
 import { CollectionArchive } from '@/content/components/CollectionArchive'
 import { PostCardData } from '@/content/components/PostCard'
@@ -12,7 +11,7 @@ type Props = {
 }
 
 export default async function RelatedPosts({ docId, collection = 'posts', limit = 3 }: Props) {
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
 
   let posts: PostCardData[] = []
 

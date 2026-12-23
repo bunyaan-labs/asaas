@@ -1,8 +1,7 @@
 'use server'
 
 import { headers as getHeaders } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 import { callStripe } from './stripeProxy.action'
 import type Stripe from 'stripe'
 import { fromSmallestUnit } from '@/core'
@@ -78,7 +77,7 @@ export async function stripeVerifyAndRecord(
   }
 
   const pi = result.paymentIntent
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
   const headers = await getHeaders()
   const { user } = await payload.auth({ headers })
 
@@ -498,7 +497,7 @@ async function verifyStripePayment(
 ): Promise<VerifyStripePaymentResult> {
   const { paymentIntentId, amount, currency } = input
 
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
   const headers = await getHeaders()
   const { user } = await payload.auth({ headers })
 

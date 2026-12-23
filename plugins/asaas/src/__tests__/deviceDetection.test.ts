@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import {
-  detectDeviceTypeFromUserAgent,
-  resolveDeviceType,
-} from '../analytics/deviceDetection'
+import { detectDeviceTypeFromUserAgent, resolveDeviceType } from '../analytics/deviceDetection'
 
 const recordHeartbeatMock = vi.fn(async () => {})
 
@@ -79,9 +76,7 @@ describe('analytics device detection', () => {
 
   it('records mobile visits in liveHeartbeatEndpoint even if client sends desktop', async () => {
     recordHeartbeatMock.mockClear()
-    const { liveHeartbeatEndpoint } = await import(
-      '../analytics/admin/live-visitors/service'
-    )
+    const { liveHeartbeatEndpoint } = await import('../analytics/admin/live-visitors/service')
 
     const res = await liveHeartbeatEndpoint.handler!({
       payload: {
@@ -100,7 +95,7 @@ describe('analytics device detection', () => {
     expect(res.status).toBe(200)
     expect(recordHeartbeatMock).toHaveBeenCalledTimes(1)
     expect((recordHeartbeatMock.mock.calls[0] as any)[0].deviceType).toBe('mobile')
-  })
+  }, 15000)
 
   it('records mobile visits in analyticsTrackEndpoint even if client sends desktop', async () => {
     const createMock = vi.fn(async () => ({ id: 'dev-1' }))

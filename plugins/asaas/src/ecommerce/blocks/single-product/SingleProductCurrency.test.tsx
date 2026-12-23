@@ -359,11 +359,10 @@ describe('Regular and subscription product currency availability (manual mode)',
         </CurrencyProvider>,
       ),
     ]) {
-      // Main showcase shows /media/main.jpg (plus thumbnail 1 = /media/main.jpg)
-      // Thumbnail strip has 4 slides: main, red-gallery, back, green-only (NOT 5)
-      expect(html).toContain('aria-label="Image 4"')
-      expect(html).not.toContain('aria-label="Image 5"')
-      expect(html.split('data-src="/media/red-gallery.jpg"').length - 1).toBe(1)
+      // Product thumbnail is excluded from UI gallery; strip has 3 slides: red-gallery, back, green-only (NOT 4)
+      expect(html).toContain('aria-label="Image 3"')
+      expect(html).not.toContain('aria-label="Image 4"')
+      expect(html.split('data-src="/media/red-gallery.jpg"').length - 1).toBe(2)
       expect(html.split('data-src="/media/back.jpg"').length - 1).toBe(1)
       expect(html.split('data-src="/media/green-only.jpg"').length - 1).toBe(1)
     }

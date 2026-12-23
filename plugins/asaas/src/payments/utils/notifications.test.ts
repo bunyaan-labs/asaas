@@ -104,7 +104,7 @@ describe('Asaas Admin Alerts & Notifications: Orders, Bookings, Refunds', () => 
 
   it('4. Payment Transaction Completed: sendAdminPaymentNotification triggers admin alert', async () => {
     const alertSpy = vi.spyOn(asaasNotifMod, 'sendAlertForAdmins').mockResolvedValue(undefined as any)
-    const emailSpy = vi.spyOn(asaasNotifMod, 'sendEmailForAdmins').mockResolvedValue(undefined as any)
+    const notifySpy = vi.spyOn(asaasNotifMod, 'notify').mockResolvedValue(undefined as any)
 
     const mockPayload: any = {
       logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
@@ -134,7 +134,15 @@ describe('Asaas Admin Alerts & Notifications: Orders, Bookings, Refunds', () => 
       }),
       mockPayload,
     )
-    expect(emailSpy).toHaveBeenCalledTimes(1)
+    expect(notifySpy).toHaveBeenCalledTimes(1)
+    expect(notifySpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event: 'TRANSACTION_COMPLETED',
+        recipients: 'admins',
+        channels: ['email', 'realtime'],
+        payload: mockPayload,
+      }),
+    )
   })
 
   it('5. Refund Processed: sendAdminPaymentNotification delegates to notifyRefundIssued', async () => {

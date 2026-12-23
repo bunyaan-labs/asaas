@@ -1,8 +1,7 @@
 'use server'
+import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 
 import { headers as getHeaders } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { getMerchantStripeContext } from './getStripeClient'
 import { callExpressBroker } from '../../utils/expressGateway'
 import { getRoleChecks } from '@/core'
@@ -19,7 +18,7 @@ export interface CancelSubscriptionInput {
 export async function cancelSubscription(input: CancelSubscriptionInput) {
   const { subscriptionId, tenantAdminUserId, sellerUserId } = input
 
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
   const headers = await getHeaders()
   const { user } = await payload.auth({ headers })
 

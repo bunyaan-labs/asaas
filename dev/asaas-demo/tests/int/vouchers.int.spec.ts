@@ -250,8 +250,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code,
-          initialValue: 100,
-          remainingBalance: 100,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 100 }],
           isActive: true,
           isUsed: false,
         },
@@ -261,6 +260,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         payload,
         code,
         subtotal: 150,
+        targetCurrency: 'USD',
       })
 
       expect(result.valid).toBe(true)
@@ -278,8 +278,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code,
-          initialValue: 100,
-          remainingBalance: 100,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 100 }],
           isActive: false,
           isUsed: false,
         },
@@ -289,6 +288,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         payload,
         code,
         subtotal: 150,
+        targetCurrency: 'USD',
       })
 
       expect(result.valid).toBe(false)
@@ -305,8 +305,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code,
-          initialValue: 100,
-          remainingBalance: 0,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 0 }],
           isActive: true,
           isUsed: true,
         },
@@ -316,6 +315,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         payload,
         code,
         subtotal: 150,
+        targetCurrency: 'USD',
       })
 
       expect(result.valid).toBe(false)
@@ -335,8 +335,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code,
-          initialValue: 100,
-          remainingBalance: 100,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 100 }],
           isActive: true,
           isUsed: false,
           expiresAt: yesterday.toISOString(),
@@ -347,6 +346,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         payload,
         code,
         subtotal: 150,
+        targetCurrency: 'USD',
       })
 
       expect(result.valid).toBe(false)
@@ -366,8 +366,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code,
-          initialValue: 100,
-          remainingBalance: 100,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 100 }],
           isActive: true,
           isUsed: false,
           startsAt: tomorrow.toISOString(),
@@ -378,6 +377,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         payload,
         code,
         subtotal: 150,
+        targetCurrency: 'USD',
       })
 
       expect(result.valid).toBe(false)
@@ -394,8 +394,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code,
-          initialValue: 100,
-          remainingBalance: 100,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 100 }],
           isActive: true,
           isUsed: false,
           user: 'user-alice',
@@ -407,6 +406,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         code,
         subtotal: 150,
         userId: 'user-bob',
+        targetCurrency: 'USD',
       })
 
       expect(result.valid).toBe(false)
@@ -423,8 +423,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code,
-          initialValue: 100,
-          remainingBalance: 100,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 100 }],
           isActive: true,
           isUsed: false,
           user: 'user-alice',
@@ -436,6 +435,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         code,
         subtotal: 150,
         userId: 'user-alice',
+        targetCurrency: 'USD',
       })
 
       expect(result.valid).toBe(true)
@@ -449,8 +449,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code,
-          initialValue: 100,
-          remainingBalance: 100,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 100 }],
           isActive: true,
           isUsed: false,
         },
@@ -461,6 +460,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         payload,
         code,
         subtotal: 60,
+        targetCurrency: 'USD',
       })
 
       expect(result.valid).toBe(true)
@@ -480,8 +480,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code,
-          initialValue: 100,
-          remainingBalance: 100,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 100 }],
           isActive: true,
           isUsed: false,
           redemptionHistory: [],
@@ -492,14 +491,16 @@ describe('Vouchers / Gift Cards Feature', () => {
         payload,
         code,
         amount: 60,
+        currency: 'USD',
         userId: 'user-123',
         orderCollection: 'orders',
         orderId: 'order-456',
       })
 
       expect(result.redeemed).toBe(true)
-      expect(result.previousBalance).toBe(100)
-      expect(result.newBalance).toBe(40)
+      expect(result.amountDeducted).toBe(60)
+      expect(result.balancesBefore?.USD).toBe(100)
+      expect(result.balancesAfter?.USD).toBe(40)
     })
 
     it('marks voucher as used when fully redeemed', async () => {
@@ -510,8 +511,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code,
-          initialValue: 100,
-          remainingBalance: 100,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 100 }],
           isActive: true,
           isUsed: false,
           redemptionHistory: [],
@@ -522,13 +522,14 @@ describe('Vouchers / Gift Cards Feature', () => {
         payload,
         code,
         amount: 100,
+        currency: 'USD',
         userId: 'user-123',
       })
 
       // Check the voucher was marked as used
       const updated = payload._db.vouchers.find((v: any) => v.id === voucher.id)
       expect(updated.isUsed).toBe(true)
-      expect(updated.remainingBalance).toBe(0)
+      expect(updated.currencies[0].remainingBalance).toBe(0)
     })
 
     it('supports partial redemption across multiple orders', async () => {
@@ -539,8 +540,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code,
-          initialValue: 100,
-          remainingBalance: 100,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 100 }],
           isActive: true,
           isUsed: false,
           redemptionHistory: [],
@@ -552,28 +552,31 @@ describe('Vouchers / Gift Cards Feature', () => {
         payload,
         code,
         amount: 30,
+        currency: 'USD',
         orderId: 'order-1',
       })
-      expect(result1.newBalance).toBe(70)
+      expect(result1.balancesAfter?.USD).toBe(70)
 
       // Second redemption
       const result2 = await redeemVoucher({
         payload,
         code,
         amount: 40,
+        currency: 'USD',
         orderId: 'order-2',
       })
-      expect(result2.previousBalance).toBe(70)
-      expect(result2.newBalance).toBe(30)
+      expect(result2.balancesBefore?.USD).toBe(70)
+      expect(result2.balancesAfter?.USD).toBe(30)
 
       // Third redemption (remaining)
       const result3 = await redeemVoucher({
         payload,
         code,
         amount: 30,
+        currency: 'USD',
         orderId: 'order-3',
       })
-      expect(result3.newBalance).toBe(0)
+      expect(result3.balancesAfter?.USD).toBe(0)
     })
 
     it('caps redemption to available balance', async () => {
@@ -584,8 +587,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code,
-          initialValue: 100,
-          remainingBalance: 50,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 50 }],
           isActive: true,
           isUsed: false,
           redemptionHistory: [],
@@ -596,12 +598,13 @@ describe('Vouchers / Gift Cards Feature', () => {
         payload,
         code,
         amount: 60, // More than remaining balance
+        currency: 'USD',
       })
 
       // Should redeem up to the remaining balance (50), not reject
       expect(result.redeemed).toBe(true)
-      expect(result.previousBalance).toBe(50)
-      expect(result.newBalance).toBe(0) // Fully redeemed
+      expect(result.balancesBefore?.USD).toBe(50)
+      expect(result.balancesAfter?.USD).toBe(0) // Fully redeemed
     })
   })
 
@@ -613,8 +616,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code: generateVoucherCode(),
-          initialValue: 50,
-          remainingBalance: 50,
+          currencies: [{ currency: 'USD', initialValue: 50, remainingBalance: 50 }],
           isActive: true,
           isUsed: false,
           user: 'user-alice',
@@ -625,8 +627,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code: generateVoucherCode(),
-          initialValue: 100,
-          remainingBalance: 100,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 100 }],
           isActive: true,
           isUsed: false,
           user: 'user-bob',
@@ -639,7 +640,7 @@ describe('Vouchers / Gift Cards Feature', () => {
       })
 
       expect(result.vouchers).toHaveLength(1)
-      expect(result.vouchers[0].initialValue).toBe(50)
+      expect(result.vouchers[0].currencies[0].initialValue).toBe(50)
     })
 
     it('includes redeemed vouchers by user', async () => {
@@ -649,8 +650,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code: generateVoucherCode(),
-          initialValue: 50,
-          remainingBalance: 50,
+          currencies: [{ currency: 'USD', initialValue: 50, remainingBalance: 50 }],
           isActive: true,
           isUsed: false,
           redeemedBy: 'user-alice',
@@ -672,8 +672,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code: generateVoucherCode(),
-          initialValue: 50,
-          remainingBalance: 0,
+          currencies: [{ currency: 'USD', initialValue: 50, remainingBalance: 0 }],
           isActive: true,
           isUsed: true,
           user: 'user-alice',
@@ -684,8 +683,7 @@ describe('Vouchers / Gift Cards Feature', () => {
         collection: 'vouchers',
         data: {
           code: generateVoucherCode(),
-          initialValue: 100,
-          remainingBalance: 100,
+          currencies: [{ currency: 'USD', initialValue: 100, remainingBalance: 100 }],
           isActive: true,
           isUsed: false,
           user: 'user-alice',
@@ -699,7 +697,7 @@ describe('Vouchers / Gift Cards Feature', () => {
       })
 
       expect(result.vouchers).toHaveLength(1)
-      expect(result.vouchers[0].initialValue).toBe(100)
+      expect(result.vouchers[0].currencies[0].initialValue).toBe(100)
     })
   })
 

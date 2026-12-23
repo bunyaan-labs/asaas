@@ -25,6 +25,19 @@ vi.mock('@/essentials/providers/Locale.provider', () => ({
   }),
 }))
 
+vi.mock('@/essentials/providers/Currency.provider', () => ({
+  useCurrency: () => ({
+    currency: 'USD',
+    setCurrency: vi.fn(),
+    resolvePrice: (doc: any) => ({
+      available: true,
+      amount: Number(doc?.priceInUSD ?? 0) / 100,
+      amountSmallest: Number(doc?.priceInUSD ?? 0),
+      currency: 'USD',
+    }),
+  }),
+}))
+
 vi.mock('@/essentials/providers/AppSettings.provider', () => ({
   useAppSettings: () => ({
     settings: { defaultCountry: 'united_kingdom' },

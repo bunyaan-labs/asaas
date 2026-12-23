@@ -63,7 +63,7 @@ describe('Admin UI Components & Dashboard Widgets Customization', () => {
       expect((field as any).custom?.targetField).toBe('gallery')
       expect((field as any).custom?.relationField).toBe('image')
       expect((field as any).admin?.components?.Field).toBe(
-        '@/admin/components/RelationalMediaPreview#RelationalMediaPreview',
+        '@bunyaan/asaas/admin/RelationalMediaPreview#RelationalMediaPreview',
       )
     })
 

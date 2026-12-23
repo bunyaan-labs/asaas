@@ -99,7 +99,7 @@ describe('Asaas Notification Templates & Ecosystem Integration', () => {
     const arInfo = await asaasSiteInfoResolver(mockPayload, 'ar')
     expect(arInfo.siteName).toBe('سوق أساس')
     expect(arInfo.contactEmail).toBe('support@asaas.test')
-    expect(arInfo.logoUrl).toBe('/media/brand-logo.png')
+    expect(arInfo.logoUrl).toBe('http://localhost:3000/media/brand-logo.png')
   })
 
   it('routes sendNotification across configured channels and degrades silently on unconfigured channels', async () => {

@@ -1,6 +1,5 @@
+import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 import React from 'react'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { cookies } from 'next/headers'
 import { i18n } from '@/essentials/i18n'
 import { getActiveRates } from '../../../payments/currency/fxSync.service'
@@ -44,7 +43,7 @@ async function batchFetchByIds(
 }
 
 export const RevenueStatsWidget: React.FC = async () => {
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
 
   const cookieStore = await cookies()
   const locale = cookieStore.get('payload-lng')?.value || 'en'

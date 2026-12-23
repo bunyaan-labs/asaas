@@ -209,7 +209,7 @@ describe('finalizeBookingAction', () => {
     })
     expect(updatedReservations[1]).toEqual({
       id: 'res_created_1',
-      data: { bookingReference: 'ord_created_1', order: 'ord_created_1' },
+      data: { bookingReference: 'ord_created_1', currency: 'USD', order: 'ord_created_1' },
     })
     expect(createdOrders[0]).toMatchObject({
       orderType: 'booking',
