@@ -49,6 +49,7 @@ All authentication features are pre-built, fully styled, and work immediately af
 | **Password Strength** | Enforce strong passwords with visual feedback | Built-in |
 | **Account Lockout** | Protect against brute force attacks | Built-in |
 | **Session Management** | Secure HTTP-only cookies with auto-refresh | Built-in |
+| **Admin Login Protection** | Block `/admin/login` & `/admin/create-first-user` unless signed in with admin panel access | `ADMIN_LOGIN_PROTECTION` env var |
 
 ### Pre-Built Pages
 
@@ -422,13 +423,75 @@ export async function GET(req: Request) {
 }
 ```
 
+## Admin Login Protection
+
+Hide the Payload admin panel entry, login, and first-admin signup pages from unauthenticated visitors and non-admin users by setting the optional `ADMIN_LOGIN_PROTECTION` environment variable to a secret passkey.
+
+### Enable It
+
+Add `ADMIN_LOGIN_PROTECTION` to your `.env` file (or deployment environment) using a strong random secret:
+
+```env
+ADMIN_LOGIN_PROTECTION=your-strong-random-passkey
+```
+
+### Environment Variable Values
+
+| Value | Behavior |
+|-------|----------|
+| Unset, empty, or whitespace-only | **Disabled** (default) — `/admin`, `/admin/login`, and `/admin/create-first-user` work normally |
+| `false`, `0`, `off`, `no` (case-insensitive) | **Disabled** |
+| Any other non-empty value (recommended: strong random secret) | **Enabled** — value also acts as the `?pass=` unlock key |
+
+### Access Rules When Enabled
+
+Requests to `/admin`, `/admin/login`, and `/admin/create-first-user` (including trailing slashes and subpaths) are checked against the visitor's active session and optional passkey:
+
+| Visitor | Result |
+|---------|--------|
+| Signed out (no session cookie, no `?pass=` or valid pass cookie) | Blocked — `307` redirect to `/` (`Cache-Control: no-store`) |
+| Invalid, expired, or mismatched `?pass=` / session cookie | Blocked — `307` redirect to `/` (`Cache-Control: no-store`) |
+| Supplies matching `?pass=<value>` on `/admin`, `/admin/login`, or `/admin/create-first-user` | Allowed — sets a 15-minute `HttpOnly` signed cookie (`Path=/admin`) and strips `?pass=` from the URL |
+| Signed in without admin panel access (e.g. `member`) on `/admin/login` or `/admin/create-first-user` (no pass) | Blocked — `307` redirect to `/` (`Cache-Control: no-store`) |
+| Signed in with admin panel access (e.g. `admin`, `editor`, or custom roles in `canAccessAdminRoles` / `canAccessAdmin`) | Allowed without `?pass=` |
+| Status lookup error (transient failure) | **Fail closed** — `307` redirect to `/` |
+
+### Sign-In Flows When Enabled
+
+#### Option 1: Sign in via Frontend First (Recommended for Daily Use)
+1. Admins and editors sign in on the frontend login page (`/login`).
+2. Navigate to `/admin` normally — no `?pass=` query parameter required.
+
+#### Option 2: Unlock Directly with `?pass=` (First-Admin Setup or Emergency Login)
+Open any admin entry page with the configured passkey:
+
+- `/admin?pass=your-strong-random-passkey`
+- `/admin/login?pass=your-strong-random-passkey`
+- `/admin/create-first-user?pass=your-strong-random-passkey`
+
+Asaas validates `pass` in constant time, sets a short-lived HMAC-signed `HttpOnly` cookie (`asaas_admin_login_pass`, `SameSite=Lax`, `Path=/admin`, `Max-Age=900`, `Secure` on HTTPS), and immediately redirects to strip `?pass=` from the URL bar, browser history, and `Referer` header.
+
+> **Security Tip:** Use a strong random string for `ADMIN_LOGIN_PROTECTION` (not simple values like `true` or `1`), because anyone who knows the value can unlock `/admin/login` or `/admin/create-first-user` via `?pass=`. Note that passing `?pass=` only unlocks the login/signup page itself — Payload's own authentication and role checks still guard the admin dashboard and data.
+
+### How It Works (Defense in Depth)
+
+- **Proxy layer (`@bunyaan/asaas/proxy`)**: Make sure `src/proxy.ts` exports `asaasProxy` (configured by default in apps scaffolded with `create-asaas-app`). When `ADMIN_LOGIN_PROTECTION` is active:
+  - A matching single `?pass=` query parameter on any non-asset `/admin` route mints the 15-minute `asaas_admin_login_pass` HMAC-SHA256 cookie (the plaintext passkey is never stored in the cookie) and redirects to remove `pass` from the URL while preserving other query parameters.
+  - Guests with no cookies and no valid pass cookie are redirected immediately to `/` without making a backend status request.
+  - Requests with cookies (and no valid pass cookie) call `/api/maintenance-status` with cache bypass enabled so role demotions or sign-outs take effect immediately.
+  - Responses include `Cache-Control: no-store` so browsers and CDNs do not cache redirects or unlock responses.
+- **Server view layer (`LoginView`)**: Asaas's custom admin `LoginView` (which renders both the login form and the first-user registration form) performs the same check server-side—accepting a valid `?pass=`, a valid `asaas_admin_login_pass` cookie, or an authenticated admin-panel user (including Better Auth sessions)—so protection still applies even if `asaasProxy` is not wired up or you customize `routes.admin`.
+
+> **Note:** Auth API endpoints (such as `/api/auth/*` and `/api/users/first-register`) are intentionally left intact so frontend login on `/login` continues working normally. Payload's separate built-in `/admin/create-first-user` view is guarded by `asaasProxy`, so keep `asaasProxy` enabled in `src/proxy.ts` for full coverage.
+
 ## Best Practices
 
 1. **Enable email verification**: Prevents fake accounts
 2. **Require strong passwords**: Use password strength meter
 3. **Enable 2FA for admins**: Force 2FA for admin panel
-4. **Use passkeys**: Modern, secure authentication
-5. **Audit user access**: Review roles and permissions regularly
+4. **Protect `/admin/login` in production**: Set `ADMIN_LOGIN_PROTECTION=true` and sign in via `/login`
+5. **Use passkeys**: Modern, secure authentication
+6. **Audit user access**: Review roles and permissions regularly
 
 ## Learn More
 
