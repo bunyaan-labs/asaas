@@ -14,7 +14,7 @@ export const Register: Block = {
     plural: registerLocales.pluralRegisters,
   },
   admin: {
-    group: 'Auth',
+    group: 'Auth & Accounts',
   },
   fields: [
     {

@@ -9,7 +9,7 @@ export const ResetPassword: Block = {
   },
   interfaceName: 'ResetPasswordBlockProps',
   admin: {
-    group: 'Auth',
+    group: 'Auth & Accounts',
   },
   fields: [
     {

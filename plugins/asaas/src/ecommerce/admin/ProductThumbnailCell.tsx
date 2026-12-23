@@ -104,7 +104,7 @@ export const ProductThumbnailCell: React.FC<{
     })
   }, [cellData, rowData])
 
-  const SIZE = 38
+  const SIZE = 60
   const docId = rowData?.id ? String(rowData.id) : null
   const editHref = docId ? `/admin/collections/products/${docId}` : null
 
@@ -124,7 +124,7 @@ export const ProductThumbnailCell: React.FC<{
       }}
       title="No image"
     >
-      <ImageIcon size={18} style={{ opacity: 0.45 }} />
+      <ImageIcon size={24} style={{ opacity: 0.45 }} />
     </div>
   ) : (
     // eslint-disable-next-line @next/next/no-img-element

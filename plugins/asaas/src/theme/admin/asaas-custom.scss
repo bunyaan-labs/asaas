@@ -83,7 +83,7 @@ body,
 /* ── 4. Nav / Sidebar ── */
 .nav {
   background: var(--theme-elevation-50) !important;
-  border-right: 1px solid var(--theme-border-color) !important;
+  border-inline-end: 1px solid var(--theme-border-color) !important;
 
   &__header {
     padding: 1.5rem 1.25rem 1rem !important;
@@ -1851,9 +1851,7 @@ table.table thead tr th:first-child {
 .nav {
   background-color: var(--theme-elevation-0, #ffffff) !important;
   background: var(--theme-elevation-0, #ffffff) !important;
-  opacity: 1 !important;
-  border-right: 1px solid var(--theme-border-color, #dde2ee) !important;
-  z-index: 200000 !important;
+  border-inline-end: 1px solid var(--theme-border-color, #dde2ee) !important;
 
   &__scroll {
     padding: 1.5rem 0 !important;
@@ -1871,6 +1869,56 @@ table.table thead tr th:first-child {
       -webkit-overflow-scrolling: touch !important;
       overscroll-behavior: contain !important;
     }
+  }
+}
+
+.template-default--nav-animate .nav,
+.template-default--nav-animate .template-default__nav,
+.nav--nav-animate {
+  transition:
+    opacity var(--nav-trans-time, 0.15s) ease-in-out,
+    visibility var(--nav-trans-time, 0.15s) ease-in-out !important;
+}
+
+.template-default:not(.template-default--nav-open) .nav,
+.template-default:not(.template-default--nav-open) .template-default__nav,
+.nav:not(.nav--nav-open) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  border-inline-end: none !important;
+  border-right: none !important;
+  border-left: none !important;
+  overflow: hidden !important;
+  z-index: 0 !important;
+}
+
+.template-default--nav-open .nav,
+.template-default--nav-open .template-default__nav,
+.nav.nav--nav-open {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+@media (min-width: 769px) {
+  .template-default,
+  .template-default--nav-hydrated {
+    grid-template-columns: 0 minmax(0, 1fr) !important;
+  }
+
+  .template-default--nav-open,
+  .template-default--nav-hydrated.template-default--nav-open {
+    grid-template-columns: var(--nav-width) minmax(0, 1fr) !important;
+  }
+
+  .template-default .template-default__wrap {
+    min-width: 0 !important;
+  }
+
+  .template-default--nav-open .nav,
+  .template-default--nav-open .template-default__nav {
+    z-index: var(--z-nav, 20) !important;
   }
 }
 
@@ -1922,7 +1970,7 @@ table.table thead tr th:first-child {
     height: 100dvh !important;
     max-height: 100dvh !important;
     z-index: 200000 !important;
-    border-right: none !important;
+    border-inline-end: none !important;
     display: none !important;
   }
 
@@ -4337,6 +4385,42 @@ td.cell-filename,
     height: 48px !important;
     min-width: 48px !important;
     min-height: 48px !important;
+  }
+}
+
+/* ── Make upload / gallery thumbnails bigger & clearer in admin documents ── */
+.upload--has-many__dragItem .thumbnail {
+  width: 60px !important;
+  height: 60px !important;
+  min-width: 60px !important;
+  min-height: 60px !important;
+  border-radius: 8px !important;
+  object-fit: cover !important;
+}
+
+.upload-field-card--size-medium .thumbnail {
+  width: 60px !important;
+  height: 60px !important;
+  min-width: 60px !important;
+  min-height: 60px !important;
+  border-radius: 8px !important;
+}
+
+.upload-field-card--size-small .thumbnail {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  border-radius: 6px !important;
+}
+
+.upload-relationship-details__thumbnail {
+  border-radius: 8px !important;
+
+  img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
   }
 }
 
