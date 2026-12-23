@@ -1,0 +1,65 @@
+import 'only-server'
+import { IngressClient, IngressInput } from 'livekit-server-sdk'
+import { getResolvedConfig } from '../config'
+
+function getIngressClient(): IngressClient {
+  const config = getResolvedConfig()
+  const apiUrl = config.serverUrl.replace('wss://', 'https://').replace('ws://', 'http://')
+  return new IngressClient(apiUrl, config.apiKey, config.apiSecret)
+}
+
+export interface IngressInfo {
+  ingressId: string
+  streamKey: string
+  url: string
+}
+
+export async function createRtmpIngress(
+  roomName: string,
+  participantName = 'Broadcaster',
+): Promise<IngressInfo> {
+  const client = getIngressClient()
+
+  const ingress = await client.createIngress(IngressInput.RTMP_INPUT, {
+    name: `ingress_${roomName}`,
+    roomName,
+    participantName,
+    participantIdentity: `broadcaster_${roomName}`,
+  })
+
+  return {
+    ingressId: ingress.ingressId,
+    streamKey: ingress.streamKey,
+    url: ingress.url,
+  }
+}
+
+export async function createWhipIngress(
+  roomName: string,
+  participantName = 'Broadcaster',
+): Promise<IngressInfo> {
+  const client = getIngressClient()
+
+  const ingress = await client.createIngress(IngressInput.WHIP_INPUT, {
+    name: `whip_${roomName}`,
+    roomName,
+    participantName,
+    participantIdentity: `broadcaster_whip_${roomName}`,
+  })
+
+  return {
+    ingressId: ingress.ingressId,
+    streamKey: ingress.streamKey,
+    url: ingress.url,
+  }
+}
+
+export async function deleteIngress(ingressId: string): Promise<void> {
+  const client = getIngressClient()
+  await client.deleteIngress(ingressId)
+}
+
+export async function listIngresses(roomName: string) {
+  const client = getIngressClient()
+  return client.listIngress({ roomName })
+}

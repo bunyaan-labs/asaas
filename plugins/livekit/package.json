@@ -1,0 +1,146 @@
+{
+  "name": "@bunyaan/payload-livekit",
+  "version": "1.0.0",
+  "description": "LiveKit WebRTC video conferencing, live streaming, 1:1 calling, and real-time communication plugin for Payload CMS 3.x",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./client": {
+        "types": "./dist/exports/client.d.ts",
+        "import": "./dist/exports/client.js",
+        "default": "./dist/exports/client.js"
+      },
+      "./ui": {
+        "types": "./dist/exports/ui.d.ts",
+        "import": "./dist/exports/ui.js",
+        "default": "./dist/exports/ui.js"
+      },
+      "./hooks": {
+        "types": "./dist/exports/hooks.d.ts",
+        "import": "./dist/exports/hooks.js",
+        "default": "./dist/exports/hooks.js"
+      },
+      "./actions": {
+        "types": "./dist/exports/actions.d.ts",
+        "import": "./dist/exports/actions.js",
+        "default": "./dist/exports/actions.js"
+      },
+      "./server": {
+        "types": "./dist/exports/server.d.ts",
+        "import": "./dist/exports/server.js",
+        "default": "./dist/exports/server.js"
+      }
+    }
+  },
+  "type": "module",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./client": {
+      "types": "./src/exports/client.ts",
+      "import": "./src/exports/client.ts",
+      "default": "./src/exports/client.ts"
+    },
+    "./ui": {
+      "types": "./src/exports/ui.ts",
+      "import": "./src/exports/ui.ts",
+      "default": "./src/exports/ui.ts"
+    },
+    "./hooks": {
+      "types": "./src/exports/hooks.ts",
+      "import": "./src/exports/hooks.ts",
+      "default": "./src/exports/hooks.ts"
+    },
+    "./actions": {
+      "types": "./src/exports/actions.ts",
+      "import": "./src/exports/actions.ts",
+      "default": "./src/exports/actions.ts"
+    },
+    "./server": {
+      "types": "./src/exports/server.ts",
+      "import": "./src/exports/server.ts",
+      "default": "./src/exports/server.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "node ../../scripts/build-plugin-esm.mjs",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf dist",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@livekit/components-react": "^2.9.3",
+    "@livekit/components-styles": "^1.1.5",
+    "livekit-client": "^2.9.1",
+    "livekit-server-sdk": "^2.13.1",
+    "next": "16.5.3",
+    "only-server": "^0.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "peerDependencies": {
+    "@payloadcms/ui": "^3.97.0",
+    "next": "^16.5.3",
+    "payload": "^3.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@payloadcms/ui": "3.97.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "payload": "3.97.0",
+    "rimraf": "^5.0.10",
+    "typescript": "5.9.3"
+  },
+  "keywords": [
+    "payload",
+    "payload-cms",
+    "payload-plugin",
+    "livekit",
+    "webrtc",
+    "video-conferencing",
+    "live-streaming",
+    "real-time",
+    "video-call",
+    "audio-call",
+    "screen-share",
+    "multistreaming",
+    "youtube-live",
+    "twitch"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bunyaan-labs/asaas"
+  },
+  "bugs": {
+    "url": "https://github.com/bunyaan-labs/asaas/issues"
+  },
+  "homepage": "https://github.com/bunyaan-labs/asaas/tree/main/plugins/livekit#readme"
+}
