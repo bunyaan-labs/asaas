@@ -1028,6 +1028,7 @@ export default buildConfig({
 
 ## Related
 
+- [Authentication Guide — Admin Login Protection](./authentication.md#admin-login-protection) — Block `/admin/login` and `/admin/create-first-user` with `ADMIN_LOGIN_PROTECTION`
 - [Features & Visibility Guide](./features-visibility.md) — Hide collections and features
 - [Analytics Guide](./analytics.md) — Detailed analytics documentation
 - [E-commerce Guide](./ecommerce.md) — Product management
