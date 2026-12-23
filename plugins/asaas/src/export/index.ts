@@ -2849,7 +2849,10 @@ export const asaasPlugin =
         // ── Admin check ─────────────────────────────────────────────────────
         // Propagate Asaas's unified isAdmin predicate so the social plugin
         // honours the same role system as the rest of the platform.
-        isAdmin: resolvedRoleChecks.isAdmin,
+        // Note: @bunyaan/payload-social expects `({ req }) => boolean`, whereas
+        // resolvedRoleChecks.isAdmin takes `(user) => boolean`.
+        isAdmin: ({ req }: { req?: { user?: unknown } }) =>
+          resolvedRoleChecks.isAdmin(req?.user as any),
 
         // ── Callbacks ──────────────────────────────────────────────────────
         // All callbacks receive the PayloadRequest plus relevant context.
