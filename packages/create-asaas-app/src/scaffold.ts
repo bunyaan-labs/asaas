@@ -134,18 +134,35 @@ export function scaffoldProject(options: ScaffoldOptions): void {
     envContent = [
       '# Database connection string',
       databaseChoice === 'postgres'
-        ? 'DATABASE_URL=postgresql://postgres:password@127.0.0.1:5432/asaas'
-        : 'DATABASE_URL=mongodb://127.0.0.1:27017/asaas',
+        ? 'DATABASE_URL=postgresql://127.0.0.1:5432/foundation-database'
+        : '# Leave DATABASE_URL empty or commented out in dev to auto-start in-memory MongoDB.\n#DATABASE_URL=mongodb://127.0.0.1/foundation-database',
       '',
       'PAYLOAD_SECRET=__PAYLOAD_SECRET__',
       'BETTER_AUTH_SECRET=__BETTER_AUTH_SECRET__',
-      'NEXT_PUBLIC_SERVER_URL=http://localhost:3000',
+      'NEXT_PUBLIC_SERVER_URL=http://localhost:3030',
       'CRON_SECRET=__CRON_SECRET__',
       'PREVIEW_SECRET=__PREVIEW_SECRET__',
       'MAX_UPLOAD_FILESIZE_MB=64',
       'ASAAS_DEFAULT_CURRENCY=USD',
       '',
     ].join('\n')
+  }
+
+  // Configure DATABASE_URL according to the chosen database engine:
+  // - mongodb (default): keep DATABASE_URL commented out so dev automatically falls back to in-memory MongoDB
+  // - postgres: enable a PostgreSQL connection string (no in-memory fallback for Postgres)
+  if (databaseChoice === 'postgres') {
+    envContent = envContent.replace(/^(DATABASE_URL=mongodb:\/\/[^\r\n]*)/m, '#$1')
+    if (/^#DATABASE_URL=postgresql:\/\/[^\r\n]*/m.test(envContent)) {
+      envContent = envContent.replace(
+        /^#DATABASE_URL=postgresql:\/\/[^\r\n]*/m,
+        'DATABASE_URL=postgresql://127.0.0.1:5432/foundation-database',
+      )
+    } else if (!/^DATABASE_URL=postgresql:\/\/[^\r\n]*/m.test(envContent)) {
+      envContent = `DATABASE_URL=postgresql://127.0.0.1:5432/foundation-database\n${envContent}`
+    }
+  } else {
+    envContent = envContent.replace(/^(DATABASE_URL=[^\r\n]*)/gm, '#$1')
   }
 
   // Keep Stripe Express enabled by default in generated .env by omitting all Stripe keys
@@ -208,7 +225,67 @@ export function scaffoldProject(options: ScaffoldOptions): void {
       }
     }
 
+    // Switch database adapter dependency when PostgreSQL is selected
+    if (databaseChoice === 'postgres' && pkg.dependencies) {
+      const payloadDbVersion =
+        pkg.dependencies['@payloadcms/db-mongodb'] ?? pkg.dependencies.payload ?? '^3.97.0'
+      delete pkg.dependencies['@payloadcms/db-mongodb']
+      pkg.dependencies['@payloadcms/db-postgres'] = payloadDbVersion
+      if (pkg.devDependencies) {
+        delete pkg.devDependencies['mongodb-memory-server']
+      }
+      if (Array.isArray(pkg.pnpm?.onlyBuiltDependencies)) {
+        pkg.pnpm.onlyBuiltDependencies = pkg.pnpm.onlyBuiltDependencies.filter(
+          (dep: string) => dep !== 'mongodb-memory-server',
+        )
+      }
+    }
+
     fs.writeFileSync(pkgJsonPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8')
+  }
+
+  // 4b. Switch Payload config and Next config when PostgreSQL is selected
+  if (databaseChoice === 'postgres') {
+    const payloadConfigPath = path.join(targetDir, 'src', 'payload.config.ts')
+    if (fs.existsSync(payloadConfigPath)) {
+      let payloadConfigContent = fs.readFileSync(payloadConfigPath, 'utf8')
+      payloadConfigContent = payloadConfigContent
+        .replace(
+          "import { mongooseAdapter } from '@payloadcms/db-mongodb'",
+          "import { postgresAdapter } from '@payloadcms/db-postgres'",
+        )
+        .replace(
+          /if \(!databaseURL\) \{[\s\S]*?throw new Error\('DATABASE_URL is required in production'\)\s*\}\s*\}/,
+          [
+            'if (!databaseURL) {',
+            '    throw new Error(',
+            "      'DATABASE_URL is required for PostgreSQL. Set it in .env (e.g. postgresql://127.0.0.1:5432/foundation-database).',",
+            '    )',
+            '  }',
+          ].join('\n'),
+        )
+        .replace(
+          /db:\s*mongooseAdapter\(\{\s*url:\s*databaseURL,\s*\}\),/,
+          [
+            'db: postgresAdapter({',
+            '      pool: {',
+            '        connectionString: databaseURL,',
+            '      },',
+            '    }),',
+          ].join('\n'),
+        )
+      fs.writeFileSync(payloadConfigPath, payloadConfigContent, 'utf8')
+    }
+
+    const nextConfigPath = path.join(targetDir, 'next.config.ts')
+    if (fs.existsSync(nextConfigPath)) {
+      const nextConfigContent = fs.readFileSync(nextConfigPath, 'utf8')
+      const updatedNextConfig = nextConfigContent.replace(
+        /,\s*'mongodb-memory-server'/,
+        '',
+      )
+      fs.writeFileSync(nextConfigPath, updatedNextConfig, 'utf8')
+    }
   }
 
   // 5. Configure Multisites mode when explicitly requested (disabled by default)

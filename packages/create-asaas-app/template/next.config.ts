@@ -24,7 +24,7 @@ const dirname = path.dirname(__filename)
 import { redirects } from './redirects'
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ['sharp', 'file-type'],
+  serverExternalPackages: ['sharp', 'file-type', 'mongodb-memory-server'],
   transpilePackages: [
     '@bunyaan/asaas',
     '@bunyaan/payload-ai',

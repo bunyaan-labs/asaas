@@ -683,3 +683,94 @@ test('syncTemplateVersions syncs @bunyaan/* per workspace package and React/Next
     fs.rmSync(fixtureRoot, { recursive: true, force: true })
   }
 })
+
+test('scaffoldProject defaults MongoDB apps to in-memory fallback when DATABASE_URL is unset and configures PostgreSQL cleanly', () => {
+  const mongoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'create-asaas-app-mongo-mem-'))
+  const pgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'create-asaas-app-pg-'))
+  try {
+    // 1. Default MongoDB scaffold: DATABASE_URL commented out -> in-memory MongoDB starts out of the box
+    scaffoldProject({
+      projectName: 'mongo-mem-site',
+      targetDir: mongoDir,
+      templateDir,
+      databaseChoice: 'mongodb',
+    })
+
+    const mongoEnv = fs.readFileSync(path.join(mongoDir, '.env'), 'utf8')
+    assert.ok(
+      !/^DATABASE_URL=/m.test(mongoEnv),
+      'Generated MongoDB .env must leave DATABASE_URL commented out so in-memory MongoDB starts automatically',
+    )
+    assert.ok(
+      mongoEnv.includes('#DATABASE_URL=mongodb://127.0.0.1/foundation-database'),
+      'Generated MongoDB .env must include a commented MongoDB connection string example',
+    )
+
+    const mongoEnvExample = fs.readFileSync(path.join(mongoDir, '.env.example'), 'utf8')
+    assert.ok(!/^DATABASE_URL=/m.test(mongoEnvExample))
+    assert.match(mongoEnvExample, /in-memory MongoDB/i)
+
+    const mongoPkg = JSON.parse(fs.readFileSync(path.join(mongoDir, 'package.json'), 'utf8'))
+    assert.ok(mongoPkg.dependencies['@payloadcms/db-mongodb'])
+    assert.ok(mongoPkg.devDependencies['mongodb-memory-server'])
+    assert.ok(
+      mongoPkg.pnpm?.onlyBuiltDependencies?.includes('mongodb-memory-server'),
+      'Standalone package.json must approve mongodb-memory-server build script for pnpm v10',
+    )
+
+    const mongoNextConfig = fs.readFileSync(path.join(mongoDir, 'next.config.ts'), 'utf8')
+    assert.ok(
+      mongoNextConfig.includes("'mongodb-memory-server'"),
+      'next.config.ts must list mongodb-memory-server in serverExternalPackages',
+    )
+
+    const mongoPayloadConfig = fs.readFileSync(
+      path.join(mongoDir, 'src', 'payload.config.ts'),
+      'utf8',
+    )
+    assert.ok(mongoPayloadConfig.includes("const globalForMongo = globalThis"))
+    assert.ok(mongoPayloadConfig.includes("(process.env.DATABASE_URL || '').trim()"))
+    assert.ok(mongoPayloadConfig.includes('delete globalForMongo._mongoMemoryServerPromise'))
+    assert.ok(mongoPayloadConfig.includes("import('mongodb-memory-server')"))
+    assert.ok(mongoPayloadConfig.includes('mongooseAdapter'))
+
+    // 2. PostgreSQL scaffold: switches adapter, env URL, package.json, and next.config.ts
+    scaffoldProject({
+      projectName: 'pg-site',
+      targetDir: pgDir,
+      templateDir,
+      databaseChoice: 'postgres',
+    })
+
+    const pgEnv = fs.readFileSync(path.join(pgDir, '.env'), 'utf8')
+    assert.ok(
+      /^DATABASE_URL=postgresql:\/\/127\.0\.0\.1:5432\/foundation-database$/m.test(pgEnv),
+      'Generated PostgreSQL .env must set DATABASE_URL to a PostgreSQL connection string',
+    )
+    assert.ok(
+      !/^DATABASE_URL=mongodb:/m.test(pgEnv),
+      'Generated PostgreSQL .env must not set an active MongoDB DATABASE_URL',
+    )
+
+    const pgPkg = JSON.parse(fs.readFileSync(path.join(pgDir, 'package.json'), 'utf8'))
+    assert.equal(pgPkg.dependencies['@payloadcms/db-mongodb'], undefined)
+    assert.equal(pgPkg.dependencies['@payloadcms/db-postgres'], mongoPkg.dependencies.payload)
+    assert.equal(pgPkg.devDependencies['mongodb-memory-server'], undefined)
+    assert.ok(!pgPkg.pnpm?.onlyBuiltDependencies?.includes('mongodb-memory-server'))
+
+    const pgNextConfig = fs.readFileSync(path.join(pgDir, 'next.config.ts'), 'utf8')
+    assert.ok(!pgNextConfig.includes('mongodb-memory-server'))
+
+    const pgPayloadConfig = fs.readFileSync(
+      path.join(pgDir, 'src', 'payload.config.ts'),
+      'utf8',
+    )
+    assert.ok(pgPayloadConfig.includes("import { postgresAdapter } from '@payloadcms/db-postgres'"))
+    assert.ok(pgPayloadConfig.includes('postgresAdapter({'))
+    assert.ok(!pgPayloadConfig.includes('mongooseAdapter'))
+    assert.ok(!pgPayloadConfig.includes('mongodb-memory-server'))
+  } finally {
+    fs.rmSync(mongoDir, { recursive: true, force: true })
+    fs.rmSync(pgDir, { recursive: true, force: true })
+  }
+})
