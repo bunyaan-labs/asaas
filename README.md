@@ -12,9 +12,9 @@
 
 > **The modular, enterprise-ready foundation for modern web platforms on Payload CMS v3 and Next.js 16.**
 
-[![Turborepo](https://img.shields.io/badge/Turborepo-v2.10-blue?logo=turborepo)](https://turbo.build/)
-[![Next.js](https://img.shields.io/badge/Next.js-v16.4-black?logo=next.js)](https://nextjs.org/)
-[![Payload CMS](https://img.shields.io/badge/Payload_CMS-v3.93-black?logo=payloadcms)](https://payloadcms.com/)
+[![Turborepo](https://img.shields.io/badge/Turborepo-v2.11-blue?logo=turborepo)](https://turbo.build/)
+[![Next.js](https://img.shields.io/badge/Next.js-v16.5-black?logo=next.js)](https://nextjs.org/)
+[![Payload CMS](https://img.shields.io/badge/Payload_CMS-v3.97-black?logo=payloadcms)](https://payloadcms.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)](https://www.typescriptlang.org/)
 [![pnpm](https://img.shields.io/badge/pnpm-v10.5-orange?logo=pnpm)](https://pnpm.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -104,6 +104,22 @@ If you want to build an application powered by Bunyaan Asaas rather than contrib
 pnpm create @bunyaan/asaas-app my-app
 ```
 
+#### System Requirements
+
+Before running `create-asaas-app`, ensure your environment meets these requirements:
+
+| Dependency  | Required Version | Notes                                                                |
+| :---------- | :--------------- | :------------------------------------------------------------------- |
+| **Node.js** | `>= 22.23.5`     | LTS recommended. Required for Next.js 16 and Payload CMS 3.97        |
+| **pnpm**    | `>= 10.0.0`      | Recommended package manager (10.5.2+ preferred)                      |
+| **MongoDB** | `>= 7.0`         | Required with Mongoose 9.x (used by `@payloadcms/db-mongodb@3.97.0`) |
+
+> **Why these versions?**
+>
+> - **Node.js 22.23.5+**: Required by Payload CMS 3.97.0 and Next.js 16 for native ESM support and performance improvements.
+> - **pnpm 10+**: Ensures proper workspace protocol (`workspace:*`) resolution and faster installs.
+> - **MongoDB 7.0+**: Mongoose 9.x (bundled with Payload's MongoDB adapter) requires MongoDB 7.0+ for full feature compatibility.
+
 See [`packages/create-asaas-app/README.md`](packages/create-asaas-app/README.md) for CLI options and the [Getting Started guides](packages/create-asaas-app/template/docs/getting-started/) for setup details.
 
 ---
@@ -112,9 +128,17 @@ See [`packages/create-asaas-app/README.md`](packages/create-asaas-app/README.md)
 
 ### Prerequisites
 
-- **Node.js**: `>= 24.22.2`
-- **pnpm**: `>= 10.0.0` (`packageManager: pnpm@10.5.2`)
-- **Database**: MongoDB or PostgreSQL (local development supports in-memory MongoDB fallback)
+| Dependency  | Required Version | Notes                                                          |
+| :---------- | :--------------- | :------------------------------------------------------------- |
+| **Node.js** | `>= 22.23.5`     | LTS recommended. Check with `node -v`                          |
+| **pnpm**    | `>= 10.0.0`      | `packageManager: pnpm@10.5.2`. Check with `pnpm -v`            |
+| **MongoDB** | `>= 7.0`         | Required for `@payloadcms/db-mongodb@3.97.0` with Mongoose 9.x |
+
+> **Version Notes:**
+>
+> - Payload CMS 3.97.0 recommends Mongoose 9.x, which requires MongoDB 7.0+.
+> - For local development, `mongodb-memory-server` provides an in-memory MongoDB fallback.
+> - PostgreSQL is also supported via `@payloadcms/db-postgres` as an alternative.
 
 ### Quick Commands
 

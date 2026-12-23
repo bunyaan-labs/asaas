@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@bunyaan/asaas.svg)](https://www.npmjs.com/package/@bunyaan/asaas)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Payload CMS 3.93](https://img.shields.io/badge/Payload%20CMS-3.93-black.svg)](https://payloadcms.com)
+[![Payload CMS 3.97](https://img.shields.io/badge/Payload%20CMS-3.97-black.svg)](https://payloadcms.com)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16%20App%20Router-black.svg)](https://nextjs.org)
 
 The master full-stack platform plugin for **Payload CMS 3.x** and **Next.js 16 (App Router)**.
@@ -49,6 +49,16 @@ The master full-stack platform plugin for **Payload CMS 3.x** and **Next.js 16 (
 ---
 
 ## Installation & Quick Start
+
+### System Requirements
+
+| Dependency  | Required Version | Notes                                                        |
+| :---------- | :--------------- | :----------------------------------------------------------- |
+| **Node.js** | `>= 22.23.5`     | LTS recommended                                              |
+| **pnpm**    | `>= 10.0.0`      | Recommended (npm/yarn/bun also supported)                    |
+| **MongoDB** | `>= 7.0`         | Required with Mongoose 9.x (`@payloadcms/db-mongodb@3.97.0`) |
+
+> Payload CMS 3.97.0 bundles Mongoose 9.x which requires MongoDB 7.0+. For PostgreSQL, use `@payloadcms/db-postgres` instead.
 
 ### Option 1: Scaffold a New App (Recommended)
 
