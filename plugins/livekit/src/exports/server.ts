@@ -10,3 +10,12 @@ export { startRoomCompositeRecording, startMultistreamEgress, stopEgress, listEg
 export { createRtmpIngress, createWhipIngress, deleteIngress, listIngresses } from '../services/ingress.service'
 export { verifyAndParseWebhook, resolveRoomStatusFromEvent } from '../services/webhook.service'
 export type { IngressInfo } from '../services/ingress.service'
+
+// Part 2 — Advanced server services
+export { generateMeetingSummary } from '../services/ai.service'
+export type { MeetingSummaryInput, MeetingSummary } from '../services/ai.service'
+export { dispatchAgent, getAgentWorkerTemplate } from '../services/agent.service'
+export type { DispatchAgentOptions } from '../services/agent.service'
+export { verifyTicketAccess } from '../services/ticket.service'
+export { isE2EESupported, enableE2EE, disableE2EE } from '../services/e2ee.service'
+export type { E2EEOptions } from '../services/e2ee.service'

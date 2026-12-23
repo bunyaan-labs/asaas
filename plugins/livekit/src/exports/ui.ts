@@ -41,3 +41,29 @@ export { CallRingingDialog } from '../components/primitives/CallRingingDialog'
 export type { CallRingingDialogProps } from '../components/primitives/CallRingingDialog'
 export { LiveRoomLobby } from '../components/primitives/LiveRoomLobby'
 export type { LiveRoomLobbyProps } from '../components/primitives/LiveRoomLobby'
+
+// Part 2 — Advanced UI primitives
+// Meeting controls
+export { WaitingRoomView } from '../components/primitives/WaitingRoomView'
+export type { WaitingRoomViewProps } from '../components/primitives/WaitingRoomView'
+export { LobbyHostQueue } from '../components/primitives/LobbyHostQueue'
+export type { LobbyHostQueueProps } from '../components/primitives/LobbyHostQueue'
+export { BreakoutRoomsPanel } from '../components/primitives/BreakoutRoomsPanel'
+export type { BreakoutRoomsPanelProps } from '../components/primitives/BreakoutRoomsPanel'
+export { LivePollsPanel } from '../components/primitives/LivePollsPanel'
+export type { LivePollsPanelProps } from '../components/primitives/LivePollsPanel'
+export { LiveQnAPanel } from '../components/primitives/LiveQnAPanel'
+export type { LiveQnAPanelProps } from '../components/primitives/LiveQnAPanel'
+// Monetization
+export { SuperChatModal } from '../components/primitives/SuperChatModal'
+export type { SuperChatModalProps } from '../components/primitives/SuperChatModal'
+export { TipJarButton } from '../components/primitives/TipJarButton'
+export type { TipJarButtonProps } from '../components/primitives/TipJarButton'
+export { PinnedSuperChatBanner } from '../components/primitives/PinnedSuperChatBanner'
+export type { PinnedSuperChatBannerProps } from '../components/primitives/PinnedSuperChatBanner'
+// AI subtitles
+export { LiveSubtitlesOverlay } from '../components/primitives/LiveSubtitlesOverlay'
+export type { LiveSubtitlesOverlayProps } from '../components/primitives/LiveSubtitlesOverlay'
+// Virtual backgrounds
+export { VirtualBackgroundSelector } from '../components/primitives/VirtualBackgroundSelector'
+export type { VirtualBackgroundSelectorProps, BackgroundOption } from '../components/primitives/VirtualBackgroundSelector'

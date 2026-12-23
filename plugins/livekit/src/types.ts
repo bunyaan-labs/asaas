@@ -124,7 +124,14 @@ export interface TokenResponse {
 // ── Call types ────────────────────────────────────────────────────────────────
 
 export type CallType = 'audio' | 'video'
-export type CallStatus = 'idle' | 'calling' | 'ringing' | 'connected' | 'ended' | 'declined' | 'missed'
+export type CallStatus =
+  | 'idle'
+  | 'calling'
+  | 'ringing'
+  | 'connected'
+  | 'ended'
+  | 'declined'
+  | 'missed'
 
 export interface StartCallRequest {
   targetUserId: string
@@ -202,15 +209,18 @@ export interface LiveKitPluginOptions {
     liveRooms?: false | Partial<CollectionConfig>
     liveRecordings?: false | Partial<CollectionConfig>
     liveSessions?: false | Partial<CollectionConfig>
+    liveAuditLogs?: false | Partial<CollectionConfig>
   }
 
   globals?: {
     liveKitSettings?: false
   }
 
-  enableRestApi?: boolean | {
-    basePath?: string
-  }
+  enableRestApi?:
+    | boolean
+    | {
+        basePath?: string
+      }
 
   roomDefaults?: {
     maxParticipants?: number

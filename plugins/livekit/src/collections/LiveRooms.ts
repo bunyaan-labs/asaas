@@ -51,7 +51,7 @@ export const LiveRooms: CollectionConfig = {
         beforeValidate: [
           ({ value, data }) => {
             if (!value && data?.title) {
-              const title = typeof data.title === 'object' ? data.title.en ?? '' : data.title
+              const title = typeof data.title === 'object' ? (data.title.en ?? '') : data.title
               return String(title)
                 .toLowerCase()
                 .replace(/[^a-z0-9]+/g, '-')
@@ -346,6 +346,66 @@ export const LiveRooms: CollectionConfig = {
               ],
             },
           ],
+        },
+      ],
+    },
+
+    // ── Ticketing / pay-per-view ──────────────────────────────────────────────
+    {
+      name: 'ticketing',
+      type: 'group',
+      label: 'Ticketing',
+      admin: {
+        condition: (data) => data?.access === 'ticketed',
+        description: 'Configure pay-per-view access for this event.',
+      },
+      fields: [
+        {
+          name: 'price',
+          type: 'number',
+          label: 'Ticket Price',
+          min: 0,
+          admin: { description: 'Set to 0 for a free ticketed event (requires sign-up).' },
+        },
+        {
+          name: 'currency',
+          type: 'text',
+          label: 'Currency',
+          defaultValue: 'USD',
+        },
+        {
+          name: 'ticketProduct',
+          type: 'relationship',
+          relationTo: 'products',
+          label: 'Ticket Product',
+          admin: {
+            description:
+              'Link to a Payload product representing the ticket. Used to verify purchase.',
+          },
+        },
+        {
+          name: 'maxTickets',
+          type: 'number',
+          label: 'Max Tickets',
+          min: 1,
+          admin: { description: 'Leave empty for unlimited.' },
+        },
+        {
+          name: 'previewDurationSeconds',
+          type: 'number',
+          label: 'Free Preview (seconds)',
+          defaultValue: 180,
+          min: 0,
+          admin: {
+            description:
+              'Non-paying viewers can watch this many seconds before the paywall appears.',
+          },
+        },
+        {
+          name: 'enableTipping',
+          type: 'checkbox',
+          label: 'Enable In-Stream Tipping / Super Chats',
+          defaultValue: false,
         },
       ],
     },

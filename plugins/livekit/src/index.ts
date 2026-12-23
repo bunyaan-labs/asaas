@@ -4,6 +4,7 @@ import { resolveConfig, setResolvedConfig } from './config'
 import { createLiveRoomsCollection } from './collections/LiveRooms'
 import { createLiveRecordingsCollection } from './collections/LiveRecordings'
 import { createLiveSessionsCollection } from './collections/LiveSessions'
+import { createLiveAuditLogsCollection, LiveAuditLogs } from './collections/LiveAuditLogs'
 import { LiveKitSettings } from './globals/LiveKitSettings'
 import { createTokenEndpoints } from './endpoints/token.endpoint'
 import { createRoomEndpoints } from './endpoints/room.endpoint'
@@ -51,7 +52,11 @@ export const livekitPlugin =
     if (options.collections?.liveRooms !== false) {
       let col = createLiveRoomsCollection({ adminGroup: resolved.adminGroup })
       if (typeof options.collections?.liveRooms === 'object') {
-        col = { ...col, ...options.collections.liveRooms, fields: [...col.fields, ...(options.collections.liveRooms.fields ?? [])] }
+        col = {
+          ...col,
+          ...options.collections.liveRooms,
+          fields: [...col.fields, ...(options.collections.liveRooms.fields ?? [])],
+        }
       }
       if (!config.collections.some((c) => c.slug === col.slug)) config.collections.push(col)
     }
@@ -68,6 +73,17 @@ export const livekitPlugin =
       let col = createLiveSessionsCollection(resolved.adminGroup)
       if (typeof options.collections?.liveSessions === 'object') {
         col = { ...col, ...options.collections.liveSessions }
+      }
+      if (!config.collections.some((c) => c.slug === col.slug)) config.collections.push(col)
+    }
+
+    // ── Audit logs (optional, enable explicitly) ───────────────────────────
+    if (
+      typeof options.collections?.liveAuditLogs === 'object'
+    ) {
+      let col = createLiveAuditLogsCollection(resolved.adminGroup)
+      if (typeof options.collections.liveAuditLogs === 'object') {
+        col = { ...col, ...options.collections.liveAuditLogs }
       }
       if (!config.collections.some((c) => c.slug === col.slug)) config.collections.push(col)
     }
@@ -104,6 +120,7 @@ export type { ResolvedLiveKitConfig } from './config'
 export { LiveRooms, createLiveRoomsCollection } from './collections/LiveRooms'
 export { LiveRecordings, createLiveRecordingsCollection } from './collections/LiveRecordings'
 export { LiveSessions, createLiveSessionsCollection } from './collections/LiveSessions'
+export { LiveAuditLogs, createLiveAuditLogsCollection } from './collections/LiveAuditLogs'
 export { LiveKitSettings } from './globals/LiveKitSettings'
 
 // Block schema (CMS-side only)
