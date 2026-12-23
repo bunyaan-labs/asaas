@@ -1,8 +1,10 @@
 # Database connection string
-DATABASE_URL=mongodb://127.0.0.1/foundation-database
+# Leave DATABASE_URL empty or commented out in development to automatically start in-memory MongoDB.
+# Uncomment and set a URI to connect to an external MongoDB instance (required in production):
+#DATABASE_URL=mongodb://127.0.0.1/foundation-database
 
-# Or use a PG connection string
-#DATABASE_URL=postgresql://127.0.0.1:5432/your-database-name
+# Or use a PostgreSQL connection string (requires a running PostgreSQL server):
+#DATABASE_URL=postgresql://127.0.0.1:5432/foundation-database
 
 # Used to encrypt JWT tokens
 PAYLOAD_SECRET=your-random-secret-here

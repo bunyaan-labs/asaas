@@ -66,6 +66,14 @@ export function resolveSeedModeFromAnswers(answers: {
   return 'pages'
 }
 
+function hasConfiguredDatabaseUrl(projectDir: string): boolean {
+  const envPath = path.join(projectDir, '.env')
+  if (!fs.existsSync(envPath)) return false
+  const content = fs.readFileSync(envPath, 'utf8')
+  const match = content.match(/^DATABASE_URL=([^\r\n]*)/m)
+  return Boolean(match && match[1].trim().length > 0)
+}
+
 async function main(): Promise<void> {
   const program = new Command()
     .name('create-asaas-app')
@@ -322,30 +330,40 @@ async function main(): Promise<void> {
   // Seed database if requested
   let seedSucceeded = false
   const seedFlag = seedMode === 'all' ? '--all' : seedMode === 'pages' ? '--pages' : undefined
+  const hasDatabaseUrl = hasConfiguredDatabaseUrl(resolvedTarget)
   if (seedFlag && shouldInstall && installSucceeded) {
-    const seedCmd = getSeedCommand(pm, seedFlag)
-    console.log(
-      pc.cyan(
-        `\n🌱 Seeding ${seedMode === 'all' ? 'pages and initial mock data' : 'pages'} with ${pc.bold(seedCmd)}...`,
-      ),
-    )
-    try {
-      execSync(seedCmd, {
-        cwd: resolvedTarget,
-        stdio: 'inherit',
-      })
-      seedSucceeded = true
-      console.log(
-        pc.green(
-          `✔ Seeded ${seedMode === 'all' ? 'pages and initial mock data' : 'pages'} successfully.`,
-        ),
-      )
-    } catch {
+    if (database === 'mongodb' && !hasDatabaseUrl) {
       console.log(
         pc.yellow(
-          `⚠ Could not complete "${seedCmd}" (ensure your database in .env is running). You can run it anytime later.`,
+          `\n⚠ Skipping initial seed because DATABASE_URL is not set in .env (in-memory MongoDB is ephemeral and discards seeded data when the seed process exits).\n` +
+            `  Set DATABASE_URL in .env to a persistent MongoDB instance, then run \`${getSeedCommand(pm, seedFlag)}\`.`,
         ),
       )
+    } else {
+      const seedCmd = getSeedCommand(pm, seedFlag)
+      console.log(
+        pc.cyan(
+          `\n🌱 Seeding ${seedMode === 'all' ? 'pages and initial mock data' : 'pages'} with ${pc.bold(seedCmd)}...`,
+        ),
+      )
+      try {
+        execSync(seedCmd, {
+          cwd: resolvedTarget,
+          stdio: 'inherit',
+        })
+        seedSucceeded = true
+        console.log(
+          pc.green(
+            `✔ Seeded ${seedMode === 'all' ? 'pages and initial mock data' : 'pages'} successfully.`,
+          ),
+        )
+      } catch {
+        console.log(
+          pc.yellow(
+            `⚠ Could not complete "${seedCmd}" (ensure your database in .env is running). You can run it anytime later.`,
+          ),
+        )
+      }
     }
   }
 
@@ -365,6 +383,23 @@ async function main(): Promise<void> {
   nextSteps.forEach((stepCmd, idx) => {
     console.log(`  ${idx + 1}. ${pc.cyan(stepCmd)}`)
   })
+
+  console.log()
+  console.log(pc.bold('Database:'))
+  if (database === 'postgres') {
+    console.log(
+      pc.dim(
+        '  PostgreSQL adapter configured. Make sure PostgreSQL is running and update `DATABASE_URL` in `.env` if needed.',
+      ),
+    )
+  } else {
+    console.log(
+      pc.dim(
+        '  In-memory MongoDB starts automatically in dev when `DATABASE_URL` is unset/commented out in `.env`.\n' +
+          '  Uncomment and set `DATABASE_URL` in `.env` for persistent storage (required in production).',
+      ),
+    )
+  }
 
   console.log()
   console.log(pc.bold('Database Seeding:'))
