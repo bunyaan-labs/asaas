@@ -14,6 +14,7 @@ import {
 } from '@/core'
 import { clampArray } from '@/core'
 import { toYmdUTC, toMonthUTC, startOfUTCDay, startOfUTCWeek } from '@/core'
+import { resolveDeviceType } from './deviceDetection'
 
 type TrackBody = {
   type: 'page' | 'track'
@@ -214,26 +215,7 @@ export const analyticsTrackEndpoint: Endpoint = {
     // Record / increment device-analytics record for today
     try {
       const userAgent = req.headers.get('user-agent') || ''
-      const rawDevice = (body.deviceType || '').toLowerCase()
-      let deviceType: 'desktop' | 'mobile' | 'tablet' | 'other' = 'desktop'
-      if (
-        rawDevice === 'mobile' ||
-        rawDevice === 'tablet' ||
-        rawDevice === 'desktop' ||
-        rawDevice === 'other'
-      ) {
-        deviceType = rawDevice as any
-      } else if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(userAgent)) {
-        deviceType = 'tablet'
-      } else if (
-        /mobile|iphone|ipod|android|blackberry|iemobile|kindle|silk-accelerated|(hpw|web)os|opera m(obi|ini)/i.test(
-          userAgent,
-        )
-      ) {
-        deviceType = 'mobile'
-      } else {
-        deviceType = 'desktop'
-      }
+      const deviceType = resolveDeviceType(body.deviceType, userAgent)
 
       const existingDeviceDoc = await payload.find({
         collection: 'device-analytics' as any,

@@ -4,21 +4,11 @@ import React, { useEffect, useRef } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 
 import { analytics } from './client'
+import { detectDeviceTypeFromUserAgent } from './deviceDetection'
 
 function getDeviceType(): 'mobile' | 'tablet' | 'desktop' {
   if (typeof window === 'undefined') return 'desktop'
-  const ua = navigator.userAgent.toLowerCase()
-  if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) {
-    return 'tablet'
-  }
-  if (
-    /Mobile|iP(hone|od)|Android|BlackBerry|IEMobile|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/.test(
-      ua,
-    )
-  ) {
-    return 'mobile'
-  }
-  return 'desktop'
+  return detectDeviceTypeFromUserAgent(navigator.userAgent, navigator.maxTouchPoints || 0)
 }
 
 function getBrowserName(): string {
