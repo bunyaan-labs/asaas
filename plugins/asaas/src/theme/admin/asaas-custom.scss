@@ -4340,6 +4340,42 @@ td.cell-filename,
   }
 }
 
+/* ── Make upload / gallery thumbnails bigger & clearer in admin documents ── */
+.upload--has-many__dragItem .thumbnail {
+  width: 60px !important;
+  height: 60px !important;
+  min-width: 60px !important;
+  min-height: 60px !important;
+  border-radius: 8px !important;
+  object-fit: cover !important;
+}
+
+.upload-field-card--size-medium .thumbnail {
+  width: 60px !important;
+  height: 60px !important;
+  min-width: 60px !important;
+  min-height: 60px !important;
+  border-radius: 8px !important;
+}
+
+.upload-field-card--size-small .thumbnail {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  border-radius: 6px !important;
+}
+
+.upload-relationship-details__thumbnail {
+  border-radius: 8px !important;
+
+  img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+}
+
 /* ── Rich Text (Lexical) Editor ───────────────────────────────────────── */
 .rich-text-lexical {
   .rich-text-lexical__label-row {
