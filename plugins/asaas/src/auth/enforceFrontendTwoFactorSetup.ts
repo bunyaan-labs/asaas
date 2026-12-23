@@ -1,7 +1,6 @@
+import { getResolvedPayload } from '../core/utils/getResolvedPayload'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 import { appSettingsCache } from '@/essentials/actions/getAppSettings'
 import { resolveUserTwoFactorContext } from './endpoints/resolveRequestUser'
 import {
@@ -89,7 +88,7 @@ export async function enforceFrontendTwoFactorSetup({
 
   let redirectTarget: string | null = null
   try {
-    const payload = await getPayload({ config: configPromise })
+    const payload = await getResolvedPayload()
     const authRes =
       typeof payload.auth === 'function'
         ? await payload.auth({ headers: headerList }).catch(() => null)

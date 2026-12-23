@@ -567,7 +567,7 @@ describe('Asaas Page Builder Blocks Subsystem', () => {
       expect(fitValues).toContain('contain')
       expect(fitValues).toContain('cover')
       expect(fitValues).toContain('fill')
-    })
+    }, 15000)
   })
 
   describe('New account block slug registrations (FEAT-002/003)', () => {

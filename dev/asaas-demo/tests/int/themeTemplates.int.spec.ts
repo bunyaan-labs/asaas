@@ -336,10 +336,10 @@ describe('Asaas Developer Theming System & Custom Theme Templates', () => {
       expect(themeData.dark.palette.surface).toBe('#162519')
       expect(themeData.dark.palette.textPrimary).toBe('#f2f7f3')
 
-      // Header & footer roles
-      expect(themeData.light.palette.headerBg).toBe('#f7f5f0')
-      expect(themeData.light.palette.headerText).toBe('#1c291d')
-      expect(themeData.light.palette.footerBg).toBe('#1c291d')
+      // Header & footer roles (default derived chrome follows primary brand color)
+      expect(themeData.light.palette.headerBg).toBe('#2d5032')
+      expect(themeData.light.palette.headerText).toBe('#f2f7f3')
+      expect(themeData.light.palette.footerBg).toBe('#2d5032')
       expect(themeData.light.palette.footerText).toBe('#f2f7f3')
     })
 

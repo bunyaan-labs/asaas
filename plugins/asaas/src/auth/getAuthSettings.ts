@@ -1,8 +1,7 @@
 'use server'
+import { getResolvedPayload } from '../core/utils/getResolvedPayload'
 
 import { cache } from 'react'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { AuthSetting } from '@/payload-types'
 import {
   resolveForceAdminPanelTwoFactor,
@@ -79,7 +78,7 @@ function sanitize(raw: AuthSetting): PublicAuthSettings {
 }
 
 export async function getAuthSettings(): Promise<PublicAuthSettings | null> {
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
 
   const raw = await payload.findGlobal({ slug: 'auth-settings' })
   if (!raw) return null

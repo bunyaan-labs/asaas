@@ -24,11 +24,7 @@ const ProviderComponent = FrontendEditProvider as React.ComponentType<
   }
 >
 
-function EditModeHarness({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+function EditModeHarness({ children }: { children?: React.ReactNode }) {
   const { canEdit, editModeActive, toggleEditMode } = useFrontendEdit()
   return React.createElement(
     'div',
@@ -47,7 +43,7 @@ function EditModeHarness({
   )
 }
 
-describe('EditableText editing UX — contrast, dimensions, and copy/paste actions', () => {
+describe('EditableText in-place editing UX — typography preservation and copy/paste toolbar', () => {
   beforeEach(() => {
     vi.stubGlobal(
       'fetch',
@@ -66,7 +62,7 @@ describe('EditableText editing UX — contrast, dimensions, and copy/paste actio
     vi.unstubAllGlobals()
   })
 
-  it('forces black text on white background, wider defaults, and Copy/Paste buttons for single-line input', async () => {
+  it('edits single-line text in place via contentEditable while preserving typography and providing Copy/Paste toolbar actions', async () => {
     const writeText = vi.fn(async () => {})
     const readText = vi.fn(async () => 'Copied\nSingle Line')
     Object.defineProperty(navigator, 'clipboard', {
@@ -88,7 +84,7 @@ describe('EditableText editing UX — contrast, dimensions, and copy/paste actio
             {
               href: '/should-not-navigate',
               onClick: linkClickSpy,
-              style: { color: '#ffffff', WebkitTextFillColor: 'transparent' } as React.CSSProperties,
+              style: { color: '#112233', fontSize: '32px' } as React.CSSProperties,
             },
             React.createElement(EditableText, {
               value: 'Original Heading',
@@ -106,30 +102,19 @@ describe('EditableText editing UX — contrast, dimensions, and copy/paste actio
     await waitFor(() => expect(toggleBtn.disabled).toBe(false))
     fireEvent.click(toggleBtn)
 
-    const styleTag = document.getElementById('frontend-editor-overflow-styles')
-    expect(styleTag?.textContent).toContain('[data-editable="text-active"] input')
-    expect(styleTag?.textContent).toContain('background-color: #ffffff !important;')
-    expect(styleTag?.textContent).toContain('color: #000000 !important;')
-    expect(styleTag?.textContent).toContain('-webkit-text-fill-color: #000000 !important;')
-
     const editButton = screen.getByLabelText('Edit text')
     fireEvent.click(editButton)
 
-    const activeContainer = document.querySelector('[data-editable="text-active"]') as HTMLElement
-    expect(activeContainer).toBeTruthy()
-    expect(activeContainer.style.backgroundColor).toBe('rgb(255, 255, 255)')
-    expect(activeContainer.style.color).toBe('rgb(0, 0, 0)')
-    expect(activeContainer.style.minWidth).toBe('min(480px, 90vw)')
-    expect(activeContainer.style.width).toBe('100%')
+    const activeEditor = document.querySelector('[data-editable="text-active"]') as HTMLElement
+    expect(activeEditor).toBeTruthy()
+    expect(activeEditor.getAttribute('role')).toBe('textbox')
+    expect(activeEditor.getAttribute('aria-multiline')).toBe('false')
+    expect(activeEditor.getAttribute('contenteditable')).toBe('plaintext-only')
+    expect(activeEditor.textContent).toBe('Original Heading')
 
-    const input = screen.getByLabelText('Edit title') as HTMLInputElement
-    expect(input.tagName).toBe('INPUT')
-    expect(input.value).toBe('Original Heading')
-    expect(input.style.backgroundColor).toBe('rgb(255, 255, 255)')
-    expect(input.style.color).toBe('rgb(0, 0, 0)')
-    expect(input.style.webkitTextFillColor).toBe('rgb(0, 0, 0)')
-    expect(input.style.caretColor).toMatch(/^(#000000|rgb\(0, 0, 0\))$/)
-    expect(input.style.minHeight).toBe('40px')
+    const toolbar = document.querySelector('[data-editable-control="text-toolbar"]') as HTMLElement
+    expect(toolbar).toBeTruthy()
+    expect(toolbar.getAttribute('dir')).toBe('ltr')
 
     const copyBtn = screen.getByLabelText('Copy text') as HTMLButtonElement
     const pasteBtn = screen.getByLabelText('Paste text') as HTMLButtonElement
@@ -147,12 +132,12 @@ describe('EditableText editing UX — contrast, dimensions, and copy/paste actio
       fireEvent.click(pasteBtn)
     })
     expect(readText).toHaveBeenCalledTimes(1)
-    expect(input.value).toBe('Copied Single Line')
+    expect(activeEditor.textContent).toBe('Copied Single Line')
     expect(pasteBtn.textContent).toContain('Pasted')
     expect(linkClickSpy).not.toHaveBeenCalled()
   })
 
-  it('provides wider black-on-white textarea, preserves newlines on paste, supports Arabic labels, and handles clipboard errors cleanly', async () => {
+  it('supports multiline in-place editing, preserves newlines on paste, uses RTL Arabic toolbar, and handles clipboard errors cleanly', async () => {
     const writeText = vi.fn(async () => {})
     const readText = vi
       .fn()
@@ -189,18 +174,15 @@ describe('EditableText editing UX — contrast, dimensions, and copy/paste actio
 
     fireEvent.click(screen.getByLabelText('تعديل النص'))
 
-    const activeContainer = document.querySelector('[data-editable="text-active"]') as HTMLElement
-    expect(activeContainer.getAttribute('dir')).toBe('rtl')
-    expect(activeContainer.style.minWidth).toBe('min(640px, 92vw)')
-    expect(activeContainer.style.width).toBe('100%')
+    const activeEditor = document.querySelector('[data-editable="text-active"]') as HTMLElement
+    expect(activeEditor).toBeTruthy()
+    expect(activeEditor.getAttribute('role')).toBe('textbox')
+    expect(activeEditor.getAttribute('aria-multiline')).toBe('true')
+    expect(activeEditor.style.whiteSpace).toBe('pre-wrap')
 
-    const textarea = screen.getByLabelText('Edit description') as HTMLTextAreaElement
-    expect(textarea.tagName).toBe('TEXTAREA')
-    expect(textarea.rows).toBe(5)
-    expect(textarea.style.backgroundColor).toBe('rgb(255, 255, 255)')
-    expect(textarea.style.color).toBe('rgb(0, 0, 0)')
-    expect(textarea.style.webkitTextFillColor).toBe('rgb(0, 0, 0)')
-    expect(textarea.style.minHeight).toBe('132px')
+    const toolbar = document.querySelector('[data-editable-control="text-toolbar"]') as HTMLElement
+    expect(toolbar).toBeTruthy()
+    expect(toolbar.getAttribute('dir')).toBe('rtl')
 
     const copyBtn = screen.getByLabelText('نسخ النص')
     const pasteBtn = screen.getByLabelText('لصق النص')
@@ -216,7 +198,7 @@ describe('EditableText editing UX — contrast, dimensions, and copy/paste actio
     await act(async () => {
       fireEvent.click(pasteBtn)
     })
-    expect(textarea.value).toBe('Line One\nLine Two')
+    expect(activeEditor.textContent).toBe('Line One\nLine Two')
     expect(pasteBtn.textContent).toContain('تم اللصق')
 
     await act(async () => {
@@ -224,7 +206,7 @@ describe('EditableText editing UX — contrast, dimensions, and copy/paste actio
     })
     const alert = screen.getByRole('alert')
     expect(alert.textContent).toContain('Ctrl+V')
-    expect(textarea.value).toBe('Line One\nLine Two')
+    expect(activeEditor.textContent).toBe('Line One\nLine Two')
   })
 
   it('preserves newlines and whitespace for multiline EditableText in view mode', () => {

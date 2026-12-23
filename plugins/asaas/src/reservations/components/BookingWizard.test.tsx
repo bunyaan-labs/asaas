@@ -234,17 +234,19 @@ describe('BookingWizard free booking flow', () => {
       { id: 'res_1', name: 'Batoul Asaad', title: 'UI/UX Designer' }, // 2: selectedResource
       new Date(2026, 10, 29), // 3: selectedDate (local 2026-11-29)
       '12:00', // 4: selectedTime
+      null, // 5: monthAvailability
+      false, // 6: loadingMonthAvailability
       {
         name: 'jean do',
         email: 'jeando1@gmail.com',
         phone: '+15551234',
         guestsCount: 1,
         notes: 'Notes',
-      }, // 5: bookingInfo
-      false, // 6: submitting
-      null, // 7: error
-      '', // 8: searchFilter
-      'all', // 9: activeCategoryTab
+      }, // 7: bookingInfo
+      false, // 8: submitting
+      null, // 9: error
+      '', // 10: searchFilter
+      'all', // 11: activeCategoryTab
       [
         {
           time: '12:00',
@@ -255,8 +257,8 @@ describe('BookingWizard free booking flow', () => {
           formattedTime: '12:00 PM',
           status: 'available',
         },
-      ], // 10: availableSlots
-      false, // 11: loadingSlots
+      ], // 12: availableSlots
+      false, // 13: loadingSlots
     ]
 
     hookHarness.index = 0
@@ -334,8 +336,8 @@ describe('BookingWizard free booking flow', () => {
     await confirmBtn!.props.onClick()
 
     expect(mockPush).not.toHaveBeenCalled()
-    expect(hookHarness.slots[7]).toBe('All specialists are occupied')
-    expect(hookHarness.slots[6]).toBe(false)
+    expect(hookHarness.slots[9]).toBe('All specialists are occupied')
+    expect(hookHarness.slots[8]).toBe(false)
   })
 
   it('accepts payload-reserve { token, expiresAt } holds without id, avoids setting hold token as reservationId, releases uncommitted prior holds, and cleans up on error', async () => {
@@ -378,6 +380,8 @@ describe('BookingWizard free booking flow', () => {
       null, // Any Specialist
       new Date(2026, 10, 29),
       '12:00',
+      null,
+      false,
       { name: 'Sara', email: 'sara@example.com', phone: '+9665', guestsCount: 1, notes: '' },
       false,
       null,
@@ -449,8 +453,8 @@ describe('BookingWizard free booking flow', () => {
       throw new Error('Checkout navigation interrupted')
     })
     fetchMock.mockClear()
-    hookHarness.slots[6] = false
-    hookHarness.slots[7] = null
+    hookHarness.slots[8] = false
+    hookHarness.slots[9] = null
     hookHarness.index = 0
     const treeFailAfterHold = (BookingWizard as any)({
       allServices: [paidService],
@@ -471,7 +475,7 @@ describe('BookingWizard free booking flow', () => {
       ),
     ).toBe(true)
     expect((globalThis as any).sessionStorage.getItem('asaas_pending_booking')).toBeNull()
-    expect(hookHarness.slots[7]).toBe('Checkout navigation interrupted')
+    expect(hookHarness.slots[9]).toBe('Checkout navigation interrupted')
 
     // 3. Simulate genuine 409 slot_taken refusal from /api/reserve/hold
     mockPush.mockClear()
@@ -481,8 +485,8 @@ describe('BookingWizard free booking flow', () => {
       json: async () => ({ error: 'slot_taken' }),
     }))
     ;(globalThis as any).fetch = failedFetch
-    hookHarness.slots[6] = false
-    hookHarness.slots[7] = null
+    hookHarness.slots[8] = false
+    hookHarness.slots[9] = null
     hookHarness.index = 0
     const tree2 = (BookingWizard as any)({
       allServices: [paidService],
@@ -496,7 +500,7 @@ describe('BookingWizard free booking flow', () => {
     await payBtn2!.props.onClick()
 
     expect(mockPush).not.toHaveBeenCalled()
-    expect(hookHarness.slots[7]).toBe(
+    expect(hookHarness.slots[9]).toBe(
       'This time slot is no longer available. Please choose another slot.',
     )
   })
@@ -548,6 +552,8 @@ describe('BookingWizard free booking flow', () => {
         null,
         new Date(2026, 10, 29),
         '12:00',
+        null,
+        false,
         { name: 'User', email: 'u@example.com', phone: '', guestsCount: 1, notes: '' },
         false,
         null,
@@ -618,6 +624,8 @@ describe('BookingWizard free booking flow', () => {
       { id: 'res_1', name: 'Mohammed Alzayyan', title: 'Engineer' },
       new Date(2026, 10, 29),
       '12:00',
+      null,
+      false,
       { name: 'Sara', email: 'sara@example.com', phone: '+9665', guestsCount: 1, notes: '' },
       false,
       null,
@@ -710,6 +718,8 @@ describe('BookingWizard free booking flow', () => {
       { id: 'res_1', name: 'Dr. Noor', title: 'Specialist' },
       new Date(2026, 10, 29),
       '12:00',
+      null,
+      false,
       { name: 'Sara', email: 'sara@example.com', phone: '+9665', guestsCount: 1, notes: '' },
       false,
       null,
@@ -777,6 +787,8 @@ describe('BookingWizard free booking flow', () => {
           null,
           new Date(2026, 10, 29),
           '12:00',
+          null,
+          false,
           { name: 'Sara', email: 'sara@example.com', phone: '+44', guestsCount: 1, notes: '' },
           false,
           null,
@@ -821,6 +833,8 @@ describe('BookingWizard free booking flow', () => {
       null,
       undefined,
       null,
+      null,
+      false,
       { name: '', email: '', phone: '', guestsCount: 1, notes: '' },
       false,
       null,
@@ -904,6 +918,8 @@ describe('BookingWizard free booking flow', () => {
       null,
       new Date(2026, 10, 29),
       '12:00',
+      null,
+      false,
       { name: 'Sara', email: 'sara@example.com', phone: '+44', guestsCount: 1, notes: '' },
       false,
       null,

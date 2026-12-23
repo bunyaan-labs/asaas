@@ -230,8 +230,14 @@ export function buildLexicalEditor(options: RichTextEditorOptions = {}): any {
       : [
           UploadFeature(
             typeof options.uploads === 'object' && options.uploads !== null
-              ? options.uploads
-              : {
+              ? options.uploads.enabledCollections
+                ? options.uploads
+                : ({
+                    disabledCollections: DEFAULT_DISABLED_LEXICAL_UPLOAD_COLLECTIONS,
+                    ...options.uploads,
+                  } as any)
+              : ({
+                  disabledCollections: DEFAULT_DISABLED_LEXICAL_UPLOAD_COLLECTIONS,
                   collections: {
                     'richtext-media': {
                       fields: [
@@ -243,7 +249,7 @@ export function buildLexicalEditor(options: RichTextEditorOptions = {}): any {
                       ],
                     },
                   },
-                },
+                } as any),
           ),
         ]
 

@@ -1,7 +1,6 @@
+import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 import React from 'react'
 import { headers } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { getServerSession } from '@delmaredigital/payload-better-auth'
 import { MyGiftCards } from '@/accounts/components/account/MyGiftCards.client'
 import { getPageUrl } from '@/core/services/pageUrls.service'
@@ -20,7 +19,7 @@ export const GiftCardsListBlock: React.FC<GiftCardsListBlockProps> = async ({
   emptyStateTitle,
   emptyStateDescription,
 }) => {
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
   const headersList = await headers()
   const session = await getServerSession(payload, headersList)
   const signInUrl = await getPageUrl('signIn')
