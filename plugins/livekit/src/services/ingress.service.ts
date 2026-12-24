@@ -1,9 +1,13 @@
 import 'only-server'
 import { IngressClient, IngressInput } from 'livekit-server-sdk'
-import { getResolvedConfig } from '../config'
+import type { BasePayload } from 'payload'
+import { resolveRuntimeLiveKitConfig } from '../config'
 
-function getIngressClient(): IngressClient {
-  const config = getResolvedConfig()
+async function getIngressClient(payload?: BasePayload): Promise<IngressClient> {
+  const config = await resolveRuntimeLiveKitConfig(payload)
+  if (!config.serverUrl || !config.apiKey || !config.apiSecret) {
+    throw new Error('[@bunyaan/payload-livekit] Credentials not configured.')
+  }
   const apiUrl = config.serverUrl.replace('wss://', 'https://').replace('ws://', 'http://')
   return new IngressClient(apiUrl, config.apiKey, config.apiSecret)
 }
@@ -17,8 +21,9 @@ export interface IngressInfo {
 export async function createRtmpIngress(
   roomName: string,
   participantName = 'Broadcaster',
+  payload?: BasePayload,
 ): Promise<IngressInfo> {
-  const client = getIngressClient()
+  const client = await getIngressClient(payload)
 
   const ingress = await client.createIngress(IngressInput.RTMP_INPUT, {
     name: `ingress_${roomName}`,
@@ -37,8 +42,9 @@ export async function createRtmpIngress(
 export async function createWhipIngress(
   roomName: string,
   participantName = 'Broadcaster',
+  payload?: BasePayload,
 ): Promise<IngressInfo> {
-  const client = getIngressClient()
+  const client = await getIngressClient(payload)
 
   const ingress = await client.createIngress(IngressInput.WHIP_INPUT, {
     name: `whip_${roomName}`,
@@ -54,12 +60,12 @@ export async function createWhipIngress(
   }
 }
 
-export async function deleteIngress(ingressId: string): Promise<void> {
-  const client = getIngressClient()
+export async function deleteIngress(ingressId: string, payload?: BasePayload): Promise<void> {
+  const client = await getIngressClient(payload)
   await client.deleteIngress(ingressId)
 }
 
-export async function listIngresses(roomName: string) {
-  const client = getIngressClient()
+export async function listIngresses(roomName: string, payload?: BasePayload) {
+  const client = await getIngressClient(payload)
   return client.listIngress({ roomName })
 }

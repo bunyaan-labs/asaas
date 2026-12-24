@@ -1,7 +1,9 @@
 'use client'
 import { useState, useCallback, useEffect, useContext } from 'react'
-import { RoomEvent, DataPacket_Kind } from 'livekit-client'
+import { RoomEvent } from 'livekit-client'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
+
+const LOBBY_TOPIC = 'lobby'
 
 export interface WaitingParticipant {
   identity: string
@@ -29,7 +31,7 @@ export function useLiveLobby(): UseLiveLobbyReturn {
     (data: object) => {
       if (!room?.localParticipant) return
       const payload = new TextEncoder().encode(JSON.stringify({ type: 'lobby', ...data }))
-      void room.localParticipant.publishData(payload, { reliable: true })
+      void room.localParticipant.publishData(payload, { reliable: true, topic: LOBBY_TOPIC })
     },
     [room],
   )
@@ -37,7 +39,13 @@ export function useLiveLobby(): UseLiveLobbyReturn {
   useEffect(() => {
     if (!room) return
 
-    const handler = (payload: Uint8Array, participant?: { identity?: string; name?: string }) => {
+    const handler = (
+      payload: Uint8Array,
+      participant?: { identity?: string; name?: string },
+      _kind?: unknown,
+      topic?: string,
+    ) => {
+      if (topic && topic !== LOBBY_TOPIC) return
       try {
         const data = JSON.parse(new TextDecoder().decode(payload)) as {
           type?: string
@@ -49,13 +57,13 @@ export function useLiveLobby(): UseLiveLobbyReturn {
 
         switch (data.action) {
           case 'request':
-            // A new participant is requesting admission
             setWaitingParticipants((prev) => {
-              if (prev.some((p) => p.identity === data.identity)) return prev
+              const reqIdentity = participant?.identity ?? data.identity ?? ''
+              if (!reqIdentity || prev.some((p) => p.identity === reqIdentity)) return prev
               return [
                 ...prev,
                 {
-                  identity: data.identity ?? participant?.identity ?? '',
+                  identity: reqIdentity,
                   name: data.name ?? participant?.name ?? 'Unknown',
                   requestedAt: Date.now(),
                 },
@@ -63,14 +71,16 @@ export function useLiveLobby(): UseLiveLobbyReturn {
             })
             break
           case 'admit':
-            // Host admitted us — leave the waiting room
+            // Only honor server-originated admit packets (`!participant`) sent by /lobby/admit
+            if (participant) return
             if (data.identity === room.localParticipant.identity) {
               setInWaitingRoom(false)
             }
-            // Remove from queue
             setWaitingParticipants((prev) => prev.filter((p) => p.identity !== data.identity))
             break
           case 'decline':
+            // Only honor server-originated decline packets (`!participant`)
+            if (participant) return
             if (data.identity === room.localParticipant.identity) {
               setInWaitingRoom(false)
             }

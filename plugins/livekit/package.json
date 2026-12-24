@@ -86,6 +86,7 @@
   "scripts": {
     "build": "node ../../scripts/build-plugin-esm.mjs",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "clean": "rimraf dist",
     "prepublishOnly": "pnpm build"
   },
@@ -117,7 +118,8 @@
     "@types/react-dom": "19.3.0",
     "payload": "3.97.0",
     "rimraf": "^5.0.10",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "4.0.18"
   },
   "keywords": [
     "payload",

@@ -1,7 +1,9 @@
 'use client'
-import { useState, useCallback, useEffect, useContext } from 'react'
+import { useState, useCallback, useEffect, useContext, useRef } from 'react'
 import { RoomEvent } from 'livekit-client'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
+
+const POLL_TOPIC = 'poll'
 
 export interface PollOption {
   id: string
@@ -33,19 +35,26 @@ export function useLivePolls(): UseLivePollsReturn {
 
   const [polls, setPolls] = useState<Poll[]>([])
   const [activePoll, setActivePoll] = useState<Poll | null>(null)
+  const votersByPollRef = useRef<Map<string, Set<string>>>(new Map())
 
   const publish = useCallback(
     (data: object) => {
       if (!room?.localParticipant) return
       const payload = new TextEncoder().encode(JSON.stringify({ type: 'poll', ...data }))
-      void room.localParticipant.publishData(payload, { reliable: true })
+      void room.localParticipant.publishData(payload, { reliable: true, topic: POLL_TOPIC })
     },
     [room],
   )
 
   useEffect(() => {
     if (!room) return
-    const handler = (payload: Uint8Array) => {
+    const handler = (
+      payload: Uint8Array,
+      participant?: { identity?: string },
+      _kind?: unknown,
+      topic?: string,
+    ) => {
+      if (topic && topic !== POLL_TOPIC) return
       try {
         const data = JSON.parse(new TextDecoder().decode(payload)) as {
           type?: string
@@ -53,7 +62,6 @@ export function useLivePolls(): UseLivePollsReturn {
           poll?: Poll
           pollId?: string
           optionId?: string
-          voterIdentity?: string
         }
         if (data.type !== 'poll') return
 
@@ -66,6 +74,16 @@ export function useLivePolls(): UseLivePollsReturn {
             break
           case 'vote':
             if (data.pollId && data.optionId) {
+              const voterId = participant?.identity ?? 'unknown'
+              let voters = votersByPollRef.current.get(data.pollId)
+              if (!voters) {
+                voters = new Set()
+                votersByPollRef.current.set(data.pollId, voters)
+              }
+              // Deduplicate votes per voter identity per poll
+              if (voters.has(voterId)) return
+              voters.add(voterId)
+
               setPolls((prev) =>
                 prev.map((p) => {
                   if (p.id !== data.pollId) return p
@@ -127,7 +145,15 @@ export function useLivePolls(): UseLivePollsReturn {
 
   const submitVote = useCallback(
     (pollId: string, optionId: string) => {
-      // Optimistic update
+      const localIdentity = room?.localParticipant?.identity ?? 'local'
+      let voters = votersByPollRef.current.get(pollId)
+      if (!voters) {
+        voters = new Set()
+        votersByPollRef.current.set(pollId, voters)
+      }
+      if (voters.has(localIdentity)) return
+      voters.add(localIdentity)
+
       setPolls((prev) =>
         prev.map((p) =>
           p.id === pollId
@@ -154,7 +180,7 @@ export function useLivePolls(): UseLivePollsReturn {
       )
       publish({ action: 'vote', pollId, optionId })
     },
-    [publish],
+    [room, publish],
   )
 
   const closePoll = useCallback(

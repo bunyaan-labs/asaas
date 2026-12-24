@@ -1,6 +1,7 @@
 'use client'
 import React from 'react'
 import type { CallType } from '../../types'
+import { useOptionalLiveCallContext } from '../primitives/LiveCallProvider'
 
 export interface CallButtonProps {
   targetUserId: string
@@ -12,16 +13,32 @@ export interface CallButtonProps {
   className?: string
 }
 
-export function CallButton({ targetUserId, targetName, callType = 'video', label, variant = 'primary', onCallStarted, className }: CallButtonProps) {
+export function CallButton({
+  targetUserId,
+  targetName,
+  callType = 'video',
+  label,
+  variant = 'primary',
+  onCallStarted,
+  className,
+}: CallButtonProps) {
+  const callCtx = useOptionalLiveCallContext()
+
   const start = async () => {
+    if (callCtx) {
+      const callId = await callCtx.startCall({ targetUserId, targetName, callType })
+      if (callId) onCallStarted?.(callId)
+      return
+    }
+
     const res = await fetch('/api/livekit/call/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
       body: JSON.stringify({ targetUserId, callType }),
     })
-    const data = await res.json()
-    if (data.callId) onCallStarted?.(data.callId)
+    const data = (await res.json().catch(() => ({}))) as { callId?: string }
+    if (res.ok && data.callId) onCallStarted?.(data.callId)
   }
 
   const icon = callType === 'video' ? '📹' : '📞'
@@ -32,12 +49,23 @@ export function CallButton({ targetUserId, targetName, callType = 'video', label
       type="button"
       onClick={() => void start()}
       className={className}
+      aria-label={label ?? defaultLabel}
       style={{
-        display: 'inline-flex', alignItems: 'center', gap: 6,
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
         padding: variant === 'icon' ? '10px' : '8px 16px',
         borderRadius: variant === 'icon' ? '50%' : 8,
-        border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13,
-        backgroundColor: variant === 'primary' ? '#22c55e' : variant === 'secondary' ? 'rgba(255,255,255,0.1)' : '#22c55e',
+        border: 'none',
+        cursor: 'pointer',
+        fontWeight: 600,
+        fontSize: 13,
+        backgroundColor:
+          variant === 'primary'
+            ? '#22c55e'
+            : variant === 'secondary'
+              ? 'rgba(255,255,255,0.1)'
+              : '#22c55e',
         color: '#fff',
       }}
     >

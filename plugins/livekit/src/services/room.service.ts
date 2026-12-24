@@ -1,22 +1,29 @@
 import 'only-server'
-import { RoomServiceClient } from 'livekit-server-sdk'
-import { getResolvedConfig } from '../config'
+import { DataPacket_Kind, RoomServiceClient, type ParticipantPermission } from 'livekit-server-sdk'
+import type { BasePayload } from 'payload'
+import { resolveRuntimeLiveKitConfig, type ResolvedLiveKitConfig } from '../config'
 
-function getClient(): RoomServiceClient {
-  const config = getResolvedConfig()
+async function getClient(
+  payload?: BasePayload,
+): Promise<{ client: RoomServiceClient; config: ResolvedLiveKitConfig }> {
+  const config = await resolveRuntimeLiveKitConfig(payload)
   if (!config.serverUrl || !config.apiKey || !config.apiSecret) {
     throw new Error('[@bunyaan/payload-livekit] Credentials not configured.')
   }
   const apiUrl = config.serverUrl.replace('wss://', 'https://').replace('ws://', 'http://')
-  return new RoomServiceClient(apiUrl, config.apiKey, config.apiSecret)
+  return { client: new RoomServiceClient(apiUrl, config.apiKey, config.apiSecret), config }
 }
 
 export async function createLiveKitRoom(
   roomName: string,
-  options?: { maxParticipants?: number; emptyTimeout?: number; metadata?: string },
+  options?: {
+    maxParticipants?: number
+    emptyTimeout?: number
+    metadata?: string
+    payload?: BasePayload
+  },
 ): Promise<void> {
-  const config = getResolvedConfig()
-  const client = getClient()
+  const { client, config } = await getClient(options?.payload)
   await client.createRoom({
     name: roomName,
     maxParticipants: options?.maxParticipants ?? config.roomDefaults.maxParticipants,
@@ -25,20 +32,28 @@ export async function createLiveKitRoom(
   })
 }
 
-export async function deleteLiveKitRoom(roomName: string): Promise<void> {
-  await getClient().deleteRoom(roomName)
+export async function deleteLiveKitRoom(roomName: string, payload?: BasePayload): Promise<void> {
+  const { client } = await getClient(payload)
+  await client.deleteRoom(roomName)
 }
 
-export async function listLiveKitRooms() {
-  return getClient().listRooms()
+export async function listLiveKitRooms(payload?: BasePayload) {
+  const { client } = await getClient(payload)
+  return client.listRooms()
 }
 
-export async function getParticipants(roomName: string) {
-  return getClient().listParticipants(roomName)
+export async function getParticipants(roomName: string, payload?: BasePayload) {
+  const { client } = await getClient(payload)
+  return client.listParticipants(roomName)
 }
 
-export async function removeParticipant(roomName: string, identity: string): Promise<void> {
-  await getClient().removeParticipant(roomName, identity)
+export async function removeParticipant(
+  roomName: string,
+  identity: string,
+  payload?: BasePayload,
+): Promise<void> {
+  const { client } = await getClient(payload)
+  await client.removeParticipant(roomName, identity)
 }
 
 export async function muteParticipantTrack(
@@ -46,18 +61,40 @@ export async function muteParticipantTrack(
   identity: string,
   trackSid: string,
   muted: boolean,
+  payload?: BasePayload,
 ): Promise<void> {
-  await getClient().mutePublishedTrack(roomName, identity, trackSid, muted)
+  const { client } = await getClient(payload)
+  await client.mutePublishedTrack(roomName, identity, trackSid, muted)
 }
 
-export async function updateRoomMetadata(roomName: string, metadata: string): Promise<void> {
-  await getClient().updateRoomMetadata(roomName, metadata)
+export async function updateParticipantPermissions(
+  roomName: string,
+  identity: string,
+  permission: Partial<ParticipantPermission>,
+  payload?: BasePayload,
+): Promise<void> {
+  const { client } = await getClient(payload)
+  await client.updateParticipant(roomName, identity, { permission })
+}
+
+export async function updateRoomMetadata(
+  roomName: string,
+  metadata: string,
+  payload?: BasePayload,
+): Promise<void> {
+  const { client } = await getClient(payload)
+  await client.updateRoomMetadata(roomName, metadata)
 }
 
 export async function sendRoomData(
   roomName: string,
   data: Uint8Array,
   destinationIdentities?: string[],
+  options?: { topic?: string; payload?: BasePayload },
 ): Promise<void> {
-  await getClient().sendData(roomName, data, 1, { destinationIdentities })
+  const { client } = await getClient(options?.payload)
+  await client.sendData(roomName, data, DataPacket_Kind.RELIABLE, {
+    destinationIdentities,
+    topic: options?.topic,
+  })
 }

@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { LiveRoomProvider } from '../primitives/LiveRoomProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
 import { LiveChatBox } from '../primitives/LiveChatBox'
@@ -25,6 +25,15 @@ function PlayerInner({ enableChat, enableReactions, showViewerCount }: Omit<Live
   const { participants, remoteParticipants } = useLiveParticipants()
   const [reactions, setReactions] = useState<Reaction[]>([])
   const [showChat, setShowChat] = useState(false)
+  const reactionTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
+
+  useEffect(() => {
+    const timers = reactionTimersRef.current
+    return () => {
+      for (const timer of timers) clearTimeout(timer)
+      timers.clear()
+    }
+  }, [])
 
   const broadcaster = remoteParticipants[0] ?? null
   const viewerCount = participants.length
@@ -32,7 +41,11 @@ function PlayerInner({ enableChat, enableReactions, showViewerCount }: Omit<Live
   const sendReaction = (emoji: string) => {
     const r: Reaction = { id: `${Date.now()}_${Math.random()}`, emoji }
     setReactions((prev) => [...prev.slice(-10), r])
-    setTimeout(() => setReactions((prev) => prev.filter((x) => x.id !== r.id)), 2500)
+    const timer = setTimeout(() => {
+      reactionTimersRef.current.delete(timer)
+      setReactions((prev) => prev.filter((x) => x.id !== r.id))
+    }, 2500)
+    reactionTimersRef.current.add(timer)
   }
 
   return (

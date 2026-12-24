@@ -1,5 +1,6 @@
 'use client'
-import { useState, useCallback, useContext } from 'react'
+import { useState, useCallback, useContext, useEffect } from 'react'
+import { RoomEvent, Track } from 'livekit-client'
 import type { LocalVideoTrack, LocalAudioTrack } from 'livekit-client'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
 
@@ -17,42 +18,91 @@ export interface UseLiveMediaReturn {
 export function useLiveMedia(): UseLiveMediaReturn {
   const ctx = useContext(LiveRoomContext)
   const room = ctx?.room ?? null
-
-  const [isMicEnabled, setIsMicEnabled] = useState(true)
-  const [isCameraEnabled, setIsCameraEnabled] = useState(true)
-  const [isScreenSharing, setIsScreenSharing] = useState(false)
-
   const localParticipant = room?.localParticipant ?? null
-  const videoTrackPub = localParticipant
-    ? Array.from(localParticipant.videoTrackPublications.values())[0]
-    : null
-  const audioTrackPub = localParticipant
-    ? Array.from(localParticipant.audioTrackPublications.values())[0]
-    : null
 
-  const localVideoTrack = (videoTrackPub?.videoTrack as LocalVideoTrack | undefined) ?? null
-  const localAudioTrack = (audioTrackPub?.audioTrack as LocalAudioTrack | undefined) ?? null
+  const [isMicEnabled, setIsMicEnabled] = useState(
+    () => localParticipant?.isMicrophoneEnabled ?? false,
+  )
+  const [isCameraEnabled, setIsCameraEnabled] = useState(
+    () => localParticipant?.isCameraEnabled ?? false,
+  )
+  const [isScreenSharing, setIsScreenSharing] = useState(
+    () => localParticipant?.isScreenShareEnabled ?? false,
+  )
+  const [localVideoTrack, setLocalVideoTrack] = useState<LocalVideoTrack | null>(
+    () =>
+      (localParticipant?.getTrackPublication(Track.Source.Camera)?.videoTrack as
+        | LocalVideoTrack
+        | undefined) ?? null,
+  )
+  const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack | null>(
+    () =>
+      (localParticipant?.getTrackPublication(Track.Source.Microphone)?.audioTrack as
+        | LocalAudioTrack
+        | undefined) ?? null,
+  )
+
+  const syncFromParticipant = useCallback(() => {
+    const lp = room?.localParticipant
+    if (!lp) {
+      setIsMicEnabled(false)
+      setIsCameraEnabled(false)
+      setIsScreenSharing(false)
+      setLocalVideoTrack(null)
+      setLocalAudioTrack(null)
+      return
+    }
+    setIsMicEnabled(lp.isMicrophoneEnabled)
+    setIsCameraEnabled(lp.isCameraEnabled)
+    setIsScreenSharing(lp.isScreenShareEnabled)
+    setLocalVideoTrack(
+      (lp.getTrackPublication(Track.Source.Camera)?.videoTrack as LocalVideoTrack | undefined) ??
+        null,
+    )
+    setLocalAudioTrack(
+      (lp.getTrackPublication(Track.Source.Microphone)?.audioTrack as LocalAudioTrack | undefined) ??
+        null,
+    )
+  }, [room])
+
+  useEffect(() => {
+    if (!room) return
+    syncFromParticipant()
+
+    room
+      .on(RoomEvent.LocalTrackPublished, syncFromParticipant)
+      .on(RoomEvent.LocalTrackUnpublished, syncFromParticipant)
+      .on(RoomEvent.TrackMuted, syncFromParticipant)
+      .on(RoomEvent.TrackUnmuted, syncFromParticipant)
+
+    return () => {
+      room.off(RoomEvent.LocalTrackPublished, syncFromParticipant)
+      room.off(RoomEvent.LocalTrackUnpublished, syncFromParticipant)
+      room.off(RoomEvent.TrackMuted, syncFromParticipant)
+      room.off(RoomEvent.TrackUnmuted, syncFromParticipant)
+    }
+  }, [room, syncFromParticipant])
 
   const toggleMic = useCallback(async () => {
     if (!localParticipant) return
-    const next = !isMicEnabled
+    const next = !localParticipant.isMicrophoneEnabled
     await localParticipant.setMicrophoneEnabled(next)
-    setIsMicEnabled(next)
-  }, [localParticipant, isMicEnabled])
+    syncFromParticipant()
+  }, [localParticipant, syncFromParticipant])
 
   const toggleCamera = useCallback(async () => {
     if (!localParticipant) return
-    const next = !isCameraEnabled
+    const next = !localParticipant.isCameraEnabled
     await localParticipant.setCameraEnabled(next)
-    setIsCameraEnabled(next)
-  }, [localParticipant, isCameraEnabled])
+    syncFromParticipant()
+  }, [localParticipant, syncFromParticipant])
 
   const toggleScreenShare = useCallback(async () => {
     if (!localParticipant) return
-    const next = !isScreenSharing
+    const next = !localParticipant.isScreenShareEnabled
     await localParticipant.setScreenShareEnabled(next)
-    setIsScreenSharing(next)
-  }, [localParticipant, isScreenSharing])
+    syncFromParticipant()
+  }, [localParticipant, syncFromParticipant])
 
   return {
     localVideoTrack,

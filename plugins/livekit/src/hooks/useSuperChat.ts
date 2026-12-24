@@ -1,7 +1,9 @@
 'use client'
-import { useState, useCallback, useEffect, useContext } from 'react'
+import { useState, useCallback, useEffect, useContext, useRef } from 'react'
 import { RoomEvent } from 'livekit-client'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
+
+const SUPERCHAT_TOPIC = 'superchat'
 
 export interface SuperChatMessage {
   id: string
@@ -29,11 +31,11 @@ export interface UseSuperChatReturn {
 
 /** Map tip amount to a badge color tier */
 function tipColor(amount: number): string {
-  if (amount >= 100) return '#fbbf24' // Gold
-  if (amount >= 50) return '#a855f7'  // Purple
-  if (amount >= 20) return '#3b82f6'  // Blue
-  if (amount >= 5) return '#22c55e'   // Green
-  return '#94a3b8'                    // Grey
+  if (amount >= 100) return '#fbbf24'
+  if (amount >= 50) return '#a855f7'
+  if (amount >= 20) return '#3b82f6'
+  if (amount >= 5) return '#22c55e'
+  return '#94a3b8'
 }
 
 export function useSuperChat(): UseSuperChatReturn {
@@ -44,11 +46,35 @@ export function useSuperChat(): UseSuperChatReturn {
   const [activePinnedTip, setActivePinnedTip] = useState<SuperChatMessage | null>(null)
   const [isProcessing, setIsProcessing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const pinTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
 
-  // Listen for incoming super chats via data channel
+  const scheduleUnpin = useCallback((id: string) => {
+    const timer = setTimeout(() => {
+      pinTimersRef.current.delete(timer)
+      setActivePinnedTip((current) => (current?.id === id ? null : current))
+    }, 120_000)
+    pinTimersRef.current.add(timer)
+  }, [])
+
+  useEffect(() => {
+    const timers = pinTimersRef.current
+    return () => {
+      for (const timer of timers) clearTimeout(timer)
+      timers.clear()
+    }
+  }, [])
+
+  // Only accept server-originated Super Chat packets (`!participant`) to prevent peer spoofing.
   useEffect(() => {
     if (!room) return
-    const handler = (payload: Uint8Array) => {
+    const handler = (
+      payload: Uint8Array,
+      participant?: { identity?: string },
+      _kind?: unknown,
+      topic?: string,
+    ) => {
+      if (topic && topic !== SUPERCHAT_TOPIC) return
+      if (participant) return
       try {
         const data = JSON.parse(new TextDecoder().decode(payload)) as {
           type?: string
@@ -57,38 +83,25 @@ export function useSuperChat(): UseSuperChatReturn {
         if (data.type !== 'superchat' || !data.superChat) return
 
         setSuperChats((prev) => [data.superChat!, ...prev.slice(0, 49)])
-
-        // Pin it briefly
         setActivePinnedTip(data.superChat!)
-        setTimeout(() => {
-          setActivePinnedTip((current) =>
-            current?.id === data.superChat!.id ? null : current,
-          )
-        }, 120_000) // show for 2 minutes
-      } catch { /* ignore */ }
+        scheduleUnpin(data.superChat!.id)
+      } catch {
+        /* ignore */
+      }
     }
     room.on(RoomEvent.DataReceived, handler)
-    return () => { room.off(RoomEvent.DataReceived, handler) }
-  }, [room])
+    return () => {
+      room.off(RoomEvent.DataReceived, handler)
+    }
+  }, [room, scheduleUnpin])
 
   const sendSuperChat = useCallback(
-    async ({
-      text,
-      amount,
-      currency,
-    }: {
-      text: string
-      amount: number
-      currency: string
-    }) => {
+    async ({ text, amount, currency }: { text: string; amount: number; currency: string }) => {
       if (!room) return
       setIsProcessing(true)
       setError(null)
 
       try {
-        // In a real integration this would call a Stripe/Asaas payments endpoint first.
-        // Here we build the message and broadcast it via data channel (payment is assumed
-        // to have been confirmed client-side before this hook is called).
         const local = room.localParticipant
         const msg: SuperChatMessage = {
           id: `sc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -105,20 +118,18 @@ export function useSuperChat(): UseSuperChatReturn {
         const payload = new TextEncoder().encode(
           JSON.stringify({ type: 'superchat', superChat: msg }),
         )
-        await local.publishData(payload, { reliable: true })
+        await local.publishData(payload, { reliable: true, topic: SUPERCHAT_TOPIC })
 
         setSuperChats((prev) => [msg, ...prev.slice(0, 49)])
         setActivePinnedTip(msg)
-        setTimeout(() => {
-          setActivePinnedTip((current) => (current?.id === msg.id ? null : current))
-        }, 120_000)
+        scheduleUnpin(msg.id)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to send Super Chat')
       } finally {
         setIsProcessing(false)
       }
     },
-    [room],
+    [room, scheduleUnpin],
   )
 
   return { superChats, activePinnedTip, sendSuperChat, isProcessing, error }

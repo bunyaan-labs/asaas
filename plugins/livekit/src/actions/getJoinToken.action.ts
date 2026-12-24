@@ -1,34 +1,57 @@
 'use server'
-import { getPayload } from 'payload'
 import { generateToken } from '../services/token.service'
+import { authorizeRoomJoin, resolveRoomBySlugOrName } from '../services/authz.service'
+import { writeLiveAuditLog } from '../services/audit.service'
 import type { ParticipantRole, TokenResponse } from '../types'
+import { getAuthenticatedActionContext } from './_actionAuth'
 
 export async function getJoinTokenAction(options: {
   roomSlug: string
-  participantName: string
-  userId?: string
+  participantName?: string
+  password?: string
   role?: ParticipantRole
 }): Promise<TokenResponse> {
-  const { roomSlug, participantName, userId, role } = options
+  const { roomSlug, participantName, password, role } = options
+  const { payload, user, config, ipAddress, userAgent } = await getAuthenticatedActionContext()
 
-  // Lazy-load Payload to avoid import issues in server actions
-  const config = await import('@payload-config')
-  const payload = await getPayload({ config: config.default as any })
-
-  const rooms = await payload.find({
-    collection: 'live-rooms',
-    where: { slug: { equals: roomSlug } },
-    limit: 1,
-  })
-
-  const room = rooms.docs[0]
+  const room = await resolveRoomBySlugOrName(payload, roomSlug, { internalRead: true })
   if (!room) throw new Error(`Room not found: ${roomSlug}`)
   if (!room.livekitRoomName) throw new Error('Room is not provisioned yet.')
 
+  const authz = await authorizeRoomJoin({
+    payload,
+    user,
+    room,
+    password,
+    requestedRole: role,
+    config,
+  })
+
+  if (!authz.ok) {
+    await writeLiveAuditLog({
+      payload,
+      eventType: 'access_denied',
+      roomId: room.id as string | number,
+      userId: user?.id,
+      ipAddress,
+      userAgent,
+      metadata: { reason: authz.error, roomSlug },
+    })
+    throw new Error(authz.error)
+  }
+
+  const userRecord = user as { name?: string; email?: string } | null
+  const resolvedName =
+    (typeof participantName === 'string' && participantName.trim()) ||
+    userRecord?.name ||
+    userRecord?.email ||
+    'Guest'
+
   return generateToken({
     roomSlug: room.livekitRoomName as string,
-    participantName,
-    participantIdentity: userId,
-    role: role ?? 'participant',
+    participantName: resolvedName,
+    participantIdentity: authz.participantIdentity,
+    role: authz.role,
+    configOverride: config,
   })
 }

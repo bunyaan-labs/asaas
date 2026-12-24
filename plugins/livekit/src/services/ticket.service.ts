@@ -3,7 +3,8 @@ import type { BasePayload } from 'payload'
 
 /**
  * Verify that a user has a valid paid ticket for a ticketed live room.
- * Returns true when the user owns a paid order containing the room's ticketProduct.
+ * Returns true only when the user owns a paid order containing the room's ticketProduct.
+ * Fails closed on any lookup error.
  */
 export async function verifyTicketAccess(options: {
   userId: string
@@ -13,13 +14,14 @@ export async function verifyTicketAccess(options: {
   const { userId, roomId, payload } = options
 
   const rooms = await payload.find({
-    collection: 'live-rooms',
+    collection: 'live-rooms' as any,
     where: { id: { equals: roomId } },
     limit: 1,
     depth: 1,
+    overrideAccess: true,
   })
 
-  const room = rooms.docs[0]
+  const room = rooms.docs[0] as any
   if (!room) return { hasAccess: false, previewDurationSeconds: 0 }
 
   // Not ticketed — allow access
@@ -40,7 +42,7 @@ export async function verifyTicketAccess(options: {
   // Look for a completed order by this user containing the ticket product
   try {
     const orders = await payload.find({
-      collection: 'orders',
+      collection: 'orders' as any,
       where: {
         and: [
           { customer: { equals: userId } },
@@ -49,6 +51,7 @@ export async function verifyTicketAccess(options: {
         ],
       },
       limit: 1,
+      overrideAccess: true,
     })
 
     return {
@@ -56,7 +59,7 @@ export async function verifyTicketAccess(options: {
       previewDurationSeconds: previewDuration,
     }
   } catch {
-    // orders collection may not exist in this app — fall back to allowing
-    return { hasAccess: true, previewDurationSeconds: previewDuration }
+    // Fail closed — never grant free ticketed access when order verification fails
+    return { hasAccess: false, previewDurationSeconds: previewDuration }
   }
 }

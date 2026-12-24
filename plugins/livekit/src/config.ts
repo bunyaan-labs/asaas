@@ -1,11 +1,16 @@
-import type { LiveKitPluginOptions } from './types'
+import type { BasePayload } from 'payload'
+import type { LiveKitPluginOptions, LiveKitRoleCheck, LiveKitRoleUser } from './types'
+import { tryDecryptLiveKitSecret } from './security/secrets'
 
 export interface ResolvedLiveKitConfig {
+  enabled: boolean
   serverUrl: string
   apiKey: string
   apiSecret: string
   webhookSecret: string
   adminGroup: string
+  isAdmin: LiveKitRoleCheck
+  isEditor: LiveKitRoleCheck
   enableRestApi: boolean
   restApiBasePath: string
   roomDefaults: {
@@ -33,6 +38,21 @@ export interface ResolvedLiveKitConfig {
     endpoint: string
     pathPrefix: string
   }
+}
+
+export function defaultIsAdmin(user: LiveKitRoleUser | null | undefined): boolean {
+  if (!user) return false
+  if (user.role === 'admin') return true
+  if (Array.isArray(user.roles) && user.roles.includes('admin')) return true
+  return false
+}
+
+export function defaultIsEditor(user: LiveKitRoleUser | null | undefined): boolean {
+  if (!user) return false
+  if (defaultIsAdmin(user)) return true
+  if (user.role === 'editor') return true
+  if (Array.isArray(user.roles) && user.roles.includes('editor')) return true
+  return false
 }
 
 export function resolveConfig(options: LiveKitPluginOptions): ResolvedLiveKitConfig {
@@ -65,12 +85,18 @@ export function resolveConfig(options: LiveKitPluginOptions): ResolvedLiveKitCon
   const restApiBasePath =
     rawRestApiBasePath.replace(/^\/api(?=\/|$)/, '').replace(/\/+$/, '') || '/livekit'
 
+  const isAdmin = options.isAdmin ?? defaultIsAdmin
+  const isEditor = options.isEditor ?? ((user) => isAdmin(user) || defaultIsEditor(user))
+
   return {
+    enabled: true,
     serverUrl,
     apiKey,
     apiSecret,
     webhookSecret,
     adminGroup: options.adminGroup ?? 'LiveKit',
+    isAdmin,
+    isEditor,
     enableRestApi,
     restApiBasePath,
     roomDefaults: {
@@ -119,4 +145,67 @@ export function getResolvedConfig(): ResolvedLiveKitConfig {
 
 export function isConfigured(): boolean {
   return _resolvedConfig !== null
+}
+
+function nonEmptyString(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : undefined
+}
+
+/**
+ * Resolves the effective LiveKit configuration for a request by overlaying
+ * decrypted values from the `livekit-settings` global (when present) onto
+ * the static plugin/env defaults.
+ */
+export async function resolveRuntimeLiveKitConfig(
+  payload?: BasePayload,
+): Promise<ResolvedLiveKitConfig> {
+  const base = getResolvedConfig()
+  if (!payload || typeof payload.findGlobal !== 'function') {
+    return base
+  }
+
+  let settings: Record<string, unknown> | null = null
+  try {
+    settings = (await payload.findGlobal({
+      slug: 'livekit-settings' as any,
+      depth: 0,
+      overrideAccess: true,
+      context: { internalLiveKitRead: true },
+    })) as Record<string, unknown> | null
+  } catch {
+    return base
+  }
+
+  if (!settings || typeof settings !== 'object') {
+    return base
+  }
+
+  const decryptedApiSecret = nonEmptyString(settings.apiSecret)
+    ? tryDecryptLiveKitSecret(settings.apiSecret as string)
+    : ''
+  const decryptedWebhookSecret = nonEmptyString(settings.webhookSecret)
+    ? tryDecryptLiveKitSecret(settings.webhookSecret as string)
+    : ''
+  const decryptedEgressSecret = nonEmptyString(settings.egressS3SecretKey)
+    ? tryDecryptLiveKitSecret(settings.egressS3SecretKey as string)
+    : ''
+
+  return {
+    ...base,
+    enabled: typeof settings.enabled === 'boolean' ? settings.enabled : base.enabled,
+    serverUrl: nonEmptyString(settings.serverUrl) ?? base.serverUrl,
+    apiKey: nonEmptyString(settings.apiKey) ?? base.apiKey,
+    apiSecret: decryptedApiSecret || base.apiSecret,
+    webhookSecret: decryptedWebhookSecret || base.webhookSecret,
+    egress: {
+      bucket: nonEmptyString(settings.egressS3Bucket) ?? base.egress.bucket,
+      accessKey: nonEmptyString(settings.egressS3AccessKey) ?? base.egress.accessKey,
+      secretKey: decryptedEgressSecret || base.egress.secretKey,
+      region: nonEmptyString(settings.egressS3Region) ?? base.egress.region,
+      endpoint: nonEmptyString(settings.egressS3Endpoint) ?? base.egress.endpoint,
+      pathPrefix: nonEmptyString(settings.egressPathPrefix) ?? base.egress.pathPrefix,
+    },
+  }
 }

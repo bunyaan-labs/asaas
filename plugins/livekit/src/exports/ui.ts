@@ -3,9 +3,19 @@
  * Essential modular UI primitives. Use these to build custom room layouts.
  */
 'use client'
-// Context
+// Context & audio
 export { LiveRoomProvider, useLiveRoomContext } from '../components/primitives/LiveRoomProvider'
-export type { LiveRoomProviderProps, LiveRoomContextValue } from '../components/primitives/LiveRoomProvider'
+export type {
+  LiveRoomProviderProps,
+  LiveRoomContextValue,
+  LiveRoomE2EEConfig,
+} from '../components/primitives/LiveRoomProvider'
+export { RoomAudioRenderer } from '../components/primitives/RoomAudioRenderer'
+export { LiveCallProvider } from '../components/primitives/LiveCallProvider'
+export type {
+  LiveCallProviderProps,
+  LiveCallContextValue,
+} from '../components/primitives/LiveCallProvider'
 // Media tiles
 export { VideoTrackView } from '../components/primitives/VideoTrackView'
 export type { VideoTrackViewProps } from '../components/primitives/VideoTrackView'
@@ -41,8 +51,6 @@ export { CallRingingDialog } from '../components/primitives/CallRingingDialog'
 export type { CallRingingDialogProps } from '../components/primitives/CallRingingDialog'
 export { LiveRoomLobby } from '../components/primitives/LiveRoomLobby'
 export type { LiveRoomLobbyProps } from '../components/primitives/LiveRoomLobby'
-
-// Part 2 — Advanced UI primitives
 // Meeting controls
 export { WaitingRoomView } from '../components/primitives/WaitingRoomView'
 export type { WaitingRoomViewProps } from '../components/primitives/WaitingRoomView'
@@ -67,3 +75,11 @@ export type { LiveSubtitlesOverlayProps } from '../components/primitives/LiveSub
 // Virtual backgrounds
 export { VirtualBackgroundSelector } from '../components/primitives/VirtualBackgroundSelector'
 export type { VirtualBackgroundSelectorProps, BackgroundOption } from '../components/primitives/VirtualBackgroundSelector'
+// Browser E2EE helpers
+export {
+  createE2EEOptions,
+  isE2EESupported,
+  enableE2EE,
+  disableE2EE,
+} from '../services/e2ee.service'
+export type { E2EEOptions, E2EERoomConfig } from '../services/e2ee.service'

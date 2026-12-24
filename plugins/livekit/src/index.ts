@@ -5,35 +5,18 @@ import { createLiveRoomsCollection } from './collections/LiveRooms'
 import { createLiveRecordingsCollection } from './collections/LiveRecordings'
 import { createLiveSessionsCollection } from './collections/LiveSessions'
 import { createLiveAuditLogsCollection, LiveAuditLogs } from './collections/LiveAuditLogs'
-import { LiveKitSettings } from './globals/LiveKitSettings'
+import { createLiveKitSettingsGlobal, LiveKitSettings } from './globals/LiveKitSettings'
 import { createTokenEndpoints } from './endpoints/token.endpoint'
 import { createRoomEndpoints } from './endpoints/room.endpoint'
 import { createCallEndpoints } from './endpoints/call.endpoint'
+import { createEgressEndpoints } from './endpoints/egress.endpoint'
 import { createWebhookEndpoint } from './endpoints/webhook.endpoint'
-import { liveRoomBlock } from './blocks/liveRoomBlock'
 
 /**
  * livekitPlugin — Payload CMS plugin for LiveKit WebRTC
  *
  * Provides multi-party video conferencing, live streaming, 1:1 calls,
  * audio rooms, cloud recording, RTMP multistreaming, and live shopping.
- *
- * @example
- * ```typescript
- * import { buildConfig } from 'payload'
- * import { livekitPlugin } from '@bunyaan/payload-livekit'
- *
- * export default buildConfig({
- *   plugins: [
- *     livekitPlugin({
- *       serverUrl: process.env.LIVEKIT_URL,
- *       apiKey: process.env.LIVEKIT_API_KEY,
- *       apiSecret: process.env.LIVEKIT_API_SECRET,
- *       webhookSecret: process.env.LIVEKIT_WEBHOOK_SECRET,
- *     }),
- *   ],
- * })
- * ```
  */
 export const livekitPlugin =
   (options: LiveKitPluginOptions = {}): Plugin =>
@@ -48,9 +31,18 @@ export const livekitPlugin =
     if (!config.globals) config.globals = []
     if (!config.endpoints) config.endpoints = []
 
+    const hasReservationsCollection = config.collections.some((c) => c.slug === 'reservations')
+    const hasProductsCollection = config.collections.some((c) => c.slug === 'products')
+
     // ── Collections ────────────────────────────────────────────────────────
     if (options.collections?.liveRooms !== false) {
-      let col = createLiveRoomsCollection({ adminGroup: resolved.adminGroup })
+      let col = createLiveRoomsCollection({
+        adminGroup: resolved.adminGroup,
+        isAdmin: resolved.isAdmin,
+        isEditor: resolved.isEditor,
+        hasReservationsCollection,
+        hasProductsCollection,
+      })
       if (typeof options.collections?.liveRooms === 'object') {
         col = {
           ...col,
@@ -62,7 +54,11 @@ export const livekitPlugin =
     }
 
     if (options.collections?.liveRecordings !== false) {
-      let col = createLiveRecordingsCollection(resolved.adminGroup)
+      let col = createLiveRecordingsCollection({
+        adminGroup: resolved.adminGroup,
+        isAdmin: resolved.isAdmin,
+        isEditor: resolved.isEditor,
+      })
       if (typeof options.collections?.liveRecordings === 'object') {
         col = { ...col, ...options.collections.liveRecordings }
       }
@@ -70,7 +66,10 @@ export const livekitPlugin =
     }
 
     if (options.collections?.liveSessions !== false) {
-      let col = createLiveSessionsCollection(resolved.adminGroup)
+      let col = createLiveSessionsCollection({
+        adminGroup: resolved.adminGroup,
+        isAdmin: resolved.isAdmin,
+      })
       if (typeof options.collections?.liveSessions === 'object') {
         col = { ...col, ...options.collections.liveSessions }
       }
@@ -78,20 +77,20 @@ export const livekitPlugin =
     }
 
     // ── Audit logs (optional, enable explicitly) ───────────────────────────
-    if (
-      typeof options.collections?.liveAuditLogs === 'object'
-    ) {
-      let col = createLiveAuditLogsCollection(resolved.adminGroup)
-      if (typeof options.collections.liveAuditLogs === 'object') {
-        col = { ...col, ...options.collections.liveAuditLogs }
-      }
+    if (typeof options.collections?.liveAuditLogs === 'object') {
+      let col = createLiveAuditLogsCollection({
+        adminGroup: resolved.adminGroup,
+        isAdmin: resolved.isAdmin,
+      })
+      col = { ...col, ...options.collections.liveAuditLogs }
       if (!config.collections.some((c) => c.slug === col.slug)) config.collections.push(col)
     }
 
     // ── Globals ────────────────────────────────────────────────────────────
     if (options.globals?.liveKitSettings !== false) {
-      if (!config.globals.some((g) => g.slug === LiveKitSettings.slug)) {
-        config.globals.push(LiveKitSettings)
+      const settingsGlobal = createLiveKitSettingsGlobal({ isAdmin: resolved.isAdmin })
+      if (!config.globals.some((g) => g.slug === settingsGlobal.slug)) {
+        config.globals.push(settingsGlobal)
       }
     }
 
@@ -102,6 +101,7 @@ export const livekitPlugin =
         ...createTokenEndpoints(base),
         ...createRoomEndpoints(base),
         ...createCallEndpoints(base),
+        ...createEgressEndpoints(base),
         ...createWebhookEndpoint(base),
       )
     }
@@ -113,7 +113,14 @@ export default livekitPlugin
 
 // ── Core re-exports ───────────────────────────────────────────────────────────
 export * from './types'
-export { resolveConfig, getResolvedConfig, isConfigured } from './config'
+export {
+  resolveConfig,
+  resolveRuntimeLiveKitConfig,
+  getResolvedConfig,
+  isConfigured,
+  defaultIsAdmin,
+  defaultIsEditor,
+} from './config'
 export type { ResolvedLiveKitConfig } from './config'
 
 // Collections & Globals
@@ -121,7 +128,7 @@ export { LiveRooms, createLiveRoomsCollection } from './collections/LiveRooms'
 export { LiveRecordings, createLiveRecordingsCollection } from './collections/LiveRecordings'
 export { LiveSessions, createLiveSessionsCollection } from './collections/LiveSessions'
 export { LiveAuditLogs, createLiveAuditLogsCollection } from './collections/LiveAuditLogs'
-export { LiveKitSettings } from './globals/LiveKitSettings'
+export { LiveKitSettings, createLiveKitSettingsGlobal } from './globals/LiveKitSettings'
 
 // Block schema (CMS-side only)
 export { liveRoomBlock } from './blocks/liveRoomBlock'

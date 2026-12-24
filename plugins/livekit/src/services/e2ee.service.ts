@@ -1,74 +1,75 @@
 'use client'
 /**
- * End-to-End Encryption (E2EE) service for LiveKit rooms.
+ * End-to-End Encryption (E2EE) browser helpers for LiveKit rooms.
  *
- * Uses WebRTC Insertable Streams with AES-GCM 256-bit encryption.
- * Keys are shared out-of-band between participants — the LiveKit SFU
- * routes encrypted packets without access to the cryptographic keys.
+ * Uses WebRTC Insertable Streams with AES-GCM encryption via LiveKit's
+ * `ExternalE2EEKeyProvider` and a dedicated E2EE Web Worker.
  *
- * Requirements:
- *   - Cross-Origin-Opener-Policy: same-origin
- *   - Cross-Origin-Embedder-Policy: require-corp
- *   - Browser support: Chrome 94+, Firefox 117+, Safari 15.4+
- *
- * HIPAA compliance note:
- *   When E2EE is enabled, neither the platform operator nor LiveKit can
- *   decrypt audio/video content. This satisfies the technical safeguard
- *   requirement for HIPAA-covered telehealth sessions.
+ * NOTE: Client-only module. Exported from `@bunyaan/payload-livekit/client`
+ * and `@bunyaan/payload-livekit/ui` (never from `/server`).
  */
 
-import type { Room } from 'livekit-client'
+import { ExternalE2EEKeyProvider, type Room } from 'livekit-client'
 
 export interface E2EEOptions {
-  /**
-   * Shared passphrase — the same passphrase must be used by all participants.
-   * Never send this over an unencrypted channel.
-   */
+  /** Shared passphrase — must match across all participants in the room. */
   passphrase: string
-  /**
-   * Key derivation iterations (PBKDF2). Higher = more secure but slower.
-   * @default 100000
-   */
-  iterations?: number
 }
 
-export interface E2EEManager {
-  enable: () => Promise<void>
-  disable: () => Promise<void>
-  rotateKey: (newPassphrase: string) => Promise<void>
-  isEnabled: boolean
+export interface E2EERoomConfig {
+  keyProvider: ExternalE2EEKeyProvider
+  worker: Worker
+}
+
+type E2EERoom = Room & {
+  setE2EEEnabled?: (enabled: boolean) => Promise<void>
+  e2eeManager?: {
+    keyProvider?: ExternalE2EEKeyProvider
+  }
 }
 
 /**
- * Enable E2EE on an existing connected Room instance.
- * The room must have been created with E2EE options (see LiveKit docs).
+ * Builds the `e2ee` option object to pass into `new Room({ e2ee })`.
  */
-export async function enableE2EE(room: Room, options: E2EEOptions): Promise<void> {
-  const e2eeManager = (room as any).e2eeManager
-  if (!e2eeManager) {
+export async function createE2EEOptions(
+  passphrase: string,
+  worker: Worker,
+): Promise<E2EERoomConfig> {
+  const keyProvider = new ExternalE2EEKeyProvider()
+  await keyProvider.setKey(passphrase)
+  return { keyProvider, worker }
+}
+
+/**
+ * Enables E2EE on a `Room` that was constructed with `e2ee: { keyProvider, worker }`
+ * (or via `<LiveRoomProvider e2ee={{ passphrase, worker }}>`).
+ */
+export async function enableE2EE(
+  room: Room,
+  options: E2EEOptions & { keyProvider?: ExternalE2EEKeyProvider },
+): Promise<void> {
+  const e2eeRoom = room as E2EERoom
+  if (typeof e2eeRoom.setE2EEEnabled !== 'function') {
     throw new Error(
       '[@bunyaan/payload-livekit] Room was not created with E2EE options. ' +
-        'Pass e2ee: { keyProvider: ... } when constructing the Room.',
+        'Pass e2ee: { passphrase, worker } to <LiveRoomProvider> or construct Room with createE2EEOptions().',
     )
   }
 
-  const { ExternalE2EEKeyProvider } = await import('livekit-client').catch(() => {
-    throw new Error('livekit-client is not available')
-  })
-
-  const keyProvider = new (ExternalE2EEKeyProvider as any)()
-  await keyProvider.setKey(options.passphrase)
-  await e2eeManager.setKey(keyProvider)
-  await e2eeManager.enable()
+  const keyProvider = options.keyProvider ?? e2eeRoom.e2eeManager?.keyProvider
+  if (keyProvider) {
+    await keyProvider.setKey(options.passphrase)
+  }
+  await e2eeRoom.setE2EEEnabled(true)
 }
 
 /**
- * Disable E2EE on a room.
+ * Disables E2EE on a room.
  */
 export async function disableE2EE(room: Room): Promise<void> {
-  const e2eeManager = (room as any).e2eeManager
-  if (!e2eeManager) return
-  await e2eeManager.disable()
+  const e2eeRoom = room as E2EERoom
+  if (typeof e2eeRoom.setE2EEEnabled !== 'function') return
+  await e2eeRoom.setE2EEEnabled(false)
 }
 
 /**

@@ -3,6 +3,9 @@
  * Turnkey drop-in composite components. Import these for fast time-to-market.
  */
 'use client'
+// Providers
+export { LiveCallProvider } from '../components/primitives/LiveCallProvider'
+export type { LiveCallProviderProps, LiveCallContextValue } from '../components/primitives/LiveCallProvider'
 // Turnkey composites
 export { LiveConference } from '../components/composite/LiveConference'
 export type { LiveConferenceProps } from '../components/composite/LiveConference'
@@ -21,3 +24,11 @@ export { FloatingCallWindow } from '../components/composite/FloatingCallWindow'
 // Block view
 export { LiveRoomBlockView } from '../blocks/LiveRoomBlockView'
 export type { LiveRoomBlockViewProps } from '../blocks/LiveRoomBlockView'
+// Browser E2EE helpers
+export {
+  createE2EEOptions,
+  isE2EESupported,
+  enableE2EE,
+  disableE2EE,
+} from '../services/e2ee.service'
+export type { E2EEOptions, E2EERoomConfig } from '../services/e2ee.service'

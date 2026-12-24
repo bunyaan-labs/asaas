@@ -1,7 +1,7 @@
 'use server'
-import { getPayload } from 'payload'
 import { createLiveKitRoom } from '../services/room.service'
 import type { RoomType, RoomAccess } from '../types'
+import { getAuthenticatedActionContext } from './_actionAuth'
 
 export interface CreateLiveRoomInput {
   title: string
@@ -15,27 +15,41 @@ export interface CreateLiveRoomInput {
     muteOnEntry?: boolean
     autoEndIdleMinutes?: number
   }
-  hostUserId: string
+  hostUserId?: string
   locale?: string
 }
 
 export async function createLiveRoomAction(input: CreateLiveRoomInput) {
-  const config = await import('@payload-config')
-  const payload = await getPayload({ config: config.default as any })
-  const { title, roomType = 'conference', access = 'public', settings = {}, hostUserId, locale = 'en' } = input
+  const { payload, user, config } = await getAuthenticatedActionContext()
+  if (!user) throw new Error('Unauthorized')
+  if (!config.isAdmin(user) && !config.isEditor(user)) {
+    throw new Error('Forbidden: only admins or editors can create rooms.')
+  }
 
-  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now()
+  const { title, roomType = 'conference', access = 'public', settings = {}, locale = 'en' } = input
+  // Only admins can assign another user as host
+  const effectiveHostId =
+    config.isAdmin(user) && input.hostUserId ? String(input.hostUserId) : String(user.id)
+
+  const slug =
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') +
+    '-' +
+    Date.now()
   const livekitRoomName = `lk_${slug}`
 
   const room = await payload.create({
-    collection: 'live-rooms',
+    collection: 'live-rooms' as any,
+    overrideAccess: true,
     data: {
       title: { [locale]: title } as any,
       slug,
       roomType,
       status: 'scheduled',
       access,
-      host: hostUserId,
+      host: effectiveHostId,
       settings: {
         maxParticipants: settings.maxParticipants ?? 50,
         isRecordingEnabled: settings.isRecordingEnabled ?? false,
@@ -45,9 +59,12 @@ export async function createLiveRoomAction(input: CreateLiveRoomInput) {
         autoEndIdleMinutes: settings.autoEndIdleMinutes ?? 15,
       },
       livekitRoomName,
-    },
+    } as any,
   })
 
-  await createLiveKitRoom(livekitRoomName, { maxParticipants: settings.maxParticipants })
+  await createLiveKitRoom(livekitRoomName, {
+    maxParticipants: settings.maxParticipants,
+    payload,
+  })
   return room
 }

@@ -1,7 +1,8 @@
 'use client'
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
-import { Room, RoomEvent, ConnectionState } from 'livekit-client'
+import { Room, RoomEvent, ConnectionState, ExternalE2EEKeyProvider } from 'livekit-client'
 import type { LocalParticipant, RemoteParticipant } from 'livekit-client'
+import { RoomAudioRenderer } from './RoomAudioRenderer'
 
 export interface LiveRoomContextValue {
   room: Room | null
@@ -22,28 +23,49 @@ export function useLiveRoomContext(): LiveRoomContextValue {
   return ctx
 }
 
+export interface LiveRoomE2EEConfig {
+  passphrase: string
+  worker: Worker
+}
+
 export interface LiveRoomProviderProps {
   slug: string
   token?: string
   serverUrl?: string
   autoConnect?: boolean
+  renderAudio?: boolean
+  e2ee?: LiveRoomE2EEConfig
+  password?: string
   onConnected?: (room: Room) => void
   onDisconnected?: () => void
   onError?: (err: Error) => void
   children: React.ReactNode | ((ctx: LiveRoomContextValue) => React.ReactNode)
 }
 
+type E2EERoom = Room & { setE2EEEnabled?: (enabled: boolean) => Promise<void> }
+
 export function LiveRoomProvider({
   slug,
   token: initialToken,
   serverUrl: initialServerUrl,
   autoConnect = true,
+  renderAudio = true,
+  e2ee,
+  password,
   onConnected,
   onDisconnected,
   onError,
   children,
 }: LiveRoomProviderProps) {
-  const [room] = useState(() => new Room())
+  const keyProviderRef = useRef<ExternalE2EEKeyProvider | null>(null)
+  const [room] = useState(() => {
+    if (e2ee) {
+      const keyProvider = new ExternalE2EEKeyProvider()
+      keyProviderRef.current = keyProvider
+      return new Room({ e2ee: { keyProvider, worker: e2ee.worker } } as any)
+    }
+    return new Room()
+  })
   const [connectionState, setConnectionState] = useState<ConnectionState>(ConnectionState.Disconnected)
   const [remoteParticipants, setRemoteParticipants] = useState<RemoteParticipant[]>([])
   const [activeSpeakers, setActiveSpeakers] = useState<RemoteParticipant[]>([])
@@ -57,32 +79,59 @@ export function LiveRoomProvider({
 
   useEffect(() => {
     mountedRef.current = true
+    const onStateChanged = (s: ConnectionState) => {
+      if (mountedRef.current) setConnectionState(s)
+    }
+    const onRoomConnected = () => {
+      updateRemote()
+      onConnected?.(room)
+    }
+    const onRoomDisconnected = () => {
+      setRemoteParticipants([])
+      onDisconnected?.()
+    }
+    const onActiveSpeakers = (speakers: Array<{ isLocal: boolean }>) => {
+      setActiveSpeakers(speakers.filter((s) => !s.isLocal) as RemoteParticipant[])
+    }
+
     room
-      .on(RoomEvent.ConnectionStateChanged, (s) => { if (mountedRef.current) setConnectionState(s) })
-      .on(RoomEvent.Connected, () => { updateRemote(); onConnected?.(room) })
-      .on(RoomEvent.Disconnected, () => { setRemoteParticipants([]); onDisconnected?.() })
+      .on(RoomEvent.ConnectionStateChanged, onStateChanged)
+      .on(RoomEvent.Connected, onRoomConnected)
+      .on(RoomEvent.Disconnected, onRoomDisconnected)
       .on(RoomEvent.ParticipantConnected, updateRemote)
       .on(RoomEvent.ParticipantDisconnected, updateRemote)
       .on(RoomEvent.TrackSubscribed, updateRemote)
       .on(RoomEvent.TrackUnsubscribed, updateRemote)
-      .on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
-        setActiveSpeakers(speakers.filter((s) => !s.isLocal) as RemoteParticipant[])
-      })
-    return () => { mountedRef.current = false; room.removeAllListeners() }
+      .on(RoomEvent.ActiveSpeakersChanged, onActiveSpeakers)
+
+    return () => {
+      mountedRef.current = false
+      room.removeAllListeners()
+      void room.disconnect()
+    }
   }, [room, updateRemote, onConnected, onDisconnected])
 
-  const connect = useCallback(async (token: string, serverUrl: string) => {
-    try {
-      setError(null)
-      await room.connect(serverUrl, token)
-    } catch (err) {
-      const e = err instanceof Error ? err : new Error('Connection failed')
-      if (mountedRef.current) setError(e)
-      onError?.(e)
-    }
-  }, [room, onError])
+  const connect = useCallback(
+    async (token: string, serverUrl: string) => {
+      try {
+        setError(null)
+        if (e2ee?.passphrase && keyProviderRef.current) {
+          await keyProviderRef.current.setKey(e2ee.passphrase)
+          await (room as E2EERoom).setE2EEEnabled?.(true)
+        }
+        await room.connect(serverUrl, token)
+      } catch (err) {
+        const e = err instanceof Error ? err : new Error('Connection failed')
+        if (mountedRef.current) setError(e)
+        onError?.(e)
+      }
+    },
+    [room, e2ee?.passphrase, onError],
+  )
 
-  const disconnect = useCallback(async () => { await room.disconnect() }, [room])
+  const disconnect = useCallback(async () => {
+    await room.disconnect()
+  }, [room])
 
   // Auto-connect
   useEffect(() => {
@@ -95,7 +144,11 @@ export function LiveRoomProvider({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ roomSlug: slug, participantName: 'Guest' }),
+      body: JSON.stringify({
+        roomSlug: slug,
+        participantName: 'Guest',
+        ...(password ? { password } : {}),
+      }),
     })
       .then(async (r) => {
         const d = (await r.json().catch(() => ({}))) as {
@@ -119,8 +172,8 @@ export function LiveRoomProvider({
         if (mountedRef.current) setError(e)
         onError?.(e)
       })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug, autoConnect, initialToken, initialServerUrl])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug, autoConnect, initialToken, initialServerUrl, password])
 
   const value: LiveRoomContextValue = {
     room,
@@ -135,6 +188,7 @@ export function LiveRoomProvider({
 
   return (
     <LiveRoomContext.Provider value={value}>
+      {renderAudio && <RoomAudioRenderer />}
       {typeof children === 'function' ? children(value) : children}
     </LiveRoomContext.Provider>
   )

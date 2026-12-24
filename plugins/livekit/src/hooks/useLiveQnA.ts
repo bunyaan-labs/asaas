@@ -3,6 +3,9 @@ import { useState, useCallback, useEffect, useContext } from 'react'
 import { RoomEvent } from 'livekit-client'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
 
+const MAX_QNA_QUESTIONS = 200
+const QNA_TOPIC = 'qna'
+
 export interface QnAQuestion {
   id: string
   text: string
@@ -34,14 +37,20 @@ export function useLiveQnA(): UseLiveQnAReturn {
     (data: object) => {
       if (!room?.localParticipant) return
       const payload = new TextEncoder().encode(JSON.stringify({ type: 'qna', ...data }))
-      void room.localParticipant.publishData(payload, { reliable: true })
+      void room.localParticipant.publishData(payload, { reliable: true, topic: QNA_TOPIC })
     },
     [room],
   )
 
   useEffect(() => {
     if (!room) return
-    const handler = (payload: Uint8Array) => {
+    const handler = (
+      payload: Uint8Array,
+      _participant?: unknown,
+      _kind?: unknown,
+      topic?: string,
+    ) => {
+      if (topic && topic !== QNA_TOPIC) return
       try {
         const data = JSON.parse(new TextDecoder().decode(payload)) as {
           type?: string
@@ -53,38 +62,36 @@ export function useLiveQnA(): UseLiveQnAReturn {
         switch (data.action) {
           case 'ask':
             if (data.question) {
-              setQuestions((prev) => [data.question!, ...prev])
+              setQuestions((prev) => [data.question!, ...prev.slice(0, MAX_QNA_QUESTIONS - 1)])
             }
             break
           case 'upvote':
             setQuestions((prev) =>
-              prev.map((q) =>
-                q.id === data.questionId ? { ...q, upvotes: q.upvotes + 1 } : q,
-              ),
+              prev.map((q) => (q.id === data.questionId ? { ...q, upvotes: q.upvotes + 1 } : q)),
             )
             break
           case 'answered':
             setQuestions((prev) =>
-              prev.map((q) =>
-                q.id === data.questionId ? { ...q, isAnswered: true } : q,
-              ),
+              prev.map((q) => (q.id === data.questionId ? { ...q, isAnswered: true } : q)),
             )
             break
           case 'pin':
             setQuestions((prev) =>
-              prev.map((q) =>
-                q.id === data.questionId ? { ...q, isPinned: !q.isPinned } : q,
-              ),
+              prev.map((q) => (q.id === data.questionId ? { ...q, isPinned: !q.isPinned } : q)),
             )
             break
           case 'dismiss':
             setQuestions((prev) => prev.filter((q) => q.id !== data.questionId))
             break
         }
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }
     room.on(RoomEvent.DataReceived, handler)
-    return () => { room.off(RoomEvent.DataReceived, handler) }
+    return () => {
+      room.off(RoomEvent.DataReceived, handler)
+    }
   }, [room])
 
   const submitQuestion = useCallback(
@@ -102,7 +109,7 @@ export function useLiveQnA(): UseLiveQnAReturn {
         askedAt: Date.now(),
         hasUpvoted: false,
       }
-      setQuestions((prev) => [question, ...prev])
+      setQuestions((prev) => [question, ...prev.slice(0, MAX_QNA_QUESTIONS - 1)])
       publish({ action: 'ask', question })
     },
     [room, publish],
@@ -135,9 +142,7 @@ export function useLiveQnA(): UseLiveQnAReturn {
   const pinQuestion = useCallback(
     (questionId: string) => {
       setQuestions((prev) =>
-        prev.map((q) =>
-          q.id === questionId ? { ...q, isPinned: !q.isPinned } : q,
-        ),
+        prev.map((q) => (q.id === questionId ? { ...q, isPinned: !q.isPinned } : q)),
       )
       publish({ action: 'pin', questionId })
     },

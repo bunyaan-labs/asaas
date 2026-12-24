@@ -3,6 +3,9 @@ import { useState, useCallback, useEffect, useContext } from 'react'
 import { RoomEvent } from 'livekit-client'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
 
+const MAX_CHAT_MESSAGES = 500
+const CHAT_TOPIC = 'chat'
+
 export interface ChatMessage {
   id: string
   identity: string
@@ -29,7 +32,13 @@ export function useLiveChat(): UseLiveChatReturn {
   useEffect(() => {
     if (!room) return
 
-    const handleData = (payload: Uint8Array, participant: { identity?: string; name?: string } | undefined) => {
+    const handleData = (
+      payload: Uint8Array,
+      participant?: { identity?: string; name?: string },
+      _kind?: unknown,
+      topic?: string,
+    ) => {
+      if (topic && topic !== CHAT_TOPIC) return
       try {
         const decoded = new TextDecoder().decode(payload)
         const parsed = JSON.parse(decoded) as { type?: string; text?: string }
@@ -43,7 +52,7 @@ export function useLiveChat(): UseLiveChatReturn {
           timestamp: Date.now(),
           isLocal: false,
         }
-        setMessages((prev) => [...prev, msg])
+        setMessages((prev) => [...prev.slice(-(MAX_CHAT_MESSAGES - 1)), msg])
         setUnreadCount((n) => n + 1)
       } catch {
         // ignore malformed packets
@@ -51,25 +60,28 @@ export function useLiveChat(): UseLiveChatReturn {
     }
 
     room.on(RoomEvent.DataReceived, handleData)
-    return () => { room.off(RoomEvent.DataReceived, handleData) }
+    return () => {
+      room.off(RoomEvent.DataReceived, handleData)
+    }
   }, [room])
 
   const sendMessage = useCallback(
     (text: string) => {
-      if (!room || !text.trim()) return
+      const trimmed = text.trim()
+      if (!room || !trimmed) return
       const local = room.localParticipant
-      const payload = new TextEncoder().encode(JSON.stringify({ type: 'chat', text: text.trim() }))
-      void local.publishData(payload, { reliable: true })
+      const payload = new TextEncoder().encode(JSON.stringify({ type: 'chat', text: trimmed }))
+      void local.publishData(payload, { reliable: true, topic: CHAT_TOPIC })
 
       const msg: ChatMessage = {
         id: `${Date.now()}_local`,
         identity: local.identity,
         name: local.name ?? local.identity,
-        text: text.trim(),
+        text: trimmed,
         timestamp: Date.now(),
         isLocal: true,
       }
-      setMessages((prev) => [...prev, msg])
+      setMessages((prev) => [...prev.slice(-(MAX_CHAT_MESSAGES - 1)), msg])
     },
     [room],
   )

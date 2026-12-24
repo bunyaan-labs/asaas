@@ -29,6 +29,12 @@ export function useLiveParticipants(): UseLiveParticipantsReturn {
       setRemoteParticipants(Array.from(room.remoteParticipants.values()))
     }
 
+    const handleActiveSpeakers = (speakers: Array<{ isLocal: boolean }>) => {
+      const remotes = speakers.filter((s) => !s.isLocal) as RemoteParticipant[]
+      setActiveSpeaker(remotes[0] ?? null)
+      setDominantSpeaker(remotes[0] ?? null)
+    }
+
     update()
 
     room
@@ -36,17 +42,14 @@ export function useLiveParticipants(): UseLiveParticipantsReturn {
       .on(RoomEvent.ParticipantDisconnected, update)
       .on(RoomEvent.TrackSubscribed, update)
       .on(RoomEvent.TrackUnsubscribed, update)
-      .on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
-        const remotes = speakers.filter((s) => !s.isLocal) as RemoteParticipant[]
-        setActiveSpeaker(remotes[0] ?? null)
-        setDominantSpeaker(remotes[0] ?? null)
-      })
+      .on(RoomEvent.ActiveSpeakersChanged, handleActiveSpeakers)
 
     return () => {
       room.off(RoomEvent.ParticipantConnected, update)
       room.off(RoomEvent.ParticipantDisconnected, update)
       room.off(RoomEvent.TrackSubscribed, update)
       room.off(RoomEvent.TrackUnsubscribed, update)
+      room.off(RoomEvent.ActiveSpeakersChanged, handleActiveSpeakers)
     }
   }, [room])
 
@@ -55,13 +58,18 @@ export function useLiveParticipants(): UseLiveParticipantsReturn {
   }, [])
 
   const local = room?.localParticipant
-  const participants = local
-    ? [local, ...remoteParticipants]
-    : remoteParticipants
+  const participants = local ? [local, ...remoteParticipants] : remoteParticipants
 
   const pinnedParticipant = pinnedIdentity
     ? remoteParticipants.find((p) => p.identity === pinnedIdentity) ?? null
     : null
 
-  return { participants, remoteParticipants, activeSpeaker, dominantSpeaker, pinnedParticipant, pinParticipant }
+  return {
+    participants,
+    remoteParticipants,
+    activeSpeaker,
+    dominantSpeaker,
+    pinnedParticipant,
+    pinParticipant,
+  }
 }

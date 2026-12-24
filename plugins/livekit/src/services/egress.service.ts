@@ -1,19 +1,24 @@
 import 'only-server'
 import { EgressClient, EncodedFileOutput, EncodedFileType, S3Upload, StreamOutput } from 'livekit-server-sdk'
-import { getResolvedConfig } from '../config'
+import type { BasePayload } from 'payload'
+import { resolveRuntimeLiveKitConfig, type ResolvedLiveKitConfig } from '../config'
 import type { StartRecordingRequest, StartMultistreamRequest, EgressResponse } from '../types'
 
-function getEgressClient(): EgressClient {
-  const config = getResolvedConfig()
+async function getEgressClient(
+  payload?: BasePayload,
+): Promise<{ client: EgressClient; config: ResolvedLiveKitConfig }> {
+  const config = await resolveRuntimeLiveKitConfig(payload)
+  if (!config.serverUrl || !config.apiKey || !config.apiSecret) {
+    throw new Error('[@bunyaan/payload-livekit] Credentials not configured.')
+  }
   const apiUrl = config.serverUrl.replace('wss://', 'https://').replace('ws://', 'http://')
-  return new EgressClient(apiUrl, config.apiKey, config.apiSecret)
+  return { client: new EgressClient(apiUrl, config.apiKey, config.apiSecret), config }
 }
 
 export async function startRoomCompositeRecording(
-  request: StartRecordingRequest,
+  request: StartRecordingRequest & { payload?: BasePayload },
 ): Promise<EgressResponse> {
-  const config = getResolvedConfig()
-  const client = getEgressClient()
+  const { client, config } = await getEgressClient(request.payload)
 
   const bucket = request.s3Bucket ?? config.egress.bucket
   if (!bucket) {
@@ -46,11 +51,11 @@ export async function startRoomCompositeRecording(
 }
 
 export async function startMultistreamEgress(
-  request: StartMultistreamRequest,
+  request: StartMultistreamRequest & { payload?: BasePayload },
 ): Promise<EgressResponse> {
-  const client = getEgressClient()
+  const { client } = await getEgressClient(request.payload)
 
-  const streamUrls = request.destinations.map((dest) => `${dest.rtmpUrl}/${dest.streamKey}`)
+  const streamUrls = request.destinations.map((dest) => `${dest.rtmpUrl.replace(/\/+$/, '')}/${dest.streamKey}`)
   const streamOutput = new StreamOutput({ urls: streamUrls })
 
   const egress = await client.startRoomCompositeEgress(request.roomSlug, {
@@ -60,12 +65,12 @@ export async function startMultistreamEgress(
   return { egressId: egress.egressId, status: 'starting' }
 }
 
-export async function stopEgress(egressId: string): Promise<void> {
-  const client = getEgressClient()
+export async function stopEgress(egressId: string, payload?: BasePayload): Promise<void> {
+  const { client } = await getEgressClient(payload)
   await client.stopEgress(egressId)
 }
 
-export async function listEgresses(roomName: string) {
-  const client = getEgressClient()
+export async function listEgresses(roomName: string, payload?: BasePayload) {
+  const { client } = await getEgressClient(payload)
   return client.listEgress({ roomName })
 }

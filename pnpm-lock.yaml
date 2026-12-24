@@ -65,179 +65,7 @@ importers:
         version: link:../../plugins/social
       '@ducanh2912/next-pwa':
         specifier: ^10.2.9
-        version: 10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
-      '@payloadcms/db-mongodb':
-        specifier: 3.97.0
-        version: 3.97.0(@aws-sdk/credential-providers@3.1089.0)(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))
-      '@payloadcms/email-nodemailer':
-        specifier: ^3.97.0
-        version: 3.97.0(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))
-      '@payloadcms/next':
-        specifier: 3.97.0
-        version: 3.97.0(@types/react@19.3.0)(graphql@16.14.2)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
-      '@payloadcms/plugin-ecommerce':
-        specifier: ^3.97.0
-        version: 3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
-      '@payloadcms/plugin-import-export':
-        specifier: 3.97.0
-        version: 3.97.0(@payloadcms/ui@3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@payloadcms/plugin-search':
-        specifier: 3.97.0
-        version: 3.97.0(@types/react@19.3.0)(graphql@16.14.2)(monaco-editor@0.55.1)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
-      '@payloadcms/plugin-sentry':
-        specifier: 3.97.0
-        version: 3.97.0(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
-      '@payloadcms/plugin-seo':
-        specifier: 3.97.0
-        version: 3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
-      '@payloadcms/richtext-lexical':
-        specifier: 3.97.0
-        version: 3.97.0(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.97.0(@types/react@19.3.0)(graphql@16.14.2)(monaco-editor@0.55.1)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
-      '@payloadcms/storage-s3':
-        specifier: ^3.97.0
-        version: 3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
-      '@payloadcms/ui':
-        specifier: 3.97.0
-        version: 3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
-      dotenv:
-        specifier: 16.4.7
-        version: 16.4.7
-      next:
-        specifier: 16.5.3
-        version: 16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
-      next-sitemap:
-        specifier: ^4.2.3
-        version: 4.2.3(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
-      nodemailer:
-        specifier: 9.0.1
-        version: 9.0.1
-      payload:
-        specifier: 3.97.0
-        version: 3.97.0(graphql@16.14.2)(typescript@5.9.3)
-      payload-plugin-related-items:
-        specifier: ^1.0.5
-        version: 1.0.5(@payloadcms/ui@3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      payload-reserve:
-        specifier: ^4.5.0
-        version: 4.5.0(@payloadcms/translations@3.97.0)(@payloadcms/ui@3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))
-      react:
-        specifier: 19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: 19.3.1
-        version: 19.3.1(react@19.3.1)
-      sharp:
-        specifier: 0.35.5
-        version: 0.35.5(@types/node@22.19.9)
-    devDependencies:
-      '@eslint/eslintrc':
-        specifier: ^3.3.7
-        version: 3.3.7
-      '@playwright/test':
-        specifier: 1.58.2
-        version: 1.58.2
-      '@tailwindcss/postcss':
-        specifier: ^4.3.5
-        version: 4.3.5
-      '@tailwindcss/typography':
-        specifier: ^0.5.20
-        version: 0.5.20(tailwindcss@4.3.5)
-      '@testing-library/react':
-        specifier: 16.3.0
-        version: 16.3.0(@testing-library/dom@10.4.1)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@types/node':
-        specifier: 22.19.9
-        version: 22.19.9
-      '@types/nodemailer':
-        specifier: ^8.0.2
-        version: 8.0.2
-      '@types/react':
-        specifier: 19.3.0
-        version: 19.3.0
-      '@types/react-dom':
-        specifier: 19.3.0
-        version: 19.3.0(@types/react@19.3.0)
-      '@vitejs/plugin-react':
-        specifier: 4.5.2
-        version: 4.5.2(vite@7.3.8(@types/node@22.19.9)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.77.4)(terser@5.51.4)(tsx@4.21.0))
-      better-auth:
-        specifier: ^1.7.30
-        version: 1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.2(@opentelemetry/api@1.10.0)(@types/pg@8.6.1)(kysely@0.28.17))(mongodb@7.9.1(@aws-sdk/credential-providers@3.1089.0))(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@4.0.18(@opentelemetry/api@1.10.0)(@types/node@22.19.9)(happy-dom@20.14.6)(jiti@2.7.0)(jsdom@28.0.0(@noble/hashes@2.5.1))(lightningcss@1.33.0)(sass@1.77.4)(terser@5.51.4)(tsx@4.21.0))
-      cross-env:
-        specifier: ^7.0.3
-        version: 7.0.3
-      eslint:
-        specifier: ^9.39.5
-        version: 9.39.5(jiti@2.7.0)
-      eslint-config-next:
-        specifier: 16.4.1
-        version: 16.4.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
-      ip-location-api:
-        specifier: ^4.1.0
-        version: 4.1.0
-      jsdom:
-        specifier: 28.0.0
-        version: 28.0.0(@noble/hashes@2.5.1)
-      mongodb-memory-server:
-        specifier: ^11.5.0
-        version: 11.5.0(@aws-sdk/credential-providers@3.1089.0)(bare-buffer@3.7.4)
-      prettier:
-        specifier: ^3.10.3
-        version: 3.10.3
-      tailwindcss:
-        specifier: ^4.3.5
-        version: 4.3.5
-      tsx:
-        specifier: 4.21.0
-        version: 4.21.0
-      tw-animate-css:
-        specifier: ^1.5.0
-        version: 1.5.0
-      typescript:
-        specifier: 5.9.3
-        version: 5.9.3
-      vite-tsconfig-paths:
-        specifier: ^6.1.1
-        version: 6.1.1(typescript@5.9.3)(vite@7.3.8(@types/node@22.19.9)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.77.4)(terser@5.51.4)(tsx@4.21.0))
-      vitest:
-        specifier: 4.0.18
-        version: 4.0.18(@opentelemetry/api@1.10.0)(@types/node@22.19.9)(happy-dom@20.14.6)(jiti@2.7.0)(jsdom@28.0.0(@noble/hashes@2.5.1))(lightningcss@1.33.0)(sass@1.77.4)(terser@5.51.4)(tsx@4.21.0)
-
-  dev/livekit-demo:
-    dependencies:
-      '@bunyaan/asaas':
-        specifier: workspace:*
-        version: link:../../plugins/asaas
-      '@bunyaan/payload-ai':
-        specifier: workspace:*
-        version: link:../../plugins/ai
-      '@bunyaan/payload-categorization':
-        specifier: workspace:*
-        version: link:../../plugins/categorization
-      '@bunyaan/payload-frontend-editor':
-        specifier: workspace:*
-        version: link:../../plugins/frontend-editor
-      '@bunyaan/payload-gamifications':
-        specifier: workspace:*
-        version: link:../../plugins/gamification
-      '@bunyaan/payload-livekit':
-        specifier: workspace:*
-        version: link:../../plugins/livekit
-      '@bunyaan/payload-marketing':
-        specifier: workspace:*
-        version: link:../../plugins/marketing
-      '@bunyaan/payload-multisites':
-        specifier: workspace:*
-        version: link:../../plugins/multisites
-      '@bunyaan/payload-realtime':
-        specifier: workspace:*
-        version: link:../../plugins/realtime
-      '@bunyaan/payload-social':
-        specifier: workspace:*
-        version: link:../../plugins/social
-      '@ducanh2912/next-pwa':
-        specifier: ^10.2.9
-        version: 10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
+        version: 10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
       '@payloadcms/db-mongodb':
         specifier: 3.97.0
         version: 3.97.0(@aws-sdk/credential-providers@3.1089.0)(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))
@@ -344,6 +172,178 @@ importers:
       eslint-config-next:
         specifier: 16.4.1
         version: 16.4.1(@typescript-eslint/parser@8.76.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
+      ip-location-api:
+        specifier: ^4.1.0
+        version: 4.1.0
+      jsdom:
+        specifier: 28.0.0
+        version: 28.0.0(@noble/hashes@2.5.1)
+      mongodb-memory-server:
+        specifier: ^11.5.0
+        version: 11.5.0(@aws-sdk/credential-providers@3.1089.0)(bare-buffer@3.7.4)
+      prettier:
+        specifier: ^3.10.3
+        version: 3.10.3
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
+      tsx:
+        specifier: 4.21.0
+        version: 4.21.0
+      tw-animate-css:
+        specifier: ^1.5.0
+        version: 1.5.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vite-tsconfig-paths:
+        specifier: ^6.1.1
+        version: 6.1.1(typescript@5.9.3)(vite@7.3.8(@types/node@22.19.9)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.77.4)(terser@5.51.4)(tsx@4.21.0))
+      vitest:
+        specifier: 4.0.18
+        version: 4.0.18(@opentelemetry/api@1.10.0)(@types/node@22.19.9)(happy-dom@20.14.6)(jiti@2.7.0)(jsdom@28.0.0(@noble/hashes@2.5.1))(lightningcss@1.33.0)(sass@1.77.4)(terser@5.51.4)(tsx@4.21.0)
+
+  dev/livekit-demo:
+    dependencies:
+      '@bunyaan/asaas':
+        specifier: workspace:*
+        version: link:../../plugins/asaas
+      '@bunyaan/payload-ai':
+        specifier: workspace:*
+        version: link:../../plugins/ai
+      '@bunyaan/payload-categorization':
+        specifier: workspace:*
+        version: link:../../plugins/categorization
+      '@bunyaan/payload-frontend-editor':
+        specifier: workspace:*
+        version: link:../../plugins/frontend-editor
+      '@bunyaan/payload-gamifications':
+        specifier: workspace:*
+        version: link:../../plugins/gamification
+      '@bunyaan/payload-livekit':
+        specifier: workspace:*
+        version: link:../../plugins/livekit
+      '@bunyaan/payload-marketing':
+        specifier: workspace:*
+        version: link:../../plugins/marketing
+      '@bunyaan/payload-multisites':
+        specifier: workspace:*
+        version: link:../../plugins/multisites
+      '@bunyaan/payload-realtime':
+        specifier: workspace:*
+        version: link:../../plugins/realtime
+      '@bunyaan/payload-social':
+        specifier: workspace:*
+        version: link:../../plugins/social
+      '@ducanh2912/next-pwa':
+        specifier: ^10.2.9
+        version: 10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
+      '@payloadcms/db-mongodb':
+        specifier: 3.97.0
+        version: 3.97.0(@aws-sdk/credential-providers@3.1089.0)(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))
+      '@payloadcms/email-nodemailer':
+        specifier: ^3.97.0
+        version: 3.97.0(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))
+      '@payloadcms/next':
+        specifier: 3.97.0
+        version: 3.97.0(@types/react@19.3.0)(graphql@16.14.2)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      '@payloadcms/plugin-ecommerce':
+        specifier: ^3.97.0
+        version: 3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      '@payloadcms/plugin-import-export':
+        specifier: 3.97.0
+        version: 3.97.0(@payloadcms/ui@3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@payloadcms/plugin-search':
+        specifier: 3.97.0
+        version: 3.97.0(@types/react@19.3.0)(graphql@16.14.2)(monaco-editor@0.55.1)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      '@payloadcms/plugin-sentry':
+        specifier: 3.97.0
+        version: 3.97.0(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
+      '@payloadcms/plugin-seo':
+        specifier: 3.97.0
+        version: 3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      '@payloadcms/richtext-lexical':
+        specifier: 3.97.0
+        version: 3.97.0(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.97.0(@types/react@19.3.0)(graphql@16.14.2)(monaco-editor@0.55.1)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(yjs@13.6.31)
+      '@payloadcms/storage-s3':
+        specifier: ^3.97.0
+        version: 3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      '@payloadcms/ui':
+        specifier: 3.97.0
+        version: 3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      dotenv:
+        specifier: 16.4.7
+        version: 16.4.7
+      next:
+        specifier: 16.5.3
+        version: 16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
+      next-sitemap:
+        specifier: ^4.2.3
+        version: 4.2.3(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
+      nodemailer:
+        specifier: 9.0.1
+        version: 9.0.1
+      payload:
+        specifier: 3.97.0
+        version: 3.97.0(graphql@16.14.2)(typescript@5.9.3)
+      payload-plugin-related-items:
+        specifier: ^1.0.5
+        version: 1.0.5(@payloadcms/ui@3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      payload-reserve:
+        specifier: ^4.5.0
+        version: 4.5.0(@payloadcms/translations@3.97.0)(@payloadcms/ui@3.97.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@22.19.9)
+    devDependencies:
+      '@eslint/eslintrc':
+        specifier: ^3.3.7
+        version: 3.3.7
+      '@playwright/test':
+        specifier: 1.58.2
+        version: 1.58.2
+      '@tailwindcss/postcss':
+        specifier: ^4.3.5
+        version: 4.3.5
+      '@tailwindcss/typography':
+        specifier: ^0.5.20
+        version: 0.5.20(tailwindcss@4.3.5)
+      '@testing-library/react':
+        specifier: 16.3.0
+        version: 16.3.0(@testing-library/dom@10.4.1)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/node':
+        specifier: 22.19.9
+        version: 22.19.9
+      '@types/nodemailer':
+        specifier: ^8.0.2
+        version: 8.0.2
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-react':
+        specifier: 4.5.2
+        version: 4.5.2(vite@7.3.8(@types/node@22.19.9)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.77.4)(terser@5.51.4)(tsx@4.21.0))
+      better-auth:
+        specifier: ^1.7.30
+        version: 1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.2(@opentelemetry/api@1.10.0)(@types/pg@8.6.1)(kysely@0.28.17))(mongodb@7.9.1(@aws-sdk/credential-providers@3.1089.0))(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@4.0.18(@opentelemetry/api@1.10.0)(@types/node@22.19.9)(happy-dom@20.14.6)(jiti@2.7.0)(jsdom@28.0.0(@noble/hashes@2.5.1))(lightningcss@1.33.0)(sass@1.77.4)(terser@5.51.4)(tsx@4.21.0))
+      cross-env:
+        specifier: ^7.0.3
+        version: 7.0.3
+      eslint:
+        specifier: ^9.39.5
+        version: 9.39.5(jiti@2.7.0)
+      eslint-config-next:
+        specifier: 16.4.1
+        version: 16.4.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
       ip-location-api:
         specifier: ^4.1.0
         version: 4.1.0
@@ -1146,6 +1146,9 @@ importers:
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+      vitest:
+        specifier: 4.0.18
+        version: 4.0.18(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@20.14.6)(jiti@2.7.0)(jsdom@28.0.0(@noble/hashes@2.5.1))(lightningcss@1.33.0)(sass@1.77.4)(terser@5.51.4)(tsx@4.23.15)
 
   plugins/marketing:
     dependencies:
@@ -12210,6 +12213,20 @@ snapshots:
       react: 19.3.1
       tslib: 2.9.1
 
+  '@ducanh2912/next-pwa@10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))':
+    dependencies:
+      fast-glob: 3.3.2
+      next: 16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
+      semver: 7.6.3
+      webpack: 5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9))
+      workbox-build: 7.1.1(@types/babel__core@7.20.5)
+      workbox-core: 7.1.0
+      workbox-webpack-plugin: 7.1.0(@types/babel__core@7.20.5)(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
+      workbox-window: 7.1.0
+    transitivePeerDependencies:
+      - '@types/babel__core'
+      - supports-color
+
   '@ducanh2912/next-pwa@10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5(@types/node@22.19.9)))':
     dependencies:
       fast-glob: 3.3.2
@@ -12219,20 +12236,6 @@ snapshots:
       workbox-build: 7.1.1(@types/babel__core@7.20.5)
       workbox-core: 7.1.0
       workbox-webpack-plugin: 7.1.0(@types/babel__core@7.20.5)(webpack@5.108.4(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5(@types/node@22.19.9)))
-      workbox-window: 7.1.0
-    transitivePeerDependencies:
-      - '@types/babel__core'
-      - supports-color
-
-  '@ducanh2912/next-pwa@10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))':
-    dependencies:
-      fast-glob: 3.3.2
-      next: 16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
-      semver: 7.6.3
-      webpack: 5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9))
-      workbox-build: 7.1.1(@types/babel__core@7.20.5)
-      workbox-core: 7.1.0
-      workbox-webpack-plugin: 7.1.0(@types/babel__core@7.20.5)(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
       workbox-window: 7.1.0
     transitivePeerDependencies:
       - '@types/babel__core'
