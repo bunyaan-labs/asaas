@@ -1,19 +1,23 @@
 import { AsaasLayout, asaasGenerateMetadata, asaasViewport } from '@bunyaan/asaas/views'
 import React from 'react'
-import { getDemoThemePresets } from '@/components/ThemeCustomizer/buildThemeOverrideCss'
-import { ThemeCustomizer } from '@/components/ThemeCustomizer/ThemeCustomizer'
 import './globals.css'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const presets = getDemoThemePresets()
-
-  return (
-    <AsaasLayout>
-      {children}
-      <ThemeCustomizer presets={presets} />
-    </AsaasLayout>
-  )
+  return <AsaasLayout>{children}</AsaasLayout>
 }
 
-export const generateMetadata = asaasGenerateMetadata
+export async function generateMetadata() {
+  try {
+    return await asaasGenerateMetadata()
+  } catch {
+    return {
+      title: {
+        default: 'LiveKit Demo | @bunyaan/payload-livekit',
+        template: '%s | LiveKit Demo',
+      },
+      description: 'Interactive demo for @bunyaan/payload-livekit on Payload CMS 3 and Next.js 16.',
+    }
+  }
+}
+
 export const viewport = asaasViewport

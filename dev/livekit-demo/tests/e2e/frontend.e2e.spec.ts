@@ -1,17 +1,20 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('Frontend', () => {
-  test('can load homepage without runtime errors', async ({ page }) => {
+  test('can load LiveKit demo hub and calls page without runtime errors', async ({ page }) => {
     const pageErrors: string[] = []
     page.on('pageerror', (err) => pageErrors.push(err.message))
 
-    const response = await page.goto('/')
-    // On a fresh unseeded database the homepage may render the branded 404 page;
-    // any non-5xx response confirms Next.js + Payload SSR completed cleanly.
-    expect(response).not.toBeNull()
-    expect(response!.status()).toBeLessThan(500)
-    await expect(page.locator('body')).toBeVisible()
-    await expect(page).toHaveTitle(/Asaas|Page Not Found/i)
+    const hubRes = await page.goto('/')
+    expect(hubRes).not.toBeNull()
+    expect(hubRes!.status()).toBe(200)
+    await expect(page.getByRole('heading', { name: /LiveKit Demo Hub/i })).toBeVisible()
+
+    const callsRes = await page.goto('/calls')
+    expect(callsRes).not.toBeNull()
+    expect(callsRes!.status()).toBe(200)
+    await expect(page.getByRole('heading', { name: /1:1 Audio & Video Calls/i })).toBeVisible()
+
     expect(pageErrors).toEqual([])
   })
 })

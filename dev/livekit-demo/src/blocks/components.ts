@@ -1,20 +1,10 @@
 import type { ComponentType } from 'react'
-import { PlatformBookingBlockComponent } from './platform-booking/Component'
-import { PlatformCheckoutBlockComponent } from './platform-checkout/Component'
-import { LearningHeroBlockComponent } from './learning-hero/Component'
+import { LiveRoomBlockView } from '@bunyaan/payload-livekit/client'
 
 /**
- * React UI renderer map passed to `<AsaasPage components={demoBlockComponents} />`
- * and `<AsaasCatchAllPage components={demoBlockComponents} />`.
- *
- * Tip: To replace Asaas's default `/checkout` page globally with Platform Checkout,
- * add `checkout: PlatformCheckoutBlockComponent` to this map.
+ * React UI renderer map passed to `<AsaasPage components={livekitBlockComponents} />`
+ * and `<AsaasCatchAllPage components={livekitBlockComponents} />`.
  */
-export const demoBlockComponents: Record<string, ComponentType<any>> = {
-  platformBooking: PlatformBookingBlockComponent,
-  'platform-booking': PlatformBookingBlockComponent,
-  platformCheckout: PlatformCheckoutBlockComponent,
-  'platform-checkout': PlatformCheckoutBlockComponent,
-  learningHero: LearningHeroBlockComponent,
-  'learning-hero': LearningHeroBlockComponent,
+export const livekitBlockComponents: Record<string, ComponentType<any>> = {
+  liveRoomBlock: LiveRoomBlockView,
 }

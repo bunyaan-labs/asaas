@@ -4,6 +4,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import withPWAInit from '@ducanh2912/next-pwa'
 import { resolveNextProxyMaxBodySizeBytes } from '@bunyaan/asaas/upload-limits'
+import { redirects } from './redirects'
 
 const withPWA = withPWAInit({
   dest: 'public',
@@ -21,7 +22,6 @@ const withPWA = withPWAInit({
 
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
-import { redirects } from './redirects'
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ['sharp', 'file-type'],
@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
     '@bunyaan/payload-gamifications',
     '@bunyaan/payload-categorization',
     '@bunyaan/payload-frontend-editor',
+    '@bunyaan/payload-livekit',
     '@bunyaan/payload-marketing',
     '@bunyaan/payload-multisites',
     '@bunyaan/payload-realtime',
@@ -41,14 +42,13 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 86400,
     localPatterns: [
       {
-        // Allow all local image paths (covers all Payload upload collections under /api/** and public assets under /default/**)
         pathname: '/**',
       },
     ],
     qualities: [75, 100],
     remotePatterns: [
       ...[
-        process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3030',
+        process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3050',
         process.env.NEXT_PUBLIC_S3_URL,
         process.env.S3_PUBLIC_URL,
         process.env.S3_ENDPOINT,
@@ -96,7 +96,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=()',
+            value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()',
           },
         ],
       },

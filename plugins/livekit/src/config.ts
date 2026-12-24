@@ -56,10 +56,14 @@ export function resolveConfig(options: LiveKitPluginOptions): ResolvedLiveKitCon
   }
 
   const enableRestApi = options.enableRestApi !== false
-  const restApiBasePath =
+  const rawRestApiBasePath =
     typeof options.enableRestApi === 'object'
-      ? (options.enableRestApi.basePath ?? '/api/livekit')
-      : '/api/livekit'
+      ? (options.enableRestApi.basePath ?? '/livekit')
+      : '/livekit'
+  // Payload mounts `config.endpoints` under `/api`, so strip a leading `/api`
+  // prefix to avoid double-mounting at `/api/api/livekit/*`.
+  const restApiBasePath =
+    rawRestApiBasePath.replace(/^\/api(?=\/|$)/, '').replace(/\/+$/, '') || '/livekit'
 
   return {
     serverUrl,

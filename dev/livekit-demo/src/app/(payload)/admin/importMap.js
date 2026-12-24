@@ -59,7 +59,6 @@ import { PriceCell as PriceCell_e27bf7b8cc50640dcdd584767b8eac3c } from '@payloa
 import { PriceInput as PriceInput_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
 import { ProductsListActions as ProductsListActions_325ef037be88b936d0d021ff9eb7516f } from '@bunyaan/asaas/admin/ProductsListActions'
 import { VariantTypeOptionsField as VariantTypeOptionsField_8fc4fba706c7b85c4a4bda33958b6e98 } from '@bunyaan/asaas/admin/VariantTypeOptionsField'
-import { StoreCurrencySelectField as StoreCurrencySelectField_1b0867c721739d88f507e74dbb22e823 } from '@bunyaan/asaas/admin/StoreCurrencySelectField'
 import { RefundActionField as RefundActionField_00cc32a09b867b184b068a1524863ca1 } from '@bunyaan/asaas/admin/RefundActionField'
 import { ServiceThumbnailCell as ServiceThumbnailCell_ea6cafe22ccdf29af927c9c3881bf12c } from '@bunyaan/asaas/admin/ServiceThumbnailCell'
 import { ServiceDurationCell as ServiceDurationCell_fc736c2d0725d85083f751466854f6c8 } from '@bunyaan/asaas/admin/ServiceDurationCell'
@@ -108,8 +107,6 @@ import { MollieConnectFieldServer as MollieConnectFieldServer_e97f1e27acee4ece7f
 import { NotificationDashboard as NotificationDashboard_c26f4bafd97f7d356d602fda29b94e59 } from '@bunyaan/payload-realtime/client'
 import { UsageAnalyticsPageView as UsageAnalyticsPageView_c425476a862342a7ee5eb14f0e60cc40 } from '@bunyaan/payload-realtime/admin/UsageAnalyticsPageView'
 import { ProviderTestButton as ProviderTestButton_10a0c441f006f28f7f0085f2b513512d } from '@bunyaan/payload-ai/admin/components/ProviderTestButton'
-import { AgentPairingPanel as AgentPairingPanel_d55eead1c0fba74ccd93132324595586 } from '@bunyaan/payload-multisites/admin/components/AgentPairingPanel'
-import { PasteTextField as PasteTextField_937acb90120c0a2d94cc5c663d20d2d0 } from '@bunyaan/payload-multisites/admin/components/ClipboardTextField'
 import { AdminIcon as AdminIcon_a184d1b568d5f32ff97a327d63632d51 } from '@bunyaan/asaas/admin/AdminLogo'
 import { AdminLogo as AdminLogo_a184d1b568d5f32ff97a327d63632d51 } from '@bunyaan/asaas/admin/AdminLogo'
 import { default as default_58db9d17fd9711c423ddd75d201750fa } from '@bunyaan/asaas/admin/HomeAction'
@@ -204,7 +201,6 @@ export const importMap = {
   "@payloadcms/plugin-ecommerce/rsc#PriceInput": PriceInput_b91672ccd6e8b071c11142ab941fedfb,
   "@bunyaan/asaas/admin/ProductsListActions#ProductsListActions": ProductsListActions_325ef037be88b936d0d021ff9eb7516f,
   "@bunyaan/asaas/admin/VariantTypeOptionsField#VariantTypeOptionsField": VariantTypeOptionsField_8fc4fba706c7b85c4a4bda33958b6e98,
-  "@bunyaan/asaas/admin/StoreCurrencySelectField#StoreCurrencySelectField": StoreCurrencySelectField_1b0867c721739d88f507e74dbb22e823,
   "@bunyaan/asaas/admin/RefundActionField#RefundActionField": RefundActionField_00cc32a09b867b184b068a1524863ca1,
   "@bunyaan/asaas/admin/ServiceThumbnailCell#ServiceThumbnailCell": ServiceThumbnailCell_ea6cafe22ccdf29af927c9c3881bf12c,
   "@bunyaan/asaas/admin/ServiceDurationCell#ServiceDurationCell": ServiceDurationCell_fc736c2d0725d85083f751466854f6c8,
@@ -253,8 +249,6 @@ export const importMap = {
   "@bunyaan/payload-realtime/client#NotificationDashboard": NotificationDashboard_c26f4bafd97f7d356d602fda29b94e59,
   "@bunyaan/payload-realtime/admin/UsageAnalyticsPageView#UsageAnalyticsPageView": UsageAnalyticsPageView_c425476a862342a7ee5eb14f0e60cc40,
   "@bunyaan/payload-ai/admin/components/ProviderTestButton#ProviderTestButton": ProviderTestButton_10a0c441f006f28f7f0085f2b513512d,
-  "@bunyaan/payload-multisites/admin/components/AgentPairingPanel#AgentPairingPanel": AgentPairingPanel_d55eead1c0fba74ccd93132324595586,
-  "@bunyaan/payload-multisites/admin/components/ClipboardTextField#PasteTextField": PasteTextField_937acb90120c0a2d94cc5c663d20d2d0,
   "@bunyaan/asaas/admin/AdminLogo#AdminIcon": AdminIcon_a184d1b568d5f32ff97a327d63632d51,
   "@bunyaan/asaas/admin/AdminLogo#AdminLogo": AdminLogo_a184d1b568d5f32ff97a327d63632d51,
   "@bunyaan/asaas/admin/HomeAction#default": default_58db9d17fd9711c423ddd75d201750fa,

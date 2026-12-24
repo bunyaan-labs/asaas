@@ -1,7 +1,7 @@
 {
   "name": "@asaas/livekit-demo",
   "version": "1.0.0",
-  "description": "Asaas Foundation Website Template for Payload CMS and Next.js",
+  "description": "LiveKit WebRTC Demo Application for @bunyaan/payload-livekit (Next.js 16 + Payload CMS v3)",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
   "scripts": {
     "build": "cross-env NODE_OPTIONS=--no-deprecation next build --experimental-build-mode compile",
     "postbuild": "next-sitemap --config next-sitemap.config.cjs",
-    "dev": "cross-env NODE_OPTIONS=\"--no-deprecation --dns-result-order=ipv4first\" next dev --turbo --port 3030",
+    "dev": "cross-env NODE_OPTIONS=\"--no-deprecation --dns-result-order=ipv4first\" next dev --turbo --port 3050",
     "dev:prod": "cross-env NODE_OPTIONS=--no-deprecation rm -rf .next && pnpm build && pnpm start",
     "generate:importmap": "cross-env NODE_OPTIONS=\"--no-deprecation --import=./register-css.mjs\" payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=\"--no-deprecation --import=./register-css.mjs\" payload generate:types",
@@ -24,7 +24,7 @@
     "lint:fix": "cross-env NODE_OPTIONS=--no-deprecation eslint . --fix",
     "typecheck": "tsc --noEmit",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
-    "start": "cross-env NODE_OPTIONS=--no-deprecation next start --port 3030",
+    "start": "cross-env NODE_OPTIONS=--no-deprecation next start --port 3050",
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=\"--no-deprecation --import=./register-css.mjs\" vitest run --config ./vitest.config.mts"
@@ -35,6 +35,7 @@
     "@bunyaan/payload-categorization": "workspace:*",
     "@bunyaan/payload-frontend-editor": "workspace:*",
     "@bunyaan/payload-gamifications": "workspace:*",
+    "@bunyaan/payload-livekit": "workspace:*",
     "@bunyaan/payload-marketing": "workspace:*",
     "@bunyaan/payload-multisites": "workspace:*",
     "@bunyaan/payload-realtime": "workspace:*",

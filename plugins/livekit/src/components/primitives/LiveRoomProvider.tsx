@@ -97,11 +97,28 @@ export function LiveRoomProvider({
       credentials: 'include',
       body: JSON.stringify({ roomSlug: slug, participantName: 'Guest' }),
     })
-      .then((r) => r.json())
-      .then((d: { token?: string; serverUrl?: string }) => {
-        if (d.token && d.serverUrl) return connect(d.token, d.serverUrl)
+      .then(async (r) => {
+        const d = (await r.json().catch(() => ({}))) as {
+          token?: string
+          serverUrl?: string
+          error?: string
+        }
+        if (!r.ok) {
+          throw new Error(d.error || `Token request failed (${r.status})`)
+        }
+        if (!d.token || !d.serverUrl) {
+          throw new Error(
+            d.error ||
+              'LiveKit server URL or token missing. Configure LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET.',
+          )
+        }
+        return connect(d.token, d.serverUrl)
       })
-      .catch((err) => onError?.(err instanceof Error ? err : new Error('Token fetch failed')))
+      .catch((err) => {
+        const e = err instanceof Error ? err : new Error('Token fetch failed')
+        if (mountedRef.current) setError(e)
+        onError?.(e)
+      })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, autoConnect, initialToken, initialServerUrl])
 

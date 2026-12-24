@@ -15,11 +15,8 @@
     "noEmit": true,
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
     "outDir": "./dist",
-    "rootDir": "./src",
-    "paths": {
-      "@payload-config": ["./src/__stubs__/payload-config.ts"]
-    }
+    "rootDir": "./src"
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist"]
+  "exclude": ["node_modules", "dist", "src/__stubs__/**"]
 }

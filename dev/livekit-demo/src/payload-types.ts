@@ -108,10 +108,6 @@ export interface Config {
     'active-sessions': ActiveSession;
     'device-analytics': DeviceAnalytic;
     'browser-analytics': BrowserAnalytic;
-    'projects-media': ProjectsMedia;
-    projects: Project;
-    courses: Course;
-    'course-enrollments': CourseEnrollment;
     transactions: Transaction;
     subscriptions: Subscription;
     refunds: Refund;
@@ -156,6 +152,10 @@ export interface Config {
     accounts: Account;
     verifications: Verification;
     twoFactors: TwoFactor;
+    'live-rooms': LiveRoom;
+    'live-recordings': LiveRecording;
+    'live-sessions': LiveSession;
+    'live-audit-logs': LiveAuditLog;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-folders': FolderInterface;
@@ -191,8 +191,7 @@ export interface Config {
         | 'product-media'
         | 'badge-media'
         | 'review-media'
-        | 'service-media'
-        | 'projects-media';
+        | 'service-media';
     };
   };
   collectionsSelect: {
@@ -231,10 +230,6 @@ export interface Config {
     'active-sessions': ActiveSessionsSelect<false> | ActiveSessionsSelect<true>;
     'device-analytics': DeviceAnalyticsSelect<false> | DeviceAnalyticsSelect<true>;
     'browser-analytics': BrowserAnalyticsSelect<false> | BrowserAnalyticsSelect<true>;
-    'projects-media': ProjectsMediaSelect<false> | ProjectsMediaSelect<true>;
-    projects: ProjectsSelect<false> | ProjectsSelect<true>;
-    courses: CoursesSelect<false> | CoursesSelect<true>;
-    'course-enrollments': CourseEnrollmentsSelect<false> | CourseEnrollmentsSelect<true>;
     transactions: TransactionsSelect<false> | TransactionsSelect<true>;
     subscriptions: SubscriptionsSelect<false> | SubscriptionsSelect<true>;
     refunds: RefundsSelect<false> | RefundsSelect<true>;
@@ -279,6 +274,10 @@ export interface Config {
     accounts: AccountsSelect<false> | AccountsSelect<true>;
     verifications: VerificationsSelect<false> | VerificationsSelect<true>;
     twoFactors: TwoFactorsSelect<false> | TwoFactorsSelect<true>;
+    'live-rooms': LiveRoomsSelect<false> | LiveRoomsSelect<true>;
+    'live-recordings': LiveRecordingsSelect<false> | LiveRecordingsSelect<true>;
+    'live-sessions': LiveSessionsSelect<false> | LiveSessionsSelect<true>;
+    'live-audit-logs': LiveAuditLogsSelect<false> | LiveAuditLogsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
@@ -306,7 +305,7 @@ export interface Config {
     'notification-settings': NotificationSetting;
     'notification-analytics': NotificationAnalytic;
     'ai-settings': AiSetting;
-    'multisites-agent-settings': MultisitesAgentSetting;
+    'livekit-settings': LivekitSetting;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -325,7 +324,7 @@ export interface Config {
     'notification-settings': NotificationSettingsSelect<false> | NotificationSettingsSelect<true>;
     'notification-analytics': NotificationAnalyticsSelect<false> | NotificationAnalyticsSelect<true>;
     'ai-settings': AiSettingsSelect<false> | AiSettingsSelect<true>;
-    'multisites-agent-settings': MultisitesAgentSettingsSelect<false> | MultisitesAgentSettingsSelect<true>;
+    'livekit-settings': LivekitSettingsSelect<false> | LivekitSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'en' | 'ar';
@@ -356,7 +355,6 @@ export interface Config {
       aiIngestKnowledge: TaskAiIngestKnowledge;
       createCollectionExport: TaskCreateCollectionExport;
       createCollectionImport: TaskCreateCollectionImport;
-      'multisites:heartbeat': TaskMultisitesHeartbeat;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -713,9 +711,19 @@ export interface PageTemplate {
         | PublicProfileBlockProps
         | TaxBreakdownBlockProps
         | NewsletterUnsubscribeBlockProps
-        | PlatformBookingBlockProps
-        | PlatformCheckoutBlockProps
-        | LearningHeroBlockProps
+        | {
+            /**
+             * Select the live room to embed on this page.
+             */
+            room: string | LiveRoom;
+            displayMode?: ('inline' | 'fullscreen') | null;
+            height?: number | null;
+            enableChat?: boolean | null;
+            enableReactions?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'liveRoomBlock';
+          }
       )[]
     | null;
   updatedAt: string;
@@ -901,10 +909,6 @@ export interface FolderInterface {
           relationTo?: 'service-media';
           value: string | ServiceMedia;
         }
-      | {
-          relationTo?: 'projects-media';
-          value: string | ProjectsMedia;
-        }
     )[];
     hasNextPage?: boolean;
     totalDocs?: number;
@@ -921,7 +925,6 @@ export interface FolderInterface {
         | 'badge-media'
         | 'review-media'
         | 'service-media'
-        | 'projects-media'
       )[]
     | null;
   updatedAt: string;
@@ -1203,43 +1206,6 @@ export interface ReviewMedia {
  * via the `definition` "service-media".
  */
 export interface ServiceMedia {
-  id: string;
-  alt?: string | null;
-  caption?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
-  folder?: (string | null) | FolderInterface;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "projects-media".
- */
-export interface ProjectsMedia {
   id: string;
   alt?: string | null;
   caption?: {
@@ -2906,9 +2872,19 @@ export interface Page {
         | PublicProfileBlockProps
         | TaxBreakdownBlockProps
         | NewsletterUnsubscribeBlockProps
-        | PlatformBookingBlockProps
-        | PlatformCheckoutBlockProps
-        | LearningHeroBlockProps
+        | {
+            /**
+             * Select the live room to embed on this page.
+             */
+            room: string | LiveRoom;
+            displayMode?: ('inline' | 'fullscreen') | null;
+            height?: number | null;
+            enableChat?: boolean | null;
+            enableReactions?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'liveRoomBlock';
+          }
       )[]
     | null;
   meta?: {
@@ -5067,123 +5043,134 @@ export interface NewsletterUnsubscribeBlockProps {
   blockType: 'newsletterUnsubscribe';
 }
 /**
+ * Video conferences, live streams, 1:1 calls, and audio rooms.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "PlatformBookingBlockProps".
+ * via the `definition` "live-rooms".
  */
-export interface PlatformBookingBlockProps {
-  alternateBgColor?: boolean | null;
-  eyebrow?: string | null;
-  heading?: string | null;
-  subtitle?: string | null;
+export interface LiveRoom {
+  id: string;
   /**
-   * Optionally lock or preselect a featured service when this block loads.
+   * Display name for the room
    */
-  defaultService?: (string | null) | Service;
+  title: string;
   /**
-   * When unchecked, the specialist selector is hidden and availability automatically picks the best match.
+   * URL handle — auto-generated from title if left empty
    */
-  allowResourceSelection?: boolean | null;
-  showSearchFilter?: boolean | null;
+  slug: string;
   /**
-   * Custom or built-in checkout route slug for paid bookings (defaults to "platform-checkout").
+   * Determines the UI mode and permission defaults.
    */
-  checkoutSlug?: string | null;
+  roomType: 'conference' | 'stream' | 'call' | 'audio_room';
   /**
-   * Overrides the Website Settings order confirmation slug for instant/free bookings.
+   * Updated automatically via LiveKit webhooks.
    */
-  confirmationSlug?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'platformBooking';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "PlatformCheckoutBlockProps".
- */
-export interface PlatformCheckoutBlockProps {
-  alternateBgColor?: boolean | null;
-  eyebrow?: string | null;
-  heading?: string | null;
-  subtitle?: string | null;
+  status: 'scheduled' | 'live' | 'ended';
+  scheduledStart?: string | null;
+  scheduledEnd?: string | null;
   /**
-   * Where users are sent when cancelling a pending booking checkout (defaults to "platform-booking").
+   * Primary host — receives roomAdmin + roomRecord grants.
    */
-  returnBookingSlug?: string | null;
-  confirmationSlug?: string | null;
-  showPromoCode?: boolean | null;
-  showTrustStrip?: boolean | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'platformCheckout';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LearningHeroBlockProps".
- */
-export interface LearningHeroBlockProps {
-  alternateBgColor?: boolean | null;
+  host: string | User;
   /**
-   * Main display title shown above the highlighted accent line. Supports line breaks and live inline editing.
+   * Co-hosts who can publish video/audio.
    */
-  headline?: string | null;
-  headlineAccent?: string | null;
-  subtitle?: string | null;
-  ctaButton?: {
-    link?: {
-      type?: ('reference' | 'custom') | null;
-      newTab?: boolean | null;
-      reference?:
-        | ({
-            relationTo: 'pages';
-            value: string | Page;
-          } | null)
-        | ({
-            relationTo: 'posts';
-            value: string | Post;
-          } | null);
-      url?: string | null;
-      label?: string | null;
-    };
-    variant?: ('primary' | 'secondary' | 'outline' | 'link') | null;
-    size?: ('default' | 'sm' | 'lg' | 'icon') | null;
-    bgColour?: string | null;
-    textColour?: string | null;
-    icon?: {
-      /**
-       * Enter a Lucide React icon name (from lucide.dev/icons), e.g. ArrowRight, Sparkles, ExternalLink, Download, Rocket, Check, Star, Zap (PascalCase or kebab-case like arrow-right).
-       */
-      name?: string | null;
-    };
-    iconPosition?: ('left' | 'right') | null;
+  presenters?: (string | User)[] | null;
+  access: 'public' | 'members_only' | 'roles_only' | 'ticketed';
+  /**
+   * Only users with one of these roles can join.
+   */
+  allowedRoles?: ('admin' | 'editor' | 'member')[] | null;
+  /**
+   * Optional PIN for extra protection.
+   */
+  password?: string | null;
+  settings?: {
+    maxParticipants?: number | null;
+    isRecordingEnabled?: boolean | null;
+    enableChat?: boolean | null;
+    enableScreenShare?: boolean | null;
+    muteOnEntry?: boolean | null;
+    /**
+     * Room auto-closes when empty for this many minutes.
+     */
+    autoEndIdleMinutes?: number | null;
   };
-  primaryStatValue?: string | null;
-  primaryStatLabel?: string | null;
-  secondaryStatValue?: string | null;
-  secondaryStatLabel?: string | null;
   /**
-   * Supports independent EN and AR images via Frontend Editor (<EditableImage locale={...} />).
+   * Stream simultaneously to YouTube, Twitch, Facebook, etc.
    */
-  heroImage?: {
-    image?: (string | null) | PageMedia;
-    fit?: ('cover' | 'contain' | 'fill') | null;
-  };
-  floatingStatValue?: string | null;
-  floatingStatLabel?: string | null;
-  showChartCard?: boolean | null;
-  chartTitle?: string | null;
-  chartScaleTop?: string | null;
-  chartScaleMid?: string | null;
-  chartScaleLow?: string | null;
-  chartBars?:
+  simulcastDestinations?:
     | {
+        platform: 'youtube' | 'twitch' | 'facebook' | 'linkedin' | 'kick' | 'custom';
+        /**
+         * e.g. "Official YouTube Channel"
+         */
         label?: string | null;
-        percentage?: string | null;
+        /**
+         * e.g. rtmp://a.rtmp.youtube.com/live2
+         */
+        rtmpUrl: string;
+        /**
+         * Your private stream key — stored encrypted.
+         */
+        streamKey: string;
+        enabled?: boolean | null;
         id?: string | null;
       }[]
     | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'learningHero';
+  integration?: {
+    /**
+     * Link to an Asaas Reservations booking (virtual appointment).
+     */
+    reservation?: (string | null) | Reservation;
+    /**
+     * Products available for live shopping overlays during the stream.
+     */
+    featuredProducts?: (string | Product)[] | null;
+    /**
+     * Credentials for broadcasting via OBS or RTMP encoder.
+     */
+    ingress?: {
+      /**
+       * Auto-provisioned when room goes live.
+       */
+      serverUrl?: string | null;
+      /**
+       * Auto-provisioned when room goes live.
+       */
+      streamKey?: string | null;
+      streamType?: ('rtmp' | 'whip') | null;
+    };
+  };
+  /**
+   * Configure pay-per-view access for this event.
+   */
+  ticketing?: {
+    /**
+     * Set to 0 for a free ticketed event (requires sign-up).
+     */
+    price?: number | null;
+    currency?: string | null;
+    /**
+     * Link to a Payload product representing the ticket. Used to verify purchase.
+     */
+    ticketProduct?: (string | null) | Product;
+    /**
+     * Leave empty for unlimited.
+     */
+    maxTickets?: number | null;
+    /**
+     * Non-paying viewers can watch this many seconds before the paywall appears.
+     */
+    previewDurationSeconds?: number | null;
+    enableTipping?: boolean | null;
+  };
+  /**
+   * Internal LiveKit SFU room identifier — auto-generated.
+   */
+  livekitRoomName?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -6245,774 +6232,6 @@ export interface BrowserAnalytic {
   createdAt: string;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "projects".
- */
-export interface Project {
-  id: string;
-  title: string;
-  slug: string;
-  status?: ('draft' | 'published' | 'archived') | null;
-  clientPhone?: string | null;
-  parent?: (string | null) | Project;
-  breadcrumbs?:
-    | {
-        doc?: (string | null) | Project;
-        url?: string | null;
-        label?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  categories?: (string | Category)[] | null;
-  location?:
-    | (
-        | 'afghanistan'
-        | 'albania'
-        | 'algeria'
-        | 'american_samoa'
-        | 'andorra'
-        | 'angola'
-        | 'anguilla'
-        | 'antarctica'
-        | 'antigua_and_barbuda'
-        | 'argentina'
-        | 'armenia'
-        | 'aruba'
-        | 'australia'
-        | 'austria'
-        | 'azerbaijan'
-        | 'bahamas'
-        | 'bahrain'
-        | 'bangladesh'
-        | 'barbados'
-        | 'belarus'
-        | 'belgium'
-        | 'belize'
-        | 'benin'
-        | 'bermuda'
-        | 'bhutan'
-        | 'bolivia,_plurinational_state_of'
-        | 'bonaire,_sint_eustatius_and_saba'
-        | 'bosnia_and_herzegovina'
-        | 'botswana'
-        | 'bouvet_island'
-        | 'brazil'
-        | 'british_indian_ocean_territory'
-        | 'brunei_darussalam'
-        | 'bulgaria'
-        | 'burkina_faso'
-        | 'burundi'
-        | 'cabo_verde'
-        | 'cambodia'
-        | 'cameroon'
-        | 'canada'
-        | 'cayman_islands'
-        | 'central_african_republic'
-        | 'chad'
-        | 'chile'
-        | 'china'
-        | 'christmas_island'
-        | 'cocos_(keeling)_islands'
-        | 'colombia'
-        | 'comoros'
-        | 'congo'
-        | 'congo,_the_democratic_republic_of_the'
-        | 'cook_islands'
-        | 'costa_rica'
-        | 'croatia'
-        | 'cuba'
-        | 'curaçao'
-        | 'cyprus'
-        | 'czechia'
-        | "côte_d'ivoire"
-        | 'denmark'
-        | 'djibouti'
-        | 'dominica'
-        | 'dominican_republic'
-        | 'ecuador'
-        | 'egypt'
-        | 'el_salvador'
-        | 'equatorial_guinea'
-        | 'eritrea'
-        | 'estonia'
-        | 'eswatini'
-        | 'ethiopia'
-        | 'falkland_islands_(malvinas)'
-        | 'faroe_islands'
-        | 'fiji'
-        | 'finland'
-        | 'france'
-        | 'french_guiana'
-        | 'french_polynesia'
-        | 'french_southern_territories'
-        | 'gabon'
-        | 'gambia'
-        | 'georgia'
-        | 'germany'
-        | 'ghana'
-        | 'gibraltar'
-        | 'greece'
-        | 'greenland'
-        | 'grenada'
-        | 'guadeloupe'
-        | 'guam'
-        | 'guatemala'
-        | 'guernsey'
-        | 'guinea'
-        | 'guinea-bissau'
-        | 'guyana'
-        | 'haiti'
-        | 'heard_island_and_mcdonald_islands'
-        | 'holy_see_(vatican_city_state)'
-        | 'honduras'
-        | 'hong_kong'
-        | 'hungary'
-        | 'iceland'
-        | 'india'
-        | 'indonesia'
-        | 'iran,_islamic_republic_of'
-        | 'iraq'
-        | 'ireland'
-        | 'isle_of_man'
-        | 'italy'
-        | 'jamaica'
-        | 'japan'
-        | 'jersey'
-        | 'jordan'
-        | 'kazakhstan'
-        | 'kenya'
-        | 'kiribati'
-        | "korea,_democratic_people's_republic_of"
-        | 'korea,_republic_of'
-        | 'kuwait'
-        | 'kyrgyzstan'
-        | "lao_people's_democratic_republic"
-        | 'latvia'
-        | 'lebanon'
-        | 'lesotho'
-        | 'liberia'
-        | 'libya'
-        | 'liechtenstein'
-        | 'lithuania'
-        | 'luxembourg'
-        | 'macao'
-        | 'madagascar'
-        | 'malawi'
-        | 'malaysia'
-        | 'maldives'
-        | 'mali'
-        | 'malta'
-        | 'marshall_islands'
-        | 'martinique'
-        | 'mauritania'
-        | 'mauritius'
-        | 'mayotte'
-        | 'mexico'
-        | 'micronesia,_federated_states_of'
-        | 'moldova,_republic_of'
-        | 'monaco'
-        | 'mongolia'
-        | 'montenegro'
-        | 'montserrat'
-        | 'morocco'
-        | 'mozambique'
-        | 'myanmar'
-        | 'namibia'
-        | 'nauru'
-        | 'nepal'
-        | 'netherlands'
-        | 'new_caledonia'
-        | 'new_zealand'
-        | 'nicaragua'
-        | 'niger'
-        | 'nigeria'
-        | 'niue'
-        | 'norfolk_island'
-        | 'northern_mariana_islands'
-        | 'north_macedonia'
-        | 'norway'
-        | 'oman'
-        | 'pakistan'
-        | 'palau'
-        | 'palestine,_state_of'
-        | 'panama'
-        | 'papua_new_guinea'
-        | 'paraguay'
-        | 'peru'
-        | 'philippines'
-        | 'pitcairn'
-        | 'poland'
-        | 'portugal'
-        | 'puerto_rico'
-        | 'qatar'
-        | 'romania'
-        | 'russian_federation'
-        | 'rwanda'
-        | 'réunion'
-        | 'saint_barthélemy'
-        | 'saint_helena,_ascension_and_tristan_da_cunha'
-        | 'saint_kitts_and_nevis'
-        | 'saint_lucia'
-        | 'saint_martin_(french_part)'
-        | 'saint_pierre_and_miquelon'
-        | 'saint_vincent_and_the_grenadines'
-        | 'samoa'
-        | 'san_marino'
-        | 'sao_tome_and_principe'
-        | 'saudi_arabia'
-        | 'senegal'
-        | 'serbia'
-        | 'seychelles'
-        | 'sierra_leone'
-        | 'singapore'
-        | 'sint_maarten_(dutch_part)'
-        | 'slovakia'
-        | 'slovenia'
-        | 'solomon_islands'
-        | 'somalia'
-        | 'south_africa'
-        | 'south_georgia_and_the_south_sandwich_islands'
-        | 'south_sudan'
-        | 'spain'
-        | 'sri_lanka'
-        | 'sudan'
-        | 'suriname'
-        | 'svalbard_and_jan_mayen'
-        | 'sweden'
-        | 'switzerland'
-        | 'syrian_arab_republic'
-        | 'taiwan,_province_of_china'
-        | 'tajikistan'
-        | 'tanzania,_united_republic_of'
-        | 'thailand'
-        | 'timor-leste'
-        | 'togo'
-        | 'tokelau'
-        | 'tonga'
-        | 'trinidad_and_tobago'
-        | 'tunisia'
-        | 'turkey'
-        | 'turkmenistan'
-        | 'turks_and_caicos_islands'
-        | 'tuvalu'
-        | 'uganda'
-        | 'ukraine'
-        | 'united_arab_emirates'
-        | 'united_kingdom'
-        | 'united_states'
-        | 'united_states_minor_outlying_islands'
-        | 'uruguay'
-        | 'uzbekistan'
-        | 'vanuatu'
-        | 'venezuela,_bolivarian_republic_of'
-        | 'viet_nam'
-        | 'virgin_islands,_british'
-        | 'virgin_islands,_u.s.'
-        | 'wallis_and_futuna'
-        | 'yemen'
-        | 'zambia'
-        | 'zimbabwe'
-        | 'åland_islands'
-      )
-    | null;
-  /**
-   * Select the currency code (ISO 4217).
-   */
-  currency?:
-    | (
-        | 'USD'
-        | 'EUR'
-        | 'GBP'
-        | 'SAR'
-        | 'AED'
-        | 'KWD'
-        | 'QAR'
-        | 'BHD'
-        | 'OMR'
-        | 'JOD'
-        | 'EGP'
-        | 'CAD'
-        | 'AUD'
-        | 'JPY'
-        | 'TRY'
-        | 'CHF'
-        | 'CNY'
-        | 'SEK'
-        | 'NZD'
-        | 'SGD'
-        | 'HKD'
-        | 'NOK'
-        | 'KRW'
-        | 'INR'
-        | 'RUB'
-        | 'ZAR'
-        | 'BRL'
-        | 'MXN'
-        | 'DKK'
-        | 'MYR'
-        | 'IDR'
-      )
-    | null;
-  budget?: number | null;
-  accentColor?: string | null;
-  projectIcon?: {
-    /**
-     * Enter a Lucide React icon name (from lucide.dev/icons), e.g. ArrowRight, Sparkles, ExternalLink, Download, Rocket, Check, Star, Zap (PascalCase or kebab-case like arrow-right).
-     */
-    name?: string | null;
-  };
-  coverImage?: {
-    image?: (string | null) | PageMedia;
-    fit?: ('cover' | 'contain' | 'fill') | null;
-  };
-  projectLink?: {
-    link?: {
-      type?: ('reference' | 'custom') | null;
-      newTab?: boolean | null;
-      reference?:
-        | ({
-            relationTo: 'pages';
-            value: string | Page;
-          } | null)
-        | ({
-            relationTo: 'posts';
-            value: string | Post;
-          } | null);
-      url?: string | null;
-      label?: string | null;
-    };
-    variant?: ('primary' | 'secondary' | 'outline' | 'link') | null;
-    size?: ('default' | 'sm' | 'lg' | 'icon') | null;
-    bgColour?: string | null;
-    textColour?: string | null;
-    icon?: {
-      /**
-       * Enter a Lucide React icon name (from lucide.dev/icons), e.g. ArrowRight, Sparkles, ExternalLink, Download, Rocket, Check, Star, Zap (PascalCase or kebab-case like arrow-right).
-       */
-      name?: string | null;
-    };
-    iconPosition?: ('left' | 'right') | null;
-  };
-  summary?: string | null;
-  /**
-   * Relate and manage multiple media assets from the ProjectsMedia collection.
-   */
-  projectMedia?: (string | ProjectsMedia)[] | null;
-  meta?: {
-    title?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | PageMedia;
-    description?: string | null;
-  };
-  social?: {
-    likesCount?: number | null;
-    favouritesCount?: number | null;
-    ratingsCount?: number | null;
-    ratingsAverage?: number | null;
-    reviewsCount?: number | null;
-    sharesCount?: number | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "courses".
- */
-export interface Course {
-  id: string;
-  title: string;
-  slug: string;
-  status: 'draft' | 'published' | 'archived';
-  level?: ('beginner' | 'intermediate' | 'advanced') | null;
-  /**
-   * Leave empty for unlimited self-paced enrollments.
-   */
-  maxSeats?: number | null;
-  enrolledCount?: number | null;
-  instructorName?: string | null;
-  durationHours?: number | null;
-  categories?: (string | Category)[] | null;
-  coverImage?: {
-    image?: (string | null) | PageMedia;
-    fit?: ('cover' | 'contain' | 'fill') | null;
-  };
-  summary?: string | null;
-  syllabus?:
-    | {
-        moduleTitle: string;
-        durationMinutes?: number | null;
-        description?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Enable only if checkout must collect a delivery address and shipping rate for this item.
-   */
-  shippable?: boolean | null;
-  requiresShipping?: boolean | null;
-  /**
-   * Apply store tax rules to this item at checkout.
-   */
-  taxable?: boolean | null;
-  priceInUSDEnabled?: boolean | null;
-  /**
-   * Active price charged to customers ($)
-   */
-  priceInUSD?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInUSD?: number | null;
-  priceInEUREnabled?: boolean | null;
-  /**
-   * Active price charged to customers (€)
-   */
-  priceInEUR?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInEUR?: number | null;
-  priceInGBPEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (£)
-   */
-  priceInGBP?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInGBP?: number | null;
-  priceInSAREnabled?: boolean | null;
-  /**
-   * Active price charged to customers (ر.س)
-   */
-  priceInSAR?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInSAR?: number | null;
-  priceInAEDEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (د.إ)
-   */
-  priceInAED?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInAED?: number | null;
-  priceInKWDEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (د.ك)
-   */
-  priceInKWD?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInKWD?: number | null;
-  priceInQAREnabled?: boolean | null;
-  /**
-   * Active price charged to customers (ر.ق)
-   */
-  priceInQAR?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInQAR?: number | null;
-  priceInBHDEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (د.ب)
-   */
-  priceInBHD?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInBHD?: number | null;
-  priceInOMREnabled?: boolean | null;
-  /**
-   * Active price charged to customers (ر.ع)
-   */
-  priceInOMR?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInOMR?: number | null;
-  priceInJODEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (د.أ)
-   */
-  priceInJOD?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInJOD?: number | null;
-  priceInEGPEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (ج.م)
-   */
-  priceInEGP?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInEGP?: number | null;
-  priceInCADEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (CA$)
-   */
-  priceInCAD?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInCAD?: number | null;
-  priceInAUDEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (A$)
-   */
-  priceInAUD?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInAUD?: number | null;
-  priceInJPYEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (¥)
-   */
-  priceInJPY?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInJPY?: number | null;
-  priceInTRYEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (₺)
-   */
-  priceInTRY?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInTRY?: number | null;
-  priceInCHFEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (CHF)
-   */
-  priceInCHF?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInCHF?: number | null;
-  priceInCNYEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (¥)
-   */
-  priceInCNY?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInCNY?: number | null;
-  priceInSEKEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (kr)
-   */
-  priceInSEK?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInSEK?: number | null;
-  priceInNZDEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (NZ$)
-   */
-  priceInNZD?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInNZD?: number | null;
-  priceInSGDEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (S$)
-   */
-  priceInSGD?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInSGD?: number | null;
-  priceInHKDEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (HK$)
-   */
-  priceInHKD?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInHKD?: number | null;
-  priceInNOKEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (kr)
-   */
-  priceInNOK?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInNOK?: number | null;
-  priceInKRWEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (₩)
-   */
-  priceInKRW?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInKRW?: number | null;
-  priceInINREnabled?: boolean | null;
-  /**
-   * Active price charged to customers (₹)
-   */
-  priceInINR?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInINR?: number | null;
-  priceInRUBEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (₽)
-   */
-  priceInRUB?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInRUB?: number | null;
-  priceInZAREnabled?: boolean | null;
-  /**
-   * Active price charged to customers (R)
-   */
-  priceInZAR?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInZAR?: number | null;
-  priceInBRLEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (R$)
-   */
-  priceInBRL?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInBRL?: number | null;
-  priceInMXNEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (MX$)
-   */
-  priceInMXN?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInMXN?: number | null;
-  priceInDKKEnabled?: boolean | null;
-  /**
-   * Active price charged to customers (kr)
-   */
-  priceInDKK?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInDKK?: number | null;
-  priceInMYREnabled?: boolean | null;
-  /**
-   * Active price charged to customers (RM)
-   */
-  priceInMYR?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInMYR?: number | null;
-  priceInIDREnabled?: boolean | null;
-  /**
-   * Active price charged to customers (Rp)
-   */
-  priceInIDR?: number | null;
-  /**
-   * Original price (before discount). Set higher than selling price for strikethrough badge.
-   */
-  compareAtPriceInIDR?: number | null;
-  meta?: {
-    title?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | PageMedia;
-    description?: string | null;
-  };
-  social?: {
-    likesCount?: number | null;
-    favouritesCount?: number | null;
-    ratingsCount?: number | null;
-    ratingsAverage?: number | null;
-    reviewsCount?: number | null;
-    sharesCount?: number | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "course-enrollments".
- */
-export interface CourseEnrollment {
-  id: string;
-  course: string | Course;
-  student?: (string | null) | User;
-  studentEmail?: string | null;
-  status: 'active' | 'revoked';
-  amountPaid?: number | null;
-  /**
-   * Select the currency code (ISO 4217).
-   */
-  currency?:
-    | (
-        | 'USD'
-        | 'EUR'
-        | 'GBP'
-        | 'SAR'
-        | 'AED'
-        | 'KWD'
-        | 'QAR'
-        | 'BHD'
-        | 'OMR'
-        | 'JOD'
-        | 'EGP'
-        | 'CAD'
-        | 'AUD'
-        | 'JPY'
-        | 'TRY'
-        | 'CHF'
-        | 'CNY'
-        | 'SEK'
-        | 'NZD'
-        | 'SGD'
-        | 'HKD'
-        | 'NOK'
-        | 'KRW'
-        | 'INR'
-        | 'RUB'
-        | 'ZAR'
-        | 'BRL'
-        | 'MXN'
-        | 'DKK'
-        | 'MYR'
-        | 'IDR'
-      )
-    | null;
-  order?: (string | null) | Order;
-  transaction?: (string | null) | Transaction;
-  enrolledAt: string;
-  revokedAt?: string | null;
-  refundId?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Immutable refund ledger. Created automatically via Stripe webhooks.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7953,14 +7172,6 @@ export interface Redirect {
       | ({
           relationTo: 'posts';
           value: string | Post;
-        } | null)
-      | ({
-          relationTo: 'projects';
-          value: string | Project;
-        } | null)
-      | ({
-          relationTo: 'courses';
-          value: string | Course;
         } | null);
     url?: string | null;
   };
@@ -8010,14 +7221,6 @@ export interface Search {
     | {
         relationTo: 'services';
         value: string | Service;
-      }
-    | {
-        relationTo: 'projects';
-        value: string | Project;
-      }
-    | {
-        relationTo: 'courses';
-        value: string | Course;
       };
   slug?: string | null;
   meta?: {
@@ -8251,6 +7454,104 @@ export interface TwoFactor {
   createdAt: string;
 }
 /**
+ * Cloud recordings created via LiveKit Egress.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "live-recordings".
+ */
+export interface LiveRecording {
+  id: string;
+  room: string | LiveRoom;
+  /**
+   * LiveKit Egress job identifier.
+   */
+  egressId: string;
+  status: 'starting' | 'active' | 'completed' | 'failed';
+  /**
+   * Direct S3/R2 URL to the MP4 recording.
+   */
+  fileUrl?: string | null;
+  thumbnailUrl?: string | null;
+  durationSeconds?: number | null;
+  sizeBytes?: number | null;
+  recordedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Participant session log — created automatically via webhooks.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "live-sessions".
+ */
+export interface LiveSession {
+  id: string;
+  room: string | LiveRoom;
+  /**
+   * Linked Payload user (null for anonymous viewers).
+   */
+  user?: (string | null) | User;
+  /**
+   * LiveKit participant identity string.
+   */
+  participantIdentity: string;
+  participantName?: string | null;
+  joinedAt: string;
+  leftAt?: string | null;
+  durationSeconds?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Immutable compliance audit trail for HIPAA / GDPR telehealth sessions.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "live-audit-logs".
+ */
+export interface LiveAuditLog {
+  id: string;
+  eventType:
+    | 'session_started'
+    | 'patient_joined'
+    | 'practitioner_joined'
+    | 'consent_captured'
+    | 'session_ended'
+    | 'recording_started'
+    | 'recording_stopped'
+    | 'participant_removed'
+    | 'e2ee_enabled'
+    | 'access_denied';
+  room?: (string | null) | LiveRoom;
+  /**
+   * Authenticated user who triggered the event (null for anonymous).
+   */
+  user?: (string | null) | User;
+  /**
+   * LiveKit participant identity string.
+   */
+  participantIdentity?: string | null;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  /**
+   * Verbatim consent statement accepted by the user (for consent_captured events).
+   */
+  consentText?: string | null;
+  /**
+   * Additional event-specific data (connection quality, device info, etc.).
+   */
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -8330,7 +7631,6 @@ export interface PayloadJob {
           | 'aiIngestKnowledge'
           | 'createCollectionExport'
           | 'createCollectionImport'
-          | 'multisites:heartbeat'
           | 'schedulePublish';
         taskID: string;
         input?:
@@ -8376,7 +7676,6 @@ export interface PayloadJob {
         | 'aiIngestKnowledge'
         | 'createCollectionExport'
         | 'createCollectionImport'
-        | 'multisites:heartbeat'
         | 'schedulePublish'
       )
     | null;
@@ -8541,22 +7840,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'browser-analytics';
         value: string | BrowserAnalytic;
-      } | null)
-    | ({
-        relationTo: 'projects-media';
-        value: string | ProjectsMedia;
-      } | null)
-    | ({
-        relationTo: 'projects';
-        value: string | Project;
-      } | null)
-    | ({
-        relationTo: 'courses';
-        value: string | Course;
-      } | null)
-    | ({
-        relationTo: 'course-enrollments';
-        value: string | CourseEnrollment;
       } | null)
     | ({
         relationTo: 'transactions';
@@ -8725,6 +8008,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'twoFactors';
         value: string | TwoFactor;
+      } | null)
+    | ({
+        relationTo: 'live-rooms';
+        value: string | LiveRoom;
+      } | null)
+    | ({
+        relationTo: 'live-recordings';
+        value: string | LiveRecording;
+      } | null)
+    | ({
+        relationTo: 'live-sessions';
+        value: string | LiveSession;
+      } | null)
+    | ({
+        relationTo: 'live-audit-logs';
+        value: string | LiveAuditLog;
       } | null)
     | ({
         relationTo: 'payload-folders';
@@ -9012,9 +8311,17 @@ export interface PagesSelect<T extends boolean = true> {
         publicProfile?: T | PublicProfileBlockPropsSelect<T>;
         taxBreakdown?: T | TaxBreakdownBlockPropsSelect<T>;
         newsletterUnsubscribe?: T | NewsletterUnsubscribeBlockPropsSelect<T>;
-        platformBooking?: T | PlatformBookingBlockPropsSelect<T>;
-        platformCheckout?: T | PlatformCheckoutBlockPropsSelect<T>;
-        learningHero?: T | LearningHeroBlockPropsSelect<T>;
+        liveRoomBlock?:
+          | T
+          | {
+              room?: T;
+              displayMode?: T;
+              height?: T;
+              enableChat?: T;
+              enableReactions?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   meta?:
     | T
@@ -10810,98 +10117,6 @@ export interface NewsletterUnsubscribeBlockPropsSelect<T extends boolean = true>
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "PlatformBookingBlockProps_select".
- */
-export interface PlatformBookingBlockPropsSelect<T extends boolean = true> {
-  alternateBgColor?: T;
-  eyebrow?: T;
-  heading?: T;
-  subtitle?: T;
-  defaultService?: T;
-  allowResourceSelection?: T;
-  showSearchFilter?: T;
-  checkoutSlug?: T;
-  confirmationSlug?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "PlatformCheckoutBlockProps_select".
- */
-export interface PlatformCheckoutBlockPropsSelect<T extends boolean = true> {
-  alternateBgColor?: T;
-  eyebrow?: T;
-  heading?: T;
-  subtitle?: T;
-  returnBookingSlug?: T;
-  confirmationSlug?: T;
-  showPromoCode?: T;
-  showTrustStrip?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LearningHeroBlockProps_select".
- */
-export interface LearningHeroBlockPropsSelect<T extends boolean = true> {
-  alternateBgColor?: T;
-  headline?: T;
-  headlineAccent?: T;
-  subtitle?: T;
-  ctaButton?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        variant?: T;
-        size?: T;
-        bgColour?: T;
-        textColour?: T;
-        icon?:
-          | T
-          | {
-              name?: T;
-            };
-        iconPosition?: T;
-      };
-  primaryStatValue?: T;
-  primaryStatLabel?: T;
-  secondaryStatValue?: T;
-  secondaryStatLabel?: T;
-  heroImage?:
-    | T
-    | {
-        image?: T;
-        fit?: T;
-      };
-  floatingStatValue?: T;
-  floatingStatLabel?: T;
-  showChartCard?: T;
-  chartTitle?: T;
-  chartScaleTop?: T;
-  chartScaleMid?: T;
-  chartScaleLow?: T;
-  chartBars?:
-    | T
-    | {
-        label?: T;
-        percentage?: T;
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "page-templates_select".
  */
 export interface PageTemplatesSelect<T extends boolean = true> {
@@ -11028,9 +10243,17 @@ export interface PageTemplatesSelect<T extends boolean = true> {
         publicProfile?: T | PublicProfileBlockPropsSelect<T>;
         taxBreakdown?: T | TaxBreakdownBlockPropsSelect<T>;
         newsletterUnsubscribe?: T | NewsletterUnsubscribeBlockPropsSelect<T>;
-        platformBooking?: T | PlatformBookingBlockPropsSelect<T>;
-        platformCheckout?: T | PlatformCheckoutBlockPropsSelect<T>;
-        learningHero?: T | LearningHeroBlockPropsSelect<T>;
+        liveRoomBlock?:
+          | T
+          | {
+              room?: T;
+              displayMode?: T;
+              height?: T;
+              enableChat?: T;
+              enableReactions?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;
@@ -11829,271 +11052,6 @@ export interface BrowserAnalyticsSelect<T extends boolean = true> {
   opera?: T;
   other?: T;
   total?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "projects-media_select".
- */
-export interface ProjectsMediaSelect<T extends boolean = true> {
-  alt?: T;
-  caption?: T;
-  prefix?: T;
-  _objectKey?: T;
-  folder?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "projects_select".
- */
-export interface ProjectsSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  status?: T;
-  clientPhone?: T;
-  parent?: T;
-  breadcrumbs?:
-    | T
-    | {
-        doc?: T;
-        url?: T;
-        label?: T;
-        id?: T;
-      };
-  categories?: T;
-  location?: T;
-  currency?: T;
-  budget?: T;
-  accentColor?: T;
-  projectIcon?:
-    | T
-    | {
-        name?: T;
-      };
-  coverImage?:
-    | T
-    | {
-        image?: T;
-        fit?: T;
-      };
-  projectLink?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        variant?: T;
-        size?: T;
-        bgColour?: T;
-        textColour?: T;
-        icon?:
-          | T
-          | {
-              name?: T;
-            };
-        iconPosition?: T;
-      };
-  summary?: T;
-  projectMedia?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        image?: T;
-        description?: T;
-      };
-  social?:
-    | T
-    | {
-        likesCount?: T;
-        favouritesCount?: T;
-        ratingsCount?: T;
-        ratingsAverage?: T;
-        reviewsCount?: T;
-        sharesCount?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "courses_select".
- */
-export interface CoursesSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  status?: T;
-  level?: T;
-  maxSeats?: T;
-  enrolledCount?: T;
-  instructorName?: T;
-  durationHours?: T;
-  categories?: T;
-  coverImage?:
-    | T
-    | {
-        image?: T;
-        fit?: T;
-      };
-  summary?: T;
-  syllabus?:
-    | T
-    | {
-        moduleTitle?: T;
-        durationMinutes?: T;
-        description?: T;
-        id?: T;
-      };
-  shippable?: T;
-  requiresShipping?: T;
-  taxable?: T;
-  priceInUSDEnabled?: T;
-  priceInUSD?: T;
-  compareAtPriceInUSD?: T;
-  priceInEUREnabled?: T;
-  priceInEUR?: T;
-  compareAtPriceInEUR?: T;
-  priceInGBPEnabled?: T;
-  priceInGBP?: T;
-  compareAtPriceInGBP?: T;
-  priceInSAREnabled?: T;
-  priceInSAR?: T;
-  compareAtPriceInSAR?: T;
-  priceInAEDEnabled?: T;
-  priceInAED?: T;
-  compareAtPriceInAED?: T;
-  priceInKWDEnabled?: T;
-  priceInKWD?: T;
-  compareAtPriceInKWD?: T;
-  priceInQAREnabled?: T;
-  priceInQAR?: T;
-  compareAtPriceInQAR?: T;
-  priceInBHDEnabled?: T;
-  priceInBHD?: T;
-  compareAtPriceInBHD?: T;
-  priceInOMREnabled?: T;
-  priceInOMR?: T;
-  compareAtPriceInOMR?: T;
-  priceInJODEnabled?: T;
-  priceInJOD?: T;
-  compareAtPriceInJOD?: T;
-  priceInEGPEnabled?: T;
-  priceInEGP?: T;
-  compareAtPriceInEGP?: T;
-  priceInCADEnabled?: T;
-  priceInCAD?: T;
-  compareAtPriceInCAD?: T;
-  priceInAUDEnabled?: T;
-  priceInAUD?: T;
-  compareAtPriceInAUD?: T;
-  priceInJPYEnabled?: T;
-  priceInJPY?: T;
-  compareAtPriceInJPY?: T;
-  priceInTRYEnabled?: T;
-  priceInTRY?: T;
-  compareAtPriceInTRY?: T;
-  priceInCHFEnabled?: T;
-  priceInCHF?: T;
-  compareAtPriceInCHF?: T;
-  priceInCNYEnabled?: T;
-  priceInCNY?: T;
-  compareAtPriceInCNY?: T;
-  priceInSEKEnabled?: T;
-  priceInSEK?: T;
-  compareAtPriceInSEK?: T;
-  priceInNZDEnabled?: T;
-  priceInNZD?: T;
-  compareAtPriceInNZD?: T;
-  priceInSGDEnabled?: T;
-  priceInSGD?: T;
-  compareAtPriceInSGD?: T;
-  priceInHKDEnabled?: T;
-  priceInHKD?: T;
-  compareAtPriceInHKD?: T;
-  priceInNOKEnabled?: T;
-  priceInNOK?: T;
-  compareAtPriceInNOK?: T;
-  priceInKRWEnabled?: T;
-  priceInKRW?: T;
-  compareAtPriceInKRW?: T;
-  priceInINREnabled?: T;
-  priceInINR?: T;
-  compareAtPriceInINR?: T;
-  priceInRUBEnabled?: T;
-  priceInRUB?: T;
-  compareAtPriceInRUB?: T;
-  priceInZAREnabled?: T;
-  priceInZAR?: T;
-  compareAtPriceInZAR?: T;
-  priceInBRLEnabled?: T;
-  priceInBRL?: T;
-  compareAtPriceInBRL?: T;
-  priceInMXNEnabled?: T;
-  priceInMXN?: T;
-  compareAtPriceInMXN?: T;
-  priceInDKKEnabled?: T;
-  priceInDKK?: T;
-  compareAtPriceInDKK?: T;
-  priceInMYREnabled?: T;
-  priceInMYR?: T;
-  compareAtPriceInMYR?: T;
-  priceInIDREnabled?: T;
-  priceInIDR?: T;
-  compareAtPriceInIDR?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        image?: T;
-        description?: T;
-      };
-  social?:
-    | T
-    | {
-        likesCount?: T;
-        favouritesCount?: T;
-        ratingsCount?: T;
-        ratingsAverage?: T;
-        reviewsCount?: T;
-        sharesCount?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "course-enrollments_select".
- */
-export interface CourseEnrollmentsSelect<T extends boolean = true> {
-  course?: T;
-  student?: T;
-  studentEmail?: T;
-  status?: T;
-  amountPaid?: T;
-  currency?: T;
-  order?: T;
-  transaction?: T;
-  enrolledAt?: T;
-  revokedAt?: T;
-  refundId?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -13290,6 +12248,116 @@ export interface TwoFactorsSelect<T extends boolean = true> {
   verified?: T;
   failedVerificationCount?: T;
   lockedUntil?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "live-rooms_select".
+ */
+export interface LiveRoomsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  roomType?: T;
+  status?: T;
+  scheduledStart?: T;
+  scheduledEnd?: T;
+  host?: T;
+  presenters?: T;
+  access?: T;
+  allowedRoles?: T;
+  password?: T;
+  settings?:
+    | T
+    | {
+        maxParticipants?: T;
+        isRecordingEnabled?: T;
+        enableChat?: T;
+        enableScreenShare?: T;
+        muteOnEntry?: T;
+        autoEndIdleMinutes?: T;
+      };
+  simulcastDestinations?:
+    | T
+    | {
+        platform?: T;
+        label?: T;
+        rtmpUrl?: T;
+        streamKey?: T;
+        enabled?: T;
+        id?: T;
+      };
+  integration?:
+    | T
+    | {
+        reservation?: T;
+        featuredProducts?: T;
+        ingress?:
+          | T
+          | {
+              serverUrl?: T;
+              streamKey?: T;
+              streamType?: T;
+            };
+      };
+  ticketing?:
+    | T
+    | {
+        price?: T;
+        currency?: T;
+        ticketProduct?: T;
+        maxTickets?: T;
+        previewDurationSeconds?: T;
+        enableTipping?: T;
+      };
+  livekitRoomName?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "live-recordings_select".
+ */
+export interface LiveRecordingsSelect<T extends boolean = true> {
+  room?: T;
+  egressId?: T;
+  status?: T;
+  fileUrl?: T;
+  thumbnailUrl?: T;
+  durationSeconds?: T;
+  sizeBytes?: T;
+  recordedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "live-sessions_select".
+ */
+export interface LiveSessionsSelect<T extends boolean = true> {
+  room?: T;
+  user?: T;
+  participantIdentity?: T;
+  participantName?: T;
+  joinedAt?: T;
+  leftAt?: T;
+  durationSeconds?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "live-audit-logs_select".
+ */
+export interface LiveAuditLogsSelect<T extends boolean = true> {
+  eventType?: T;
+  room?: T;
+  user?: T;
+  participantIdentity?: T;
+  ipAddress?: T;
+  userAgent?: T;
+  consentText?: T;
+  metadata?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -15266,34 +14334,6 @@ export interface SocialSetting {
     replies?: boolean | null;
     shares?: boolean | null;
   };
-  /**
-   * Manage active Social features for the projects collection.
-   */
-  projects?: {
-    likes?: boolean | null;
-    favourites?: boolean | null;
-    ratings?: boolean | null;
-    reviews?: boolean | null;
-    /**
-     * Replies let users respond to reviews. Requires Reviews to be enabled.
-     */
-    replies?: boolean | null;
-    shares?: boolean | null;
-  };
-  /**
-   * Manage active Social features for the courses collection.
-   */
-  courses?: {
-    likes?: boolean | null;
-    favourites?: boolean | null;
-    ratings?: boolean | null;
-    reviews?: boolean | null;
-    /**
-     * Replies let users respond to reviews. Requires Reviews to be enabled.
-     */
-    replies?: boolean | null;
-    shares?: boolean | null;
-  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -15681,49 +14721,48 @@ export interface AiSetting {
   createdAt?: string | null;
 }
 /**
- * Connects this site to Bunyaan Managed Cloud Hub (https://hub.bunyaan.io) or your own Self-Hosted Multisites Hub. Use Quick Pair below with a 10-minute token from the Hub (secrets and telemetry below are auto-managed). Env vars (MULTISITES_HUB_URL, MULTISITES_SITE_ID, MULTISITES_SIGNING_SECRET) override DB values when set.
+ * Configure LiveKit server credentials, egress recording, and webhook.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "multisites-agent-settings".
+ * via the `definition` "livekit-settings".
  */
-export interface MultisitesAgentSetting {
+export interface LivekitSetting {
   id: string;
   /**
-   * Auto-managed pairing state — checked automatically after completing Quick Pair with Hub.
+   * Master switch — disabling hides all LiveKit UI from the admin panel.
    */
-  paired?: boolean | null;
+  enabled?: boolean | null;
   /**
-   * Origin URL of your Multisites Hub — either https://hub.bunyaan.io (Managed Cloud Hub, Realtime included) or your Self-Hosted Hub URL (auto-filled during Quick Pair).
+   * wss://project.livekit.cloud or your self-hosted instance. Overrides LIVEKIT_URL env var.
    */
-  hubUrl?: string | null;
+  serverUrl?: string | null;
   /**
-   * Unique lowercase identifier matching this site in the Hub. Copy from Hub → Managed Sites → Site ID (auto-filled during Quick Pair).
+   * Overrides LIVEKIT_API_KEY env var.
    */
-  siteId?: string | null;
+  apiKey?: string | null;
   /**
-   * Shared HMAC-SHA256 secret automatically exchanged and AES-256-GCM encrypted during Quick Pair (always displayed masked). Only paste manually if pairing without a token.
+   * Overrides LIVEKIT_API_SECRET env var. Stored encrypted.
    */
-  signingSecretEncrypted?: string | null;
+  apiSecret?: string | null;
   /**
-   * Auto-populated during zero-downtime key rotation (`rotateSigningKey`) so in-flight requests from the Hub remain valid during transition.
+   * Used to verify HMAC signatures on incoming LiveKit webhook events. Overrides LIVEKIT_WEBHOOK_SECRET env var.
    */
-  previousSecretEncrypted?: string | null;
+  webhookSecret?: string | null;
+  egressS3Bucket?: string | null;
+  egressS3Region?: string | null;
   /**
-   * Timestamp of the most recent health/summary heartbeat pushed to the Hub (auto-updated by multisites:heartbeat or Test Heartbeat).
+   * Leave blank for standard AWS S3.
    */
-  lastHeartbeatAt?: string | null;
+  egressS3Endpoint?: string | null;
+  egressS3AccessKey?: string | null;
   /**
-   * Delivery result of the latest heartbeat ("ok" or the Hub/network error reported). Auto-updated.
+   * Stored encrypted.
    */
-  lastHeartbeatStatus?: string | null;
+  egressS3SecretKey?: string | null;
   /**
-   * Timestamp of the last successful one-click POST SSO login from a Hub Super Admin. Auto-updated.
+   * All recordings are stored under this S3 prefix.
    */
-  lastSsoLoginAt?: string | null;
-  /**
-   * Email address of the matched local admin user from the most recent Hub SSO login. Auto-updated.
-   */
-  lastSsoActorEmail?: string | null;
+  egressPathPrefix?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -16412,26 +15451,6 @@ export interface SocialSettingsSelect<T extends boolean = true> {
         replies?: T;
         shares?: T;
       };
-  projects?:
-    | T
-    | {
-        likes?: T;
-        favourites?: T;
-        ratings?: T;
-        reviews?: T;
-        replies?: T;
-        shares?: T;
-      };
-  courses?:
-    | T
-    | {
-        likes?: T;
-        favourites?: T;
-        ratings?: T;
-        reviews?: T;
-        replies?: T;
-        shares?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -16600,18 +15619,20 @@ export interface AiSettingsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "multisites-agent-settings_select".
+ * via the `definition` "livekit-settings_select".
  */
-export interface MultisitesAgentSettingsSelect<T extends boolean = true> {
-  paired?: T;
-  hubUrl?: T;
-  siteId?: T;
-  signingSecretEncrypted?: T;
-  previousSecretEncrypted?: T;
-  lastHeartbeatAt?: T;
-  lastHeartbeatStatus?: T;
-  lastSsoLoginAt?: T;
-  lastSsoActorEmail?: T;
+export interface LivekitSettingsSelect<T extends boolean = true> {
+  enabled?: T;
+  serverUrl?: T;
+  apiKey?: T;
+  apiSecret?: T;
+  webhookSecret?: T;
+  egressS3Bucket?: T;
+  egressS3Region?: T;
+  egressS3Endpoint?: T;
+  egressS3AccessKey?: T;
+  egressS3SecretKey?: T;
+  egressPathPrefix?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -16877,10 +15898,6 @@ export interface TaskCreateCollectionExport {
       | 'active-sessions'
       | 'device-analytics'
       | 'browser-analytics'
-      | 'projects-media'
-      | 'projects'
-      | 'courses'
-      | 'course-enrollments'
       | 'transactions'
       | 'subscriptions'
       | 'refunds'
@@ -16964,17 +15981,6 @@ export interface TaskCreateCollectionImport {
     maxLimit?: number | null;
   };
   output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskMultisitesHeartbeat".
- */
-export interface TaskMultisitesHeartbeat {
-  input?: unknown;
-  output: {
-    sent?: boolean | null;
-    error?: string | null;
-  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

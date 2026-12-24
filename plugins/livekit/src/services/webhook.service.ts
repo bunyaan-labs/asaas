@@ -19,7 +19,7 @@ export async function verifyAndParseWebhook(
 /**
  * Map LiveKit webhook event names to live-rooms status values.
  */
-export function resolveRoomStatusFromEvent(eventName: string): string | null {
+export function resolveRoomStatusFromEvent(eventName: string): 'live' | 'ended' | null {
   switch (eventName) {
     case 'room_started':
       return 'live'
