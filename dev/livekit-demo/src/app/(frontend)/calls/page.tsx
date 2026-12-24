@@ -1,6 +1,7 @@
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { getLiveKitConnectionStatus } from '@/lib/getLiveKitConnectionStatus'
 import { CallsClientView, type CallableUser } from './CallsClientView'
 
 export const dynamic = 'force-dynamic'
@@ -8,11 +9,16 @@ export const dynamic = 'force-dynamic'
 export default async function CallsPage() {
   let users: CallableUser[] = []
   let isSignedIn = false
+  let hasCredentials = false
 
   try {
     const payload = await getPayload({ config: configPromise })
     const requestHeaders = await headers()
-    const authResult = await payload.auth({ headers: requestHeaders })
+    const [authResult, connection] = await Promise.all([
+      payload.auth({ headers: requestHeaders }),
+      getLiveKitConnectionStatus(payload),
+    ])
+    hasCredentials = connection.configured
 
     if (authResult.user) {
       isSignedIn = true
@@ -32,10 +38,6 @@ export default async function CallsPage() {
   } catch {
     // Render gracefully if DB is unavailable
   }
-
-  const hasCredentials = Boolean(
-    process.env.LIVEKIT_URL && process.env.LIVEKIT_API_KEY && process.env.LIVEKIT_API_SECRET,
-  )
 
   return (
     <CallsClientView

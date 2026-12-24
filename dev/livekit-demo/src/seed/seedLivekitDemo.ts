@@ -1,9 +1,13 @@
 import type { Payload } from 'payload'
 
+/**
+ * Sample conference rooms seeded by `pnpm --filter @asaas/livekit-demo seed --pages`.
+ * Demonstrates both an open public conference and a lobby/waiting-room conference.
+ */
 const SAMPLE_ROOMS = [
   {
     slug: 'team-standup',
-    title: 'Team Standup (Conference)',
+    title: 'Team Standup Conference',
     roomType: 'conference',
     status: 'scheduled',
     access: 'public',
@@ -13,36 +17,23 @@ const SAMPLE_ROOMS = [
       enableChat: true,
       enableScreenShare: true,
       muteOnEntry: false,
+      enableWaitingRoom: false,
       autoEndIdleMinutes: 15,
     },
   },
   {
-    slug: 'product-launch-stream',
-    title: 'Product Launch (Live Stream)',
-    roomType: 'stream',
-    status: 'live',
-    access: 'public',
-    settings: {
-      maxParticipants: 200,
-      isRecordingEnabled: true,
-      enableChat: true,
-      enableScreenShare: true,
-      muteOnEntry: true,
-      autoEndIdleMinutes: 30,
-    },
-  },
-  {
-    slug: 'community-townhall',
-    title: 'Community Townhall (Audio Room)',
-    roomType: 'audio_room',
+    slug: 'waiting-room-demo',
+    title: 'Client Consultation (Waiting Room)',
+    roomType: 'conference',
     status: 'scheduled',
     access: 'public',
     settings: {
-      maxParticipants: 100,
+      maxParticipants: 10,
       isRecordingEnabled: false,
       enableChat: true,
-      enableScreenShare: false,
+      enableScreenShare: true,
       muteOnEntry: false,
+      enableWaitingRoom: true,
       autoEndIdleMinutes: 15,
     },
   },

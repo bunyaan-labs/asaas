@@ -1,0 +1,206 @@
+'use client'
+
+import React, { useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { livekitClient } from '@/lib/livekitClient'
+
+export interface CreateRoomFormProps {
+  isSignedIn: boolean
+  hasCredentials: boolean
+}
+
+/**
+ * Frontend Conference Room Creator.
+ *
+ * Demonstrates how any signed-in user creates and provisions a LiveKit
+ * conference room via the headless SDK:
+ *
+ *   const { room } = await livekitClient.createRoom({
+ *     title,
+ *     slug,
+ *     roomType: 'conference',
+ *     access,
+ *     password,
+ *     settings: { enableWaitingRoom, enableChat, enableScreenShare },
+ *   })
+ *
+ * Under the hood this calls `POST /api/livekit/rooms`, which:
+ *   1. Saves the document in Payload's `live-rooms` collection (with hashed password)
+ *   2. Provisions the matching LiveKit SFU room
+ *   3. Fires `hooks.onRoomCreated`
+ */
+export function CreateRoomForm({ isSignedIn, hasCredentials }: CreateRoomFormProps) {
+  const router = useRouter()
+  const [title, setTitle] = useState('')
+  const [slug, setSlug] = useState('')
+  const [access, setAccess] = useState<'public' | 'members_only'>('public')
+  const [password, setPassword] = useState('')
+  const [enableWaitingRoom, setEnableWaitingRoom] = useState(false)
+  const [enableChat, setEnableChat] = useState(true)
+  const [enableScreenShare, setEnableScreenShare] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  if (!isSignedIn) {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-700">
+        <p className="font-semibold text-slate-900">Sign in to create your own conference room</p>
+        <p className="mt-1">
+          In this demo, <code>isEditor: (user) =&gt; Boolean(user)</code> lets any signed-in user
+          create and host rooms via <code>POST /api/livekit/rooms</code>.
+        </p>
+        <Link
+          href="/admin/login"
+          className="mt-4 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
+        >
+          Sign in via Admin
+        </Link>
+      </div>
+    )
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!title.trim()) {
+      setError('Please enter a room title.')
+      return
+    }
+
+    setSubmitting(true)
+    setError(null)
+    try {
+      const { room } = await livekitClient.createRoom({
+        title: title.trim(),
+        ...(slug.trim() ? { slug: slug.trim() } : {}),
+        roomType: 'conference',
+        access,
+        ...(password.trim() ? { password: password.trim() } : {}),
+        settings: {
+          enableWaitingRoom,
+          enableChat,
+          enableScreenShare,
+        },
+      })
+      router.push(`/rooms/${encodeURIComponent(room.slug)}`)
+      router.refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create room.')
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <form
+      onSubmit={(e) => void handleSubmit(e)}
+      className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+    >
+      {!hasCredentials && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+          Connect your LiveKit server first (via <code>dev/livekit-demo/.env</code> or{' '}
+          <Link className="font-semibold underline" href="/admin/globals/livekit-settings">
+            LiveKit Settings
+          </Link>
+          ) so the SFU room can be provisioned when you submit.
+        </div>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
+          Room Title *
+          <input
+            type="text"
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. Weekly Design Sync"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-indigo-500"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
+          Custom Slug <span className="font-normal text-slate-500">(optional)</span>
+          <input
+            type="text"
+            value={slug}
+            onChange={(e) => setSlug(e.target.value)}
+            placeholder="auto-generated-from-title"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-indigo-500"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
+          Access Control
+          <select
+            value={access}
+            onChange={(e) => setAccess(e.target.value as 'public' | 'members_only')}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-indigo-500"
+          >
+            <option value="public">Public — anyone with the link</option>
+            <option value="members_only">Members Only — signed-in users</option>
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
+          Room Password <span className="font-normal text-slate-500">(optional, scrypt hashed)</span>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Leave empty for no password"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-indigo-500"
+          />
+        </label>
+      </div>
+
+      <div className="flex flex-wrap gap-5 text-sm text-slate-700">
+        <label className="inline-flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={enableWaitingRoom}
+            onChange={(e) => setEnableWaitingRoom(e.target.checked)}
+          />
+          Enable Waiting Room (Lobby)
+        </label>
+        <label className="inline-flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={enableChat}
+            onChange={(e) => setEnableChat(e.target.checked)}
+          />
+          Enable Chat
+        </label>
+        <label className="inline-flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={enableScreenShare}
+            onChange={(e) => setEnableScreenShare(e.target.checked)}
+          />
+          Enable Screen Share
+        </label>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
+          {error}
+        </div>
+      )}
+
+      <div className="flex items-center gap-3">
+        <button
+          type="submit"
+          disabled={submitting}
+          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60"
+        >
+          {submitting ? 'Creating Room…' : 'Create Conference Room'}
+        </button>
+        <span className="text-xs text-slate-500">
+          Calls <code>livekitClient.createRoom()</code> → redirects to your new room.
+        </span>
+      </div>
+    </form>
+  )
+}

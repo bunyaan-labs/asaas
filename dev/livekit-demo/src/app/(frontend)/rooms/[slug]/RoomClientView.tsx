@@ -1,39 +1,127 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import {
   LiveAudioRoom,
   LiveConference,
   LiveStreamPlayer,
   LiveStreamStudio,
 } from '@bunyaan/payload-livekit/client'
+import { livekitClient } from '@/lib/livekitClient'
+import { CopyInviteButton } from '../../CopyInviteButton'
 
 export interface RoomClientViewProps {
   slug: string
   title: string
   roomType: 'conference' | 'stream' | 'call' | 'audio_room'
+  status: 'scheduled' | 'live' | 'ended'
+  access: string
   mode?: string
   enableChat?: boolean
   enableScreenShare?: boolean
+  enableWaitingRoom?: boolean
+  hasPassword?: boolean
   hasCredentials: boolean
+  serverUrl?: string
+  canEndRoom?: boolean
+  defaultDisplayName?: string
 }
 
+/**
+ * Conference & Live Room Client View.
+ *
+ * Demonstrates the recommended two-step join flow for developers:
+ *   1. Pre-join screen collects the participant's display name (and room
+ *      password if protected), then calls the headless SDK:
+ *        const { token, serverUrl, role, inWaitingRoom } =
+ *          await livekitClient.getToken({ roomSlug, participantName, password })
+ *   2. Passes the minted `token` and `serverUrl` directly into `<LiveConference />`
+ *      (or `<LiveStreamPlayer />`, `<LiveStreamStudio />`, `<LiveAudioRoom />`).
+ *
+ * The backend enforces RBAC, password verification, room status, and restricted
+ * waiting-room SFU grants automatically inside `POST /api/livekit/token`.
+ */
 export function RoomClientView({
   slug,
   title,
   roomType,
+  status,
+  access,
   mode,
   enableChat = true,
   enableScreenShare = true,
+  enableWaitingRoom = false,
+  hasPassword = false,
   hasCredentials,
+  canEndRoom = false,
+  defaultDisplayName = '',
 }: RoomClientViewProps) {
+  const router = useRouter()
   const isStudio = roomType === 'stream' && mode === 'studio'
+
+  const [displayName, setDisplayName] = useState(defaultDisplayName)
+  const [password, setPassword] = useState('')
+  const [joining, setJoining] = useState(false)
+  const [ending, setEnding] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [joined, setJoined] = useState<{
+    token: string
+    serverUrl: string
+    role?: string
+    inWaitingRoom?: boolean
+  } | null>(null)
+
+  const handleJoin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!displayName.trim()) {
+      setError('Please enter your display name.')
+      return
+    }
+    setJoining(true)
+    setError(null)
+    try {
+      const res = await livekitClient.getToken({
+        roomSlug: slug,
+        participantName: displayName.trim(),
+        ...(password ? { password } : {}),
+      })
+      if (!res.token || !res.serverUrl) {
+        throw new Error(
+          'LiveKit credentials are missing. Configure dev/livekit-demo/.env or Admin → Settings → LiveKit Settings.',
+        )
+      }
+      setJoined({
+        token: res.token,
+        serverUrl: res.serverUrl,
+        role: res.role,
+        inWaitingRoom: res.inWaitingRoom,
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to join room.')
+    } finally {
+      setJoining(false)
+    }
+  }
+
+  const handleEndRoom = async () => {
+    setEnding(true)
+    setError(null)
+    try {
+      await livekitClient.endRoom(slug)
+      router.push('/')
+      router.refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to end room.')
+      setEnding(false)
+    }
+  }
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-6 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/"
             className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
@@ -43,70 +131,184 @@ export function RoomClientView({
           <div>
             <h1 className="text-xl font-bold">{title}</h1>
             <p className="text-xs text-slate-500">
-              Type: <code>{roomType}</code> · Slug: <code>{slug}</code>
-              {isStudio ? ' · Broadcaster Studio' : ''}
+              Type: <code>{roomType}</code> · Access: <code>{access}</code> · Status:{' '}
+              <code>{status}</code>
+              {enableWaitingRoom ? ' · Waiting Room Enabled' : ''}
+              {joined?.role ? ` · Joined as ${joined.role}` : ''}
             </p>
           </div>
         </div>
 
-        {roomType === 'stream' && (
-          <div className="flex gap-2">
-            <Link
-              href={`/rooms/${slug}`}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                !isStudio
-                  ? 'bg-slate-900 text-white'
-                  : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
-              }`}
+        <div className="flex flex-wrap items-center gap-2">
+          <CopyInviteButton slug={slug} />
+          {roomType === 'stream' && (
+            <>
+              <Link
+                href={`/rooms/${encodeURIComponent(slug)}`}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+                  !isStudio
+                    ? 'bg-slate-900 text-white'
+                    : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                Viewer Player
+              </Link>
+              <Link
+                href={`/rooms/${encodeURIComponent(slug)}?mode=studio`}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+                  isStudio
+                    ? 'bg-slate-900 text-white'
+                    : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                Broadcaster Studio
+              </Link>
+            </>
+          )}
+          {canEndRoom && status !== 'ended' && (
+            <button
+              type="button"
+              disabled={ending}
+              onClick={() => void handleEndRoom()}
+              className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-500 disabled:opacity-60"
             >
-              Viewer Player
-            </Link>
-            <Link
-              href={`/rooms/${slug}?mode=studio`}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                isStudio
-                  ? 'bg-slate-900 text-white'
-                  : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              Broadcaster Studio
-            </Link>
-          </div>
-        )}
+              {ending ? 'Ending…' : 'End Room'}
+            </button>
+          )}
+        </div>
       </div>
 
       {!hasCredentials && (
         <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-          LiveKit server credentials are not configured. Set <code>LIVEKIT_URL</code>,{' '}
-          <code>LIVEKIT_API_KEY</code>, and <code>LIVEKIT_API_SECRET</code> in{' '}
-          <code>dev/livekit-demo/.env</code> to join this room live.
+          LiveKit server credentials are not configured yet. Add{' '}
+          <code>LIVEKIT_URL</code>, <code>LIVEKIT_API_KEY</code>, and{' '}
+          <code>LIVEKIT_API_SECRET</code> in <code>dev/livekit-demo/.env</code> or{' '}
+          <Link className="font-semibold underline" href="/admin/globals/livekit-settings">
+            Admin → Settings → LiveKit Settings
+          </Link>{' '}
+          before joining.
         </div>
       )}
 
-      <div className="h-[640px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-950">
-        {roomType === 'stream' && isStudio && (
-          <LiveStreamStudio slug={slug} allowMultistream onLeaveUrl="/" />
-        )}
-        {roomType === 'stream' && !isStudio && (
-          <LiveStreamPlayer
-            slug={slug}
-            enableChat={enableChat}
-            enableReactions
-            showViewerCount
-          />
-        )}
-        {roomType === 'audio_room' && <LiveAudioRoom slug={slug} onLeaveUrl="/" />}
-        {(roomType === 'conference' || roomType === 'call') && (
-          <LiveConference
-            slug={slug}
-            enableChat={enableChat}
-            enableScreenShare={enableScreenShare}
-            enableParticipantList
-            layout="grid"
-            onLeaveUrl="/"
-          />
-        )}
-      </div>
+      {joined?.inWaitingRoom && (
+        <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-950">
+          You joined in <strong>Waiting Room mode</strong> with restricted SFU permissions
+          (<code>canPublish: false</code>, <code>canSubscribe: false</code>). Audio/video will stay
+          blocked until the host admits you via <code>POST /api/livekit/rooms/{slug}/lobby/admit</code>.
+        </div>
+      )}
+
+      {status === 'ended' && !joined ? (
+        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-10 text-center text-sm text-slate-700">
+          <p className="text-base font-semibold text-slate-900">This room has ended</p>
+          <p className="mt-1">Create a new conference room from the demo hub.</p>
+          <Link
+            href="/"
+            className="mt-4 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+          >
+            Back to Hub
+          </Link>
+        </div>
+      ) : !joined ? (
+        <form
+          onSubmit={(e) => void handleJoin(e)}
+          className="mx-auto flex w-full max-w-md flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
+        >
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">Ready to join?</h2>
+            <p className="mt-1 text-xs text-slate-600">
+              Requests a signed JWT via <code>livekitClient.getToken()</code> and mounts{' '}
+              <code>&lt;LiveConference /&gt;</code>.
+            </p>
+          </div>
+
+          <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
+            Display Name
+            <input
+              type="text"
+              required
+              maxLength={40}
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              placeholder="Your name"
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal outline-none focus:border-indigo-500"
+            />
+          </label>
+
+          {hasPassword && (
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
+              Room Password
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter room password"
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal outline-none focus:border-indigo-500"
+              />
+            </label>
+          )}
+
+          {error && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+            >
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={joining || !hasCredentials}
+            className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+          >
+            {joining ? 'Requesting Token…' : 'Join Conference'}
+          </button>
+        </form>
+      ) : (
+        <div className="h-[640px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-950">
+          {roomType === 'stream' && isStudio && (
+            <LiveStreamStudio
+              slug={slug}
+              token={joined.token}
+              serverUrl={joined.serverUrl}
+              allowMultistream
+              onLeaveUrl="/"
+            />
+          )}
+          {roomType === 'stream' && !isStudio && (
+            <LiveStreamPlayer
+              slug={slug}
+              token={joined.token}
+              serverUrl={joined.serverUrl}
+              enableChat={enableChat}
+              enableReactions
+              showViewerCount
+            />
+          )}
+          {roomType === 'audio_room' && (
+            <LiveAudioRoom
+              slug={slug}
+              token={joined.token}
+              serverUrl={joined.serverUrl}
+              onLeaveUrl="/"
+            />
+          )}
+          {(roomType === 'conference' || roomType === 'call') && (
+            <LiveConference
+              slug={slug}
+              token={joined.token}
+              serverUrl={joined.serverUrl}
+              enableChat={enableChat}
+              enableScreenShare={enableScreenShare}
+              enableParticipantList
+              layout="grid"
+              onLeaveUrl="/"
+            />
+          )}
+        </div>
+      )}
     </main>
   )
 }
