@@ -23,6 +23,7 @@ COPY plugins/asaas/package.json ./plugins/asaas/
 COPY plugins/categorization/package.json ./plugins/categorization/
 COPY plugins/frontend-editor/package.json ./plugins/frontend-editor/
 COPY plugins/gamification/package.json ./plugins/gamification/
+COPY plugins/livekit/package.json ./plugins/livekit/
 COPY plugins/marketing/package.json ./plugins/marketing/
 COPY plugins/multisites/package.json ./plugins/multisites/
 COPY plugins/realtime/package.json ./plugins/realtime/
@@ -31,6 +32,7 @@ COPY packages/create-asaas-app/package.json ./packages/create-asaas-app/
 COPY packages/locale-utils/package.json ./packages/locale-utils/
 COPY packages/ui/package.json ./packages/ui/
 COPY dev/asaas-demo/package.json ./dev/asaas-demo/
+COPY dev/livekit-demo/package.json ./dev/livekit-demo/
 COPY dev/multisites-hub/package.json ./dev/multisites-hub/
 
 # Skip mongodb-memory-server binary download on Alpine (not needed in production Docker builds)
@@ -59,6 +61,7 @@ COPY --from=deps /app/plugins/asaas/node_modules ./plugins/asaas/node_modules
 COPY --from=deps /app/plugins/categorization/node_modules ./plugins/categorization/node_modules
 COPY --from=deps /app/plugins/frontend-editor/node_modules ./plugins/frontend-editor/node_modules
 COPY --from=deps /app/plugins/gamification/node_modules ./plugins/gamification/node_modules
+COPY --from=deps /app/plugins/livekit/node_modules ./plugins/livekit/node_modules
 COPY --from=deps /app/plugins/marketing/node_modules ./plugins/marketing/node_modules
 COPY --from=deps /app/plugins/multisites/node_modules ./plugins/multisites/node_modules
 COPY --from=deps /app/plugins/realtime/node_modules ./plugins/realtime/node_modules
@@ -91,8 +94,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN --mount=type=bind,target=/build-context \
     if [ -f /build-context/.env ] && [ ! -f /app/dev/asaas-demo/.env ]; then cp /build-context/.env /app/dev/asaas-demo/.env; fi
 
-# Compile TypeScript declarations for social plugin, then compile production Next.js / Payload build
+# Compile ESM/type outputs for social and livekit plugins, then compile production Next.js / Payload build
 RUN pnpm --filter @bunyaan/payload-social build
+RUN pnpm --filter @bunyaan/payload-livekit build
 RUN pnpm --filter @asaas/asaas-demo build
 
 # ── Stage 4: Production Runner ────────────────────────────────────────────────

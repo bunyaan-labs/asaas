@@ -84,6 +84,7 @@ Learn how to integrate and customize each feature.
 | [Social](./guides/social.md) | Reviews, likes, shares |
 | [Marketing](./guides/marketing.md) | Newsletters, announcements, contact forms |
 | [Multisites](./guides/multisites.md) | Fleet management, Hub & Spoke architecture |
+| [LiveKit WebRTC & Calling](./guides/livekit.md) | Opt-in video conferencing, 1:1 calls, streaming & mobile SDK |
 | [AI Copilot](./guides/ai-copilot.md) | AI integration (experimental) |
 | [Admin Panel](./guides/admin-panel.md) | Dashboard widgets, bulk editor, live map, collection icons, quick stats |
 | [Admin Settings](./guides/admin-settings.md) | Website settings, theme, currency, locale, payments, profiles, notifications |
