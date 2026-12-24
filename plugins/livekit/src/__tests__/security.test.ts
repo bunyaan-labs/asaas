@@ -378,7 +378,7 @@ describe('Hardened REST endpoints', () => {
     } as any)
     expect(denied.status).toBe(403)
 
-    const tokenEp = createTokenEndpoints('/livekit')[0]!
+    const tokenEp = createTokenEndpoints('/livekit').find((e) => e.path === '/livekit/token')!
     const unauthToken = await tokenEp.handler({
       user: null,
       json: async () => ({ roomSlug: 'call-uuid-1', role: 'host' }),

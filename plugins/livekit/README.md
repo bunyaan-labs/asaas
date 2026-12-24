@@ -1186,6 +1186,148 @@ function ChatWithCallButton({ targetUserId, targetName }) {
 
 ---
 
+## MACH Architecture & Standalone Payload CMS
+
+`@bunyaan/payload-livekit` is completely **independent from Asaas** and follows **MACH** principles (**M**icroservices, **A**PI-first, **C**loud-native, **H**eadless):
+
+- **Zero Asaas dependency**: Works in any Payload CMS 3.x project (`users` or any custom `usersCollection`, localized or non-localized, with or without `orders`/`reservations`).
+- **Optional peers**: `next`, `react`, `react-dom`, and `@payloadcms/ui` are optional peer dependencies — pure headless Payload API servers only need `payload` + `livekit-server-sdk`.
+- **Multi-instance / cloud-native config**: Runtime configuration is resolved per-Payload-instance from `payload.config.custom.livekitPlugin` before falling back to any module singleton.
+- **API-first parity**: Every room, call, lobby, egress, ingress, agent dispatch, AI summary, and compliance consent operation is exposed over HTTP REST under `/api/livekit/*`.
+- **Headless SDK (`@bunyaan/payload-livekit/sdk`)**: Zero-dependency TypeScript HTTP client + canonical WebRTC data-channel protocol for Web, React Native / Expo, Node.js, Deno, Bun, and Edge runtimes.
+
+### Standalone Payload CMS Setup (No Asaas, No Next.js Required)
+
+```typescript
+import { buildConfig } from 'payload'
+import { livekitPlugin } from '@bunyaan/payload-livekit'
+
+export default buildConfig({
+  plugins: [
+    livekitPlugin({
+      serverUrl: process.env.LIVEKIT_URL,
+      apiKey: process.env.LIVEKIT_API_KEY,
+      apiSecret: process.env.LIVEKIT_API_SECRET,
+      webhookSecret: process.env.LIVEKIT_WEBHOOK_SECRET,
+      // Auto-detected from config.admin.user, or override explicitly:
+      usersCollection: 'members',
+      allowedRoleOptions: [
+        { label: 'Admin', value: 'admin' },
+        { label: 'Doctor', value: 'doctor' },
+        { label: 'Patient', value: 'patient' },
+      ],
+      // Optional: support external mobile JWTs (Firebase, Auth0, Better Auth, etc.)
+      resolveUser: async (req) => {
+        const bearer = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
+        if (!bearer) return null
+        return verifyExternalJwt(bearer)
+      },
+      // Optional: custom ticket verification for `access: 'ticketed'` rooms
+      verifyTicket: async ({ user, room }) => ({
+        hasAccess: await checkSubscription(user.id, room.id),
+        previewDurationSeconds: 120,
+      }),
+      // Optional lifecycle hooks for APNs/FCM/CallKit push alerts, analytics, etc.
+      hooks: {
+        onCallInitiated: async ({ callId, callerName, calleeUserId, callType }) => {
+          await sendPushNotification(calleeUserId, { callId, callerName, callType })
+        },
+        onCallAccepted: async ({ callId }) => {},
+        onCallDeclined: async ({ callId }) => {},
+        onCallEnded: async ({ callId }) => {},
+        onRoomCreated: async ({ roomId, slug }) => {},
+        onRoomEnded: async ({ roomId, slug }) => {},
+        onSessionEnded: async ({ userId, durationSeconds }) => {},
+      },
+    }),
+  ],
+})
+```
+
+### Mobile App Integration (React Native / Expo / Flutter / Swift / Kotlin)
+
+Install `@bunyaan/payload-livekit` (or copy the REST contract) and use the zero-dependency `@bunyaan/payload-livekit/sdk` entry point with your native LiveKit SDK (`@livekit/react-native`, `livekit_client` for Flutter, `livekit-client-sdk-swift`, or `livekit-android`):
+
+```typescript
+import {
+  createLiveKitClient,
+  LIVEKIT_DATA_TOPICS,
+  encodeDataPacket,
+  decodeDataPacket,
+} from '@bunyaan/payload-livekit/sdk'
+
+const livekit = createLiveKitClient({
+  baseUrl: 'https://api.example.com',
+  authToken: () => secureStore.getItem('auth_token'),
+  authScheme: 'JWT', // or 'Bearer' when using custom resolveUser
+})
+
+// 1. Check capabilities / health
+const health = await livekit.getHealth()
+
+// 2. Fetch public room info (secrets stripped server-side)
+const { room } = await livekit.getRoom('standup-daily')
+
+// 3. Mint a LiveKit join token (server enforces role & access control)
+const { token, serverUrl, role } = await livekit.getToken({
+  roomSlug: 'standup-daily',
+  participantName: 'Mobile User',
+})
+
+// 4. Hydrate incoming calls on CallKit / FCM wakeup or app resume
+const { calls } = await livekit.getPendingCalls()
+
+// 5. Capture HIPAA/GDPR consent before joining
+await livekit.recordConsent({ roomSlug: 'standup-daily', consentVersion: 'v1' })
+
+// 6. Encode/decode shared data-channel packets across Web & Mobile
+const bytes = encodeDataPacket({
+  type: LIVEKIT_DATA_TOPICS.chat,
+  id: 'msg-1',
+  text: 'Hello from mobile!',
+  senderIdentity: 'user_42',
+  senderName: 'Alice',
+  timestamp: Date.now(),
+})
+const packet = decodeDataPacket(bytes)
+```
+
+For cross-origin web apps, wrap your tree in `<LiveKitClientProvider config={{ baseUrl, authToken }}>` so all built-in components and hooks (`<LiveRoomProvider>`, `<LiveCallProvider>`, `<CallButton>`, `useLiveRoom`, `useLiveEgress`, `useLiveLobby`) automatically use your configured client.
+
+### Complete REST API Reference (Base Path: `/api/livekit`)
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `GET` | `/health` | Public | Plugin status & enabled capabilities |
+| `POST` | `/token` | Access-based | Mint LiveKit JWT (returns `role` & `previewDurationSeconds`) |
+| `GET` | `/rooms` | Admin / Editor | List active SFU rooms |
+| `POST` | `/rooms` | Admin / Editor | Create DB room + provision SFU room |
+| `GET` | `/rooms/:roomName` | Public | Sanitized public room DTO |
+| `POST` | `/rooms/:roomName/end` | Host / Admin | End SFU room + update status |
+| `GET` | `/rooms/:roomName/participants` | Host / Admin | List room participants |
+| `DELETE` | `/rooms/:roomName/participants/:identity` | Host / Admin | Remove participant |
+| `POST` | `/rooms/:roomName/mute` | Host / Admin | Mute/unmute participant track |
+| `POST` | `/rooms/:roomName/lobby/admit` | Host / Admin | Upgrade permissions & admit waiting user |
+| `POST` | `/rooms/:roomName/lobby/decline` | Host / Admin | Decline waiting user & disconnect |
+| `POST` | `/rooms/:roomName/data` | Host / Admin | Send server-originated data packet |
+| `POST` | `/call/start` | Authenticated | Initiate 1:1 call |
+| `GET` | `/call/pending` | Authenticated | List active incoming calls (mobile wakeup) |
+| `POST` | `/call/respond` | Caller / Callee / Admin | Accept or decline call |
+| `POST` | `/call/end` | Caller / Callee / Admin | End active 1:1 call |
+| `GET` | `/egress/:roomName` | Host / Admin | List egress jobs |
+| `POST` | `/egress/recording/start` | Host / Admin | Start S3/R2 cloud recording |
+| `POST` | `/egress/multistream/start` | Host / Admin | Start RTMP multistream |
+| `POST` | `/egress/stop` | Host / Admin | Stop egress job |
+| `POST` | `/ingress` | Host / Admin | Create RTMP / WHIP ingress |
+| `GET` | `/ingress/:roomName` | Host / Admin | List ingresses |
+| `DELETE` | `/ingress/:ingressId` | Admin / Editor | Delete ingress |
+| `POST` | `/agents/dispatch` | Host / Admin | Dispatch LiveKit AI agent |
+| `POST` | `/summary` | Host / Admin | Generate meeting summary (supports `redactPII`) |
+| `POST` | `/audit/consent` | Public / Auth | Record HIPAA/GDPR consent event |
+| `POST` | `/webhooks` | HMAC Verified | LiveKit server lifecycle webhooks |
+
+---
+
 ## TypeScript Support
 
 The plugin is fully typed. Import types from the main package:

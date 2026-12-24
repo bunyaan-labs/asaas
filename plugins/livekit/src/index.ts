@@ -1,6 +1,6 @@
 import type { Config, Plugin } from 'payload'
 import type { LiveKitPluginOptions } from './types'
-import { resolveConfig, setResolvedConfig } from './config'
+import { LIVEKIT_CUSTOM_CONFIG_KEY, resolveConfig, setResolvedConfig } from './config'
 import { createLiveRoomsCollection } from './collections/LiveRooms'
 import { createLiveRecordingsCollection } from './collections/LiveRecordings'
 import { createLiveSessionsCollection } from './collections/LiveSessions'
@@ -10,6 +10,7 @@ import { createTokenEndpoints } from './endpoints/token.endpoint'
 import { createRoomEndpoints } from './endpoints/room.endpoint'
 import { createCallEndpoints } from './endpoints/call.endpoint'
 import { createEgressEndpoints } from './endpoints/egress.endpoint'
+import { createMediaEndpoints } from './endpoints/media.endpoint'
 import { createWebhookEndpoint } from './endpoints/webhook.endpoint'
 
 /**
@@ -23,10 +24,22 @@ export const livekitPlugin =
   (incomingConfig: Config): Config => {
     if (options.disabled || options.enabled === false) return incomingConfig
 
-    const resolved = resolveConfig(options)
+    const usersCollection =
+      options.usersCollection?.trim() ||
+      (typeof incomingConfig.admin?.user === 'string' && incomingConfig.admin.user.trim()) ||
+      'users'
+
+    const resolved = resolveConfig({
+      ...options,
+      usersCollection,
+    })
     setResolvedConfig(resolved)
 
     const config = { ...incomingConfig }
+    config.custom = {
+      ...(config.custom ?? {}),
+      [LIVEKIT_CUSTOM_CONFIG_KEY]: resolved,
+    }
     if (!config.collections) config.collections = []
     if (!config.globals) config.globals = []
     if (!config.endpoints) config.endpoints = []
@@ -38,6 +51,8 @@ export const livekitPlugin =
     if (options.collections?.liveRooms !== false) {
       let col = createLiveRoomsCollection({
         adminGroup: resolved.adminGroup,
+        usersCollection: resolved.usersCollection,
+        allowedRoleOptions: resolved.allowedRoleOptions,
         isAdmin: resolved.isAdmin,
         isEditor: resolved.isEditor,
         hasReservationsCollection,
@@ -68,6 +83,7 @@ export const livekitPlugin =
     if (options.collections?.liveSessions !== false) {
       let col = createLiveSessionsCollection({
         adminGroup: resolved.adminGroup,
+        usersCollection: resolved.usersCollection,
         isAdmin: resolved.isAdmin,
       })
       if (typeof options.collections?.liveSessions === 'object') {
@@ -80,6 +96,7 @@ export const livekitPlugin =
     if (typeof options.collections?.liveAuditLogs === 'object') {
       let col = createLiveAuditLogsCollection({
         adminGroup: resolved.adminGroup,
+        usersCollection: resolved.usersCollection,
         isAdmin: resolved.isAdmin,
       })
       col = { ...col, ...options.collections.liveAuditLogs }
@@ -102,6 +119,7 @@ export const livekitPlugin =
         ...createRoomEndpoints(base),
         ...createCallEndpoints(base),
         ...createEgressEndpoints(base),
+        ...createMediaEndpoints(base),
         ...createWebhookEndpoint(base),
       )
     }
@@ -114,6 +132,7 @@ export default livekitPlugin
 // ── Core re-exports ───────────────────────────────────────────────────────────
 export * from './types'
 export {
+  LIVEKIT_CUSTOM_CONFIG_KEY,
   resolveConfig,
   resolveRuntimeLiveKitConfig,
   getResolvedConfig,

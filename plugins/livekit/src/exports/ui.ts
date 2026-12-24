@@ -9,6 +9,11 @@ export type { LiveKitTheme } from '../components/theme'
 export { useLiveKitLocale, LIVEKIT_STRINGS } from '../components/i18n'
 export type { LiveKitLocale, LiveKitStrings } from '../components/i18n'
 // Context & audio
+export {
+  LiveKitClientProvider,
+  useLiveKitClient,
+} from '../components/primitives/LiveKitClientProvider'
+export type { LiveKitClientProviderProps } from '../components/primitives/LiveKitClientProvider'
 export { LiveRoomProvider, useLiveRoomContext } from '../components/primitives/LiveRoomProvider'
 export type {
   LiveRoomProviderProps,

@@ -2,6 +2,8 @@
 import React from 'react'
 import type { CallType } from '../../types'
 import { useOptionalLiveCallContext } from '../primitives/LiveCallProvider'
+import { useLiveKitClient } from '../primitives/LiveKitClientProvider'
+import type { LiveKitApiClient } from '../../sdk/client'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 
@@ -12,6 +14,7 @@ export interface CallButtonProps {
   label?: string
   variant?: 'primary' | 'secondary' | 'icon'
   locale?: LiveKitLocale
+  client?: LiveKitApiClient
   onCallStarted?: (callId: string) => void
   className?: string
 }
@@ -23,10 +26,12 @@ export function CallButton({
   label,
   variant = 'primary',
   locale: explicitLocale,
+  client: clientOverride,
   onCallStarted,
   className,
 }: CallButtonProps) {
   const callCtx = useOptionalLiveCallContext()
+  const client = useLiveKitClient(clientOverride)
   const { t } = useLiveKitLocale(explicitLocale)
 
   const start = async () => {
@@ -36,14 +41,12 @@ export function CallButton({
       return
     }
 
-    const res = await fetch('/api/livekit/call/start', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ targetUserId, callType }),
-    })
-    const data = (await res.json().catch(() => ({}))) as { callId?: string }
-    if (res.ok && data.callId) onCallStarted?.(data.callId)
+    try {
+      const data = await client.startCall({ targetUserId, callType })
+      if (data.callId) onCallStarted?.(data.callId)
+    } catch {
+      /* caller handles errors via LiveCallProvider when attached */
+    }
   }
 
   const icon = callType === 'video' ? '📹' : '📞'

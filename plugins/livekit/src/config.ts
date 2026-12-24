@@ -4,8 +4,12 @@ import type {
   LiveKitPluginOptions,
   LiveKitRoleCheck,
   LiveKitRoleUser,
+  LiveKitTicketVerifier,
+  LiveKitUserResolver,
 } from './types'
 import { tryDecryptLiveKitSecret } from './security/secrets'
+
+export const LIVEKIT_CUSTOM_CONFIG_KEY = 'livekitPlugin'
 
 export interface ResolvedLiveKitConfig {
   enabled: boolean
@@ -14,8 +18,13 @@ export interface ResolvedLiveKitConfig {
   apiSecret: string
   webhookSecret: string
   adminGroup: string
+  usersCollection: string
+  allowedRoleOptions?: Array<{ label: string; value: string }>
+  hasSettingsGlobal: boolean
   isAdmin: LiveKitRoleCheck
   isEditor: LiveKitRoleCheck
+  resolveUser?: LiveKitUserResolver
+  verifyTicket?: LiveKitTicketVerifier
   enableRestApi: boolean
   restApiBasePath: string
   roomDefaults: {
@@ -101,8 +110,13 @@ export function resolveConfig(options: LiveKitPluginOptions): ResolvedLiveKitCon
     apiSecret,
     webhookSecret,
     adminGroup: options.adminGroup ?? 'LiveKit',
+    usersCollection: options.usersCollection?.trim() || 'users',
+    allowedRoleOptions: options.allowedRoleOptions,
+    hasSettingsGlobal: options.globals?.liveKitSettings !== false,
     isAdmin,
     isEditor,
+    resolveUser: options.resolveUser,
+    verifyTicket: options.verifyTicket,
     enableRestApi,
     restApiBasePath,
     roomDefaults: {
@@ -161,15 +175,30 @@ function nonEmptyString(value: unknown): string | undefined {
 }
 
 /**
- * Resolves the effective LiveKit configuration for a request by overlaying
- * decrypted values from the `livekit-settings` global (when present) onto
- * the static plugin/env defaults.
+ * Resolves the effective LiveKit configuration for a request.
+ *
+ * Reads the base config from `payload.config.custom.livekitPlugin` FIRST for
+ * stateless multi-instance / multi-tenant isolation, falling back to the
+ * process-level singleton only when `payload` does not carry custom config.
+ * Then overlays decrypted values from the `livekit-settings` global (when present).
  */
 export async function resolveRuntimeLiveKitConfig(
   payload?: BasePayload,
 ): Promise<ResolvedLiveKitConfig> {
-  const base = getResolvedConfig()
+  const customConfig = (
+    payload?.config?.custom as Record<string, unknown> | undefined
+  )?.[LIVEKIT_CUSTOM_CONFIG_KEY] as ResolvedLiveKitConfig | undefined
+  const base = customConfig ?? getResolvedConfig()
   if (!payload || typeof payload.findGlobal !== 'function') {
+    return base
+  }
+
+  if (base.hasSettingsGlobal === false) {
+    return base
+  }
+
+  const globals = payload.config?.globals
+  if (Array.isArray(globals) && !globals.some((g) => String(g?.slug) === 'livekit-settings')) {
     return base
   }
 

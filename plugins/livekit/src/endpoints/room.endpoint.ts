@@ -1,15 +1,24 @@
 import type { Endpoint } from 'payload'
 import { resolveRuntimeLiveKitConfig } from '../config'
 import {
+  createAndProvisionLiveRoom,
+  endLiveRoom,
   listLiveKitRooms,
   getParticipants,
   removeParticipant,
   muteParticipantTrack,
   updateParticipantPermissions,
   sendRoomData,
+  sanitizePublicRoom,
+  LiveKitServiceError,
 } from '../services/room.service'
-import { isRoomHostOrAdmin, resolveRoomBySlugOrName } from '../services/authz.service'
+import {
+  isRoomHostOrAdmin,
+  resolveRequestUser,
+  resolveRoomBySlugOrName,
+} from '../services/authz.service'
 import { getRequestClientMeta, writeLiveAuditLog } from '../services/audit.service'
+import type { CreateRoomRequest } from '../types'
 
 const ALLOWED_SERVER_TOPICS = new Set(['lobby', 'poll', 'qna', 'shopping', 'superchat', 'breakout'])
 
@@ -23,9 +32,10 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
       path: `${basePath}/rooms`,
       method: 'get',
       handler: async (req) => {
-        if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
         const config = await resolveRuntimeLiveKitConfig(req.payload)
-        if (!config.isAdmin(req.user as any) && !config.isEditor(req.user as any)) {
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        if (!config.isAdmin(user) && !config.isEditor(user)) {
           return Response.json({ error: 'Forbidden' }, { status: 403 })
         }
         try {
@@ -38,18 +48,100 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
     },
 
     /**
+     * POST /api/livekit/rooms
+     * Creates a `live-rooms` document and provisions its LiveKit SFU room (admin/editor only).
+     */
+    {
+      path: `${basePath}/rooms`,
+      method: 'post',
+      handler: async (req) => {
+        try {
+          const config = await resolveRuntimeLiveKitConfig(req.payload)
+          const user = await resolveRequestUser(req, config)
+          const body = ((await req.json?.()) as CreateRoomRequest | null) ?? ({} as CreateRoomRequest)
+
+          const room = await createAndProvisionLiveRoom({
+            ...body,
+            payload: req.payload,
+            user,
+            config,
+          })
+          return Response.json({ room: sanitizePublicRoom(room as unknown as Record<string, unknown>) }, { status: 201 })
+        } catch (err) {
+          if (err instanceof LiveKitServiceError) {
+            return Response.json({ error: err.message }, { status: err.status })
+          }
+          console.error('[@bunyaan/payload-livekit] POST /rooms error:', err)
+          return Response.json({ error: 'Failed to create room' }, { status: 500 })
+        }
+      },
+    },
+
+    /**
+     * GET /api/livekit/rooms/:roomName
+     * Returns a sanitized public room DTO (never exposes password hashes or stream keys).
+     */
+    {
+      path: `${basePath}/rooms/:roomName`,
+      method: 'get',
+      handler: async (req) => {
+        const roomName = String(req.routeParams?.roomName ?? '')
+        const room = await resolveRoomBySlugOrName(req.payload, roomName, { internalRead: true })
+        if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
+        return Response.json({ room: sanitizePublicRoom(room) })
+      },
+    },
+
+    /**
+     * POST /api/livekit/rooms/:roomName/end (host/admin only)
+     * Closes the SFU room, marks DB status `'ended'`, writes audit log, and fires `hooks.onRoomEnded`.
+     */
+    {
+      path: `${basePath}/rooms/:roomName/end`,
+      method: 'post',
+      handler: async (req) => {
+        try {
+          const roomName = String(req.routeParams?.roomName ?? '')
+          const config = await resolveRuntimeLiveKitConfig(req.payload)
+          const user = await resolveRequestUser(req, config)
+          const clientMeta = getRequestClientMeta(req)
+
+          const room = await endLiveRoom({
+            payload: req.payload,
+            user,
+            roomIdOrSlug: roomName,
+            config,
+            ipAddress: clientMeta.ipAddress,
+            userAgent: clientMeta.userAgent,
+          })
+          return Response.json({
+            ended: true,
+            room: sanitizePublicRoom(room as unknown as Record<string, unknown>),
+          })
+        } catch (err) {
+          if (err instanceof LiveKitServiceError) {
+            return Response.json({ error: err.message }, { status: err.status })
+          }
+          console.error('[@bunyaan/payload-livekit] POST /rooms/:roomName/end error:', err)
+          return Response.json({ error: 'Failed to end room' }, { status: 500 })
+        }
+      },
+    },
+
+    /**
      * GET /api/livekit/rooms/:roomName/participants (host/admin only)
      */
     {
       path: `${basePath}/rooms/:roomName/participants`,
       method: 'get',
       handler: async (req) => {
-        if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
-        const roomName = String(req.routeParams?.roomName ?? '')
         const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const roomName = String(req.routeParams?.roomName ?? '')
         const room = await resolveRoomBySlugOrName(req.payload, roomName)
         if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
-        if (!isRoomHostOrAdmin(req.user as any, room, config)) {
+        if (!isRoomHostOrAdmin(user, room, config)) {
           return Response.json({ error: 'Forbidden' }, { status: 403 })
         }
         if (!room.livekitRoomName) {
@@ -71,12 +163,13 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
       path: `${basePath}/rooms/:roomName/participants/:identity`,
       method: 'delete',
       handler: async (req) => {
-        if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
-        const { roomName, identity } = req.routeParams as { roomName: string; identity: string }
         const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const { roomName, identity } = req.routeParams as { roomName: string; identity: string }
         const room = await resolveRoomBySlugOrName(req.payload, roomName)
         if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
-        if (!isRoomHostOrAdmin(req.user as any, room, config)) {
+        if (!isRoomHostOrAdmin(user, room, config)) {
           return Response.json({ error: 'Forbidden' }, { status: 403 })
         }
         if (!room.livekitRoomName) {
@@ -89,7 +182,7 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
             payload: req.payload,
             eventType: 'participant_removed',
             roomId: room.id as string | number,
-            userId: req.user.id,
+            userId: user.id,
             participantIdentity: identity,
             ipAddress: clientMeta.ipAddress,
             userAgent: clientMeta.userAgent,
@@ -109,7 +202,9 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
       path: `${basePath}/rooms/:roomName/mute`,
       method: 'post',
       handler: async (req) => {
-        if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
         const roomName = String(req.routeParams?.roomName ?? '')
         const body = ((await req.json?.()) as {
           identity?: string
@@ -123,10 +218,9 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
             { status: 400 },
           )
         }
-        const config = await resolveRuntimeLiveKitConfig(req.payload)
         const room = await resolveRoomBySlugOrName(req.payload, roomName)
         if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
-        if (!isRoomHostOrAdmin(req.user as any, room, config)) {
+        if (!isRoomHostOrAdmin(user, room, config)) {
           return Response.json({ error: 'Forbidden' }, { status: 403 })
         }
         if (!room.livekitRoomName) {
@@ -155,17 +249,18 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
       path: `${basePath}/rooms/:roomName/lobby/admit`,
       method: 'post',
       handler: async (req) => {
-        if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
         const roomName = String(req.routeParams?.roomName ?? '')
         const body = ((await req.json?.()) as { identity?: string }) ?? {}
         const identity = body.identity
         if (!identity || typeof identity !== 'string') {
           return Response.json({ error: 'identity is required' }, { status: 400 })
         }
-        const config = await resolveRuntimeLiveKitConfig(req.payload)
         const room = await resolveRoomBySlugOrName(req.payload, roomName)
         if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
-        if (!isRoomHostOrAdmin(req.user as any, room, config)) {
+        if (!isRoomHostOrAdmin(user, room, config)) {
           return Response.json({ error: 'Forbidden' }, { status: 403 })
         }
         if (!room.livekitRoomName) {
@@ -191,6 +286,49 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
     },
 
     /**
+     * POST /api/livekit/rooms/:roomName/lobby/decline (host/admin only)
+     * Sends server-originated decline packet and removes participant best-effort.
+     */
+    {
+      path: `${basePath}/rooms/:roomName/lobby/decline`,
+      method: 'post',
+      handler: async (req) => {
+        const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const roomName = String(req.routeParams?.roomName ?? '')
+        const body = ((await req.json?.()) as { identity?: string }) ?? {}
+        const identity = body.identity
+        if (!identity || typeof identity !== 'string') {
+          return Response.json({ error: 'identity is required' }, { status: 400 })
+        }
+        const room = await resolveRoomBySlugOrName(req.payload, roomName)
+        if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
+        if (!isRoomHostOrAdmin(user, room, config)) {
+          return Response.json({ error: 'Forbidden' }, { status: 403 })
+        }
+        if (!room.livekitRoomName) {
+          return Response.json({ error: 'Room is not provisioned yet.' }, { status: 409 })
+        }
+        try {
+          const lkRoom = room.livekitRoomName as string
+          const encoded = new TextEncoder().encode(
+            JSON.stringify({ type: 'lobby', action: 'decline', identity }),
+          )
+          await sendRoomData(lkRoom, encoded, undefined, { topic: 'lobby', payload: req.payload })
+          try {
+            await removeParticipant(lkRoom, identity, req.payload)
+          } catch {
+            /* participant may have already disconnected */
+          }
+          return Response.json({ success: true, identity })
+        } catch {
+          return Response.json({ error: 'Failed to decline participant' }, { status: 500 })
+        }
+      },
+    },
+
+    /**
      * POST /api/livekit/rooms/:roomName/data (host/admin only)
      * Broadcasts a server-originated data packet (empty sender identity — cannot be spoofed by clients).
      */
@@ -198,7 +336,9 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
       path: `${basePath}/rooms/:roomName/data`,
       method: 'post',
       handler: async (req) => {
-        if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
         const roomName = String(req.routeParams?.roomName ?? '')
         const body = ((await req.json?.()) as {
           topic?: string
@@ -208,10 +348,9 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
         if (!body.topic || !ALLOWED_SERVER_TOPICS.has(body.topic) || !body.data || typeof body.data !== 'object') {
           return Response.json({ error: 'Valid topic and data object are required' }, { status: 400 })
         }
-        const config = await resolveRuntimeLiveKitConfig(req.payload)
         const room = await resolveRoomBySlugOrName(req.payload, roomName)
         if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
-        if (!isRoomHostOrAdmin(req.user as any, room, config)) {
+        if (!isRoomHostOrAdmin(user, room, config)) {
           return Response.json({ error: 'Forbidden' }, { status: 403 })
         }
         if (!room.livekitRoomName) {

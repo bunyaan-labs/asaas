@@ -3,9 +3,12 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { Room, RoomEvent, ConnectionState, ExternalE2EEKeyProvider } from 'livekit-client'
 import type { LocalParticipant, RemoteParticipant } from 'livekit-client'
 import { RoomAudioRenderer } from './RoomAudioRenderer'
+import { useLiveKitClient } from './LiveKitClientProvider'
+import type { LiveKitApiClient } from '../../sdk/client'
 
 export interface LiveRoomContextValue {
   room: Room | null
+  roomSlug: string
   connectionState: ConnectionState
   localParticipant: LocalParticipant | null
   remoteParticipants: RemoteParticipant[]
@@ -32,6 +35,7 @@ export interface LiveRoomProviderProps {
   slug: string
   token?: string
   serverUrl?: string
+  client?: LiveKitApiClient
   autoConnect?: boolean
   renderAudio?: boolean
   e2ee?: LiveRoomE2EEConfig
@@ -48,6 +52,7 @@ export function LiveRoomProvider({
   slug,
   token: initialToken,
   serverUrl: initialServerUrl,
+  client: clientOverride,
   autoConnect = true,
   renderAudio = true,
   e2ee,
@@ -57,6 +62,7 @@ export function LiveRoomProvider({
   onError,
   children,
 }: LiveRoomProviderProps) {
+  const client = useLiveKitClient(clientOverride)
   const keyProviderRef = useRef<ExternalE2EEKeyProvider | null>(null)
   const [room] = useState(() => {
     if (e2ee) {
@@ -140,29 +146,16 @@ export function LiveRoomProvider({
       void connect(initialToken, initialServerUrl)
       return
     }
-    void fetch('/api/livekit/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({
+    void client
+      .getToken({
         roomSlug: slug,
         participantName: 'Guest',
         ...(password ? { password } : {}),
-      }),
-    })
-      .then(async (r) => {
-        const d = (await r.json().catch(() => ({}))) as {
-          token?: string
-          serverUrl?: string
-          error?: string
-        }
-        if (!r.ok) {
-          throw new Error(d.error || `Token request failed (${r.status})`)
-        }
+      })
+      .then((d) => {
         if (!d.token || !d.serverUrl) {
           throw new Error(
-            d.error ||
-              'LiveKit server URL or token missing. Configure LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET.',
+            'LiveKit server URL or token missing. Configure LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET.',
           )
         }
         return connect(d.token, d.serverUrl)
@@ -173,10 +166,11 @@ export function LiveRoomProvider({
         onError?.(e)
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug, autoConnect, initialToken, initialServerUrl, password])
+  }, [slug, autoConnect, initialToken, initialServerUrl, password, client])
 
   const value: LiveRoomContextValue = {
     room,
+    roomSlug: slug,
     connectionState,
     localParticipant: room.localParticipant,
     remoteParticipants,

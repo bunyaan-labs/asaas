@@ -118,7 +118,82 @@ export interface TokenResponse {
   roomName: string
   participantIdentity: string
   expiresAt: number
+  role?: ParticipantRole
+  previewDurationSeconds?: number
 }
+
+// ── Public / SDK DTOs ─────────────────────────────────────────────────────────
+
+export interface PublicLiveRoom {
+  id: string
+  title: string | Record<string, string>
+  slug: string
+  roomType: RoomType
+  status: RoomStatus
+  access: RoomAccess
+  hasPassword: boolean
+  scheduledStart?: string
+  scheduledEnd?: string
+  settings?: Partial<RoomSettings>
+  livekitRoomName?: string
+  hostId?: string
+  ticketing?: {
+    price?: number
+    currency?: string
+    maxTickets?: number
+    previewDurationSeconds?: number
+    enableTipping?: boolean
+  }
+}
+
+export interface PendingCall {
+  callId: string
+  roomSlug: string
+  roomId: string
+  callerUserId: string
+  callerName?: string
+  createdAt: string
+}
+
+export interface LiveKitHealthResponse {
+  ok: boolean
+  enabled: boolean
+  configured: boolean
+  serverUrl: string
+  capabilities: {
+    recording: boolean
+    multistream: boolean
+    agents: boolean
+    aiSummary: boolean
+    auditLogs: boolean
+  }
+}
+
+export interface CreateRoomRequest {
+  title: string
+  slug?: string
+  roomType?: RoomType
+  access?: RoomAccess
+  allowedRoles?: string[]
+  password?: string
+  scheduledStart?: string
+  scheduledEnd?: string
+  settings?: Partial<RoomSettings>
+  hostUserId?: string
+  locale?: string
+}
+
+// ── Auth & Ticketing Extension Points ─────────────────────────────────────────
+
+export type LiveKitUserResolver = (
+  req: any,
+) => Promise<LiveKitRoleUser | null | undefined> | LiveKitRoleUser | null | undefined
+
+export type LiveKitTicketVerifier = (args: {
+  payload: any
+  user: LiveKitRoleUser
+  room: Record<string, unknown>
+}) => Promise<{ hasAccess: boolean; previewDurationSeconds?: number }>
 
 // ── Call types ────────────────────────────────────────────────────────────────
 
@@ -183,6 +258,41 @@ export interface LiveKitPluginLifecycleHooks {
     calleeUserId: string
     callType: CallType
   }) => Promise<void> | void
+  onCallAccepted?: (args: {
+    payload?: any
+    callId: string
+    roomSlug: string
+    calleeUserId: string
+    calleeName: string
+    callType: CallType
+  }) => Promise<void> | void
+  onCallDeclined?: (args: {
+    payload?: any
+    callId: string
+    roomSlug: string
+    userId: string
+  }) => Promise<void> | void
+  onCallEnded?: (args: {
+    payload?: any
+    callId: string
+    roomSlug: string
+    userId: string
+  }) => Promise<void> | void
+  onRoomCreated?: (args: {
+    payload?: any
+    roomId: string
+    slug: string
+    livekitRoomName: string
+    hostUserId: string
+    roomType: RoomType
+  }) => Promise<void> | void
+  onRoomEnded?: (args: {
+    payload?: any
+    roomId: string
+    slug: string
+    livekitRoomName?: string
+    endedByUserId?: string
+  }) => Promise<void> | void
   onSessionEnded?: (args: {
     payload?: any
     roomId?: string | number
@@ -241,6 +351,30 @@ export interface LiveKitPluginOptions {
 
   isAdmin?: LiveKitRoleCheck
   isEditor?: LiveKitRoleCheck
+
+  /**
+   * Slug of the Payload auth collection used for host/presenter/session/audit relations.
+   * Auto-detected from `config.admin.user`, defaulting to `'users'`.
+   */
+  usersCollection?: string
+
+  /**
+   * Role options shown in `allowedRoles` for `roles_only` rooms.
+   * Defaults to Admin / Editor / Member.
+   */
+  allowedRoleOptions?: Array<{ label: string; value: string }>
+
+  /**
+   * Optional custom user resolver invoked when `req.user` is absent.
+   * Useful for mobile apps authenticating with external JWTs (Firebase, Auth0, Better Auth, etc.).
+   */
+  resolveUser?: LiveKitUserResolver
+
+  /**
+   * Optional custom ticket access verifier for `access: 'ticketed'` rooms.
+   * When omitted, falls back to checking a Payload `'orders'` collection (if present) and fails closed otherwise.
+   */
+  verifyTicket?: LiveKitTicketVerifier
 
   collections?: {
     liveRooms?: false | Partial<CollectionConfig>

@@ -2,8 +2,11 @@
 import { useState, useCallback, useEffect, useContext } from 'react'
 import { RoomEvent } from 'livekit-client'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
+import { useLiveKitClient } from '../components/primitives/LiveKitClientProvider'
+import { decodeDataPacket, encodeDataPacket, LIVEKIT_DATA_TOPICS } from '../sdk/protocol'
+import type { LobbyDataPacket } from '../sdk/protocol'
 
-const LOBBY_TOPIC = 'lobby'
+const LOBBY_TOPIC = LIVEKIT_DATA_TOPICS.lobby
 
 export interface WaitingParticipant {
   identity: string
@@ -23,6 +26,8 @@ export interface UseLiveLobbyReturn {
 export function useLiveLobby(): UseLiveLobbyReturn {
   const ctx = useContext(LiveRoomContext)
   const room = ctx?.room ?? null
+  const roomSlug = ctx?.roomSlug ?? ''
+  const client = useLiveKitClient()
 
   const [inWaitingRoom, setInWaitingRoom] = useState(false)
   const [waitingParticipants, setWaitingParticipants] = useState<WaitingParticipant[]>([])
@@ -30,7 +35,7 @@ export function useLiveLobby(): UseLiveLobbyReturn {
   const publish = useCallback(
     (data: object) => {
       if (!room?.localParticipant) return
-      const payload = new TextEncoder().encode(JSON.stringify({ type: 'lobby', ...data }))
+      const payload = encodeDataPacket({ type: 'lobby', ...data })
       void room.localParticipant.publishData(payload, { reliable: true, topic: LOBBY_TOPIC })
     },
     [room],
@@ -46,14 +51,8 @@ export function useLiveLobby(): UseLiveLobbyReturn {
       topic?: string,
     ) => {
       if (topic && topic !== LOBBY_TOPIC) return
-      try {
-        const data = JSON.parse(new TextDecoder().decode(payload)) as {
-          type?: string
-          action?: string
-          identity?: string
-          name?: string
-        }
-        if (data.type !== 'lobby') return
+      const data = decodeDataPacket<LobbyDataPacket>(payload)
+      if (!data || data.type !== 'lobby') return
 
         switch (data.action) {
           case 'request':
@@ -87,9 +86,6 @@ export function useLiveLobby(): UseLiveLobbyReturn {
             setWaitingParticipants((prev) => prev.filter((p) => p.identity !== data.identity))
             break
         }
-      } catch {
-        // ignore malformed packets
-      }
     }
 
     room.on(RoomEvent.DataReceived, handler)
@@ -112,23 +108,33 @@ export function useLiveLobby(): UseLiveLobbyReturn {
 
   const admitParticipant = useCallback(
     (identity: string) => {
-      publish({ action: 'admit', identity })
+      if (roomSlug) {
+        void client.admitLobbyParticipant(roomSlug, identity).catch(() => {
+          /* surface via error boundary / caller */
+        })
+      }
       setWaitingParticipants((prev) => prev.filter((p) => p.identity !== identity))
     },
-    [publish],
+    [client, roomSlug],
   )
 
   const admitAll = useCallback(() => {
-    waitingParticipants.forEach((p) => publish({ action: 'admit', identity: p.identity }))
+    if (roomSlug) {
+      waitingParticipants.forEach((p) => {
+        void client.admitLobbyParticipant(roomSlug, p.identity).catch(() => {})
+      })
+    }
     setWaitingParticipants([])
-  }, [publish, waitingParticipants])
+  }, [client, roomSlug, waitingParticipants])
 
   const declineParticipant = useCallback(
     (identity: string) => {
-      publish({ action: 'decline', identity })
+      if (roomSlug) {
+        void client.declineLobbyParticipant(roomSlug, identity).catch(() => {})
+      }
       setWaitingParticipants((prev) => prev.filter((p) => p.identity !== identity))
     },
-    [publish],
+    [client, roomSlug],
   )
 
   return {

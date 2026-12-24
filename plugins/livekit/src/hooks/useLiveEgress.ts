@@ -1,6 +1,8 @@
 'use client'
 import { useState, useCallback } from 'react'
 import type { EgressStatus, SimulcastPlatform } from '../types'
+import { useLiveKitClient } from '../components/primitives/LiveKitClientProvider'
+import type { LiveKitApiClient } from '../sdk/client'
 
 export interface ActiveEgress {
   egressId: string
@@ -21,7 +23,8 @@ export interface UseLiveEgressReturn {
   error: string | null
 }
 
-export function useLiveEgress(): UseLiveEgressReturn {
+export function useLiveEgress(clientOverride?: LiveKitApiClient): UseLiveEgressReturn {
+  const client = useLiveKitClient(clientOverride)
   const [activeEgresses, setActiveEgresses] = useState<ActiveEgress[]>([])
   const [error, setError] = useState<string | null>(null)
 
@@ -31,71 +34,47 @@ export function useLiveEgress(): UseLiveEgressReturn {
   const startRecording = useCallback(async (roomSlug: string) => {
     setError(null)
     try {
-      const res = await fetch('/api/livekit/egress/recording/start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ roomSlug }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error)
+      const data = await client.startRecording({ roomSlug })
       setActiveEgresses((prev) => [...prev, { egressId: data.egressId, type: 'recording', status: 'starting', startedAt: Date.now() }])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Recording failed to start')
     }
-  }, [])
+  }, [client])
 
   const stopRecording = useCallback(async () => {
     const egress = activeEgresses.find((e) => e.type === 'recording')
     if (!egress) return
     try {
-      await fetch('/api/livekit/egress/stop', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ egressId: egress.egressId }),
-      })
+      await client.stopEgress(egress.egressId)
       setActiveEgresses((prev) => prev.filter((e) => e.egressId !== egress.egressId))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to stop recording')
     }
-  }, [activeEgresses])
+  }, [activeEgresses, client])
 
   const startMultistream = useCallback(
     async (roomSlug: string, destinations: Array<{ platform: SimulcastPlatform; rtmpUrl: string; streamKey: string }>) => {
       setError(null)
       try {
-        const res = await fetch('/api/livekit/egress/multistream/start', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ roomSlug, destinations }),
-        })
-        const data = await res.json()
-        if (!res.ok) throw new Error(data.error)
+        const data = await client.startMultistream({ roomSlug, destinations })
         setActiveEgresses((prev) => [...prev, { egressId: data.egressId, type: 'multistream', status: 'starting', startedAt: Date.now(), destinations: destinations.map((d) => d.platform) }])
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Multistream failed to start')
       }
     },
-    [],
+    [client],
   )
 
   const stopMultistream = useCallback(async () => {
     const egress = activeEgresses.find((e) => e.type === 'multistream')
     if (!egress) return
     try {
-      await fetch('/api/livekit/egress/stop', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ egressId: egress.egressId }),
-      })
+      await client.stopEgress(egress.egressId)
       setActiveEgresses((prev) => prev.filter((e) => e.egressId !== egress.egressId))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to stop multistream')
     }
-  }, [activeEgresses])
+  }, [activeEgresses, client])
 
   return { isRecording, isMultistreaming, activeEgresses, startRecording, stopRecording, startMultistream, stopMultistream, error }
 }

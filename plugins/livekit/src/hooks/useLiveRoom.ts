@@ -2,6 +2,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Room, RoomEvent, ConnectionState } from 'livekit-client'
 import type { LocalParticipant, RemoteParticipant } from 'livekit-client'
+import { useLiveKitClient } from '../components/primitives/LiveKitClientProvider'
+import type { LiveKitApiClient } from '../sdk/client'
 
 export type LiveRoomConnectionState =
   | 'disconnected'
@@ -11,12 +13,14 @@ export type LiveRoomConnectionState =
   | 'error'
 
 export interface UseLiveRoomOptions {
-  /** Pre-fetched token. If omitted, hook fetches from /api/livekit/token. */
+  /** Pre-fetched token. If omitted, hook fetches via `LiveKitApiClient.getToken`. */
   token?: string
   /** LiveKit server URL paired with a pre-fetched token. */
   serverUrl?: string
   /** Optional room password forwarded when fetching a token. */
   password?: string
+  /** Optional custom API client (for mobile / cross-origin / Bearer auth). */
+  client?: LiveKitApiClient
   /** Auto-connect on mount. @default true */
   autoConnect?: boolean
   /** Called when connection is established. */
@@ -42,11 +46,13 @@ export function useLiveRoom(slug: string, options: UseLiveRoomOptions = {}): Use
     token: initialToken,
     serverUrl: initialServerUrl,
     password,
+    client: clientOverride,
     autoConnect = true,
     onConnected,
     onDisconnected,
     onError,
   } = options
+  const client = useLiveKitClient(clientOverride)
 
   const [room] = useState(() => new Room())
   const [connectionState, setConnectionState] = useState<LiveRoomConnectionState>('disconnected')
@@ -139,27 +145,15 @@ export function useLiveRoom(slug: string, options: UseLiveRoomOptions = {}): Use
       return
     }
 
-    void fetch('/api/livekit/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({
+    void client
+      .getToken({
         roomSlug: slug,
         participantName: 'Guest',
         ...(password ? { password } : {}),
-      }),
-    })
-      .then(async (r) => {
-        const data = (await r.json().catch(() => ({}))) as {
-          token?: string
-          serverUrl?: string
-          error?: string
-        }
-        if (!r.ok) {
-          throw new Error(data.error || `Token request failed (${r.status})`)
-        }
+      })
+      .then((data) => {
         if (!data.token || !data.serverUrl) {
-          throw new Error(data.error || 'LiveKit server URL or token missing.')
+          throw new Error('LiveKit server URL or token missing.')
         }
         return connect(data.token, data.serverUrl)
       })
@@ -172,7 +166,7 @@ export function useLiveRoom(slug: string, options: UseLiveRoomOptions = {}): Use
         onError?.(e)
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug, autoConnect, initialToken, initialServerUrl, password])
+  }, [slug, autoConnect, initialToken, initialServerUrl, password, client])
 
   return { room, connectionState, error, participants, activeSpeaker, connect, disconnect }
 }

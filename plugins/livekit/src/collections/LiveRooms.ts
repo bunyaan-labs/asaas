@@ -12,6 +12,8 @@ import type { LiveKitRoleCheck } from '../types'
 
 export interface CreateLiveRoomsOptions {
   adminGroup?: string
+  usersCollection?: string
+  allowedRoleOptions?: Array<{ label: string; value: string }>
   isAdmin?: LiveKitRoleCheck
   isEditor?: LiveKitRoleCheck
   hasReservationsCollection?: boolean
@@ -40,6 +42,12 @@ function canReadRoomSecrets(
 
 export function createLiveRoomsCollection(options: CreateLiveRoomsOptions = {}): CollectionConfig {
   const adminGroup = options.adminGroup ?? 'LiveKit'
+  const usersCollection = options.usersCollection?.trim() || 'users'
+  const allowedRoleOptions = options.allowedRoleOptions ?? [
+    { label: 'Admin', value: 'admin' },
+    { label: 'Editor', value: 'editor' },
+    { label: 'Member', value: 'member' },
+  ]
   const isAdmin = options.isAdmin ?? defaultIsAdmin
   const isEditor = options.isEditor ?? ((user) => isAdmin(user) || defaultIsEditor(user))
   const hasReservations = options.hasReservationsCollection !== false
@@ -56,7 +64,7 @@ export function createLiveRoomsCollection(options: CreateLiveRoomsOptions = {}):
       relationTo: 'reservations' as any,
       label: 'Linked Reservation',
       admin: {
-        description: 'Link to an Asaas Reservations booking (virtual appointment).',
+        description: 'Link to a booking/reservation record (virtual appointment).',
       },
     })
   }
@@ -374,7 +382,7 @@ export function createLiveRoomsCollection(options: CreateLiveRoomsOptions = {}):
       {
         name: 'host',
         type: 'relationship',
-        relationTo: 'users',
+        relationTo: usersCollection as any,
         required: true,
         label: 'Host',
         admin: { description: 'Primary host — receives roomAdmin + roomRecord grants.' },
@@ -382,7 +390,7 @@ export function createLiveRoomsCollection(options: CreateLiveRoomsOptions = {}):
       {
         name: 'presenters',
         type: 'relationship',
-        relationTo: 'users',
+        relationTo: usersCollection as any,
         hasMany: true,
         label: 'Presenters',
         admin: { description: 'Co-hosts who can publish video/audio.' },
@@ -405,11 +413,7 @@ export function createLiveRoomsCollection(options: CreateLiveRoomsOptions = {}):
         type: 'select',
         hasMany: true,
         label: 'Allowed Roles',
-        options: [
-          { label: 'Admin', value: 'admin' },
-          { label: 'Editor', value: 'editor' },
-          { label: 'Member', value: 'member' },
-        ],
+        options: allowedRoleOptions,
         admin: {
           condition: (data) => data?.access === 'roles_only',
           description: 'Only users with one of these roles can join.',

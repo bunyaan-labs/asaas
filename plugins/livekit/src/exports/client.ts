@@ -4,6 +4,11 @@
  */
 'use client'
 // Providers
+export {
+  LiveKitClientProvider,
+  useLiveKitClient,
+} from '../components/primitives/LiveKitClientProvider'
+export type { LiveKitClientProviderProps } from '../components/primitives/LiveKitClientProvider'
 export { LiveCallProvider } from '../components/primitives/LiveCallProvider'
 export type { LiveCallProviderProps, LiveCallContextValue } from '../components/primitives/LiveCallProvider'
 // Turnkey composites

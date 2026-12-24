@@ -1,6 +1,8 @@
 'use client'
 import React, { useState } from 'react'
 import { useLiveRoomContext } from './LiveRoomProvider'
+import { useLiveKitClient } from './LiveKitClientProvider'
+import type { LiveKitApiClient } from '../../sdk/client'
 import { useLiveKitLocale } from '../i18n'
 import type { LiveKitLocale } from '../i18n'
 import { lkTheme } from '../theme'
@@ -11,22 +13,28 @@ export interface LiveRoomLobbyProps {
   defaultName?: string
   className?: string
   locale?: LiveKitLocale
+  client?: LiveKitApiClient
 }
 
-export function LiveRoomLobby({ slug, onJoin, defaultName = '', className, locale }: LiveRoomLobbyProps) {
+export function LiveRoomLobby({
+  slug,
+  onJoin,
+  defaultName = '',
+  className,
+  locale,
+  client: clientOverride,
+}: LiveRoomLobbyProps) {
   const [name, setName] = useState(defaultName)
   const ctx = useLiveRoomContext()
+  const client = useLiveKitClient(clientOverride)
   const { t, dir } = useLiveKitLocale(locale)
 
   const handleJoin = async () => {
     if (!name.trim()) return
-    const res = await fetch('/api/livekit/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ roomSlug: slug, participantName: name.trim() }),
+    const data = await client.getToken({
+      roomSlug: slug,
+      participantName: name.trim(),
     })
-    const data = await res.json()
     if (data.token && data.serverUrl) {
       await ctx.connect(data.token, data.serverUrl)
       onJoin(name.trim())

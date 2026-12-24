@@ -14,8 +14,12 @@ export {
   updateParticipantPermissions,
   updateRoomMetadata,
   sendRoomData,
+  sanitizePublicRoom,
+  createAndProvisionLiveRoom,
+  endLiveRoom,
+  LiveKitServiceError,
 } from '../services/room.service'
-export { initiateCall, joinCall } from '../services/call.service'
+export { initiateCall, joinCall, endCallSession, listPendingIncomingCalls } from '../services/call.service'
 export {
   startRoomCompositeRecording,
   startMultistreamEgress,
@@ -39,6 +43,7 @@ export type { DispatchAgentOptions } from '../services/agent.service'
 export { verifyTicketAccess } from '../services/ticket.service'
 export {
   authorizeRoomJoin,
+  resolveRequestUser,
   isRoomHostOrAdmin,
   isRoomPresenter,
   resolveRoomBySlugOrName,

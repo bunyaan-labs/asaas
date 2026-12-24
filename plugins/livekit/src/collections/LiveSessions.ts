@@ -4,6 +4,7 @@ import type { LiveKitRoleCheck } from '../types'
 
 export interface CreateLiveSessionsOptions {
   adminGroup?: string
+  usersCollection?: string
   isAdmin?: LiveKitRoleCheck
 }
 
@@ -13,6 +14,7 @@ export function createLiveSessionsCollection(
   const opts: CreateLiveSessionsOptions =
     typeof options === 'string' ? { adminGroup: options } : options
   const adminGroup = opts.adminGroup ?? 'LiveKit'
+  const usersCollection = opts.usersCollection?.trim() || 'users'
   const isAdmin = opts.isAdmin ?? defaultIsAdmin
 
   return {
@@ -47,7 +49,7 @@ export function createLiveSessionsCollection(
       {
         name: 'user',
         type: 'relationship',
-        relationTo: 'users',
+        relationTo: usersCollection as any,
         label: 'User',
         admin: {
           description: 'Linked Payload user (null for anonymous viewers).',

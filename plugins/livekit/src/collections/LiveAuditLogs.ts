@@ -4,6 +4,7 @@ import type { LiveKitRoleCheck } from '../types'
 
 export interface CreateLiveAuditLogsOptions {
   adminGroup?: string
+  usersCollection?: string
   isAdmin?: LiveKitRoleCheck
 }
 
@@ -22,6 +23,7 @@ export function createLiveAuditLogsCollection(
   const opts: CreateLiveAuditLogsOptions =
     typeof options === 'string' ? { adminGroup: options } : options
   const adminGroup = opts.adminGroup ?? 'LiveKit'
+  const usersCollection = opts.usersCollection?.trim() || 'users'
   const isAdmin = opts.isAdmin ?? defaultIsAdmin
 
   return {
@@ -70,7 +72,7 @@ export function createLiveAuditLogsCollection(
       {
         name: 'user',
         type: 'relationship',
-        relationTo: 'users',
+        relationTo: usersCollection as any,
         label: 'User',
         admin: { description: 'Authenticated user who triggered the event (null for anonymous).' },
       },

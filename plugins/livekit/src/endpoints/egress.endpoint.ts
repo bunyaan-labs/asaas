@@ -2,8 +2,14 @@ import type { Endpoint } from 'payload'
 import { resolveRuntimeLiveKitConfig } from '../config'
 import { tryDecryptLiveKitSecret } from '../security/secrets'
 import { getRequestClientMeta, writeLiveAuditLog } from '../services/audit.service'
-import { extractRelationId, isRoomHostOrAdmin, resolveRoomBySlugOrName } from '../services/authz.service'
 import {
+  extractRelationId,
+  isRoomHostOrAdmin,
+  resolveRequestUser,
+  resolveRoomBySlugOrName,
+} from '../services/authz.service'
+import {
+  listEgresses,
   startMultistreamEgress,
   startRoomCompositeRecording,
   stopEgress,
@@ -13,13 +19,45 @@ import type { SimulcastPlatform } from '../types'
 export function createEgressEndpoints(basePath: string): Endpoint[] {
   return [
     /**
+     * GET /api/livekit/egress/:roomName (host/admin only)
+     * Lists active/recent LiveKit egress jobs for a room.
+     */
+    {
+      path: `${basePath}/egress/:roomName`,
+      method: 'get',
+      handler: async (req) => {
+        const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const roomName = String(req.routeParams?.roomName ?? '')
+        const room = await resolveRoomBySlugOrName(req.payload, roomName)
+        if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
+        if (!isRoomHostOrAdmin(user, room, config)) {
+          return Response.json({ error: 'Forbidden' }, { status: 403 })
+        }
+        if (!room.livekitRoomName) {
+          return Response.json({ error: 'Room is not provisioned yet.' }, { status: 409 })
+        }
+        try {
+          const egresses = await listEgresses(room.livekitRoomName as string, req.payload)
+          return Response.json({ egresses })
+        } catch (err) {
+          console.error('[@bunyaan/payload-livekit] egress list error:', err)
+          return Response.json({ error: 'Failed to list egresses' }, { status: 500 })
+        }
+      },
+    },
+
+    /**
      * POST /api/livekit/egress/recording/start (host/admin only)
      */
     {
       path: `${basePath}/egress/recording/start`,
       method: 'post',
       handler: async (req) => {
-        if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
         const body = ((await req.json?.()) as {
           roomSlug?: string
           layout?: 'speaker' | 'grid' | 'custom'
@@ -28,10 +66,9 @@ export function createEgressEndpoints(basePath: string): Endpoint[] {
           return Response.json({ error: 'roomSlug is required' }, { status: 400 })
         }
 
-        const config = await resolveRuntimeLiveKitConfig(req.payload)
         const room = await resolveRoomBySlugOrName(req.payload, body.roomSlug)
         if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
-        if (!isRoomHostOrAdmin(req.user as any, room, config)) {
+        if (!isRoomHostOrAdmin(user, room, config)) {
           return Response.json({ error: 'Forbidden' }, { status: 403 })
         }
         if (!room.livekitRoomName) {
@@ -61,7 +98,7 @@ export function createEgressEndpoints(basePath: string): Endpoint[] {
             payload: req.payload,
             eventType: 'recording_started',
             roomId: room.id as string | number,
-            userId: req.user.id,
+            userId: user.id,
             ipAddress: clientMeta.ipAddress,
             userAgent: clientMeta.userAgent,
             metadata: { egressId: result.egressId },
@@ -85,7 +122,9 @@ export function createEgressEndpoints(basePath: string): Endpoint[] {
       path: `${basePath}/egress/multistream/start`,
       method: 'post',
       handler: async (req) => {
-        if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
         const body = ((await req.json?.()) as {
           roomSlug?: string
           destinations?: Array<{ platform: SimulcastPlatform; rtmpUrl: string; streamKey: string }>
@@ -94,12 +133,11 @@ export function createEgressEndpoints(basePath: string): Endpoint[] {
           return Response.json({ error: 'roomSlug is required' }, { status: 400 })
         }
 
-        const config = await resolveRuntimeLiveKitConfig(req.payload)
         const room = await resolveRoomBySlugOrName(req.payload, body.roomSlug, {
           internalRead: true,
         })
         if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
-        if (!isRoomHostOrAdmin(req.user as any, room, config)) {
+        if (!isRoomHostOrAdmin(user, room, config)) {
           return Response.json({ error: 'Forbidden' }, { status: 403 })
         }
         if (!room.livekitRoomName) {
@@ -148,13 +186,14 @@ export function createEgressEndpoints(basePath: string): Endpoint[] {
       path: `${basePath}/egress/stop`,
       method: 'post',
       handler: async (req) => {
-        if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
         const body = ((await req.json?.()) as { egressId?: string }) ?? {}
         if (!body.egressId) {
           return Response.json({ error: 'egressId is required' }, { status: 400 })
         }
 
-        const config = await resolveRuntimeLiveKitConfig(req.payload)
         const recordings = await req.payload.find({
           collection: 'live-recordings' as any,
           where: { egressId: { equals: body.egressId } },
@@ -167,9 +206,9 @@ export function createEgressEndpoints(basePath: string): Endpoint[] {
           recording && typeof recording.room === 'object' ? recording.room : null
         const roomId = extractRelationId(recording?.room)
 
-        let allowed = config.isAdmin(req.user as any)
+        let allowed = config.isAdmin(user)
         if (!allowed && roomDoc) {
-          allowed = isRoomHostOrAdmin(req.user as any, roomDoc, config)
+          allowed = isRoomHostOrAdmin(user, roomDoc, config)
         } else if (!allowed && roomId) {
           const fetchedRoom = await req.payload.findByID({
             collection: 'live-rooms' as any,
@@ -177,7 +216,7 @@ export function createEgressEndpoints(basePath: string): Endpoint[] {
             depth: 0,
             overrideAccess: true,
           })
-          allowed = isRoomHostOrAdmin(req.user as any, fetchedRoom as any, config)
+          allowed = isRoomHostOrAdmin(user, fetchedRoom as any, config)
         }
 
         if (!allowed) {
@@ -191,7 +230,7 @@ export function createEgressEndpoints(basePath: string): Endpoint[] {
             payload: req.payload,
             eventType: 'recording_stopped',
             roomId: roomId ?? undefined,
-            userId: req.user.id,
+            userId: user.id,
             ipAddress: clientMeta.ipAddress,
             userAgent: clientMeta.userAgent,
             metadata: { egressId: body.egressId },

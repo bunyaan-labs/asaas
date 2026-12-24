@@ -4,6 +4,11 @@
  * All hooks must be used inside a LiveRoomProvider context (except useLiveCall, useLiveDevices).
  */
 'use client'
+export {
+  LiveKitClientProvider,
+  useLiveKitClient,
+} from '../components/primitives/LiveKitClientProvider'
+export type { LiveKitClientProviderProps } from '../components/primitives/LiveKitClientProvider'
 export { useLiveRoom } from '../hooks/useLiveRoom'
 export type { UseLiveRoomReturn, UseLiveRoomOptions } from '../hooks/useLiveRoom'
 export { useLiveMedia } from '../hooks/useLiveMedia'

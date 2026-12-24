@@ -90,6 +90,20 @@ export type AuthorizeRoomJoinResult =
       error: string
     }
 
+export async function resolveRequestUser(
+  req: { user?: unknown },
+  config: Pick<ResolvedLiveKitConfig, 'resolveUser'>,
+): Promise<LiveKitRoleUser | null> {
+  if (req?.user) {
+    return req.user as LiveKitRoleUser
+  }
+  if (typeof config.resolveUser === 'function') {
+    const resolved = await config.resolveUser(req)
+    return resolved ?? null
+  }
+  return null
+}
+
 export async function authorizeRoomJoin(options: {
   payload: BasePayload
   user: LiveKitRoleUser | null | undefined
@@ -140,8 +154,11 @@ export async function authorizeRoomJoin(options: {
       userId: String(user.id),
       roomId: String(room.id),
       payload,
+      user,
+      room,
+      config,
     })
-    previewDurationSeconds = ticket.previewDurationSeconds
+    previewDurationSeconds = ticket.previewDurationSeconds ?? 0
     if (!ticket.hasAccess) {
       return { ok: false, status: 403, error: 'A valid ticket is required to join this room.' }
     }
