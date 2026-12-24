@@ -9,6 +9,8 @@ import { LeaveButton } from '../primitives/LeaveButton'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveEgress } from '../../hooks/useLiveEgress'
+import { lkTheme } from '../theme'
+import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 
 export interface LiveStreamStudioProps {
   slug: string
@@ -16,51 +18,129 @@ export interface LiveStreamStudioProps {
   serverUrl?: string
   allowMultistream?: boolean
   onLeaveUrl?: string
+  locale?: LiveKitLocale
 }
 
-function StudioInner({ slug, allowMultistream, onLeaveUrl }: Omit<LiveStreamStudioProps, 'token' | 'serverUrl'>) {
+function StudioInner({
+  slug,
+  onLeaveUrl,
+  locale: explicitLocale,
+}: Omit<LiveStreamStudioProps, 'token' | 'serverUrl'>) {
+  const { dir, t, locale } = useLiveKitLocale(explicitLocale)
   const { participants } = useLiveParticipants()
-  const { isRecording, isMultistreaming, startRecording, stopRecording } = useLiveEgress()
+  const { isRecording, startRecording, stopRecording } = useLiveEgress()
   const [showChat, setShowChat] = useState(true)
 
   return (
-    <div style={{ display: 'flex', height: '100%', backgroundColor: '#020617', color: '#fff' }}>
+    <div
+      dir={dir}
+      style={{
+        display: 'flex',
+        height: '100%',
+        backgroundColor: lkTheme.bg,
+        color: lkTheme.text,
+      }}
+    >
       {/* Preview */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <div style={{ flex: 1, padding: 12, display: 'grid', gridTemplateColumns: `repeat(${Math.min(participants.length || 1, 2)}, 1fr)`, gap: 8 }}>
-          {participants.map((p) => <ParticipantTile key={p.identity} participant={p} />)}
+        <div
+          style={{
+            flex: 1,
+            padding: 12,
+            display: 'grid',
+            gridTemplateColumns: `repeat(${Math.min(participants.length || 1, 2)}, 1fr)`,
+            gap: 8,
+          }}
+        >
+          {participants.map((p) => (
+            <ParticipantTile key={p.identity} participant={p} locale={locale} />
+          ))}
         </div>
 
         {/* Controls */}
-        <div style={{ padding: 12, display: 'flex', alignItems: 'center', gap: 8, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-          <MicToggle />
-          <CameraToggle />
-          <ScreenShareToggle />
+        <div
+          style={{
+            padding: 12,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            borderTop: `1px solid ${lkTheme.border}`,
+          }}
+        >
+          <MicToggle locale={locale} />
+          <CameraToggle locale={locale} />
+          <ScreenShareToggle locale={locale} />
 
           {/* Recording */}
-          <button type="button"
+          <button
+            type="button"
             onClick={isRecording ? () => void stopRecording() : () => void startRecording(slug)}
-            style={{ padding: '8px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600, backgroundColor: isRecording ? '#ef4444' : '#22c55e', color: '#fff' }}>
-            {isRecording ? '⏹ Stop Recording' : '⏺ Record'}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 8,
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: 13,
+              fontWeight: 600,
+              backgroundColor: isRecording ? lkTheme.danger : lkTheme.success,
+              color: '#fff',
+            }}
+          >
+            {isRecording ? `⏹ ${t.stopRecording}` : `⏺ ${t.record}`}
           </button>
 
-          <button type="button" onClick={() => setShowChat(!showChat)}
-            style={{ width: 44, height: 44, borderRadius: '50%', border: 'none', backgroundColor: showChat ? '#4f46e5' : 'rgba(255,255,255,0.1)', color: '#fff', cursor: 'pointer', fontSize: 18 }}>
-            💬
+          <button
+            type="button"
+            aria-label={t.chat}
+            aria-pressed={showChat}
+            onClick={() => setShowChat(!showChat)}
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: '50%',
+              border: 'none',
+              backgroundColor: showChat ? lkTheme.primary : lkTheme.surfaceSubtle,
+              color: showChat ? lkTheme.primaryText : lkTheme.text,
+              cursor: 'pointer',
+              fontSize: 18,
+            }}
+          >
+            <span aria-hidden="true">💬</span>
           </button>
 
-          <div style={{ marginLeft: 'auto' }}>
-            <LeaveButton onLeave={() => { if (onLeaveUrl) window.location.href = onLeaveUrl }} />
+          <div style={{ marginInlineStart: 'auto' }}>
+            <LeaveButton
+              locale={locale}
+              onLeave={() => {
+                if (onLeaveUrl) window.location.href = onLeaveUrl
+              }}
+            />
           </div>
         </div>
       </div>
 
       {/* Sidebar */}
       {showChat && (
-        <div style={{ width: 300, borderLeft: '1px solid rgba(255,255,255,0.08)', backgroundColor: '#0f172a' }}>
-          <div style={{ padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.08)', fontWeight: 700, fontSize: 14 }}>Live Chat</div>
-          <LiveChatBox style={{ height: 'calc(100% - 48px)' }} />
-        </div>
+        <aside
+          aria-label={t.liveChat}
+          style={{
+            width: 300,
+            borderInlineStart: `1px solid ${lkTheme.border}`,
+            backgroundColor: lkTheme.surface,
+          }}
+        >
+          <div
+            style={{
+              padding: '12px 16px',
+              borderBottom: `1px solid ${lkTheme.border}`,
+              fontWeight: 700,
+              fontSize: 14,
+            }}
+          >
+            {t.liveChat}
+          </div>
+          <LiveChatBox locale={locale} style={{ height: 'calc(100% - 48px)' }} />
+        </aside>
       )}
     </div>
   )

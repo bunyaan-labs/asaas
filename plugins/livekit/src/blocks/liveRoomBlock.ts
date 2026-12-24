@@ -7,7 +7,7 @@ export const liveRoomBlock: Block = {
     {
       name: 'room',
       type: 'relationship',
-      relationTo: 'live-rooms',
+      relationTo: 'live-rooms' as any,
       required: true,
       label: 'Room',
       admin: { description: 'Select the live room to embed on this page.' },

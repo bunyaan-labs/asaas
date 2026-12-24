@@ -65,7 +65,7 @@ importers:
         version: link:../../plugins/social
       '@ducanh2912/next-pwa':
         specifier: ^10.2.9
-        version: 10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
+        version: 10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
       '@payloadcms/db-mongodb':
         specifier: 3.97.0
         version: 3.97.0(@aws-sdk/credential-providers@3.1089.0)(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))
@@ -237,7 +237,7 @@ importers:
         version: link:../../plugins/social
       '@ducanh2912/next-pwa':
         specifier: ^10.2.9
-        version: 10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
+        version: 10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
       '@payloadcms/db-mongodb':
         specifier: 3.97.0
         version: 3.97.0(@aws-sdk/credential-providers@3.1089.0)(payload@3.97.0(graphql@16.14.2)(typescript@5.9.3))
@@ -706,6 +706,9 @@ importers:
       '@bunyaan/payload-gamifications':
         specifier: workspace:*
         version: link:../gamification
+      '@bunyaan/payload-livekit':
+        specifier: workspace:*
+        version: link:../livekit
       '@bunyaan/payload-marketing':
         specifier: workspace:*
         version: link:../marketing
@@ -1103,12 +1106,6 @@ importers:
 
   plugins/livekit:
     dependencies:
-      '@livekit/components-react':
-        specifier: ^2.9.3
-        version: 2.9.26(livekit-client@2.26.3(@types/dom-mediacapture-record@1.0.22))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tslib@2.9.1)
-      '@livekit/components-styles':
-        specifier: ^1.1.5
-        version: 1.2.0
       livekit-client:
         specifier: ^2.9.1
         version: 2.26.3(@types/dom-mediacapture-record@1.0.22)
@@ -2782,9 +2779,6 @@ packages:
   '@floating-ui/core@1.8.1':
     resolution: {integrity: sha512-ICELHXRERaMRzWhB8/3NbOyS+2C/bCmb1xblaZnXoI8Uv5L1vRLtw7ZHKKWC3OXstsWfBxQQRYFWnJbE4pR1lA==}
 
-  '@floating-ui/dom@1.8.0':
-    resolution: {integrity: sha512-yXSrzeHZBTZadLOlfyhCkJHNeLJnHRnRInwdZ40L7ZiaAtrBwoYlsDrX3v5zB1Utk7CLfzcOVnVVWoXEky7Ceg==}
-
   '@floating-ui/dom@1.8.1':
     resolution: {integrity: sha512-KNnegGZCJPfvsRRI8EdkX2iV2VLeUgpRg2H7kN4a7YlYLHP1bT3KtN9PDMVdHRbKVSNiZTtyo+fLuVWFJ+RvxQ==}
 
@@ -3490,30 +3484,6 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
-
-  '@livekit/components-core@0.12.17':
-    resolution: {integrity: sha512-DhpVOojgl9eC+jVnnuPGGq/ijlqi5XgpZqCj/G+ijujc44UyZEprSUStjDG0ai6ymBlJics3XKLDLLtihCxssg==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      livekit-client: ^2.20.1
-      tslib: ^2.6.2
-
-  '@livekit/components-react@2.9.26':
-    resolution: {integrity: sha512-K0hkEiLwJoN7HjvdlBKUAX/PPyzYTOVrSPxVpsYhoBwCH+v+c4wjOtWuSqZ9y2g+b8tDcxJ6Z4iwiy/+94X94Q==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      '@livekit/krisp-noise-filter': ^0.2.12 || ^0.3.0 || ^0.4.0
-      livekit-client: ^2.20.1
-      react: '>=18'
-      react-dom: '>=18'
-      tslib: ^2.6.2
-    peerDependenciesMeta:
-      '@livekit/krisp-noise-filter':
-        optional: true
-
-  '@livekit/components-styles@1.2.0':
-    resolution: {integrity: sha512-74/rt0lDh6aHmOPmWAeDE9C4OrNW9RIdmhX/YRbovQBVNGNVWojRjl3FgQZ5LPFXO6l1maKB4JhXcBFENVxVvw==}
-    engines: {node: '>=18'}
 
   '@livekit/mutex@1.1.1':
     resolution: {integrity: sha512-EsshAucklmpuUAfkABPxJNhzj9v2sG7JuzFDL4ML1oJQSV14sqrpTYnsaOudMAw9yOaW53NU3QQTlUQoRs4czw==}
@@ -10459,12 +10429,6 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  usehooks-ts@3.1.1:
-    resolution: {integrity: sha512-I4diPp9Cq6ieSUH2wu+fDAVQO43xwtulo+fKEidHUwZPnYImbtkTjzIJYcDcJqxgmX31GVqNFURodvcgHcW0pA==}
-    engines: {node: '>=16.15.0'}
-    peerDependencies:
-      react: ^16.8.0  || ^17 || ^18 || ^19 || ^19.0.0-rc
-
   utf8-byte-length@1.0.5:
     resolution: {integrity: sha512-Xn0w3MtiQ6zoz2vFyUVruaCL53O/DwUvkEeOvj+uulMm0BkUGYWmBYVyElqZaSLhY6ZD0ulfU3aBra2aVT4xfA==}
 
@@ -12213,20 +12177,6 @@ snapshots:
       react: 19.3.1
       tslib: 2.9.1
 
-  '@ducanh2912/next-pwa@10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))':
-    dependencies:
-      fast-glob: 3.3.2
-      next: 16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
-      semver: 7.6.3
-      webpack: 5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9))
-      workbox-build: 7.1.1(@types/babel__core@7.20.5)
-      workbox-core: 7.1.0
-      workbox-webpack-plugin: 7.1.0(@types/babel__core@7.20.5)(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
-      workbox-window: 7.1.0
-    transitivePeerDependencies:
-      - '@types/babel__core'
-      - supports-color
-
   '@ducanh2912/next-pwa@10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5(@types/node@22.19.9)))':
     dependencies:
       fast-glob: 3.3.2
@@ -12236,6 +12186,20 @@ snapshots:
       workbox-build: 7.1.1(@types/babel__core@7.20.5)
       workbox-core: 7.1.0
       workbox-webpack-plugin: 7.1.0(@types/babel__core@7.20.5)(webpack@5.108.4(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5(@types/node@22.19.9)))
+      workbox-window: 7.1.0
+    transitivePeerDependencies:
+      - '@types/babel__core'
+      - supports-color
+
+  '@ducanh2912/next-pwa@10.2.9(@types/babel__core@7.20.5)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))':
+    dependencies:
+      fast-glob: 3.3.2
+      next: 16.5.3(@babel/core@7.29.20)(@opentelemetry/api@1.10.0)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
+      semver: 7.6.3
+      webpack: 5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9))
+      workbox-build: 7.1.1(@types/babel__core@7.20.5)
+      workbox-core: 7.1.0
+      workbox-webpack-plugin: 7.1.0(@types/babel__core@7.20.5)(webpack@5.108.4(lightningcss@1.33.0)(sharp@0.35.5(@types/node@22.19.9)))
       workbox-window: 7.1.0
     transitivePeerDependencies:
       - '@types/babel__core'
@@ -12547,11 +12511,6 @@ snapshots:
 
   '@floating-ui/core@1.8.1':
     dependencies:
-      '@floating-ui/utils': 0.2.13
-
-  '@floating-ui/dom@1.8.0':
-    dependencies:
-      '@floating-ui/core': 1.8.1
       '@floating-ui/utils': 0.2.13
 
   '@floating-ui/dom@1.8.1':
@@ -13176,28 +13135,6 @@ snapshots:
       yjs: 13.6.31
     optionalDependencies:
       typescript: 5.9.3
-
-  '@livekit/components-core@0.12.17(livekit-client@2.26.3(@types/dom-mediacapture-record@1.0.22))(tslib@2.9.1)':
-    dependencies:
-      '@floating-ui/dom': 1.8.0
-      livekit-client: 2.26.3(@types/dom-mediacapture-record@1.0.22)
-      loglevel: 1.9.2
-      rxjs: 7.8.2
-      tslib: 2.9.1
-
-  '@livekit/components-react@2.9.26(livekit-client@2.26.3(@types/dom-mediacapture-record@1.0.22))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tslib@2.9.1)':
-    dependencies:
-      '@livekit/components-core': 0.12.17(livekit-client@2.26.3(@types/dom-mediacapture-record@1.0.22))(tslib@2.9.1)
-      clsx: 2.1.1
-      events: 3.3.0
-      jose: 6.3.1
-      livekit-client: 2.26.3(@types/dom-mediacapture-record@1.0.22)
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      tslib: 2.9.1
-      usehooks-ts: 3.1.1(react@19.3.1)
-
-  '@livekit/components-styles@1.2.0': {}
 
   '@livekit/mutex@1.1.1': {}
 
@@ -20818,6 +20755,7 @@ snapshots:
   rxjs@7.8.2:
     dependencies:
       tslib: 2.9.1
+    optional: true
 
   safe-array-concat@1.1.4:
     dependencies:
@@ -21785,11 +21723,6 @@ snapshots:
 
   use-sync-external-store@1.7.0(react@19.3.1):
     dependencies:
-      react: 19.3.1
-
-  usehooks-ts@3.1.1(react@19.3.1):
-    dependencies:
-      lodash.debounce: 4.0.8
       react: 19.3.1
 
   utf8-byte-length@1.0.5: {}

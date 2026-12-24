@@ -1,5 +1,9 @@
 'use client'
 import React, { useState } from 'react'
+import { useEscapeKey } from '../a11y'
+import { useLiveKitLocale } from '../i18n'
+import type { LiveKitLocale } from '../i18n'
+import { lkTheme } from '../theme'
 
 export interface SuperChatModalProps {
   open: boolean
@@ -7,6 +11,7 @@ export interface SuperChatModalProps {
   onSend: (options: { text: string; amount: number; currency: string }) => Promise<void>
   currency?: string
   isProcessing?: boolean
+  locale?: LiveKitLocale
 }
 
 const AMOUNT_PRESETS = [2, 5, 10, 20, 50, 100]
@@ -17,9 +22,12 @@ export function SuperChatModal({
   onSend,
   currency = 'USD',
   isProcessing = false,
+  locale,
 }: SuperChatModalProps) {
   const [amount, setAmount] = useState(5)
   const [text, setText] = useState('')
+  const { t, dir } = useLiveKitLocale(locale)
+  useEscapeKey(open, () => onOpenChange(false))
 
   if (!open) return null
 
@@ -31,8 +39,8 @@ export function SuperChatModal({
         : amount >= 20
           ? '#3b82f6'
           : amount >= 5
-            ? '#22c55e'
-            : '#94a3b8'
+            ? lkTheme.success
+            : lkTheme.textMuted
 
   const handleSend = async () => {
     await onSend({ text, amount, currency })
@@ -42,25 +50,30 @@ export function SuperChatModal({
 
   return (
     <div
+      dir={dir}
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.65)',
+        backgroundColor: lkTheme.overlay,
         display: 'flex',
         alignItems: 'flex-end',
         justifyContent: 'center',
         zIndex: 10000,
-        padding: '0 0 24px',
+        paddingBlockEnd: 24,
       }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.sendSuperChat}
         style={{
-          backgroundColor: '#1e293b',
+          backgroundColor: lkTheme.surfaceElevated,
           borderRadius: 20,
           padding: 24,
           width: '100%',
           maxWidth: 420,
-          color: '#fff',
+          color: lkTheme.text,
+          border: `1px solid ${lkTheme.border}`,
           boxShadow: '0 -4px 32px rgba(0,0,0,0.5)',
         }}
       >
@@ -69,21 +82,22 @@ export function SuperChatModal({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 20,
+            marginBlockEnd: 20,
           }}
         >
-          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Send Super Chat</h3>
+          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t.sendSuperChat}</h3>
           <button
             type="button"
+            aria-label={t.close}
             onClick={() => onOpenChange(false)}
-            style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: 20 }}
+            style={{ background: 'none', border: 'none', color: lkTheme.textMuted, cursor: 'pointer', fontSize: 20 }}
           >
             ✕
           </button>
         </div>
 
         {/* Amount presets */}
-        <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 8, marginBlockEnd: 16, flexWrap: 'wrap' }}>
           {AMOUNT_PRESETS.map((preset) => (
             <button
               key={preset}
@@ -92,9 +106,9 @@ export function SuperChatModal({
               style={{
                 padding: '6px 14px',
                 borderRadius: 20,
-                border: amount === preset ? `2px solid ${color}` : '2px solid rgba(255,255,255,0.1)',
-                backgroundColor: amount === preset ? `${color}22` : 'rgba(255,255,255,0.05)',
-                color: amount === preset ? color : '#94a3b8',
+                border: amount === preset ? `2px solid ${color}` : `2px solid ${lkTheme.border}`,
+                backgroundColor: amount === preset ? `${color}22` : lkTheme.surfaceSubtle,
+                color: amount === preset ? color : lkTheme.textMuted,
                 cursor: 'pointer',
                 fontSize: 14,
                 fontWeight: 600,
@@ -111,17 +125,18 @@ export function SuperChatModal({
           onChange={(e) => setText(e.target.value)}
           maxLength={150}
           rows={3}
-          placeholder="Add a message (optional)…"
+          aria-label={t.addMessage}
+          placeholder={t.addMessage}
           style={{
             width: '100%',
             padding: '10px 12px',
-            backgroundColor: 'rgba(255,255,255,0.06)',
-            border: '1px solid rgba(255,255,255,0.12)',
+            backgroundColor: lkTheme.surfaceSubtle,
+            border: `1px solid ${lkTheme.border}`,
             borderRadius: 10,
-            color: '#fff',
+            color: lkTheme.text,
             fontSize: 14,
             resize: 'none',
-            marginBottom: 16,
+            marginBlockEnd: 16,
             boxSizing: 'border-box',
           }}
         />
@@ -144,7 +159,7 @@ export function SuperChatModal({
             opacity: isProcessing ? 0.7 : 1,
           }}
         >
-          {isProcessing ? 'Sending…' : `Send ${currency} ${amount} Super Chat`}
+          {isProcessing ? t.sending : `${t.sendSuperChat} (${currency} ${amount})`}
         </button>
       </div>
     </div>

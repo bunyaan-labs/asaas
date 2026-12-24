@@ -37,7 +37,7 @@ export function createLiveRecordingsCollection(
       {
         name: 'room',
         type: 'relationship',
-        relationTo: 'live-rooms',
+        relationTo: 'live-rooms' as any,
         required: true,
         label: 'Room',
         index: true,

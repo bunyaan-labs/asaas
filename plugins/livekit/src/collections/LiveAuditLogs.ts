@@ -63,7 +63,7 @@ export function createLiveAuditLogsCollection(
       {
         name: 'room',
         type: 'relationship',
-        relationTo: 'live-rooms',
+        relationTo: 'live-rooms' as any,
         label: 'Room',
         index: true,
       },

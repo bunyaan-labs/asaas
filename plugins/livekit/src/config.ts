@@ -1,5 +1,10 @@
 import type { BasePayload } from 'payload'
-import type { LiveKitPluginOptions, LiveKitRoleCheck, LiveKitRoleUser } from './types'
+import type {
+  LiveKitPluginLifecycleHooks,
+  LiveKitPluginOptions,
+  LiveKitRoleCheck,
+  LiveKitRoleUser,
+} from './types'
 import { tryDecryptLiveKitSecret } from './security/secrets'
 
 export interface ResolvedLiveKitConfig {
@@ -38,6 +43,7 @@ export interface ResolvedLiveKitConfig {
     endpoint: string
     pathPrefix: string
   }
+  hooks?: LiveKitPluginLifecycleHooks
 }
 
 export function defaultIsAdmin(user: LiveKitRoleUser | null | undefined): boolean {
@@ -124,6 +130,7 @@ export function resolveConfig(options: LiveKitPluginOptions): ResolvedLiveKitCon
       endpoint: options.egress?.endpoint || process.env.LIVEKIT_EGRESS_S3_ENDPOINT || '',
       pathPrefix: options.egress?.pathPrefix || 'recordings/',
     },
+    hooks: options.hooks,
   }
 }
 

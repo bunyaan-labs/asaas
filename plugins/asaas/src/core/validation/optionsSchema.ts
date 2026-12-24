@@ -267,6 +267,7 @@ const ModulesSchema = z
     content: z.boolean().optional(),
     theme: z.boolean().optional(),
     multisites: z.union([z.boolean(), z.object({}).passthrough()]).optional(),
+    livekit: z.union([z.boolean(), z.object({}).passthrough()]).optional(),
   })
   .passthrough()
   .optional()
@@ -291,6 +292,7 @@ const PluginsSchema = z
     realtime: PluginToggleSchema.optional(),
     ai: PluginToggleSchema.optional(),
     multisites: PluginToggleSchema.optional(),
+    livekit: PluginToggleSchema.optional(),
     collectionActivity: PluginToggleSchema.optional(),
     reservations: PluginToggleSchema.optional(),
 

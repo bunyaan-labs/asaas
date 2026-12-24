@@ -1,6 +1,9 @@
 'use client'
 import React from 'react'
 import type { WaitingParticipant } from '../../hooks/useLiveLobby'
+import { useLiveKitLocale } from '../i18n'
+import type { LiveKitLocale } from '../i18n'
+import { lkTheme } from '../theme'
 
 export interface LobbyHostQueueProps {
   waitingParticipants: WaitingParticipant[]
@@ -9,6 +12,7 @@ export interface LobbyHostQueueProps {
   onDecline: (identity: string) => void
   className?: string
   style?: React.CSSProperties
+  locale?: LiveKitLocale
 }
 
 export function LobbyHostQueue({
@@ -18,17 +22,21 @@ export function LobbyHostQueue({
   onDecline,
   className,
   style,
+  locale,
 }: LobbyHostQueueProps) {
+  const { t, dir } = useLiveKitLocale(locale)
   if (waitingParticipants.length === 0) return null
 
   return (
     <div
+      dir={dir}
       className={className}
       style={{
-        backgroundColor: '#1e293b',
+        backgroundColor: lkTheme.surfaceElevated,
         borderRadius: 12,
         padding: 16,
-        color: '#fff',
+        color: lkTheme.text,
+        border: `1px solid ${lkTheme.border}`,
         ...style,
       }}
     >
@@ -38,11 +46,11 @@ export function LobbyHostQueue({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          marginBottom: 12,
+          marginBlockEnd: 12,
         }}
       >
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#e2e8f0' }}>
-          Waiting Room ({waitingParticipants.length})
+        <span style={{ fontSize: 13, fontWeight: 700, color: lkTheme.text }}>
+          {t.waitingRoom} ({waitingParticipants.length})
         </span>
         {waitingParticipants.length > 1 && (
           <button
@@ -52,14 +60,14 @@ export function LobbyHostQueue({
               padding: '4px 10px',
               fontSize: 12,
               fontWeight: 600,
-              backgroundColor: '#4f46e5',
-              color: '#fff',
+              backgroundColor: lkTheme.primary,
+              color: lkTheme.primaryText,
               border: 'none',
               borderRadius: 6,
               cursor: 'pointer',
             }}
           >
-            Admit All
+            {t.admitAll}
           </button>
         )}
       </div>
@@ -74,7 +82,7 @@ export function LobbyHostQueue({
               alignItems: 'center',
               gap: 10,
               padding: '8px 10px',
-              backgroundColor: 'rgba(255,255,255,0.05)',
+              backgroundColor: lkTheme.surfaceSubtle,
               borderRadius: 8,
             }}
           >
@@ -84,7 +92,8 @@ export function LobbyHostQueue({
                 width: 36,
                 height: 36,
                 borderRadius: '50%',
-                backgroundColor: '#7c3aed',
+                backgroundColor: lkTheme.primary,
+                color: lkTheme.primaryText,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -96,31 +105,33 @@ export function LobbyHostQueue({
               {p.name[0]?.toUpperCase()}
             </div>
 
-            <span style={{ flex: 1, fontSize: 14, color: '#e2e8f0' }}>{p.name}</span>
+            <span style={{ flex: 1, fontSize: 14, color: lkTheme.text }}>{p.name}</span>
 
             <div style={{ display: 'flex', gap: 6 }}>
               <button
                 type="button"
+                aria-label={`${t.decline} ${p.name}`}
                 onClick={() => onDecline(p.identity)}
                 style={{
                   padding: '4px 10px',
                   fontSize: 12,
                   backgroundColor: 'rgba(239,68,68,0.15)',
-                  color: '#f87171',
-                  border: '1px solid rgba(239,68,68,0.3)',
+                  color: lkTheme.danger,
+                  border: `1px solid ${lkTheme.danger}`,
                   borderRadius: 6,
                   cursor: 'pointer',
                 }}
               >
-                Decline
+                {t.decline}
               </button>
               <button
                 type="button"
+                aria-label={`${t.admit} ${p.name}`}
                 onClick={() => onAdmit(p.identity)}
                 style={{
                   padding: '4px 10px',
                   fontSize: 12,
-                  backgroundColor: '#22c55e',
+                  backgroundColor: lkTheme.success,
                   color: '#fff',
                   border: 'none',
                   borderRadius: 6,
@@ -128,7 +139,7 @@ export function LobbyHostQueue({
                   fontWeight: 600,
                 }}
               >
-                Admit
+                {t.admit}
               </button>
             </div>
           </div>

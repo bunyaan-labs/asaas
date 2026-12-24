@@ -1,8 +1,11 @@
 'use client'
 import React, { useState, useEffect } from 'react'
-import type { Participant, RemoteParticipant, LocalParticipant } from 'livekit-client'
+import type { Participant } from 'livekit-client'
 import { Track } from 'livekit-client'
 import { VideoTrackView } from './VideoTrackView'
+import { useLiveKitLocale } from '../i18n'
+import type { LiveKitLocale } from '../i18n'
+import { lkTheme } from '../theme'
 
 export interface ParticipantTileProps {
   participant: Participant
@@ -13,6 +16,7 @@ export interface ParticipantTileProps {
   onPin?: (identity: string) => void
   className?: string
   style?: React.CSSProperties
+  locale?: LiveKitLocale
 }
 
 export function ParticipantTile({
@@ -23,7 +27,9 @@ export function ParticipantTile({
   onPin,
   className,
   style,
+  locale,
 }: ParticipantTileProps) {
+  const { t, dir } = useLiveKitLocale(locale)
   const [videoTrack, setVideoTrack] = useState<ReturnType<Participant['getTrackPublication']>>(undefined)
   const [isMuted, setIsMuted] = useState(false)
 
@@ -47,17 +53,23 @@ export function ParticipantTile({
   }, [participant])
 
   const videoTrackObj = videoTrack?.videoTrack
+  const displayName = participant.name ?? participant.identity
 
   return (
     <div
+      dir={dir}
       className={className}
+      role={onPin ? 'button' : undefined}
+      tabIndex={onPin ? 0 : undefined}
+      aria-label={displayName}
+      onKeyDown={onPin ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPin(participant.identity) } } : undefined}
       style={{
         position: 'relative',
         borderRadius: '12px',
         overflow: 'hidden',
-        backgroundColor: '#1a1a2e',
+        backgroundColor: lkTheme.surface,
         aspectRatio: '16/9',
-        outline: isActiveSpeaker ? '2px solid #22c55e' : undefined,
+        outline: isActiveSpeaker ? `2px solid ${lkTheme.success}` : undefined,
         cursor: onPin ? 'pointer' : undefined,
         ...style,
       }}
@@ -71,34 +83,33 @@ export function ParticipantTile({
           style={{ width: '100%', height: '100%' }}
         />
       ) : (
-        // Avatar fallback
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
           <div style={{
             width: 56, height: 56, borderRadius: '50%',
-            backgroundColor: '#4f46e5',
+            backgroundColor: lkTheme.primary,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: '#fff', fontWeight: 700, fontSize: 24,
+            color: lkTheme.primaryText, fontWeight: 700, fontSize: 24,
           }}>
-            {(participant.name ?? participant.identity)?.[0]?.toUpperCase() ?? '?'}
+            {displayName?.[0]?.toUpperCase() ?? '?'}
           </div>
         </div>
       )}
 
       {showNameTag && (
         <div style={{
-          position: 'absolute', bottom: 8, left: 8,
+          position: 'absolute', bottom: 8, insetInlineStart: 8,
           display: 'flex', alignItems: 'center', gap: 4,
-          backgroundColor: 'rgba(0,0,0,0.6)',
+          backgroundColor: lkTheme.overlay,
           borderRadius: 6, padding: '2px 8px',
-          color: '#fff', fontSize: 12,
+          color: lkTheme.text, fontSize: 12,
         }}>
           {showAudioIndicator && (
-            <span style={{ color: isMuted ? '#ef4444' : '#22c55e' }}>
+            <span aria-hidden="true" style={{ color: isMuted ? lkTheme.danger : lkTheme.success }}>
               {isMuted ? '🔇' : '🎤'}
             </span>
           )}
-          <span>{participant.name ?? participant.identity}</span>
-          {participant.isLocal && <span style={{ color: '#94a3b8', fontSize: 10 }}>(You)</span>}
+          <span>{displayName}</span>
+          {participant.isLocal && <span style={{ color: lkTheme.textMuted, fontSize: 10 }}>({t.you})</span>}
         </div>
       )}
     </div>

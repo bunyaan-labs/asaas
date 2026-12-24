@@ -1,5 +1,6 @@
 'use client'
 import React from 'react'
+import { lkTheme } from '../theme'
 
 export interface ControlBarProps {
   variant?: 'floating' | 'docked'
@@ -14,15 +15,15 @@ export function ControlBar({ variant = 'docked', className, style, children }: C
     alignItems: 'center',
     gap: 8,
     padding: '8px 16px',
-    backgroundColor: variant === 'floating' ? 'rgba(15,23,42,0.85)' : '#0f172a',
+    backgroundColor: lkTheme.surface,
     backdropFilter: variant === 'floating' ? 'blur(8px)' : undefined,
     borderRadius: variant === 'floating' ? 999 : undefined,
     boxShadow: variant === 'floating' ? '0 4px 24px rgba(0,0,0,0.4)' : undefined,
-    border: variant === 'floating' ? '1px solid rgba(255,255,255,0.08)' : undefined,
+    border: variant === 'floating' ? `1px solid ${lkTheme.border}` : undefined,
   }
 
   return (
-    <div className={className} style={{ ...base, ...style }}>
+    <div role="toolbar" className={className} style={{ ...base, ...style }}>
       {children}
     </div>
   )

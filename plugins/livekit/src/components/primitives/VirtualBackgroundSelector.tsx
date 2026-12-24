@@ -1,7 +1,9 @@
 'use client'
 import React from 'react'
 import { useVirtualBackground } from '../../hooks/useVirtualBackground'
-import type { VirtualBackgroundMode } from '../../hooks/useVirtualBackground'
+import { useLiveKitLocale } from '../i18n'
+import type { LiveKitLocale } from '../i18n'
+import { lkTheme } from '../theme'
 
 export interface BackgroundOption {
   id: string
@@ -15,6 +17,7 @@ export interface VirtualBackgroundSelectorProps {
   customBackgrounds?: BackgroundOption[]
   className?: string
   style?: React.CSSProperties
+  locale?: LiveKitLocale
 }
 
 const BUILT_IN: BackgroundOption[] = [
@@ -27,7 +30,10 @@ export function VirtualBackgroundSelector({
   customBackgrounds = [],
   className,
   style,
+  locale,
 }: VirtualBackgroundSelectorProps) {
+  const { t, dir, locale: resolvedLocale } = useLiveKitLocale(locale)
+  const isAr = resolvedLocale === 'ar'
   const {
     isSupported,
     mode,
@@ -40,8 +46,10 @@ export function VirtualBackgroundSelector({
 
   if (!isSupported) {
     return (
-      <p style={{ color: '#64748b', fontSize: 12 }}>
-        Virtual backgrounds require a modern browser with WebAssembly support.
+      <p style={{ color: lkTheme.textMuted, fontSize: 12 }}>
+        {isAr
+          ? 'تتطلب الخلفيات الافتراضية متصفحاً حديثاً يدعم WebAssembly.'
+          : 'Virtual backgrounds require a modern browser with WebAssembly support.'}
       </p>
     )
   }
@@ -50,18 +58,19 @@ export function VirtualBackgroundSelector({
 
   return (
     <div
+      dir={dir}
       className={className}
-      style={{ color: '#e2e8f0', ...style }}
+      style={{ color: lkTheme.text, ...style }}
     >
-      <div style={{ fontSize: 12, fontWeight: 700, color: '#94a3b8', marginBottom: 10 }}>
-        VIRTUAL BACKGROUND
+      <div style={{ fontSize: 12, fontWeight: 700, color: lkTheme.textMuted, marginBlockEnd: 10 }}>
+        {t.virtualBackground.toUpperCase()}
       </div>
 
       {/* Options row */}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {/* None */}
         <BgOption
-          label="None"
+          label={isAr ? 'بدون' : 'None'}
           isActive={mode === 'none'}
           onClick={() => void disableBackground()}
           thumbnail={null}
@@ -69,7 +78,7 @@ export function VirtualBackgroundSelector({
 
         {/* Blur */}
         <BgOption
-          label="Blur"
+          label={isAr ? 'ضبابي' : 'Blur'}
           isActive={mode === 'blur'}
           onClick={() => void setBackgroundBlur(blurRadius)}
           thumbnail={null}
@@ -90,9 +99,9 @@ export function VirtualBackgroundSelector({
 
       {/* Blur intensity slider */}
       {mode === 'blur' && (
-        <div style={{ marginTop: 12 }}>
-          <label style={{ fontSize: 11, color: '#94a3b8', display: 'block', marginBottom: 4 }}>
-            Blur intensity: {blurRadius}
+        <div style={{ marginBlockStart: 12 }}>
+          <label style={{ fontSize: 11, color: lkTheme.textMuted, display: 'block', marginBlockEnd: 4 }}>
+            {isAr ? `شدة الضبابية: ${blurRadius}` : `Blur intensity: ${blurRadius}`}
           </label>
           <input
             type="range"
@@ -100,7 +109,7 @@ export function VirtualBackgroundSelector({
             max={25}
             value={blurRadius}
             onChange={(e) => void setBackgroundBlur(Number(e.target.value))}
-            style={{ width: '100%', accentColor: '#4f46e5' }}
+            style={{ width: '100%', accentColor: lkTheme.primary }}
           />
         </div>
       )}
@@ -126,12 +135,14 @@ function BgOption({
       type="button"
       onClick={onClick}
       title={label}
+      aria-label={label}
+      aria-pressed={isActive}
       style={{
         width: 72,
         height: 48,
         borderRadius: 8,
-        border: isActive ? '2px solid #4f46e5' : '2px solid rgba(255,255,255,0.1)',
-        backgroundColor: thumbnail ? undefined : 'rgba(255,255,255,0.06)',
+        border: isActive ? `2px solid ${lkTheme.primary}` : `2px solid ${lkTheme.border}`,
+        backgroundColor: thumbnail ? undefined : lkTheme.surfaceSubtle,
         backgroundImage: thumbnail ? `url(${thumbnail})` : undefined,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
@@ -139,7 +150,7 @@ function BgOption({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        color: '#fff',
+        color: lkTheme.text,
         fontSize: icon ? 22 : 11,
         fontWeight: isActive ? 700 : 400,
         overflow: 'hidden',
@@ -150,6 +161,7 @@ function BgOption({
       {!thumbnail && (icon ?? label)}
       {isActive && (
         <div
+          aria-hidden="true"
           style={{
             position: 'absolute',
             inset: 0,

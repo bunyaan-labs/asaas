@@ -1,6 +1,9 @@
 'use client'
 import React, { useState } from 'react'
 import type { BreakoutRoom } from '../../hooks/useBreakoutRooms'
+import { useLiveKitLocale } from '../i18n'
+import type { LiveKitLocale } from '../i18n'
+import { lkTheme } from '../theme'
 
 export interface BreakoutRoomsPanelProps {
   breakoutRooms: BreakoutRoom[]
@@ -12,6 +15,7 @@ export interface BreakoutRoomsPanelProps {
   onEnd: () => void
   className?: string
   style?: React.CSSProperties
+  locale?: LiveKitLocale
 }
 
 export function BreakoutRoomsPanel({
@@ -24,7 +28,10 @@ export function BreakoutRoomsPanel({
   onEnd,
   className,
   style,
+  locale,
 }: BreakoutRoomsPanelProps) {
+  const { t, dir, locale: resolvedLocale } = useLiveKitLocale(locale)
+  const isAr = resolvedLocale === 'ar'
   const [roomCount, setRoomCount] = useState(2)
   const [duration, setDuration] = useState(15)
   const [announcement, setAnnouncement] = useState('')
@@ -36,21 +43,22 @@ export function BreakoutRoomsPanel({
 
   return (
     <div
+      dir={dir}
       className={className}
       style={{
-        color: '#e2e8f0',
+        color: lkTheme.text,
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
         ...style,
       }}
     >
-      <div style={{ fontSize: 14, fontWeight: 700, color: '#94a3b8' }}>
-        BREAKOUT ROOMS
+      <div style={{ fontSize: 14, fontWeight: 700, color: lkTheme.textMuted }}>
+        {t.breakoutRooms.toUpperCase()}
         {hasActiveRooms && (
           <span
             style={{
-              marginLeft: 10,
+              marginInlineStart: 10,
               fontSize: 13,
               color: '#fbbf24',
               fontVariantNumeric: 'tabular-nums',
@@ -68,12 +76,12 @@ export function BreakoutRoomsPanel({
             flexDirection: 'column',
             gap: 10,
             padding: 14,
-            backgroundColor: 'rgba(255,255,255,0.04)',
+            backgroundColor: lkTheme.surfaceSubtle,
             borderRadius: 10,
           }}
         >
-          <label style={{ fontSize: 12, color: '#94a3b8' }}>
-            Number of rooms
+          <label style={{ fontSize: 12, color: lkTheme.textMuted }}>
+            {isAr ? 'عدد الغرف' : 'Number of rooms'}
             <input
               type="number"
               min={2}
@@ -83,18 +91,18 @@ export function BreakoutRoomsPanel({
               style={{
                 display: 'block',
                 width: '100%',
-                marginTop: 4,
+                marginBlockStart: 4,
                 padding: '6px 10px',
-                backgroundColor: 'rgba(255,255,255,0.06)',
-                border: '1px solid rgba(255,255,255,0.1)',
+                backgroundColor: lkTheme.surfaceSubtle,
+                border: `1px solid ${lkTheme.border}`,
                 borderRadius: 6,
-                color: '#fff',
+                color: lkTheme.text,
                 fontSize: 14,
               }}
             />
           </label>
-          <label style={{ fontSize: 12, color: '#94a3b8' }}>
-            Duration (minutes)
+          <label style={{ fontSize: 12, color: lkTheme.textMuted }}>
+            {isAr ? 'المدة (بالدقائق)' : 'Duration (minutes)'}
             <input
               type="number"
               min={1}
@@ -104,12 +112,12 @@ export function BreakoutRoomsPanel({
               style={{
                 display: 'block',
                 width: '100%',
-                marginTop: 4,
+                marginBlockStart: 4,
                 padding: '6px 10px',
-                backgroundColor: 'rgba(255,255,255,0.06)',
-                border: '1px solid rgba(255,255,255,0.1)',
+                backgroundColor: lkTheme.surfaceSubtle,
+                border: `1px solid ${lkTheme.border}`,
                 borderRadius: 6,
-                color: '#fff',
+                color: lkTheme.text,
                 fontSize: 14,
               }}
             />
@@ -119,8 +127,8 @@ export function BreakoutRoomsPanel({
             onClick={() => onCreateRooms(roomCount, duration * 60)}
             style={{
               padding: '9px',
-              backgroundColor: '#4f46e5',
-              color: '#fff',
+              backgroundColor: lkTheme.primary,
+              color: lkTheme.primaryText,
               border: 'none',
               borderRadius: 8,
               cursor: 'pointer',
@@ -128,7 +136,7 @@ export function BreakoutRoomsPanel({
               fontSize: 13,
             }}
           >
-            Start Breakout Rooms
+            {isAr ? 'بدء الغرف الفرعية' : 'Start Breakout Rooms'}
           </button>
         </div>
       )}
@@ -140,18 +148,18 @@ export function BreakoutRoomsPanel({
               key={r.id}
               style={{
                 padding: '10px 12px',
-                backgroundColor: 'rgba(255,255,255,0.05)',
+                backgroundColor: lkTheme.surfaceSubtle,
                 borderRadius: 8,
               }}
             >
-              <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, marginBlockEnd: 4 }}>
                 {r.name}
-                <span style={{ color: '#64748b', fontWeight: 400, marginLeft: 6, fontSize: 11 }}>
-                  {r.participants.length} participant{r.participants.length !== 1 ? 's' : ''}
+                <span style={{ color: lkTheme.textMuted, fontWeight: 400, marginInlineStart: 6, fontSize: 11 }}>
+                  {r.participants.length} {isAr ? 'مشارك' : `participant${r.participants.length !== 1 ? 's' : ''}`}
                 </span>
               </div>
-              <div style={{ fontSize: 11, color: '#64748b' }}>
-                {r.participants.join(', ') || 'Empty'}
+              <div style={{ fontSize: 11, color: lkTheme.textMuted }}>
+                {r.participants.join(', ') || (isAr ? 'فارغة' : 'Empty')}
               </div>
             </div>
           ))}
@@ -163,14 +171,15 @@ export function BreakoutRoomsPanel({
                   type="text"
                   value={announcement}
                   onChange={(e) => setAnnouncement(e.target.value)}
-                  placeholder="Broadcast announcement to all rooms…"
+                  aria-label={isAr ? 'إعلان لجميع الغرف' : 'Broadcast announcement'}
+                  placeholder={isAr ? 'بث إعلان لجميع الغرف…' : 'Broadcast announcement to all rooms…'}
                   style={{
                     flex: 1,
                     padding: '7px 10px',
-                    backgroundColor: 'rgba(255,255,255,0.06)',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    backgroundColor: lkTheme.surfaceSubtle,
+                    border: `1px solid ${lkTheme.border}`,
                     borderRadius: 6,
-                    color: '#fff',
+                    color: lkTheme.text,
                     fontSize: 12,
                   }}
                 />
@@ -180,8 +189,8 @@ export function BreakoutRoomsPanel({
                   disabled={!announcement.trim()}
                   style={{
                     padding: '7px 12px',
-                    backgroundColor: '#0ea5e9',
-                    color: '#fff',
+                    backgroundColor: lkTheme.primary,
+                    color: lkTheme.primaryText,
                     border: 'none',
                     borderRadius: 6,
                     cursor: 'pointer',
@@ -189,7 +198,7 @@ export function BreakoutRoomsPanel({
                     fontWeight: 600,
                   }}
                 >
-                  Send
+                  {t.send}
                 </button>
               </div>
               <button
@@ -198,15 +207,15 @@ export function BreakoutRoomsPanel({
                 style={{
                   padding: '8px',
                   backgroundColor: 'rgba(239,68,68,0.15)',
-                  color: '#f87171',
-                  border: '1px solid rgba(239,68,68,0.3)',
+                  color: lkTheme.danger,
+                  border: `1px solid ${lkTheme.danger}`,
                   borderRadius: 8,
                   cursor: 'pointer',
                   fontSize: 13,
                   fontWeight: 600,
                 }}
               >
-                End Breakout Rooms
+                {isAr ? 'إنهاء الغرف الفرعية' : 'End Breakout Rooms'}
               </button>
             </div>
           )}

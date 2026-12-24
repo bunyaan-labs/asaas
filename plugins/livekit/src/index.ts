@@ -21,7 +21,7 @@ import { createWebhookEndpoint } from './endpoints/webhook.endpoint'
 export const livekitPlugin =
   (options: LiveKitPluginOptions = {}): Plugin =>
   (incomingConfig: Config): Config => {
-    if (options.disabled) return incomingConfig
+    if (options.disabled || options.enabled === false) return incomingConfig
 
     const resolved = resolveConfig(options)
     setResolvedConfig(resolved)

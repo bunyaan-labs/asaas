@@ -1,48 +1,157 @@
 'use client'
 import React from 'react'
 import type { CallType } from '../../types'
+import { lkTheme } from '../theme'
+import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
+import { useEscapeKey } from '../a11y'
 
 export interface CallRingingDialogProps {
   caller?: { name: string; avatar?: string }
   callee?: { name: string }
   callType: CallType
   direction: 'incoming' | 'outgoing'
+  locale?: LiveKitLocale
   onAccept?: () => void
   onDecline?: () => void
   onCancel?: () => void
 }
 
-export function CallRingingDialog({ caller, callee, callType, direction, onAccept, onDecline, onCancel }: CallRingingDialogProps) {
+export function CallRingingDialog({
+  caller,
+  callee,
+  callType,
+  direction,
+  locale: explicitLocale,
+  onAccept,
+  onDecline,
+  onCancel,
+}: CallRingingDialogProps) {
+  const { dir, t } = useLiveKitLocale(explicitLocale)
   const isIncoming = direction === 'incoming'
   const party = isIncoming ? caller : callee
 
+  useEscapeKey(true, () => {
+    if (isIncoming) onDecline?.()
+    else onCancel?.()
+  })
+
   return (
-    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000 }}>
-      <div style={{ backgroundColor: '#0f172a', borderRadius: 24, padding: 32, minWidth: 300, textAlign: 'center', color: '#fff', boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }}>
-        {/* Avatar */}
-        <div style={{ width: 80, height: 80, borderRadius: '50%', backgroundColor: '#4f46e5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, fontWeight: 700, margin: '0 auto 16px' }}>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={party?.name ?? t.calling}
+      dir={dir}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        backgroundColor: lkTheme.overlay,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 10000,
+      }}
+    >
+      <div
+        style={{
+          backgroundColor: lkTheme.surface,
+          borderRadius: 24,
+          padding: 32,
+          minWidth: 300,
+          textAlign: 'center',
+          color: lkTheme.text,
+          border: `1px solid ${lkTheme.border}`,
+          boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
+        }}
+      >
+        <div
+          style={{
+            width: 80,
+            height: 80,
+            borderRadius: '50%',
+            backgroundColor: lkTheme.primary,
+            color: lkTheme.primaryText,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 32,
+            fontWeight: 700,
+            margin: '0 auto 16px',
+          }}
+        >
           {party?.name?.[0]?.toUpperCase() ?? '?'}
         </div>
 
-        {/* Name */}
         <div style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>{party?.name}</div>
 
-        {/* Status */}
-        <div style={{ fontSize: 13, color: '#94a3b8', marginBottom: 32 }}>
+        <div style={{ fontSize: 13, color: lkTheme.textMuted, marginBottom: 32 }}>
           {isIncoming
-            ? `Incoming ${callType === 'video' ? 'video' : 'voice'} call…`
-            : `Calling${callType === 'video' ? ' (video)' : ''}…`}
+            ? callType === 'video'
+              ? t.incomingVideoCall
+              : t.incomingVoiceCall
+            : callType === 'video'
+              ? t.callingVideo
+              : t.calling}
         </div>
 
-        {/* Actions */}
         <div style={{ display: 'flex', justifyContent: 'center', gap: 24 }}>
           {isIncoming ? (
             <>
-              <button type="button" onClick={onDecline} title="Decline" style={{ width: 60, height: 60, borderRadius: '50%', backgroundColor: '#ef4444', border: 'none', color: '#fff', cursor: 'pointer', fontSize: 22 }}>📵</button>
-              <button type="button" onClick={onAccept} title="Accept" style={{ width: 60, height: 60, borderRadius: '50%', backgroundColor: '#22c55e', border: 'none', color: '#fff', cursor: 'pointer', fontSize: 22 }}>📞</button>
+              <button
+                type="button"
+                onClick={onDecline}
+                aria-label={t.decline}
+                title={t.decline}
+                style={{
+                  width: 60,
+                  height: 60,
+                  borderRadius: '50%',
+                  backgroundColor: lkTheme.danger,
+                  border: 'none',
+                  color: '#fff',
+                  cursor: 'pointer',
+                  fontSize: 22,
+                }}
+              >
+                <span aria-hidden="true">📵</span>
+              </button>
+              <button
+                type="button"
+                onClick={onAccept}
+                aria-label={t.accept}
+                title={t.accept}
+                style={{
+                  width: 60,
+                  height: 60,
+                  borderRadius: '50%',
+                  backgroundColor: lkTheme.success,
+                  border: 'none',
+                  color: '#fff',
+                  cursor: 'pointer',
+                  fontSize: 22,
+                }}
+              >
+                <span aria-hidden="true">📞</span>
+              </button>
             </>
           ) : (
-            <button type="button" onClick={onCancel} title="Cancel" style={{ width: 60, height: 60, borderRadius: '50%', backgroundColor: '#ef4444', border: 'none', color: '#fff', cursor: 'pointer', fontSize: 22 }}>📵</button>
+            <button
+              type="button"
+              onClick={onCancel}
+              aria-label={t.cancel}
+              title={t.cancel}
+              style={{
+                width: 60,
+                height: 60,
+                borderRadius: '50%',
+                backgroundColor: lkTheme.danger,
+                border: 'none',
+                color: '#fff',
+                cursor: 'pointer',
+                fontSize: 22,
+              }}
+            >
+              <span aria-hidden="true">📵</span>
+            </button>
           )}
         </div>
       </div>

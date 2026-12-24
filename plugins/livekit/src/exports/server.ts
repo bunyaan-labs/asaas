@@ -32,7 +32,7 @@ export { verifyAndParseWebhook, resolveRoomStatusFromEvent } from '../services/w
 export type { IngressInfo } from '../services/ingress.service'
 
 // Advanced server services
-export { generateMeetingSummary } from '../services/ai.service'
+export { generateMeetingSummary, redactTranscriptPII } from '../services/ai.service'
 export type { MeetingSummaryInput, MeetingSummary } from '../services/ai.service'
 export { dispatchAgent, getAgentWorkerTemplate } from '../services/agent.service'
 export type { DispatchAgentOptions } from '../services/agent.service'

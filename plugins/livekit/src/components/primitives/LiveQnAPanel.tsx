@@ -1,6 +1,9 @@
 'use client'
 import React, { useState } from 'react'
 import type { QnAQuestion } from '../../hooks/useLiveQnA'
+import { useLiveKitLocale } from '../i18n'
+import type { LiveKitLocale } from '../i18n'
+import { lkTheme } from '../theme'
 
 export interface LiveQnAPanelProps {
   questions: QnAQuestion[]
@@ -12,6 +15,7 @@ export interface LiveQnAPanelProps {
   onDismiss: (id: string) => void
   className?: string
   style?: React.CSSProperties
+  locale?: LiveKitLocale
 }
 
 export function LiveQnAPanel({
@@ -24,7 +28,10 @@ export function LiveQnAPanel({
   onDismiss,
   className,
   style,
+  locale,
 }: LiveQnAPanelProps) {
+  const { t, dir, locale: resolvedLocale } = useLiveKitLocale(locale)
+  const isAr = resolvedLocale === 'ar'
   const [input, setInput] = useState('')
 
   const sorted = [...questions].sort((a, b) => {
@@ -34,13 +41,14 @@ export function LiveQnAPanel({
 
   return (
     <div
+      dir={dir}
       className={className}
-      style={{ color: '#e2e8f0', display: 'flex', flexDirection: 'column', gap: 14, ...style }}
+      style={{ color: lkTheme.text, display: 'flex', flexDirection: 'column', gap: 14, ...style }}
     >
-      <div style={{ fontSize: 14, fontWeight: 700, color: '#94a3b8' }}>
-        Q&amp;A
+      <div style={{ fontSize: 14, fontWeight: 700, color: lkTheme.textMuted }}>
+        {t.qna}
         {questions.length > 0 && (
-          <span style={{ marginLeft: 6, color: '#475569', fontSize: 11 }}>
+          <span style={{ marginInlineStart: 6, color: lkTheme.textMuted, fontSize: 11 }}>
             ({questions.length})
           </span>
         )}
@@ -58,14 +66,15 @@ export function LiveQnAPanel({
               setInput('')
             }
           }}
-          placeholder="Ask a question…"
+          aria-label={isAr ? 'اطرح سؤالاً' : 'Ask a question'}
+          placeholder={isAr ? 'اطرح سؤالاً…' : 'Ask a question…'}
           style={{
             flex: 1,
             padding: '8px 12px',
-            backgroundColor: 'rgba(255,255,255,0.06)',
-            border: '1px solid rgba(255,255,255,0.1)',
+            backgroundColor: lkTheme.surfaceSubtle,
+            border: `1px solid ${lkTheme.border}`,
             borderRadius: 8,
-            color: '#fff',
+            color: lkTheme.text,
             fontSize: 13,
           }}
         />
@@ -75,8 +84,8 @@ export function LiveQnAPanel({
           onClick={() => { onSubmitQuestion(input.trim()); setInput('') }}
           style={{
             padding: '8px 14px',
-            backgroundColor: '#4f46e5',
-            color: '#fff',
+            backgroundColor: lkTheme.primary,
+            color: lkTheme.primaryText,
             border: 'none',
             borderRadius: 8,
             cursor: 'pointer',
@@ -84,7 +93,7 @@ export function LiveQnAPanel({
             fontWeight: 600,
           }}
         >
-          Ask
+          {isAr ? 'اسأل' : 'Ask'}
         </button>
       </div>
 
@@ -99,20 +108,20 @@ export function LiveQnAPanel({
                 ? 'rgba(245,158,11,0.1)'
                 : q.isAnswered
                   ? 'rgba(34,197,94,0.07)'
-                  : 'rgba(255,255,255,0.04)',
+                  : lkTheme.surfaceSubtle,
               border: q.isPinned
                 ? '1px solid rgba(245,158,11,0.3)'
-                : '1px solid rgba(255,255,255,0.06)',
+                : `1px solid ${lkTheme.border}`,
               borderRadius: 10,
               opacity: q.isAnswered ? 0.6 : 1,
             }}
           >
             {q.isPinned && (
-              <div style={{ fontSize: 10, color: '#fbbf24', fontWeight: 700, marginBottom: 4 }}>
-                📌 PINNED
+              <div style={{ fontSize: 10, color: '#fbbf24', fontWeight: 700, marginBlockEnd: 4 }}>
+                {isAr ? '📌 مثبّت' : '📌 PINNED'}
               </div>
             )}
-            <div style={{ fontSize: 13, color: '#e2e8f0', marginBottom: 8 }}>{q.text}</div>
+            <div style={{ fontSize: 13, color: lkTheme.text, marginBlockEnd: 8 }}>{q.text}</div>
             <div
               style={{
                 display: 'flex',
@@ -120,15 +129,18 @@ export function LiveQnAPanel({
                 alignItems: 'center',
               }}
             >
-              <span style={{ fontSize: 11, color: '#64748b' }}>
+              <span style={{ fontSize: 11, color: lkTheme.textMuted }}>
                 {q.askedByName}
                 {q.isAnswered && (
-                  <span style={{ color: '#22c55e', marginLeft: 6 }}>✓ Answered</span>
+                  <span style={{ color: lkTheme.success, marginInlineStart: 6 }}>
+                    {isAr ? '✓ تمت الإجابة' : '✓ Answered'}
+                  </span>
                 )}
               </span>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                 <button
                   type="button"
+                  aria-label={isAr ? `تصويت (${q.upvotes})` : `Upvote (${q.upvotes})`}
                   onClick={() => onUpvote(q.id)}
                   disabled={q.hasUpvoted}
                   style={{
@@ -138,8 +150,8 @@ export function LiveQnAPanel({
                     padding: '2px 8px',
                     backgroundColor: q.hasUpvoted
                       ? 'rgba(79,70,229,0.3)'
-                      : 'rgba(255,255,255,0.06)',
-                    color: q.hasUpvoted ? '#a5b4fc' : '#94a3b8',
+                      : lkTheme.surfaceSubtle,
+                    color: q.hasUpvoted ? '#a5b4fc' : lkTheme.textMuted,
                     border: 'none',
                     borderRadius: 20,
                     cursor: q.hasUpvoted ? 'default' : 'pointer',
@@ -162,21 +174,22 @@ export function LiveQnAPanel({
                       cursor: 'pointer',
                     }}
                   >
-                    Mark answered
+                    {isAr ? 'تحديد كمُجاب' : 'Mark answered'}
                   </button>
                 )}
                 {isHost && (
                   <>
                     <button
                       type="button"
+                      aria-label={isAr ? 'تثبيت السؤال' : 'Pin question'}
                       onClick={() => onPin(q.id)}
                       style={{
                         padding: '2px 7px',
                         fontSize: 11,
                         backgroundColor: q.isPinned
                           ? 'rgba(245,158,11,0.2)'
-                          : 'rgba(255,255,255,0.05)',
-                        color: q.isPinned ? '#fbbf24' : '#64748b',
+                          : lkTheme.surfaceSubtle,
+                        color: q.isPinned ? '#fbbf24' : lkTheme.textMuted,
                         border: 'none',
                         borderRadius: 4,
                         cursor: 'pointer',
@@ -186,12 +199,13 @@ export function LiveQnAPanel({
                     </button>
                     <button
                       type="button"
+                      aria-label={isAr ? 'حذف السؤال' : 'Dismiss question'}
                       onClick={() => onDismiss(q.id)}
                       style={{
                         padding: '2px 6px',
                         fontSize: 11,
                         backgroundColor: 'rgba(239,68,68,0.1)',
-                        color: '#f87171',
+                        color: lkTheme.danger,
                         border: 'none',
                         borderRadius: 4,
                         cursor: 'pointer',
@@ -206,8 +220,8 @@ export function LiveQnAPanel({
           </div>
         ))}
         {sorted.length === 0 && (
-          <p style={{ color: '#475569', fontSize: 13, textAlign: 'center' }}>
-            No questions yet — be the first to ask!
+          <p style={{ color: lkTheme.textMuted, fontSize: 13, textAlign: 'center' }}>
+            {isAr ? 'لا توجد أسئلة بعد — كن أول من يسأل!' : 'No questions yet — be the first to ask!'}
           </p>
         )}
       </div>

@@ -1,5 +1,6 @@
 import type { Endpoint } from 'payload'
 import { EgressStatus } from 'livekit-server-sdk'
+import { resolveRuntimeLiveKitConfig } from '../config'
 import { verifyAndParseWebhook, resolveRoomStatusFromEvent } from '../services/webhook.service'
 import { extractRelationId } from '../services/authz.service'
 import { writeLiveAuditLog } from '../services/audit.service'
@@ -123,15 +124,34 @@ export function createWebhookEndpoint(basePath: string): Endpoint[] {
             if (sessionDoc) {
               const joinedAt = new Date(sessionDoc.joinedAt as string).getTime()
               const leftAt = Date.now()
+              const durationSeconds = Math.max(0, Math.round((leftAt - joinedAt) / 1000))
               await req.payload.update({
                 collection: 'live-sessions' as any,
                 id: String(sessionDoc.id),
                 overrideAccess: true,
                 data: {
                   leftAt: new Date(leftAt).toISOString(),
-                  durationSeconds: Math.max(0, Math.round((leftAt - joinedAt) / 1000)),
+                  durationSeconds,
                 } as any,
               })
+
+              try {
+                const config = await resolveRuntimeLiveKitConfig(req.payload)
+                const identity = event.participant.identity ?? ''
+                const userId =
+                  extractRelationId(sessionDoc.user) ??
+                  (identity.startsWith('user_') ? identity.slice(5) : undefined)
+                await config.hooks?.onSessionEnded?.({
+                  payload: req.payload,
+                  roomId: extractRelationId(sessionDoc.room) ?? undefined,
+                  livekitRoomName: event.room.name,
+                  userId,
+                  participantIdentity: identity,
+                  durationSeconds,
+                })
+              } catch (hookErr) {
+                console.warn('[@bunyaan/payload-livekit] onSessionEnded hook failed:', hookErr)
+              }
             }
           }
 

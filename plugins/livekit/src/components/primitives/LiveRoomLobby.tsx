@@ -1,17 +1,22 @@
 'use client'
 import React, { useState } from 'react'
 import { useLiveRoomContext } from './LiveRoomProvider'
+import { useLiveKitLocale } from '../i18n'
+import type { LiveKitLocale } from '../i18n'
+import { lkTheme } from '../theme'
 
 export interface LiveRoomLobbyProps {
   slug: string
   onJoin: (name: string) => void
   defaultName?: string
   className?: string
+  locale?: LiveKitLocale
 }
 
-export function LiveRoomLobby({ slug, onJoin, defaultName = '', className }: LiveRoomLobbyProps) {
+export function LiveRoomLobby({ slug, onJoin, defaultName = '', className, locale }: LiveRoomLobbyProps) {
   const [name, setName] = useState(defaultName)
   const ctx = useLiveRoomContext()
+  const { t, dir } = useLiveKitLocale(locale)
 
   const handleJoin = async () => {
     if (!name.trim()) return
@@ -30,25 +35,27 @@ export function LiveRoomLobby({ slug, onJoin, defaultName = '', className }: Liv
 
   return (
     <div
+      dir={dir}
       className={className}
       style={{
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-        minHeight: 300, padding: 32, gap: 16, backgroundColor: '#0f172a', borderRadius: 16, color: '#fff',
+        minHeight: 300, padding: 32, gap: 16, backgroundColor: lkTheme.surface, borderRadius: 16, color: lkTheme.text,
       }}
     >
-      <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>Ready to join?</h2>
-      <p style={{ margin: 0, color: '#94a3b8', fontSize: 14 }}>Enter your display name before joining</p>
+      <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.readyToJoin}</h2>
+      <p style={{ margin: 0, color: lkTheme.textMuted, fontSize: 14 }}>{t.enterName}</p>
       <input
         type="text"
         value={name}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') void handleJoin() }}
-        placeholder="Your name"
+        placeholder={t.yourName}
+        aria-label={t.yourName}
         maxLength={40}
         style={{
           width: '100%', maxWidth: 320, padding: '10px 14px',
-          borderRadius: 10, border: '1px solid rgba(255,255,255,0.15)',
-          backgroundColor: 'rgba(255,255,255,0.06)', color: '#fff', fontSize: 15, outline: 'none',
+          borderRadius: 10, border: `1px solid ${lkTheme.border}`,
+          backgroundColor: lkTheme.surfaceSubtle, color: lkTheme.text, fontSize: 15, outline: 'none',
         }}
       />
       <button
@@ -57,12 +64,12 @@ export function LiveRoomLobby({ slug, onJoin, defaultName = '', className }: Liv
         disabled={!name.trim()}
         style={{
           width: '100%', maxWidth: 320, padding: '12px',
-          backgroundColor: '#4f46e5', color: '#fff', border: 'none',
+          backgroundColor: lkTheme.primary, color: lkTheme.primaryText, border: 'none',
           borderRadius: 10, cursor: 'pointer', fontWeight: 700, fontSize: 15,
           opacity: name.trim() ? 1 : 0.5,
         }}
       >
-        Join Room
+        {t.joinRoom}
       </button>
     </div>
   )

@@ -1,12 +1,13 @@
 import 'only-server'
-import { getResolvedConfig } from '../config'
+import type { BasePayload } from 'payload'
+import { AgentDispatchClient } from 'livekit-server-sdk'
+import { resolveRuntimeLiveKitConfig } from '../config'
 
 /**
  * LiveKit Agents integration.
  *
- * LiveKit Agents run as separate worker processes (Python or Node.js).
- * This service provides helpers for dispatching agent jobs to an
- * already-running agent worker via the LiveKit API.
+ * Uses LiveKit's explicit `AgentDispatchClient` API so dispatching an agent
+ * never overwrites existing room metadata.
  *
  * Full LiveKit Agents setup guide:
  * https://docs.livekit.io/agents/
@@ -17,42 +18,38 @@ export interface DispatchAgentOptions {
   roomName: string
   /** Type of agent job */
   agentType: 'transcriber' | 'summariser' | 'voice_assistant'
-  /** Optional metadata passed to the agent */
+  /** Registered worker agent name (defaults to `agentType`) */
+  agentName?: string
+  /** Optional metadata passed to the agent job */
   metadata?: Record<string, unknown>
+  /** Optional Payload instance to resolve DB-backed LiveKit credentials */
+  payload?: BasePayload
 }
 
 /**
- * Dispatch a LiveKit Agent to a room by sending a room metadata update
- * that the agent worker monitors. The worker must be running separately
- * and listening for dispatch signals.
+ * Dispatch a LiveKit Agent to a room using explicit `AgentDispatchClient.createDispatch`.
  */
 export async function dispatchAgent(options: DispatchAgentOptions): Promise<void> {
-  const config = getResolvedConfig()
+  const config = await resolveRuntimeLiveKitConfig(options.payload)
   if (!config.serverUrl || !config.apiKey || !config.apiSecret) {
     throw new Error('[@bunyaan/payload-livekit] LiveKit credentials not configured.')
   }
 
   const apiUrl = config.serverUrl.replace('wss://', 'https://').replace('ws://', 'http://')
-
-  // Set room metadata to signal the agent worker
   const metadata = JSON.stringify({
-    agentDispatch: {
-      type: options.agentType,
-      requestedAt: Date.now(),
-      ...options.metadata,
-    },
+    type: options.agentType,
+    requestedAt: Date.now(),
+    ...options.metadata,
   })
 
-  const { RoomServiceClient } = await import('livekit-server-sdk')
-  const client = new RoomServiceClient(apiUrl, config.apiKey, config.apiSecret)
-  await client.updateRoomMetadata(options.roomName, metadata)
+  const client = new AgentDispatchClient(apiUrl, config.apiKey, config.apiSecret)
+  await client.createDispatch(options.roomName, options.agentName ?? options.agentType, {
+    metadata,
+  })
 }
 
 /**
  * Get the agent participant worker configuration snippet.
- *
- * Returns a Python code example for the host to set up their transcription
- * agent worker. This is documentation / scaffolding, not runtime code.
  */
 export function getAgentWorkerTemplate(agentType: 'transcriber' | 'voice_assistant'): string {
   if (agentType === 'transcriber') {

@@ -1,20 +1,29 @@
 'use client'
 import React from 'react'
 import type { SuperChatMessage } from '../../hooks/useSuperChat'
+import { useLiveKitLocale } from '../i18n'
+import type { LiveKitLocale } from '../i18n'
+import { lkTheme } from '../theme'
 
 export interface PinnedSuperChatBannerProps {
   superChat: SuperChatMessage
   onDismiss?: () => void
   className?: string
+  locale?: LiveKitLocale
 }
 
 export function PinnedSuperChatBanner({
   superChat,
   onDismiss,
   className,
+  locale,
 }: PinnedSuperChatBannerProps) {
+  const { t, dir } = useLiveKitLocale(locale)
   return (
     <div
+      dir={dir}
+      role="status"
+      aria-live="polite"
       className={className}
       style={{
         display: 'flex',
@@ -24,7 +33,7 @@ export function PinnedSuperChatBanner({
         borderRadius: 12,
         backgroundColor: `${superChat.color}22`,
         border: `1px solid ${superChat.color}66`,
-        color: '#fff',
+        color: lkTheme.text,
         position: 'relative',
       }}
     >
@@ -48,7 +57,7 @@ export function PinnedSuperChatBanner({
       </div>
 
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBlockEnd: 2 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: superChat.color }}>
             {superChat.senderName}
           </span>
@@ -66,7 +75,7 @@ export function PinnedSuperChatBanner({
           </span>
         </div>
         {superChat.text && (
-          <p style={{ margin: 0, fontSize: 13, color: '#e2e8f0', lineHeight: 1.4 }}>
+          <p style={{ margin: 0, fontSize: 13, color: lkTheme.text, lineHeight: 1.4 }}>
             {superChat.text}
           </p>
         )}
@@ -75,11 +84,12 @@ export function PinnedSuperChatBanner({
       {onDismiss && (
         <button
           type="button"
+          aria-label={t.close}
           onClick={onDismiss}
           style={{
             background: 'none',
             border: 'none',
-            color: '#64748b',
+            color: lkTheme.textMuted,
             cursor: 'pointer',
             fontSize: 16,
             padding: 0,

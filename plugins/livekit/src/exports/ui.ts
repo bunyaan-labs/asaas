@@ -3,6 +3,11 @@
  * Essential modular UI primitives. Use these to build custom room layouts.
  */
 'use client'
+// Theme & i18n
+export { lkTheme } from '../components/theme'
+export type { LiveKitTheme } from '../components/theme'
+export { useLiveKitLocale, LIVEKIT_STRINGS } from '../components/i18n'
+export type { LiveKitLocale, LiveKitStrings } from '../components/i18n'
 // Context & audio
 export { LiveRoomProvider, useLiveRoomContext } from '../components/primitives/LiveRoomProvider'
 export type {

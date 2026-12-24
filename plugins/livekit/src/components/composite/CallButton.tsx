@@ -2,6 +2,8 @@
 import React from 'react'
 import type { CallType } from '../../types'
 import { useOptionalLiveCallContext } from '../primitives/LiveCallProvider'
+import { lkTheme } from '../theme'
+import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 
 export interface CallButtonProps {
   targetUserId: string
@@ -9,6 +11,7 @@ export interface CallButtonProps {
   callType?: CallType
   label?: string
   variant?: 'primary' | 'secondary' | 'icon'
+  locale?: LiveKitLocale
   onCallStarted?: (callId: string) => void
   className?: string
 }
@@ -19,10 +22,12 @@ export function CallButton({
   callType = 'video',
   label,
   variant = 'primary',
+  locale: explicitLocale,
   onCallStarted,
   className,
 }: CallButtonProps) {
   const callCtx = useOptionalLiveCallContext()
+  const { t } = useLiveKitLocale(explicitLocale)
 
   const start = async () => {
     if (callCtx) {
@@ -42,7 +47,7 @@ export function CallButton({
   }
 
   const icon = callType === 'video' ? '📹' : '📞'
-  const defaultLabel = callType === 'video' ? 'Video Call' : 'Voice Call'
+  const defaultLabel = callType === 'video' ? t.videoCall : t.voiceCall
 
   return (
     <button
@@ -61,15 +66,11 @@ export function CallButton({
         fontWeight: 600,
         fontSize: 13,
         backgroundColor:
-          variant === 'primary'
-            ? '#22c55e'
-            : variant === 'secondary'
-              ? 'rgba(255,255,255,0.1)'
-              : '#22c55e',
-        color: '#fff',
+          variant === 'secondary' ? lkTheme.surfaceSubtle : lkTheme.success,
+        color: variant === 'secondary' ? lkTheme.text : '#fff',
       }}
     >
-      <span>{icon}</span>
+      <span aria-hidden="true">{icon}</span>
       {variant !== 'icon' && <span>{label ?? defaultLabel}</span>}
     </button>
   )

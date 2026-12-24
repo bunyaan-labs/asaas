@@ -8,10 +8,8 @@ import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import { asaasPlugin } from '@bunyaan/asaas'
-import { livekitPlugin } from '@bunyaan/payload-livekit'
 import { getServerSideURL, resolvePayloadUploadConfig } from '@bunyaan/asaas/utils'
 import { defaultIsAdmin, defaultIsEditor } from '@bunyaan/asaas/auth'
-import { livekitDemoExtraBlocks } from './blocks/config'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -73,7 +71,6 @@ export default (async () => {
           analytics: true,
           reservations: true,
         },
-        extraBlocks: livekitDemoExtraBlocks,
         plugins: {
           seo: (defaults) => ({
             ...defaults,
@@ -98,28 +95,27 @@ export default (async () => {
           marketing: {
             cookieConsent: { enabled: true },
           },
-        },
-      }),
-      livekitPlugin({
-        serverUrl: process.env.LIVEKIT_URL,
-        apiKey: process.env.LIVEKIT_API_KEY,
-        apiSecret: process.env.LIVEKIT_API_SECRET,
-        webhookSecret: process.env.LIVEKIT_WEBHOOK_SECRET,
-        adminGroup: 'LiveKit',
-        isAdmin: defaultIsAdmin,
-        isEditor: defaultIsEditor,
-        enableRestApi: {
-          basePath: '/livekit',
-        },
-        collections: {
-          liveAuditLogs: {},
-        },
-        egress: {
-          bucket: process.env.LIVEKIT_EGRESS_S3_BUCKET,
-          accessKey: process.env.LIVEKIT_EGRESS_S3_ACCESS_KEY,
-          secretKey: process.env.LIVEKIT_EGRESS_S3_SECRET_KEY,
-          region: process.env.LIVEKIT_EGRESS_S3_REGION,
-          endpoint: process.env.LIVEKIT_EGRESS_S3_ENDPOINT,
+          livekit: {
+            serverUrl: process.env.LIVEKIT_URL,
+            apiKey: process.env.LIVEKIT_API_KEY,
+            apiSecret: process.env.LIVEKIT_API_SECRET,
+            webhookSecret: process.env.LIVEKIT_WEBHOOK_SECRET,
+            adminGroup: 'LiveKit',
+            autoCreateReservationRooms: true,
+            enableRestApi: {
+              basePath: '/livekit',
+            },
+            collections: {
+              liveAuditLogs: {},
+            },
+            egress: {
+              bucket: process.env.LIVEKIT_EGRESS_S3_BUCKET,
+              accessKey: process.env.LIVEKIT_EGRESS_S3_ACCESS_KEY,
+              secretKey: process.env.LIVEKIT_EGRESS_S3_SECRET_KEY,
+              region: process.env.LIVEKIT_EGRESS_S3_REGION,
+              endpoint: process.env.LIVEKIT_EGRESS_S3_ENDPOINT,
+            },
+          },
         },
       }),
     ],

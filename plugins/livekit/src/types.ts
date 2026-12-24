@@ -5,10 +5,9 @@ import type { CollectionConfig } from 'payload'
 export type LiveKitRoleCheck = (user: LiveKitRoleUser | null | undefined) => boolean
 
 export interface LiveKitRoleUser {
-  id: string | number
-  role?: string
-  roles?: string[]
-  [key: string]: unknown
+  id?: string | number
+  role?: unknown
+  roles?: unknown
 }
 
 // ── Room types ────────────────────────────────────────────────────────────────
@@ -174,12 +173,50 @@ export interface EgressResponse {
 
 // ── Plugin options ────────────────────────────────────────────────────────────
 
+export interface LiveKitPluginLifecycleHooks {
+  onCallInitiated?: (args: {
+    payload?: any
+    callId: string
+    roomSlug: string
+    callerUserId: string
+    callerName: string
+    calleeUserId: string
+    callType: CallType
+  }) => Promise<void> | void
+  onSessionEnded?: (args: {
+    payload?: any
+    roomId?: string | number
+    livekitRoomName: string
+    userId?: string
+    participantIdentity: string
+    durationSeconds: number
+  }) => Promise<void> | void
+}
+
 export interface LiveKitPluginOptions {
   /**
-   * Disable the plugin entirely.
+   * Enable or disable `@bunyaan/payload-livekit`.
+   * @default true
+   */
+  enabled?: boolean
+
+  /**
+   * Disable the plugin entirely (alias for `enabled: false`).
    * @default false
    */
   disabled?: boolean
+
+  /**
+   * Keep API endpoints active while hiding LiveKit collections/globals/blocks in Admin UI.
+   * @default false
+   */
+  hidden?: boolean
+
+  /**
+   * Optional lifecycle hooks for integrating with external systems
+   * (e.g. `@bunyaan/payload-realtime` incoming call alerts, `@bunyaan/payload-gamifications`).
+   */
+  hooks?: LiveKitPluginLifecycleHooks
 
   /**
    * LiveKit server URL (e.g. 'wss://project.livekit.cloud').

@@ -1,19 +1,25 @@
 'use client'
 import React from 'react'
+import { useLiveKitLocale } from '../i18n'
+import type { LiveKitLocale } from '../i18n'
 
 export interface TipJarButtonProps {
   onClick: () => void
   className?: string
   label?: string
+  locale?: LiveKitLocale
 }
 
-export function TipJarButton({ onClick, className, label = 'Super Chat' }: TipJarButtonProps) {
+export function TipJarButton({ onClick, className, label, locale }: TipJarButtonProps) {
+  const { t } = useLiveKitLocale(locale)
+  const resolvedLabel = label ?? t.sendSuperChat
   return (
     <button
       type="button"
       onClick={onClick}
       className={className}
-      title="Send a Super Chat"
+      title={resolvedLabel}
+      aria-label={resolvedLabel}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -28,8 +34,8 @@ export function TipJarButton({ onClick, className, label = 'Super Chat' }: TipJa
         fontSize: 13,
       }}
     >
-      <span>💛</span>
-      <span>{label}</span>
+      <span aria-hidden="true">💛</span>
+      <span>{resolvedLabel}</span>
     </button>
   )
 }

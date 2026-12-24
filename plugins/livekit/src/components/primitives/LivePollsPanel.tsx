@@ -1,6 +1,9 @@
 'use client'
 import React, { useState } from 'react'
 import type { Poll } from '../../hooks/useLivePolls'
+import { useLiveKitLocale } from '../i18n'
+import type { LiveKitLocale } from '../i18n'
+import { lkTheme } from '../theme'
 
 export interface LivePollsPanelProps {
   activePoll: Poll | null
@@ -12,6 +15,7 @@ export interface LivePollsPanelProps {
   onPublishResults: (pollId: string) => void
   className?: string
   style?: React.CSSProperties
+  locale?: LiveKitLocale
 }
 
 export function LivePollsPanel({
@@ -24,7 +28,10 @@ export function LivePollsPanel({
   onPublishResults,
   className,
   style,
+  locale,
 }: LivePollsPanelProps) {
+  const { t, dir, locale: resolvedLocale } = useLiveKitLocale(locale)
+  const isAr = resolvedLocale === 'ar'
   const [question, setQuestion] = useState('')
   const [options, setOptions] = useState(['', ''])
   const [showCreate, setShowCreate] = useState(false)
@@ -42,8 +49,9 @@ export function LivePollsPanel({
 
   return (
     <div
+      dir={dir}
       className={className}
-      style={{ color: '#e2e8f0', display: 'flex', flexDirection: 'column', gap: 14, ...style }}
+      style={{ color: lkTheme.text, display: 'flex', flexDirection: 'column', gap: 14, ...style }}
     >
       <div
         style={{
@@ -52,10 +60,10 @@ export function LivePollsPanel({
           alignItems: 'center',
           fontSize: 14,
           fontWeight: 700,
-          color: '#94a3b8',
+          color: lkTheme.textMuted,
         }}
       >
-        POLLS
+        {t.polls.toUpperCase()}
         {isHost && (
           <button
             type="button"
@@ -63,14 +71,14 @@ export function LivePollsPanel({
             style={{
               padding: '4px 10px',
               fontSize: 12,
-              backgroundColor: '#4f46e5',
-              color: '#fff',
+              backgroundColor: lkTheme.primary,
+              color: lkTheme.primaryText,
               border: 'none',
               borderRadius: 6,
               cursor: 'pointer',
             }}
           >
-            + New Poll
+            {isAr ? '+ استطلاع جديد' : '+ New Poll'}
           </button>
         )}
       </div>
@@ -80,7 +88,7 @@ export function LivePollsPanel({
         <div
           style={{
             padding: 14,
-            backgroundColor: 'rgba(255,255,255,0.04)',
+            backgroundColor: lkTheme.surfaceSubtle,
             borderRadius: 10,
             display: 'flex',
             flexDirection: 'column',
@@ -91,13 +99,14 @@ export function LivePollsPanel({
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Poll question…"
+            placeholder={isAr ? 'سؤال الاستطلاع…' : 'Poll question…'}
+            aria-label={isAr ? 'سؤال الاستطلاع' : 'Poll question'}
             style={{
               padding: '8px 10px',
-              backgroundColor: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.1)',
+              backgroundColor: lkTheme.surfaceSubtle,
+              border: `1px solid ${lkTheme.border}`,
               borderRadius: 6,
-              color: '#fff',
+              color: lkTheme.text,
               fontSize: 13,
             }}
           />
@@ -111,13 +120,14 @@ export function LivePollsPanel({
                 next[i] = e.target.value
                 setOptions(next)
               }}
-              placeholder={`Option ${i + 1}`}
+              placeholder={isAr ? `خيار ${i + 1}` : `Option ${i + 1}`}
+              aria-label={isAr ? `خيار ${i + 1}` : `Option ${i + 1}`}
               style={{
                 padding: '7px 10px',
-                backgroundColor: 'rgba(255,255,255,0.06)',
-                border: '1px solid rgba(255,255,255,0.1)',
+                backgroundColor: lkTheme.surfaceSubtle,
+                border: `1px solid ${lkTheme.border}`,
                 borderRadius: 6,
-                color: '#fff',
+                color: lkTheme.text,
                 fontSize: 13,
               }}
             />
@@ -129,15 +139,15 @@ export function LivePollsPanel({
               style={{
                 flex: 1,
                 padding: '7px',
-                backgroundColor: 'rgba(255,255,255,0.06)',
-                color: '#94a3b8',
+                backgroundColor: lkTheme.surfaceSubtle,
+                color: lkTheme.textMuted,
                 border: 'none',
                 borderRadius: 6,
                 cursor: 'pointer',
                 fontSize: 12,
               }}
             >
-              + Add Option
+              {isAr ? '+ إضافة خيار' : '+ Add Option'}
             </button>
             <button
               type="button"
@@ -145,8 +155,8 @@ export function LivePollsPanel({
               style={{
                 flex: 2,
                 padding: '7px',
-                backgroundColor: '#4f46e5',
-                color: '#fff',
+                backgroundColor: lkTheme.primary,
+                color: lkTheme.primaryText,
                 border: 'none',
                 borderRadius: 6,
                 cursor: 'pointer',
@@ -154,7 +164,7 @@ export function LivePollsPanel({
                 fontWeight: 600,
               }}
             >
-              Launch Poll
+              {isAr ? 'إطلاق الاستطلاع' : 'Launch Poll'}
             </button>
           </div>
         </div>
@@ -166,11 +176,11 @@ export function LivePollsPanel({
           style={{
             padding: 14,
             backgroundColor: 'rgba(79,70,229,0.12)',
-            border: '1px solid rgba(79,70,229,0.3)',
+            border: `1px solid ${lkTheme.border}`,
             borderRadius: 10,
           }}
         >
-          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, marginBlockEnd: 12 }}>
             {activePoll.question}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -186,21 +196,18 @@ export function LivePollsPanel({
                   style={{
                     position: 'relative',
                     padding: '8px 12px',
-                    backgroundColor: voted
-                      ? 'rgba(79,70,229,0.4)'
-                      : 'rgba(255,255,255,0.05)',
-                    border: voted
-                      ? '1px solid #4f46e5'
-                      : '1px solid rgba(255,255,255,0.1)',
+                    backgroundColor: voted ? 'rgba(79,70,229,0.4)' : lkTheme.surfaceSubtle,
+                    border: voted ? `1px solid ${lkTheme.primary}` : `1px solid ${lkTheme.border}`,
                     borderRadius: 8,
-                    color: '#fff',
+                    color: lkTheme.text,
                     cursor: activePoll.isOpen && !activePoll.myVoteId ? 'pointer' : 'default',
-                    textAlign: 'left',
+                    textAlign: 'start',
                     overflow: 'hidden',
                   }}
                 >
                   {/* Progress bar */}
                   <div
+                    aria-hidden="true"
                     style={{
                       position: 'absolute',
                       inset: 0,
@@ -211,7 +218,7 @@ export function LivePollsPanel({
                   />
                   <span style={{ position: 'relative', fontSize: 13 }}>
                     {opt.text}
-                    <span style={{ color: '#94a3b8', marginLeft: 8, fontSize: 12 }}>
+                    <span style={{ color: lkTheme.textMuted, marginInlineStart: 8, fontSize: 12 }}>
                       {pct}%
                     </span>
                   </span>
@@ -221,22 +228,22 @@ export function LivePollsPanel({
           </div>
 
           {isHost && activePoll.isOpen && (
-            <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+            <div style={{ display: 'flex', gap: 6, marginBlockStart: 10 }}>
               <button
                 type="button"
                 onClick={() => onClosePoll(activePoll.id)}
                 style={{
                   flex: 1,
                   padding: '7px',
-                  backgroundColor: 'rgba(255,255,255,0.06)',
-                  color: '#94a3b8',
+                  backgroundColor: lkTheme.surfaceSubtle,
+                  color: lkTheme.textMuted,
                   border: 'none',
                   borderRadius: 6,
                   cursor: 'pointer',
                   fontSize: 12,
                 }}
               >
-                Close Poll
+                {isAr ? 'إغلاق الاستطلاع' : 'Close Poll'}
               </button>
               <button
                 type="button"
@@ -244,8 +251,8 @@ export function LivePollsPanel({
                 style={{
                   flex: 1,
                   padding: '7px',
-                  backgroundColor: '#0ea5e9',
-                  color: '#fff',
+                  backgroundColor: lkTheme.primary,
+                  color: lkTheme.primaryText,
                   border: 'none',
                   borderRadius: 6,
                   cursor: 'pointer',
@@ -253,7 +260,7 @@ export function LivePollsPanel({
                   fontWeight: 600,
                 }}
               >
-                Publish Results
+                {isAr ? 'نشر النتائج' : 'Publish Results'}
               </button>
             </div>
           )}
@@ -261,8 +268,8 @@ export function LivePollsPanel({
       )}
 
       {polls.length === 0 && !showCreate && (
-        <p style={{ color: '#475569', fontSize: 13, textAlign: 'center' }}>
-          No polls yet.
+        <p style={{ color: lkTheme.textMuted, fontSize: 13, textAlign: 'center' }}>
+          {isAr ? 'لا توجد استطلاعات بعد.' : 'No polls yet.'}
         </p>
       )}
     </div>

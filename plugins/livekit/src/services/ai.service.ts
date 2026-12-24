@@ -6,6 +6,17 @@ export interface MeetingSummaryInput {
   durationSeconds: number
   participantNames: string[]
   locale?: 'en' | 'ar'
+  /**
+   * When true, redacts common email addresses and phone numbers before sending
+   * the transcript to the external LLM provider.
+   * @default false
+   */
+  redactPII?: boolean
+  /**
+   * Request timeout in milliseconds for the LLM API call.
+   * @default 30000
+   */
+  timeoutMs?: number
 }
 
 export interface MeetingSummary {
@@ -15,17 +26,41 @@ export interface MeetingSummary {
   locale: string
 }
 
+const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g
+const PHONE_RE = /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)\d{3,4}[\s.-]?\d{3,4}/g
+
+/**
+ * Redacts common PII patterns (emails and phone numbers) from transcript text.
+ */
+export function redactTranscriptPII(text: string): string {
+  return text
+    .replace(EMAIL_RE, '[REDACTED_EMAIL]')
+    .replace(PHONE_RE, (match) => {
+      const digits = match.replace(/\D/g, '')
+      return digits.length >= 7 ? '[REDACTED_PHONE]' : match
+    })
+}
+
 /**
  * Generate an AI-powered post-meeting summary from a transcript.
- *
- * Uses @bunyaan/payload-ai when available, falls back to OpenAI directly.
- * Both require OPENAI_API_KEY or equivalent env vars in the host application.
  */
 export async function generateMeetingSummary(
   input: MeetingSummaryInput,
 ): Promise<MeetingSummary> {
-  const { roomTitle, transcript, durationSeconds, participantNames, locale = 'en' } = input
+  const {
+    roomTitle,
+    transcript,
+    durationSeconds,
+    participantNames,
+    locale = 'en',
+    redactPII = false,
+    timeoutMs = 30_000,
+  } = input
 
+  const preparedTranscript = (redactPII ? redactTranscriptPII(transcript) : transcript).slice(
+    0,
+    8000,
+  )
   const isArabic = locale === 'ar'
   const durationMin = Math.round(durationSeconds / 60)
 
@@ -40,7 +75,7 @@ export async function generateMeetingSummary(
 المشاركون: ${participantNames.join('، ')}
 
 النص الكامل:
-${transcript.slice(0, 8000)}
+${preparedTranscript}
 
 أعطِ ملخصاً تنفيذياً بفقرة واحدة، ثم القرارات الرئيسية كقائمة، ثم بنود العمل (المهمة والمسؤول إن وُجد).
 أجِب بـ JSON بهذا الشكل:
@@ -51,7 +86,7 @@ Duration: ${durationMin} minutes
 Participants: ${participantNames.join(', ')}
 
 Full transcript:
-${transcript.slice(0, 8000)}
+${preparedTranscript}
 
 Provide an executive summary (one paragraph), then key decisions as a list, then action items (task and owner if mentioned).
 Respond with JSON in this shape:
@@ -76,6 +111,7 @@ Respond with JSON in this shape:
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     },
+    signal: AbortSignal.timeout(timeoutMs),
     body: JSON.stringify({
       model: 'gpt-4o-mini',
       messages: [
@@ -91,14 +127,22 @@ Respond with JSON in this shape:
     throw new Error(`[@bunyaan/payload-livekit] OpenAI API error: ${res.status}`)
   }
 
-  const json = await res.json()
+  const json = (await res.json()) as {
+    choices?: Array<{ message?: { content?: string } }>
+  }
   const content = json.choices?.[0]?.message?.content ?? '{}'
-  const parsed = JSON.parse(content) as Partial<Omit<MeetingSummary, 'locale'>>
+
+  let parsed: Partial<Omit<MeetingSummary, 'locale'>>
+  try {
+    parsed = JSON.parse(content) as Partial<Omit<MeetingSummary, 'locale'>>
+  } catch {
+    parsed = { summary: content }
+  }
 
   return {
-    summary: parsed.summary ?? '',
-    keyDecisions: parsed.keyDecisions ?? [],
-    actionItems: parsed.actionItems ?? [],
+    summary: typeof parsed.summary === 'string' ? parsed.summary : '',
+    keyDecisions: Array.isArray(parsed.keyDecisions) ? parsed.keyDecisions : [],
+    actionItems: Array.isArray(parsed.actionItems) ? parsed.actionItems : [],
     locale,
   }
 }

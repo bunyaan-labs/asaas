@@ -1,20 +1,27 @@
 'use client'
 import React from 'react'
 import { useLiveMedia } from '../../hooks/useLiveMedia'
+import { useLiveKitLocale } from '../i18n'
+import type { LiveKitLocale } from '../i18n'
+import { lkTheme } from '../theme'
 
 export interface MicToggleProps {
   variant?: 'icon' | 'button'
   className?: string
+  locale?: LiveKitLocale
 }
 
-export function MicToggle({ variant = 'icon', className }: MicToggleProps) {
+export function MicToggle({ variant = 'icon', className, locale }: MicToggleProps) {
   const { isMicEnabled, toggleMic } = useLiveMedia()
+  const { t } = useLiveKitLocale(locale)
+  const label = isMicEnabled ? t.mute : t.unmute
   return (
     <button
       type="button"
       onClick={() => void toggleMic()}
-      title={isMicEnabled ? 'Mute microphone' : 'Unmute microphone'}
-      aria-label={isMicEnabled ? 'Mute microphone' : 'Unmute microphone'}
+      title={label}
+      aria-label={label}
+      aria-pressed={!isMicEnabled}
       className={className}
       style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
@@ -24,13 +31,13 @@ export function MicToggle({ variant = 'icon', className }: MicToggleProps) {
         gap: variant === 'button' ? 6 : undefined,
         borderRadius: variant === 'icon' ? '50%' : 8,
         border: 'none',
-        backgroundColor: isMicEnabled ? 'rgba(255,255,255,0.1)' : '#ef4444',
-        color: '#fff',
+        backgroundColor: isMicEnabled ? lkTheme.surfaceSubtle : lkTheme.danger,
+        color: lkTheme.text,
         cursor: 'pointer',
         transition: 'background-color 0.15s',
       }}
     >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         {isMicEnabled ? (
           <>
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
@@ -48,7 +55,7 @@ export function MicToggle({ variant = 'icon', className }: MicToggleProps) {
           </>
         )}
       </svg>
-      {variant === 'button' && <span>{isMicEnabled ? 'Mute' : 'Unmute'}</span>}
+      {variant === 'button' && <span>{label}</span>}
     </button>
   )
 }

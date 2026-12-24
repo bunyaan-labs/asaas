@@ -1,6 +1,7 @@
 import 'only-server'
 import { randomUUID } from 'node:crypto'
 import type { BasePayload } from 'payload'
+import { resolveRuntimeLiveKitConfig } from '../config'
 import { generateRoomToken } from './token.service'
 import { createLiveKitRoom } from './room.service'
 import type { CallResponse, CallType } from '../types'
@@ -55,6 +56,22 @@ export async function initiateCall(options: {
   const tokenResponse = await generateRoomToken(roomSlug, callerName, 'host', `user_${callerUserId}`, {
     payload,
   })
+
+  // Notify ecosystem integrations (e.g. incoming call signaling via @bunyaan/payload-realtime)
+  try {
+    const config = await resolveRuntimeLiveKitConfig(payload)
+    await config.hooks?.onCallInitiated?.({
+      payload,
+      callId,
+      roomSlug,
+      callerUserId,
+      callerName,
+      calleeUserId: options.calleeUserId,
+      callType: options.callType,
+    })
+  } catch (err) {
+    console.warn('[@bunyaan/payload-livekit] onCallInitiated hook failed:', err)
+  }
 
   return {
     callId,
