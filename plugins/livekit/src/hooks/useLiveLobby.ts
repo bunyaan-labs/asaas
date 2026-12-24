@@ -29,8 +29,14 @@ export function useLiveLobby(): UseLiveLobbyReturn {
   const roomSlug = ctx?.roomSlug ?? ''
   const client = useLiveKitClient()
 
-  const [inWaitingRoom, setInWaitingRoom] = useState(false)
+  const [inWaitingRoom, setInWaitingRoom] = useState(Boolean(ctx?.inWaitingRoom))
   const [waitingParticipants, setWaitingParticipants] = useState<WaitingParticipant[]>([])
+
+  useEffect(() => {
+    if (ctx?.inWaitingRoom) {
+      setInWaitingRoom(true)
+    }
+  }, [ctx?.inWaitingRoom])
 
   const publish = useCallback(
     (data: object) => {

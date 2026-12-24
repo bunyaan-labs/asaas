@@ -4,6 +4,7 @@ import type {
   LiveKitPluginOptions,
   LiveKitRoleCheck,
   LiveKitRoleUser,
+  LiveKitSuperChatVerifier,
   LiveKitTicketVerifier,
   LiveKitUserResolver,
 } from './types'
@@ -25,6 +26,8 @@ export interface ResolvedLiveKitConfig {
   isEditor: LiveKitRoleCheck
   resolveUser?: LiveKitUserResolver
   verifyTicket?: LiveKitTicketVerifier
+  verifySuperChatPayment?: LiveKitSuperChatVerifier
+  allowUnverifiedSuperChat?: boolean
   enableRestApi: boolean
   restApiBasePath: string
   roomDefaults: {
@@ -33,6 +36,7 @@ export interface ResolvedLiveKitConfig {
     enableRecording: boolean
     enableChat: boolean
     enableScreenShare: boolean
+    enableWaitingRoom: boolean
     autoEndIdleMinutes: number
   }
   tokenDefaults: {
@@ -117,6 +121,8 @@ export function resolveConfig(options: LiveKitPluginOptions): ResolvedLiveKitCon
     isEditor,
     resolveUser: options.resolveUser,
     verifyTicket: options.verifyTicket,
+    verifySuperChatPayment: options.verifySuperChatPayment,
+    allowUnverifiedSuperChat: options.allowUnverifiedSuperChat ?? false,
     enableRestApi,
     restApiBasePath,
     roomDefaults: {
@@ -125,6 +131,7 @@ export function resolveConfig(options: LiveKitPluginOptions): ResolvedLiveKitCon
       enableRecording: options.roomDefaults?.enableRecording ?? false,
       enableChat: options.roomDefaults?.enableChat ?? true,
       enableScreenShare: options.roomDefaults?.enableScreenShare ?? true,
+      enableWaitingRoom: options.roomDefaults?.enableWaitingRoom ?? false,
       autoEndIdleMinutes: options.roomDefaults?.autoEndIdleMinutes ?? 15,
     },
     tokenDefaults: {

@@ -1,9 +1,9 @@
 'use client'
-import React from 'react'
+import React, { useRef } from 'react'
 import type { CallType } from '../../types'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
-import { useEscapeKey } from '../a11y'
+import { useEscapeKey, useFocusTrap } from '../a11y'
 
 export interface CallRingingDialogProps {
   caller?: { name: string; avatar?: string }
@@ -30,13 +30,16 @@ export function CallRingingDialog({
   const isIncoming = direction === 'incoming'
   const party = isIncoming ? caller : callee
 
+  const dialogRef = useRef<HTMLDivElement>(null)
   useEscapeKey(true, () => {
     if (isIncoming) onDecline?.()
     else onCancel?.()
   })
+  useFocusTrap(true, dialogRef)
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={party?.name ?? t.calling}

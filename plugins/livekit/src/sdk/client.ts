@@ -30,6 +30,19 @@ export interface SdkTokenResponse {
   expiresAt: number
   role?: SdkParticipantRole
   previewDurationSeconds?: number
+  inWaitingRoom?: boolean
+}
+
+export interface SdkSuperChatMessage {
+  id: string
+  senderName: string
+  senderIdentity: string
+  text: string
+  amount: number
+  currency: string
+  color: string
+  sentAt: number
+  isPinned: boolean
 }
 
 export interface SdkPublicLiveRoom {
@@ -48,6 +61,7 @@ export interface SdkPublicLiveRoom {
     enableChat?: boolean
     enableScreenShare?: boolean
     muteOnEntry?: boolean
+    enableWaitingRoom?: boolean
     autoEndIdleMinutes?: number
   }
   livekitRoomName?: string
@@ -76,6 +90,7 @@ export interface SdkCreateRoomRequest {
     enableChat?: boolean
     enableScreenShare?: boolean
     muteOnEntry?: boolean
+    enableWaitingRoom?: boolean
     autoEndIdleMinutes?: number
   }
   hostUserId?: string
@@ -88,6 +103,7 @@ export interface SdkPendingCall {
   roomId: string
   callerUserId: string
   callerName?: string
+  callType?: SdkCallType
   createdAt: string
 }
 
@@ -215,6 +231,10 @@ export interface LiveKitApiClient {
     roomSlugOrName: string,
     input: { topic: string; data: Record<string, unknown>; destinationIdentities?: string[] },
   ): Promise<{ success: boolean }>
+  sendSuperChat(
+    roomSlugOrName: string,
+    input: { text: string; amount: number; currency: string; paymentReference?: string },
+  ): Promise<{ superChat: SdkSuperChatMessage }>
 
   startCall(input: {
     targetUserId: string
@@ -344,6 +364,8 @@ export function createLiveKitClient(config: LiveKitClientConfig = {}): LiveKitAp
       request('POST', `/rooms/${enc(room)}/lobby/decline`, { identity }),
     broadcastData: (room, input) =>
       request('POST', `/rooms/${enc(room)}/data`, input),
+    sendSuperChat: (room, input) =>
+      request('POST', `/rooms/${enc(room)}/superchat`, input),
 
     startCall: (input) => request('POST', '/call/start', input),
     getPendingCalls: () => request('GET', '/call/pending'),

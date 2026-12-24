@@ -2,6 +2,10 @@
 import { useState, useCallback, useEffect, useContext } from 'react'
 import { RoomEvent } from 'livekit-client'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
+import { useLiveKitClient } from '../components/primitives/LiveKitClientProvider'
+import { decodeDataPacket, LIVEKIT_DATA_TOPICS } from '../sdk/protocol'
+
+const BREAKOUT_TOPIC = LIVEKIT_DATA_TOPICS.breakout
 
 export interface BreakoutRoom {
   id: string
@@ -22,19 +26,24 @@ export interface UseBreakoutRoomsReturn {
 export function useBreakoutRooms(): UseBreakoutRoomsReturn {
   const ctx = useContext(LiveRoomContext)
   const room = ctx?.room ?? null
+  const roomSlug = ctx?.roomSlug ?? ''
+  const client = useLiveKitClient()
 
   const [breakoutRooms, setBreakoutRooms] = useState<BreakoutRoom[]>([])
   const [activeBreakoutRoomId, setActiveBreakoutRoomId] = useState<string | null>(null)
   const [timeRemaining, setTimeRemaining] = useState(0)
   const [endsAt, setEndsAt] = useState<number | null>(null)
 
-  const publish = useCallback(
-    (data: object) => {
-      if (!room?.localParticipant) return
-      const payload = new TextEncoder().encode(JSON.stringify({ type: 'breakout', ...data }))
-      void room.localParticipant.publishData(payload, { reliable: true })
+  const broadcast = useCallback(
+    (data: Record<string, unknown>) => {
+      if (!roomSlug) return
+      void client
+        .broadcastData(roomSlug, { topic: BREAKOUT_TOPIC, data: { type: 'breakout', ...data } })
+        .catch(() => {
+          /* surface via caller if needed */
+        })
     },
-    [room],
+    [client, roomSlug],
   )
 
   // Countdown timer
@@ -54,51 +63,57 @@ export function useBreakoutRooms(): UseBreakoutRoomsReturn {
     return () => clearInterval(id)
   }, [endsAt])
 
-  // Listen for breakout events
+  // Only honor server-originated breakout events (`!participant`) to prevent participant spoofing.
   useEffect(() => {
     if (!room) return
-    const handler = (payload: Uint8Array) => {
-      try {
-        const data = JSON.parse(new TextDecoder().decode(payload)) as {
-          type?: string
-          action?: string
-          rooms?: BreakoutRoom[]
-          endsAt?: number
-          targetIdentity?: string
-          targetRoomId?: string
-          message?: string
-        }
-        if (data.type !== 'breakout') return
-        switch (data.action) {
-          case 'start':
-            if (data.rooms) setBreakoutRooms(data.rooms)
-            if (data.endsAt) setEndsAt(data.endsAt)
-            // Check if local participant is assigned
-            if (data.rooms && room.localParticipant) {
-              const myRoom = data.rooms.find((r) =>
-                r.participants.includes(room.localParticipant.identity),
-              )
-              if (myRoom) setActiveBreakoutRoomId(myRoom.id)
-            }
-            break
-          case 'transfer':
-            if (
-              data.targetIdentity === room.localParticipant.identity &&
-              data.targetRoomId
-            ) {
-              setActiveBreakoutRoomId(data.targetRoomId)
-            }
-            break
-          case 'end':
-            setBreakoutRooms([])
-            setActiveBreakoutRoomId(null)
-            setEndsAt(null)
-            break
-        }
-      } catch { /* ignore */ }
+    const handler = (
+      payload: Uint8Array,
+      participant?: { identity?: string },
+      _kind?: unknown,
+      topic?: string,
+    ) => {
+      if (topic && topic !== BREAKOUT_TOPIC) return
+      if (participant) return
+      const data = decodeDataPacket<{
+        type?: string
+        action?: string
+        rooms?: BreakoutRoom[]
+        endsAt?: number
+        targetIdentity?: string
+        targetRoomId?: string
+        message?: string
+      }>(payload)
+      if (!data || data.type !== 'breakout') return
+      switch (data.action) {
+        case 'start':
+          if (data.rooms) setBreakoutRooms(data.rooms)
+          if (data.endsAt) setEndsAt(data.endsAt)
+          if (data.rooms && room.localParticipant) {
+            const myRoom = data.rooms.find((r) =>
+              r.participants.includes(room.localParticipant.identity),
+            )
+            if (myRoom) setActiveBreakoutRoomId(myRoom.id)
+          }
+          break
+        case 'transfer':
+          if (
+            data.targetIdentity === room.localParticipant.identity &&
+            data.targetRoomId
+          ) {
+            setActiveBreakoutRoomId(data.targetRoomId)
+          }
+          break
+        case 'end':
+          setBreakoutRooms([])
+          setActiveBreakoutRoomId(null)
+          setEndsAt(null)
+          break
+      }
     }
     room.on(RoomEvent.DataReceived, handler)
-    return () => { room.off(RoomEvent.DataReceived, handler) }
+    return () => {
+      room.off(RoomEvent.DataReceived, handler)
+    }
   }, [room])
 
   const createBreakoutRooms = useCallback(
@@ -121,9 +136,9 @@ export function useBreakoutRooms(): UseBreakoutRoomsReturn {
       const newEndsAt = Date.now() + durationSeconds * 1000
       setBreakoutRooms(rooms)
       setEndsAt(newEndsAt)
-      publish({ action: 'start', rooms, endsAt: newEndsAt })
+      broadcast({ action: 'start', rooms, endsAt: newEndsAt })
     },
-    [room, publish],
+    [room, broadcast],
   )
 
   const transferParticipant = useCallback(
@@ -136,24 +151,24 @@ export function useBreakoutRooms(): UseBreakoutRoomsReturn {
             : r.participants.filter((p) => p !== identity),
         })),
       )
-      publish({ action: 'transfer', targetIdentity: identity, targetRoomId })
+      broadcast({ action: 'transfer', targetIdentity: identity, targetRoomId })
     },
-    [publish],
+    [broadcast],
   )
 
   const broadcastAnnouncement = useCallback(
     (message: string) => {
-      publish({ action: 'announce', message })
+      broadcast({ action: 'announce', message })
     },
-    [publish],
+    [broadcast],
   )
 
   const endBreakoutRooms = useCallback(() => {
     setBreakoutRooms([])
     setActiveBreakoutRoomId(null)
     setEndsAt(null)
-    publish({ action: 'end' })
-  }, [publish])
+    broadcast({ action: 'end' })
+  }, [broadcast])
 
   return {
     breakoutRooms,

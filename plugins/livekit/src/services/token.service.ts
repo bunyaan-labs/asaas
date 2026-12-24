@@ -46,7 +46,11 @@ function buildGrants(role: ParticipantRole, roomName: string) {
 }
 
 export async function generateToken(
-  request: TokenRequest & { payload?: BasePayload; configOverride?: ResolvedLiveKitConfig },
+  request: TokenRequest & {
+    payload?: BasePayload
+    configOverride?: ResolvedLiveKitConfig
+    restrictedToWaitingRoom?: boolean
+  },
 ): Promise<TokenResponse> {
   const config =
     request.configOverride ?? (await resolveRuntimeLiveKitConfig(request.payload))
@@ -75,7 +79,18 @@ export async function generateToken(
     ttl: effectiveTtl,
   })
 
-  token.addGrant(buildGrants(role, roomName))
+  if (request.restrictedToWaitingRoom) {
+    token.addGrant({
+      room: roomName,
+      roomJoin: true,
+      canPublish: false,
+      canSubscribe: false,
+      canPublishData: true,
+      canUpdateOwnMetadata: false,
+    })
+  } else {
+    token.addGrant(buildGrants(role, roomName))
+  }
 
   const jwt = await token.toJwt()
   return {
@@ -84,6 +99,7 @@ export async function generateToken(
     roomName,
     participantIdentity: identity,
     expiresAt: Date.now() + effectiveTtl * 1000,
+    ...(request.restrictedToWaitingRoom ? { inWaitingRoom: true } : {}),
   }
 }
 

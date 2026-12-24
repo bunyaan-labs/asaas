@@ -32,6 +32,7 @@ export interface RoomSettings {
   enableChat: boolean
   enableScreenShare: boolean
   muteOnEntry: boolean
+  enableWaitingRoom?: boolean
   autoEndIdleMinutes: number
 }
 
@@ -120,6 +121,7 @@ export interface TokenResponse {
   expiresAt: number
   role?: ParticipantRole
   previewDurationSeconds?: number
+  inWaitingRoom?: boolean
 }
 
 // ── Public / SDK DTOs ─────────────────────────────────────────────────────────
@@ -152,6 +154,7 @@ export interface PendingCall {
   roomId: string
   callerUserId: string
   callerName?: string
+  callType?: CallType
   createdAt: string
 }
 
@@ -194,6 +197,15 @@ export type LiveKitTicketVerifier = (args: {
   user: LiveKitRoleUser
   room: Record<string, unknown>
 }) => Promise<{ hasAccess: boolean; previewDurationSeconds?: number }>
+
+export type LiveKitSuperChatVerifier = (args: {
+  payload: any
+  user: LiveKitRoleUser
+  room: Record<string, unknown>
+  amount: number
+  currency: string
+  paymentReference?: string
+}) => Promise<{ verified: boolean; error?: string }>
 
 // ── Call types ────────────────────────────────────────────────────────────────
 
@@ -301,6 +313,16 @@ export interface LiveKitPluginLifecycleHooks {
     participantIdentity: string
     durationSeconds: number
   }) => Promise<void> | void
+  onSuperChatSent?: (args: {
+    payload?: any
+    roomId?: string | number
+    livekitRoomName: string
+    userId: string
+    amount: number
+    currency: string
+    text: string
+    superChatId: string
+  }) => Promise<void> | void
 }
 
 export interface LiveKitPluginOptions {
@@ -376,6 +398,20 @@ export interface LiveKitPluginOptions {
    */
   verifyTicket?: LiveKitTicketVerifier
 
+  /**
+   * Optional payment verifier invoked by `POST /api/livekit/rooms/:roomName/superchat`.
+   * In production (`NODE_ENV=production`), Super Chat fails closed unless this is
+   * configured or `allowUnverifiedSuperChat: true` is explicitly set.
+   */
+  verifySuperChatPayment?: LiveKitSuperChatVerifier
+
+  /**
+   * Explicitly allow Super Chat broadcasts without payment verification
+   * (useful for free appreciation / demo environments).
+   * @default false
+   */
+  allowUnverifiedSuperChat?: boolean
+
   collections?: {
     liveRooms?: false | Partial<CollectionConfig>
     liveRecordings?: false | Partial<CollectionConfig>
@@ -399,6 +435,7 @@ export interface LiveKitPluginOptions {
     enableRecording?: boolean
     enableChat?: boolean
     enableScreenShare?: boolean
+    enableWaitingRoom?: boolean
     autoEndIdleMinutes?: number
   }
 

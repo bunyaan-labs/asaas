@@ -395,4 +395,198 @@ describe('MACH architecture, standalone Payload, and mobile SDK', () => {
     })
     expect(decodeDataPacket(new Uint8Array([0xff, 0x00]))).toBeNull()
   })
+
+  it('enforces restricted SFU grants when enableWaitingRoom is true for non-hosts', async () => {
+    const pluginCfg = await livekitPlugin({
+      serverUrl: 'wss://lobby.livekit.cloud',
+      apiKey: 'lk_lobby',
+      apiSecret: 'secret_lobby_0123456789abcdef',
+      globals: { liveKitSettings: false },
+    })({ collections: [], globals: [], endpoints: [] } as any)
+
+    const tokenEp = findEndpoint(pluginCfg.endpoints ?? [], 'post', '/livekit/token')
+    const lobbyRoom = {
+      id: 'room_lobby',
+      slug: 'clinic-visit',
+      livekitRoomName: 'lk_clinic',
+      roomType: 'conference',
+      status: 'live',
+      access: 'public',
+      host: 'host_1',
+      settings: { enableWaitingRoom: true },
+    }
+    const payload = {
+      config: pluginCfg,
+      find: vi.fn().mockResolvedValue({ docs: [lobbyRoom] }),
+      create: vi.fn().mockResolvedValue({}),
+    }
+
+    // Guest receives restricted waiting room grant
+    const guestRes = await tokenEp.handler({
+      payload,
+      user: { id: 'patient_1', role: 'member', name: 'Patient' },
+      headers: new Headers(),
+      json: async () => ({ roomSlug: 'clinic-visit' }),
+    } as any)
+    expect(guestRes.status).toBe(200)
+    const guestJson = await guestRes.json()
+    expect(guestJson.inWaitingRoom).toBe(true)
+    const guestClaims = JSON.parse(
+      Buffer.from(guestJson.token.split('.')[1], 'base64url').toString('utf8'),
+    )
+    expect(guestClaims.video.canPublish).toBe(false)
+    expect(guestClaims.video.canSubscribe).toBe(false)
+    expect(guestClaims.video.canPublishData).toBe(true)
+
+    // Host bypasses waiting room with full grants
+    const hostRes = await tokenEp.handler({
+      payload,
+      user: { id: 'host_1', role: 'member', name: 'Doctor' },
+      headers: new Headers(),
+      json: async () => ({ roomSlug: 'clinic-visit' }),
+    } as any)
+    expect(hostRes.status).toBe(200)
+    const hostJson = await hostRes.json()
+    expect(hostJson.inWaitingRoom).toBeUndefined()
+    const hostClaims = JSON.parse(
+      Buffer.from(hostJson.token.split('.')[1], 'base64url').toString('utf8'),
+    )
+    expect(hostClaims.video.canPublish).toBe(true)
+    expect(hostClaims.video.canSubscribe).toBe(true)
+  })
+
+  it('verifies Super Chat payments server-side and broadcasts via non-spoofable sendData', async () => {
+    const onSuperChatSent = vi.fn()
+    const verifySuperChatPayment = vi
+      .fn()
+      .mockResolvedValueOnce({ verified: false, error: 'Card declined' })
+      .mockResolvedValueOnce({ verified: true })
+
+    const pluginCfg = await livekitPlugin({
+      serverUrl: 'wss://tip.livekit.cloud',
+      apiKey: 'lk_tip',
+      apiSecret: 'secret_tip_0123456789abcdef',
+      globals: { liveKitSettings: false },
+      verifySuperChatPayment,
+      hooks: { onSuperChatSent },
+    })({ collections: [], globals: [], endpoints: [] } as any)
+
+    const superChatEp = findEndpoint(
+      pluginCfg.endpoints ?? [],
+      'post',
+      '/livekit/rooms/:roomName/superchat',
+    )
+
+    const disabledRoom = {
+      id: 'room_no_tip',
+      slug: 'plain-stream',
+      livekitRoomName: 'lk_plain',
+      roomType: 'stream',
+      status: 'live',
+      access: 'public',
+      host: 'host_1',
+      ticketing: { enableTipping: false },
+    }
+    const tippingRoom = {
+      ...disabledRoom,
+      id: 'room_tip',
+      slug: 'tip-stream',
+      livekitRoomName: 'lk_tip_stream',
+      ticketing: { enableTipping: true },
+    }
+
+    const payload = {
+      config: pluginCfg,
+      find: vi
+        .fn()
+        .mockResolvedValueOnce({ docs: [disabledRoom] })
+        .mockResolvedValue({ docs: [tippingRoom] }),
+    }
+    const viewer = { id: 'viewer_1', role: 'member', name: 'Sam' }
+
+    // 403 when tipping disabled for non-host
+    const disabledRes = await superChatEp.handler({
+      payload,
+      user: viewer,
+      routeParams: { roomName: 'plain-stream' },
+      headers: new Headers(),
+      json: async () => ({ amount: 10, currency: 'USD', text: 'Hi!' }),
+    } as any)
+    expect(disabledRes.status).toBe(403)
+
+    // 402 when payment verifier rejects
+    const declinedRes = await superChatEp.handler({
+      payload,
+      user: viewer,
+      routeParams: { roomName: 'tip-stream' },
+      headers: new Headers(),
+      json: async () => ({ amount: 10, currency: 'USD', text: 'Hi!', paymentReference: 'pi_fail' }),
+    } as any)
+    expect(declinedRes.status).toBe(402)
+    expect(sendDataMock).not.toHaveBeenCalled()
+
+    // 201 + server-originated sendData + hook when verified
+    const okRes = await superChatEp.handler({
+      payload,
+      user: viewer,
+      routeParams: { roomName: 'tip-stream' },
+      headers: new Headers(),
+      json: async () => ({ amount: 25, currency: 'usd', text: 'Great stream!', paymentReference: 'pi_ok' }),
+    } as any)
+    expect(okRes.status).toBe(201)
+    const okJson = await okRes.json()
+    expect(okJson.superChat.amount).toBe(25)
+    expect(okJson.superChat.currency).toBe('USD')
+    expect(okJson.superChat.color).toBe('#3b82f6')
+    expect(sendDataMock).toHaveBeenCalledTimes(1)
+    expect(onSuperChatSent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 'viewer_1',
+        amount: 25,
+        currency: 'USD',
+      }),
+    )
+
+    // Fail closed (501) in production when no verifier and allowUnverifiedSuperChat is false
+    const prodCfg = await livekitPlugin({
+      serverUrl: 'wss://tip.livekit.cloud',
+      apiKey: 'lk_tip',
+      apiSecret: 'secret_tip_0123456789abcdef',
+      globals: { liveKitSettings: false },
+    })({ collections: [], globals: [], endpoints: [] } as any)
+    vi.stubEnv('NODE_ENV', 'production')
+    try {
+      const prodRes = await superChatEp.handler({
+        payload: { config: prodCfg, find: vi.fn().mockResolvedValue({ docs: [tippingRoom] }) },
+        user: viewer,
+        routeParams: { roomName: 'tip-stream' },
+        headers: new Headers(),
+        json: async () => ({ amount: 5, currency: 'USD', text: 'Test' }),
+      } as any)
+      expect(prodRes.status).toBe(501)
+    } finally {
+      vi.unstubAllEnvs()
+    }
+
+    // SDK client.sendSuperChat posts to /rooms/:room/superchat
+    const sdkFetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ superChat: okJson.superChat }), { status: 201 }),
+    )
+    const sdk = createLiveKitClient({
+      baseUrl: 'https://api.myapp.com',
+      authToken: 'tok',
+      authScheme: 'Bearer',
+      fetch: sdkFetch as any,
+    })
+    const sent = await sdk.sendSuperChat('tip-stream', {
+      amount: 25,
+      currency: 'USD',
+      text: 'Great stream!',
+    })
+    expect(sent.superChat.amount).toBe(25)
+    expect(sdkFetch).toHaveBeenCalledWith(
+      'https://api.myapp.com/api/livekit/rooms/tip-stream/superchat',
+      expect.objectContaining({ method: 'POST' }),
+    )
+  })
 })

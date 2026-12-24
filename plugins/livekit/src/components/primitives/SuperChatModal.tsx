@@ -1,6 +1,6 @@
 'use client'
-import React, { useState } from 'react'
-import { useEscapeKey } from '../a11y'
+import React, { useRef, useState } from 'react'
+import { useEscapeKey, useFocusTrap } from '../a11y'
 import { useLiveKitLocale } from '../i18n'
 import type { LiveKitLocale } from '../i18n'
 import { lkTheme } from '../theme'
@@ -26,8 +26,10 @@ export function SuperChatModal({
 }: SuperChatModalProps) {
   const [amount, setAmount] = useState(5)
   const [text, setText] = useState('')
+  const dialogRef = useRef<HTMLDivElement>(null)
   const { t, dir } = useLiveKitLocale(locale)
   useEscapeKey(open, () => onOpenChange(false))
+  useFocusTrap(open, dialogRef)
 
   if (!open) return null
 
@@ -63,6 +65,7 @@ export function SuperChatModal({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={t.sendSuperChat}

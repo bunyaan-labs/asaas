@@ -1,10 +1,12 @@
 'use client'
-import { useState, useCallback, useEffect, useContext } from 'react'
+import { useState, useCallback, useEffect, useContext, useRef } from 'react'
 import { RoomEvent } from 'livekit-client'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
+import { useLiveKitClient } from '../components/primitives/LiveKitClientProvider'
+import { decodeDataPacket, encodeDataPacket, LIVEKIT_DATA_TOPICS } from '../sdk/protocol'
 
 const MAX_QNA_QUESTIONS = 200
-const QNA_TOPIC = 'qna'
+const QNA_TOPIC = LIVEKIT_DATA_TOPICS.qna
 
 export interface QnAQuestion {
   id: string
@@ -30,62 +32,92 @@ export interface UseLiveQnAReturn {
 export function useLiveQnA(): UseLiveQnAReturn {
   const ctx = useContext(LiveRoomContext)
   const room = ctx?.room ?? null
+  const roomSlug = ctx?.roomSlug ?? ''
+  const client = useLiveKitClient()
 
   const [questions, setQuestions] = useState<QnAQuestion[]>([])
+  const upvotersByQuestionRef = useRef<Map<string, Set<string>>>(new Map())
 
   const publish = useCallback(
     (data: object) => {
       if (!room?.localParticipant) return
-      const payload = new TextEncoder().encode(JSON.stringify({ type: 'qna', ...data }))
+      const payload = encodeDataPacket({ type: 'qna', ...data })
       void room.localParticipant.publishData(payload, { reliable: true, topic: QNA_TOPIC })
     },
     [room],
+  )
+
+  const broadcastHostAction = useCallback(
+    (data: Record<string, unknown>) => {
+      if (!roomSlug) return
+      void client
+        .broadcastData(roomSlug, { topic: QNA_TOPIC, data: { type: 'qna', ...data } })
+        .catch(() => {
+          /* surface via caller if needed */
+        })
+    },
+    [client, roomSlug],
   )
 
   useEffect(() => {
     if (!room) return
     const handler = (
       payload: Uint8Array,
-      _participant?: unknown,
+      participant?: { identity?: string },
       _kind?: unknown,
       topic?: string,
     ) => {
       if (topic && topic !== QNA_TOPIC) return
-      try {
-        const data = JSON.parse(new TextDecoder().decode(payload)) as {
-          type?: string
-          action?: string
-          question?: QnAQuestion
-          questionId?: string
-        }
-        if (data.type !== 'qna') return
-        switch (data.action) {
-          case 'ask':
-            if (data.question) {
-              setQuestions((prev) => [data.question!, ...prev.slice(0, MAX_QNA_QUESTIONS - 1)])
+      const data = decodeDataPacket<{
+        type?: string
+        action?: string
+        question?: QnAQuestion
+        questionId?: string
+      }>(payload)
+      if (!data || data.type !== 'qna') return
+
+      switch (data.action) {
+        case 'ask':
+          if (data.question) {
+            setQuestions((prev) =>
+              prev.some((q) => q.id === data.question!.id)
+                ? prev
+                : [data.question!, ...prev.slice(0, MAX_QNA_QUESTIONS - 1)],
+            )
+          }
+          break
+        case 'upvote':
+          if (data.questionId) {
+            const voterId = participant?.identity ?? 'unknown'
+            let voters = upvotersByQuestionRef.current.get(data.questionId)
+            if (!voters) {
+              voters = new Set()
+              upvotersByQuestionRef.current.set(data.questionId, voters)
             }
-            break
-          case 'upvote':
+            if (voters.has(voterId)) return
+            voters.add(voterId)
+
             setQuestions((prev) =>
               prev.map((q) => (q.id === data.questionId ? { ...q, upvotes: q.upvotes + 1 } : q)),
             )
-            break
-          case 'answered':
-            setQuestions((prev) =>
-              prev.map((q) => (q.id === data.questionId ? { ...q, isAnswered: true } : q)),
-            )
-            break
-          case 'pin':
-            setQuestions((prev) =>
-              prev.map((q) => (q.id === data.questionId ? { ...q, isPinned: !q.isPinned } : q)),
-            )
-            break
-          case 'dismiss':
-            setQuestions((prev) => prev.filter((q) => q.id !== data.questionId))
-            break
-        }
-      } catch {
-        /* ignore */
+          }
+          break
+        case 'answered':
+          if (participant) return
+          setQuestions((prev) =>
+            prev.map((q) => (q.id === data.questionId ? { ...q, isAnswered: true } : q)),
+          )
+          break
+        case 'pin':
+          if (participant) return
+          setQuestions((prev) =>
+            prev.map((q) => (q.id === data.questionId ? { ...q, isPinned: !q.isPinned } : q)),
+          )
+          break
+        case 'dismiss':
+          if (participant) return
+          setQuestions((prev) => prev.filter((q) => q.id !== data.questionId))
+          break
       }
     }
     room.on(RoomEvent.DataReceived, handler)
@@ -117,6 +149,15 @@ export function useLiveQnA(): UseLiveQnAReturn {
 
   const upvoteQuestion = useCallback(
     (questionId: string) => {
+      const localIdentity = room?.localParticipant?.identity ?? 'local'
+      let voters = upvotersByQuestionRef.current.get(questionId)
+      if (!voters) {
+        voters = new Set()
+        upvotersByQuestionRef.current.set(questionId, voters)
+      }
+      if (voters.has(localIdentity)) return
+      voters.add(localIdentity)
+
       setQuestions((prev) =>
         prev.map((q) =>
           q.id === questionId && !q.hasUpvoted
@@ -126,7 +167,7 @@ export function useLiveQnA(): UseLiveQnAReturn {
       )
       publish({ action: 'upvote', questionId })
     },
-    [publish],
+    [room, publish],
   )
 
   const markAnswered = useCallback(
@@ -134,9 +175,9 @@ export function useLiveQnA(): UseLiveQnAReturn {
       setQuestions((prev) =>
         prev.map((q) => (q.id === questionId ? { ...q, isAnswered: true } : q)),
       )
-      publish({ action: 'answered', questionId })
+      broadcastHostAction({ action: 'answered', questionId })
     },
-    [publish],
+    [broadcastHostAction],
   )
 
   const pinQuestion = useCallback(
@@ -144,17 +185,17 @@ export function useLiveQnA(): UseLiveQnAReturn {
       setQuestions((prev) =>
         prev.map((q) => (q.id === questionId ? { ...q, isPinned: !q.isPinned } : q)),
       )
-      publish({ action: 'pin', questionId })
+      broadcastHostAction({ action: 'pin', questionId })
     },
-    [publish],
+    [broadcastHostAction],
   )
 
   const dismissQuestion = useCallback(
     (questionId: string) => {
       setQuestions((prev) => prev.filter((q) => q.id !== questionId))
-      publish({ action: 'dismiss', questionId })
+      broadcastHostAction({ action: 'dismiss', questionId })
     },
-    [publish],
+    [broadcastHostAction],
   )
 
   return { questions, submitQuestion, upvoteQuestion, markAnswered, pinQuestion, dismissQuestion }

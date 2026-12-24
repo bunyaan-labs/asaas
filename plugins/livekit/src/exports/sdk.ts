@@ -30,6 +30,7 @@ export type {
   SdkEgressResponse,
   SdkIngressInfo,
   SdkMeetingSummary,
+  SdkSuperChatMessage,
 } from '../sdk/client'
 export {
   LIVEKIT_DATA_TOPICS,

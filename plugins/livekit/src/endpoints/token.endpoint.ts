@@ -141,6 +141,7 @@ export function createTokenEndpoints(basePath: string): Endpoint[] {
             metadata,
             ttl,
             configOverride: config,
+            restrictedToWaitingRoom: authz.inWaitingRoom,
           })
 
           return Response.json({
@@ -149,6 +150,7 @@ export function createTokenEndpoints(basePath: string): Endpoint[] {
             ...(authz.previewDurationSeconds !== undefined
               ? { previewDurationSeconds: authz.previewDurationSeconds }
               : {}),
+            ...(authz.inWaitingRoom ? { inWaitingRoom: true } : {}),
           })
         } catch (err) {
           console.error('[@bunyaan/payload-livekit] /token error:', err)

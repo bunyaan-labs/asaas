@@ -83,6 +83,7 @@ export type AuthorizeRoomJoinResult =
       role: ParticipantRole
       participantIdentity: string
       previewDurationSeconds?: number
+      inWaitingRoom?: boolean
     }
   | {
       ok: false
@@ -195,11 +196,15 @@ export async function authorizeRoomJoin(options: {
   }
 
   const participantIdentity = user ? `user_${user.id}` : `guest_${randomUUID()}`
+  const roomSettings = room.settings as { enableWaitingRoom?: boolean } | undefined
+  const inWaitingRoom =
+    Boolean(roomSettings?.enableWaitingRoom) && !hostOrAdmin && !presenter
 
   return {
     ok: true,
     role: effectiveRole,
     participantIdentity,
     ...(previewDurationSeconds !== undefined ? { previewDurationSeconds } : {}),
+    ...(inWaitingRoom ? { inWaitingRoom: true } : {}),
   }
 }

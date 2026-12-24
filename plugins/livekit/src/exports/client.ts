@@ -25,6 +25,7 @@ export type { VoiceCallWidgetProps } from '../components/composite/VoiceCallWidg
 export { CallButton } from '../components/composite/CallButton'
 export type { CallButtonProps } from '../components/composite/CallButton'
 export { IncomingCallListener } from '../components/composite/IncomingCallListener'
+export type { IncomingCallListenerProps } from '../components/composite/IncomingCallListener'
 export { FloatingCallWindow } from '../components/composite/FloatingCallWindow'
 // Block view
 export { LiveRoomBlockView } from '../blocks/LiveRoomBlockView'

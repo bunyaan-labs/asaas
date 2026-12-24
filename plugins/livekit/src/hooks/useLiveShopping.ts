@@ -2,6 +2,10 @@
 import { useState, useCallback, useEffect, useContext } from 'react'
 import { RoomEvent } from 'livekit-client'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
+import { useLiveKitClient } from '../components/primitives/LiveKitClientProvider'
+import { decodeDataPacket, LIVEKIT_DATA_TOPICS } from '../sdk/protocol'
+
+const SHOPPING_TOPIC = LIVEKIT_DATA_TOPICS.shopping
 
 export interface PinnedProduct {
   id: string
@@ -31,40 +35,59 @@ export interface UseLiveShoppingReturn {
 export function useLiveShopping(): UseLiveShoppingReturn {
   const ctx = useContext(LiveRoomContext)
   const room = ctx?.room ?? null
+  const roomSlug = ctx?.roomSlug ?? ''
+  const client = useLiveKitClient()
 
   const [pinnedProduct, setPinnedProduct] = useState<PinnedProduct | null>(null)
   const [flashDeal, setFlashDeal] = useState<FlashDeal | null>(null)
   const [flashDealSecondsRemaining, setFlashDealSecondsRemaining] = useState(0)
 
-  const broadcast = useCallback((data: object) => {
-    if (!room?.localParticipant) return
-    const payload = new TextEncoder().encode(JSON.stringify({ type: 'shopping', ...data }))
-    void room.localParticipant.publishData(payload, { reliable: true })
-  }, [room])
+  const broadcast = useCallback(
+    (data: Record<string, unknown>) => {
+      if (!roomSlug) return
+      void client
+        .broadcastData(roomSlug, { topic: SHOPPING_TOPIC, data: { type: 'shopping', ...data } })
+        .catch(() => {
+          /* surface via caller if needed */
+        })
+    },
+    [client, roomSlug],
+  )
 
-  // Listen for shopping events from host
+  // Only honor server-originated shopping events (`!participant`) to prevent viewer spoofing.
   useEffect(() => {
     if (!room) return
-    const handler = (payload: Uint8Array) => {
-      try {
-        const data = JSON.parse(new TextDecoder().decode(payload)) as {
-          type?: string
-          action?: string
-          product?: PinnedProduct
-          discountPercent?: number
-          expiresAt?: number
-        }
-        if (data.type !== 'shopping') return
-        if (data.action === 'pin' && data.product) setPinnedProduct(data.product)
-        if (data.action === 'unpin') setPinnedProduct(null)
-        if (data.action === 'flash' && data.product && data.discountPercent && data.expiresAt) {
-          setFlashDeal({ product: data.product, discountPercent: data.discountPercent, expiresAt: data.expiresAt })
-        }
-        if (data.action === 'flash_end') setFlashDeal(null)
-      } catch { /* ignore */ }
+    const handler = (
+      payload: Uint8Array,
+      participant?: { identity?: string },
+      _kind?: unknown,
+      topic?: string,
+    ) => {
+      if (topic && topic !== SHOPPING_TOPIC) return
+      if (participant) return
+      const data = decodeDataPacket<{
+        type?: string
+        action?: string
+        product?: PinnedProduct
+        discountPercent?: number
+        expiresAt?: number
+      }>(payload)
+      if (!data || data.type !== 'shopping') return
+      if (data.action === 'pin' && data.product) setPinnedProduct(data.product)
+      if (data.action === 'unpin') setPinnedProduct(null)
+      if (data.action === 'flash' && data.product && data.discountPercent && data.expiresAt) {
+        setFlashDeal({
+          product: data.product,
+          discountPercent: data.discountPercent,
+          expiresAt: data.expiresAt,
+        })
+      }
+      if (data.action === 'flash_end') setFlashDeal(null)
     }
     room.on(RoomEvent.DataReceived, handler)
-    return () => { room.off(RoomEvent.DataReceived, handler) }
+    return () => {
+      room.off(RoomEvent.DataReceived, handler)
+    }
   }, [room])
 
   // Flash deal countdown

@@ -466,6 +466,16 @@ export function createLiveRoomsCollection(options: CreateLiveRoomsOptions = {}):
             defaultValue: false,
           },
           {
+            name: 'enableWaitingRoom',
+            type: 'checkbox',
+            label: 'Enable Waiting Room / Lobby',
+            defaultValue: false,
+            admin: {
+              description:
+                'When enabled, non-host participants join with restricted SFU grants until admitted.',
+            },
+          },
+          {
             name: 'autoEndIdleMinutes',
             type: 'number',
             label: 'Auto-End After N Idle Minutes',

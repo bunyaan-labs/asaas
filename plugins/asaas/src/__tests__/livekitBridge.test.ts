@@ -125,4 +125,33 @@ describe('asaasLivekitBridges', () => {
     await hook({ doc, previousDoc: { status: 'confirmed' }, req })
     expect(findMock).toHaveBeenCalledTimes(2)
   })
+
+  it('registers gamification live_super_chat via onSuperChatSent', async () => {
+    const defaults = buildAsaasLiveKitDefaults()
+    const payload = {} as any
+
+    await defaults.hooks?.onSuperChatSent?.({
+      payload,
+      roomId: 'r1',
+      livekitRoomName: 'room-1',
+      userId: 'u2',
+      amount: 20,
+      currency: 'USD',
+      text: 'Nice!',
+      superChatId: 'sc_1',
+    })
+
+    expect(registerEventMock).toHaveBeenCalledTimes(1)
+    expect(registerEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 'u2',
+        activityKey: 'live_super_chat',
+        value: 20,
+        metadata: expect.objectContaining({
+          currency: 'USD',
+          superChatId: 'sc_1',
+        }),
+      }),
+    )
+  })
 })

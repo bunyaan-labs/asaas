@@ -233,6 +233,7 @@ export async function createAndProvisionLiveRoom(
         enableChat: settings.enableChat ?? config.roomDefaults.enableChat,
         enableScreenShare: settings.enableScreenShare ?? config.roomDefaults.enableScreenShare,
         muteOnEntry: settings.muteOnEntry ?? false,
+        enableWaitingRoom: settings.enableWaitingRoom ?? config.roomDefaults.enableWaitingRoom,
         autoEndIdleMinutes: settings.autoEndIdleMinutes ?? config.roomDefaults.autoEndIdleMinutes,
       },
       livekitRoomName,

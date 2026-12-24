@@ -102,6 +102,37 @@ export function buildAsaasLiveKitDefaults(): LiveKitPluginOptions {
           // Non-blocking: gamification plugin may be disabled or unconfigured
         }
       },
+      onSuperChatSent: async ({
+        payload,
+        roomId,
+        livekitRoomName,
+        userId,
+        amount,
+        currency,
+        superChatId,
+      }) => {
+        if (!payload || !userId || !Number.isFinite(amount) || amount <= 0) return
+        try {
+          const gamificationMod: any = await import('@bunyaan/payload-gamifications')
+          const Engine = gamificationMod?.GamificationEngine
+          if (!Engine || typeof Engine.registerEvent !== 'function') return
+
+          await Engine.registerEvent({
+            userId,
+            activityKey: 'live_super_chat',
+            value: amount,
+            metadata: {
+              roomId: roomId !== undefined ? String(roomId) : null,
+              livekitRoomName,
+              currency,
+              superChatId,
+            },
+            payload,
+          })
+        } catch {
+          // Non-blocking: gamification plugin may be disabled or unconfigured
+        }
+      },
     },
   }
 }

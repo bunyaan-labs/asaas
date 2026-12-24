@@ -30,7 +30,7 @@ export async function initiateCall(options: {
       collection: 'live-rooms' as any,
       overrideAccess: true,
       data: {
-        title: 'Direct Call',
+        title: options.callType === 'audio' ? 'Voice Call' : 'Video Call',
         slug: callId,
         roomType: 'call',
         status: 'live',
@@ -196,12 +196,14 @@ export async function listPendingIncomingCalls(options: {
         : typeof hostObj?.email === 'string'
           ? hostObj.email
           : undefined
+    const callType: CallType = doc?.title === 'Voice Call' ? 'audio' : 'video'
     return {
       callId: String(doc?.slug ?? doc?.livekitRoomName ?? doc?.id ?? ''),
       roomSlug: String(doc?.livekitRoomName ?? doc?.slug ?? ''),
       roomId: String(doc?.id ?? ''),
       callerUserId,
       ...(callerName ? { callerName } : {}),
+      callType,
       createdAt: String(doc?.createdAt ?? new Date().toISOString()),
     }
   })

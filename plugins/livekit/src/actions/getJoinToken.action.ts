@@ -53,5 +53,6 @@ export async function getJoinTokenAction(options: {
     participantIdentity: authz.participantIdentity,
     role: authz.role,
     configOverride: config,
+    restrictedToWaitingRoom: authz.inWaitingRoom,
   })
 }

@@ -1,10 +1,10 @@
 'use client'
-import React from 'react'
+import React, { useRef } from 'react'
 import { useLiveDevices } from '../../hooks/useLiveDevices'
 import { useLiveRoomContext } from './LiveRoomProvider'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
-import { useEscapeKey } from '../a11y'
+import { useEscapeKey, useFocusTrap } from '../a11y'
 
 export interface DeviceSettingsModalProps {
   open: boolean
@@ -31,12 +31,15 @@ export function DeviceSettingsModal({
     setSpeaker,
   } = useLiveDevices(ctx.room)
 
+  const dialogRef = useRef<HTMLDivElement>(null)
   useEscapeKey(open, () => onOpenChange(false))
+  useFocusTrap(open, dialogRef)
 
   if (!open) return null
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={t.deviceSettings}

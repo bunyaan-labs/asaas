@@ -29,6 +29,7 @@ export interface UseLiveCallReturn {
   acceptCall: () => Promise<void>
   declineCall: () => void
   endCall: () => void
+  receiveIncomingCall: (caller: CallParty, callId: string, callType: CallType) => void
 }
 
 /**

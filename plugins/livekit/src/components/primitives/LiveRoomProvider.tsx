@@ -9,6 +9,7 @@ import type { LiveKitApiClient } from '../../sdk/client'
 export interface LiveRoomContextValue {
   room: Room | null
   roomSlug: string
+  inWaitingRoom: boolean
   connectionState: ConnectionState
   localParticipant: LocalParticipant | null
   remoteParticipants: RemoteParticipant[]
@@ -75,6 +76,7 @@ export function LiveRoomProvider({
   const [connectionState, setConnectionState] = useState<ConnectionState>(ConnectionState.Disconnected)
   const [remoteParticipants, setRemoteParticipants] = useState<RemoteParticipant[]>([])
   const [activeSpeakers, setActiveSpeakers] = useState<RemoteParticipant[]>([])
+  const [inWaitingRoom, setInWaitingRoom] = useState(false)
   const [error, setError] = useState<Error | null>(null)
   const mountedRef = useRef(true)
 
@@ -158,6 +160,7 @@ export function LiveRoomProvider({
             'LiveKit server URL or token missing. Configure LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET.',
           )
         }
+        if (mountedRef.current) setInWaitingRoom(Boolean(d.inWaitingRoom))
         return connect(d.token, d.serverUrl)
       })
       .catch((err) => {
@@ -171,6 +174,7 @@ export function LiveRoomProvider({
   const value: LiveRoomContextValue = {
     room,
     roomSlug: slug,
+    inWaitingRoom,
     connectionState,
     localParticipant: room.localParticipant,
     remoteParticipants,

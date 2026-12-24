@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto'
 import type { Endpoint } from 'payload'
 import { resolveRuntimeLiveKitConfig } from '../config'
+import { encodeDataPacket } from '../sdk/protocol'
 import {
   createAndProvisionLiveRoom,
   endLiveRoom,
@@ -325,6 +327,140 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
         } catch {
           return Response.json({ error: 'Failed to decline participant' }, { status: 500 })
         }
+      },
+    },
+
+    /**
+     * POST /api/livekit/rooms/:roomName/superchat
+     * Verifies payment (when configured; fails closed in production without a verifier),
+     * broadcasts a non-spoofable server-originated Super Chat packet, and triggers
+     * `hooks.onSuperChatSent`.
+     */
+    {
+      path: `${basePath}/rooms/:roomName/superchat`,
+      method: 'post',
+      handler: async (req) => {
+        const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+
+        const roomName = String(req.routeParams?.roomName ?? '')
+        const room = await resolveRoomBySlugOrName(req.payload, roomName)
+        if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
+        if (!room.livekitRoomName) {
+          return Response.json({ error: 'Room is not provisioned yet.' }, { status: 409 })
+        }
+
+        const ticketing =
+          room.ticketing && typeof room.ticketing === 'object'
+            ? (room.ticketing as Record<string, unknown>)
+            : undefined
+        const tippingEnabled = ticketing?.enableTipping === true
+        if (!tippingEnabled && !isRoomHostOrAdmin(user, room, config)) {
+          return Response.json({ error: 'Super Chat is not enabled for this room.' }, { status: 403 })
+        }
+
+        const body =
+          ((await req.json?.()) as {
+            text?: string
+            amount?: number
+            currency?: string
+            paymentReference?: string
+          } | null) ?? {}
+
+        const amount = Number(body.amount)
+        if (!Number.isFinite(amount) || amount <= 0) {
+          return Response.json({ error: 'amount must be a positive number' }, { status: 400 })
+        }
+
+        const currency = typeof body.currency === 'string' ? body.currency.trim().toUpperCase() : ''
+        if (!currency) {
+          return Response.json({ error: 'currency is required' }, { status: 400 })
+        }
+
+        const text = typeof body.text === 'string' ? body.text.trim().slice(0, 300) : ''
+
+        if (typeof config.verifySuperChatPayment === 'function') {
+          try {
+            const verification = await config.verifySuperChatPayment({
+              payload: req.payload,
+              user,
+              room,
+              amount,
+              currency,
+              paymentReference: body.paymentReference,
+            })
+            if (!verification?.verified) {
+              return Response.json(
+                { error: verification?.error || 'Payment verification failed' },
+                { status: 402 },
+              )
+            }
+          } catch {
+            return Response.json({ error: 'Payment verification failed' }, { status: 402 })
+          }
+        } else if (
+          config.allowUnverifiedSuperChat !== true &&
+          process.env.NODE_ENV === 'production'
+        ) {
+          return Response.json(
+            { error: 'Super Chat payment verifier is not configured.' },
+            { status: 501 },
+          )
+        }
+
+        const color =
+          amount >= 100
+            ? '#fbbf24'
+            : amount >= 50
+              ? '#a855f7'
+              : amount >= 20
+                ? '#3b82f6'
+                : amount >= 5
+                  ? '#22c55e'
+                  : '#94a3b8'
+
+        const userRecord = user as { name?: string; email?: string }
+        const superChat = {
+          id: `sc_${randomUUID()}`,
+          senderName: userRecord.name || userRecord.email || 'Supporter',
+          senderIdentity: `user_${user.id}`,
+          text,
+          amount,
+          currency,
+          color,
+          sentAt: Date.now(),
+          isPinned: true,
+        }
+
+        const lkRoom = room.livekitRoomName as string
+        try {
+          await sendRoomData(
+            lkRoom,
+            encodeDataPacket({ type: 'superchat', superChat }),
+            undefined,
+            { topic: 'superchat', payload: req.payload },
+          )
+        } catch {
+          return Response.json({ error: 'Failed to broadcast Super Chat' }, { status: 500 })
+        }
+
+        try {
+          await config.hooks?.onSuperChatSent?.({
+            payload: req.payload,
+            roomId: room.id as string | number,
+            livekitRoomName: lkRoom,
+            userId: String(user.id),
+            amount,
+            currency,
+            text,
+            superChatId: superChat.id,
+          })
+        } catch (hookErr) {
+          console.warn('[@bunyaan/payload-livekit] onSuperChatSent hook failed:', hookErr)
+        }
+
+        return Response.json({ superChat }, { status: 201 })
       },
     },
 
