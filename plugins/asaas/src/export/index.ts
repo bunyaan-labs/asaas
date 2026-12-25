@@ -266,6 +266,7 @@ import {
   createAsaasUploadCollection,
   type CreateAsaasUploadCollectionOptions,
 } from '../core/media/createAsaasUploadCollection'
+import { withMediaRootStaticDir } from '../core/media/mediaRootFolder'
 import { withUniqueUploadFilename } from '../core/hooks/ensureUniqueUploadFilename'
 import { withMediaPreview } from '../admin/components/media-preview'
 import {
@@ -3339,11 +3340,12 @@ export const asaasPlugin =
       )
     }
 
-    // Ensure all collections with upload have unique upload filename deduplication and media preview applied
+    // Ensure all collections with upload have unique upload filename deduplication,
+    // media preview, and optional MEDIA_ROOT_FOLDER local staticDir scoping applied
     if (config.collections) {
       config.collections = config.collections.map((col) => {
         if (col.upload) {
-          return withMediaPreview(withUniqueUploadFilename(col))
+          return withMediaRootStaticDir(withMediaPreview(withUniqueUploadFilename(col)))
         }
         return col
       })
@@ -3665,6 +3667,14 @@ export {
 // ── Custom Payload Schema Fields Re-exports ──────────────────────────────────
 export * from './fields'
 export * from '../core/media/createAsaasUploadCollection'
+export {
+  normalizeMediaRootFolder,
+  getMediaRootFolder,
+  applyMediaRootToPrefix,
+  resolveDefaultS3Prefix,
+  applyMediaRootToStaticDir,
+  withMediaRootStaticDir,
+} from '../core/media/mediaRootFolder'
 export * from '../core/hooks/ensureUniqueUploadFilename'
 export * from '../admin/components/media-preview'
 export * from './adminVisibility'

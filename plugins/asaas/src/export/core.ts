@@ -281,6 +281,14 @@ export {
   type CreateAsaasUploadCollectionOptions,
 } from '../core/media/createAsaasUploadCollection'
 export {
+  normalizeMediaRootFolder,
+  getMediaRootFolder,
+  applyMediaRootToPrefix,
+  resolveDefaultS3Prefix,
+  applyMediaRootToStaticDir,
+  withMediaRootStaticDir,
+} from '../core/media/mediaRootFolder'
+export {
   withMediaPreview,
   createMediaPreviewField,
   createMediaFilenameField,

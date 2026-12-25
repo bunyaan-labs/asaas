@@ -1,3 +1,7 @@
+# <a href="https://asaas.foundation" target="_blank" rel="noopener noreferrer"><img src="https://asaas.foundation/api/page-media/file/asaas-logo-small-1.png" alt="Asaas Foundation Logo" width="38" align="absmiddle" /></a> Asaas (أساس) Foundation
+
+> **The modular, enterprise-ready foundation for modern web platforms on Payload CMS v3 and Next.js 16.**
+
 # Asaas Documentation
 
 > Build modern web applications with Asaas — a full-stack platform built on Payload CMS and Next.js.

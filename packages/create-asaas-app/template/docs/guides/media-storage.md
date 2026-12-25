@@ -31,6 +31,7 @@ Asaas handles media uploads automatically with smart defaults:
 | **Local Fallback** | Filesystem storage in development | No config needed |
 | **S3 Compatible** | AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces | Environment variables |
 | **Dev/Prod Separation** | Automatic `dev/` prefix in development | Automatic |
+| **Multi-App Root Folder** | Scope S3 & local media under a shared root folder | `MEDIA_ROOT_FOLDER` |
 | **Multiple Collections** | page-media, post-media, product-media, etc. | Pre-configured |
 | **Image Optimization** | Auto-generated sizes and formats | Built-in |
 | **Upload Security** | File type validation, size limits | Per-collection settings |
@@ -128,9 +129,54 @@ S3_SECRET_KEY=your-secret-key        # or S3_SECRET_ACCESS_KEY or S3_SECRET
 # Optional
 S3_REGION=us-east-1                  # Defaults to 'auto'
 NEXT_PUBLIC_S3_URL=https://cdn.example.com  # Public URL for serving files
+MEDIA_ROOT_FOLDER=my-app             # Optional root folder for S3 & local storage
 ```
 
 The plugin checks for these keys at startup. If all required keys are present, S3 storage is enabled automatically.
+
+## Multi-App Root Folder (`MEDIA_ROOT_FOLDER`)
+
+Set `MEDIA_ROOT_FOLDER` to scope all media reads, writes, and deletes for the current application under a single folder — allowing multiple Asaas apps to share one S3 bucket or local storage volume cleanly without colliding.
+
+```env
+MEDIA_ROOT_FOLDER=raritas
+```
+
+Nested paths are also supported (e.g., `MEDIA_ROOT_FOLDER=apps/raritas`). Leading/trailing slashes, backslashes, whitespace, and `.`/`..` traversal segments are sanitized automatically.
+
+When `MEDIA_ROOT_FOLDER` is **unset or empty**, Asaas keeps its exact default S3 prefixes and local `staticDir` paths unchanged.
+
+### S3 Storage Behavior
+
+| Environment | `MEDIA_ROOT_FOLDER` | S3 Prefix | Example Object Key |
+|-------------|---------------------|-----------|--------------------|
+| Production | *(unset)* | `<collection>/` | `page-media/hero.jpg` |
+| Development | *(unset)* | `dev/<collection>/` | `dev/page-media/hero.jpg` |
+| Production | `raritas` | `raritas/<collection>/` | `raritas/page-media/hero.jpg` |
+| Development | `raritas` | `raritas/dev/<collection>/` | `raritas/dev/page-media/hero.jpg` |
+
+With `NEXT_PUBLIC_S3_URL=https://cdn.example.com` and `MEDIA_ROOT_FOLDER=raritas`, generated public URLs resolve to:
+
+```text
+https://cdn.example.com/raritas/page-media/hero.jpg
+```
+
+All default collections, `uploadCollections`, `extraCollections`, and custom `s3Storage.collections` entries are scoped under `MEDIA_ROOT_FOLDER` automatically without duplicating the prefix.
+
+### Local Storage Behavior
+
+When running without S3 credentials, `MEDIA_ROOT_FOLDER` scopes each upload collection's local `staticDir`:
+
+| Collection `staticDir` | With `MEDIA_ROOT_FOLDER=raritas` |
+|------------------------|----------------------------------|
+| `/app/public/media` | `/app/public/media/raritas` |
+| `C:\app\public\media` | `C:\app\public\media\raritas` |
+| `/app/public/media/products` | `/app/public/media/raritas/products` |
+| `media/projects-media` | `media/raritas/projects-media` |
+| `/app/public/badge-media` | `/app/public/badge-media/raritas` |
+| *(undefined)* | `raritas/<collection>` |
+
+Files continue to be served via `/api/<collection>/file/<filename>` transparently.
 
 ## Cloud Storage Providers
 

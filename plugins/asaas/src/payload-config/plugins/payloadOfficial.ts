@@ -27,6 +27,11 @@ import { categoryField, tagField } from '@bunyaan/payload-categorization'
 import { countryField } from '@/core'
 import { validateNonNegativeNumber } from '@/core'
 import { deepMerge } from '@/core/utils/deepMerge'
+import {
+  applyMediaRootToPrefix,
+  getMediaRootFolder,
+  resolveDefaultS3Prefix,
+} from '../../core/media/mediaRootFolder'
 import { moneyFieldAccess } from '../../payments/fields/payableFields'
 import { populatePricing } from '@/ecommerce/hooks/populatePricing'
 import { isProductSellable } from '@/ecommerce/utils/sellable'
@@ -354,23 +359,27 @@ export const formBuilderPluginOptions: Parameters<typeof formBuilderPlugin>[0] =
   },
 }
 
-const hasS3Keys = !!(
-  process.env.S3_BUCKET_NAME &&
-  process.env.S3_ENDPOINT &&
-  (process.env.S3_ACCESS_KEY || process.env.S3_KEY) &&
-  (process.env.S3_SECRET_KEY || process.env.S3_SECRET_ACCESS_KEY || process.env.S3_SECRET)
-)
+const hasS3EnvKeys = (): boolean =>
+  !!(
+    process.env.S3_BUCKET_NAME &&
+    process.env.S3_ENDPOINT &&
+    (process.env.S3_ACCESS_KEY || process.env.S3_KEY) &&
+    (process.env.S3_SECRET_KEY || process.env.S3_SECRET_ACCESS_KEY || process.env.S3_SECRET)
+  )
 
-const s3PublicUrl = (process.env.NEXT_PUBLIC_S3_URL || process.env.S3_PUBLIC_URL || '')
-  .trim()
-  .replace(/\/$/, '')
+const getS3PublicUrl = (): string =>
+  (process.env.NEXT_PUBLIC_S3_URL || process.env.S3_PUBLIC_URL || '').trim().replace(/\/$/, '')
 
 export const getS3FileURL = (
   collectionSlug: string,
   args: { filename: string; prefix?: string },
 ): string => {
+  const s3PublicUrl = getS3PublicUrl()
   if (s3PublicUrl) {
-    const cleanPrefix = args.prefix ? args.prefix.replace(/^\//, '').replace(/\/$/, '') + '/' : ''
+    const effectivePrefix = applyMediaRootToPrefix(args.prefix)
+    const cleanPrefix = effectivePrefix
+      ? effectivePrefix.replace(/^\/+/, '').replace(/\/+$/, '') + '/'
+      : ''
     return `${s3PublicUrl}/${cleanPrefix}${args.filename}`
   }
   return `/api/${collectionSlug}/file/${args.filename}`
@@ -387,66 +396,32 @@ export const createS3CollectionConfig = (
   options: S3CollectionOptions = {},
 ) => ({
   prefix:
-    options.prefix ??
-    (process.env.NODE_ENV === 'development' ? `dev/${collectionSlug}/` : `${collectionSlug}/`),
+    options.prefix !== undefined
+      ? applyMediaRootToPrefix(options.prefix)
+      : resolveDefaultS3Prefix(collectionSlug),
   disableLocalStorage: options.disableLocalStorage ?? true,
   generateFileURL: options.generateFileURL ?? ((args: any) => getS3FileURL(collectionSlug, args)),
 })
 
-export const s3StoragePluginOptions: Parameters<typeof s3Storage>[0] = {
-  enabled: hasS3Keys,
-  collections: {
-    'page-media': {
-      prefix: process.env.NODE_ENV === 'development' ? 'dev/page-media/' : 'page-media/',
-      disableLocalStorage: true,
-      generateFileURL: (args) => getS3FileURL('page-media', args),
-    },
-    'post-media': {
-      prefix: process.env.NODE_ENV === 'development' ? 'dev/post-media/' : 'post-media/',
-      disableLocalStorage: true,
-      generateFileURL: (args) => getS3FileURL('post-media', args),
-    },
-    'contact-media': {
-      prefix: process.env.NODE_ENV === 'development' ? 'dev/contact-media/' : 'contact-media/',
-      disableLocalStorage: true,
-      generateFileURL: (args) => getS3FileURL('contact-media', args),
-    },
-    'profile-media': {
-      prefix: process.env.NODE_ENV === 'development' ? 'dev/profile-media/' : 'profile-media/',
-      disableLocalStorage: true,
-      generateFileURL: (args) => getS3FileURL('profile-media', args),
-    },
-    'richtext-media': {
-      prefix: process.env.NODE_ENV === 'development' ? 'dev/richtext-media/' : 'richtext-media/',
-      disableLocalStorage: true,
-      generateFileURL: (args) => getS3FileURL('richtext-media', args),
-    },
-    'icon-media': {
-      prefix: process.env.NODE_ENV === 'development' ? 'dev/icon-media/' : 'icon-media/',
-      disableLocalStorage: true,
-      generateFileURL: (args) => getS3FileURL('icon-media', args),
-    },
-    'badge-media': {
-      prefix: process.env.NODE_ENV === 'development' ? 'dev/badge-media/' : 'badge-media/',
-      disableLocalStorage: true,
-      generateFileURL: (args) => getS3FileURL('badge-media', args),
-    },
-    'review-media': {
-      prefix: process.env.NODE_ENV === 'development' ? 'dev/review-media/' : 'review-media/',
-      disableLocalStorage: true,
-      generateFileURL: (args) => getS3FileURL('review-media', args),
-    },
-    'service-media': {
-      prefix: process.env.NODE_ENV === 'development' ? 'dev/service-media/' : 'service-media/',
-      disableLocalStorage: true,
-      generateFileURL: (args) => getS3FileURL('service-media', args),
-    },
-    'product-media': {
-      prefix: process.env.NODE_ENV === 'development' ? 'dev/product-media/' : 'product-media/',
-      disableLocalStorage: true,
-      generateFileURL: (args) => getS3FileURL('product-media', args),
-    },
-  },
+export const DEFAULT_S3_MEDIA_COLLECTIONS = [
+  'page-media',
+  'post-media',
+  'contact-media',
+  'profile-media',
+  'richtext-media',
+  'icon-media',
+  'badge-media',
+  'review-media',
+  'service-media',
+  'product-media',
+] as const
+
+export const createS3StoragePluginOptions = (): Parameters<typeof s3Storage>[0] => ({
+  enabled: hasS3EnvKeys(),
+  collections: DEFAULT_S3_MEDIA_COLLECTIONS.reduce<Record<string, any>>((acc, slug) => {
+    acc[slug] = createS3CollectionConfig(slug)
+    return acc
+  }, {}),
   bucket: process.env.S3_BUCKET_NAME || '',
   config: {
     credentials: {
@@ -460,7 +435,10 @@ export const s3StoragePluginOptions: Parameters<typeof s3Storage>[0] = {
     region: process.env.S3_REGION || 'auto',
     endpoint: process.env.S3_ENDPOINT || '',
   },
-}
+})
+
+export const s3StoragePluginOptions: Parameters<typeof s3Storage>[0] =
+  createS3StoragePluginOptions()
 
 export const searchPluginOptions: Parameters<typeof searchPlugin>[0] = {
   collections: ['pages', 'posts', 'products', 'services'],
@@ -2541,21 +2519,22 @@ export const getPayloadOfficialPlugins = (
   // 5. S3 Storage
   const storageOpt = overrides.s3Storage ?? overrides.storage
   if (storageOpt !== false) {
+    const baseS3Options = createS3StoragePluginOptions()
     let opts: any
     if (typeof storageOpt === 'function') {
-      opts = storageOpt(s3StoragePluginOptions)
+      opts = storageOpt(baseS3Options)
     } else if (typeof storageOpt === 'object' && storageOpt !== null) {
-      opts = deepMerge(s3StoragePluginOptions, storageOpt)
+      opts = deepMerge(baseS3Options, storageOpt)
       if (storageOpt.collections) {
         opts.collections = {
-          ...(s3StoragePluginOptions.collections || {}),
+          ...(baseS3Options.collections || {}),
           ...storageOpt.collections,
         }
       }
     } else {
       opts = {
-        ...s3StoragePluginOptions,
-        collections: { ...(s3StoragePluginOptions.collections || {}) },
+        ...baseS3Options,
+        collections: { ...(baseS3Options.collections || {}) },
       }
     }
 
@@ -2585,6 +2564,29 @@ export const getPayloadOfficialPlugins = (
               : createS3CollectionConfig(slug)
         }
       }
+    }
+
+    // Scope every configured collection prefix under MEDIA_ROOT_FOLDER when set
+    const mediaRoot = getMediaRootFolder()
+    if (mediaRoot && opts.collections && typeof opts.collections === 'object') {
+      const scopedCollections: Record<string, any> = {}
+      for (const [slug, colConfig] of Object.entries(opts.collections)) {
+        if (colConfig === true) {
+          scopedCollections[slug] = { prefix: `${mediaRoot}/` }
+        } else if (colConfig && typeof colConfig === 'object') {
+          const existingPrefix = (colConfig as any).prefix
+          scopedCollections[slug] = {
+            ...colConfig,
+            prefix:
+              existingPrefix !== undefined
+                ? applyMediaRootToPrefix(existingPrefix, mediaRoot) || `${mediaRoot}/`
+                : `${mediaRoot}/`,
+          }
+        } else {
+          scopedCollections[slug] = colConfig
+        }
+      }
+      opts.collections = scopedCollections
     }
 
     plugins.push(s3Storage(opts))

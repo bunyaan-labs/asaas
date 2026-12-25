@@ -14,6 +14,30 @@ const getS3PublicUrl = () => {
   return url.trim().replace(/\/$/, '')
 }
 
+const normalizeMediaRootFolder = (raw?: string | null): string => {
+  if (!raw || typeof raw !== 'string') return ''
+  return raw
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\x00-\x1f\x7f-\x9f]/g, '')
+    .replace(/\\/g, '/')
+    .split('/')
+    .map((segment) => segment.trim())
+    .filter((segment) => segment && segment !== '.' && segment !== '..')
+    .join('/')
+}
+
+const applyMediaRootToPrefix = (prefix?: string): string => {
+  const root = normalizeMediaRootFolder(process.env.MEDIA_ROOT_FOLDER)
+  if (!root) return prefix ?? ''
+  const hadTrailingSlash = typeof prefix === 'string' && prefix.endsWith('/')
+  const cleanPrefix = normalizeMediaRootFolder(prefix)
+  if (!cleanPrefix) return hadTrailingSlash ? `${root}/` : root
+  if (cleanPrefix === root || cleanPrefix.startsWith(`${root}/`)) {
+    return hadTrailingSlash ? `${cleanPrefix}/` : cleanPrefix
+  }
+  return hadTrailingSlash ? `${root}/${cleanPrefix}/` : `${root}/${cleanPrefix}`
+}
+
 export const formatMediaUrl: CollectionAfterReadHook = ({ doc, collection }) => {
   if (!doc) return doc
 
@@ -33,12 +57,15 @@ export const formatMediaUrl: CollectionAfterReadHook = ({ doc, collection }) => 
         return existingUrl
       }
 
-      const cleanPrefix = prefix ? prefix.replace(/^\//, '').replace(/\/$/, '') + '/' : ''
-
       if (existingUrl && !existingUrl.startsWith('/api/')) {
         const relativeUrl = existingUrl.startsWith('/') ? existingUrl.slice(1) : existingUrl
-        return `${s3PublicUrl}/${relativeUrl}`
+        return `${s3PublicUrl}/${applyMediaRootToPrefix(relativeUrl)}`
       }
+
+      const effectivePrefix = applyMediaRootToPrefix(prefix)
+      const cleanPrefix = effectivePrefix
+        ? effectivePrefix.replace(/^\/+/, '').replace(/\/+$/, '') + '/'
+        : ''
 
       return `${s3PublicUrl}/${cleanPrefix}${filename}`
     }
