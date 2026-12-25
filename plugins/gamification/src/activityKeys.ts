@@ -12,6 +12,8 @@ export const activityKeys = [
   'product_purchased',
   'total_purchases',
   'service_booked',
+  'live_session_attended',
+  'live_super_chat',
 ] as const
 
 export type ActivityKey = (typeof activityKeys)[number]
@@ -31,4 +33,6 @@ export const gamificationActivityOptions: {
   { label: activityLocales.labelProductPurchased, value: 'product_purchased' },
   { label: activityLocales.labelTotalPurchases, value: 'total_purchases' },
   { label: activityLocales.labelServiceBooked, value: 'service_booked' },
+  { label: activityLocales.labelLiveSessionAttended, value: 'live_session_attended' },
+  { label: activityLocales.labelLiveSuperChat, value: 'live_super_chat' },
 ]

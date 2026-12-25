@@ -1,0 +1,64 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "baseUrl": ".",
+    "esModuleInterop": true,
+    "target": "ES2022",
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ES2022"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "incremental": true,
+    "jsx": "react-jsx",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "sourceMap": true,
+    "isolatedModules": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@payload-config": [
+        "./src/payload.config.ts"
+      ],
+      "@payloadcms/next/withPayload": [
+        "./node_modules/@payloadcms/next/dist/withPayload/withPayload.d.ts"
+      ],
+      "@payloadcms/ui": [
+        "./node_modules/@payloadcms/ui"
+      ],
+      "@payloadcms/ui/*": [
+        "./node_modules/@payloadcms/ui/*"
+      ],
+      "@/*": [
+        "./src/*",
+        "../../plugins/asaas/src/*"
+      ],
+      "@bunyaan/payload-marketing/options": [
+        "../../plugins/marketing/src/options.ts"
+      ]
+    }
+  },
+  "include": [
+    "../../plugins/asaas/src/declarations.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    "redirects.js",
+    "next-env.d.ts",
+    "next.config.js",
+    "next.config.ts",
+    "next-sitemap.config.cjs",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

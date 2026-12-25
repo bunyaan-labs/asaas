@@ -147,6 +147,16 @@ A curated collection of skills and execution guidelines for AI coding agents ope
 
 ---
 
+### 8. `livekit`
+
+> Opt-in WebRTC video conferencing, 1:1 audio/video calling, live streaming, waiting rooms, server-verified Super Chats, and zero-dependency mobile SDK (`@bunyaan/payload-livekit`).
+
+**When to use:** Enabling `asaasPlugin({ plugins: { livekit } })`, mounting `@bunyaan/payload-livekit` standalone in any Payload CMS project, connecting LiveKit Cloud or local `livekit-server --dev`, updating `Permissions-Policy`, or building mobile clients with `@bunyaan/payload-livekit/sdk`.
+
+[View full documentation →](skills/livekit/SKILL.md)
+
+---
+
 ## Workspace Rules
 
 See [`.agents/AGENTS.md`](AGENTS.md) for mandatory coding standards, strict separation of concerns, and tool usage rules.

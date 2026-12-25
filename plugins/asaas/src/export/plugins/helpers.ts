@@ -8,43 +8,11 @@ import { GamificationEngine } from '@bunyaan/payload-gamifications'
 
 // ── S3 Storage Helpers ──────────────────────────────────────────────────────
 
-const s3PublicUrl = (process.env.NEXT_PUBLIC_S3_URL || process.env.S3_PUBLIC_URL || '')
-  .trim()
-  .replace(/\/$/, '')
-
-/**
- * Resolves the public URL for an S3-stored media file.
- */
-export const getS3FileURL = (
-  collectionSlug: string,
-  args: { filename: string; prefix?: string },
-): string => {
-  if (s3PublicUrl) {
-    const cleanPrefix = args.prefix ? args.prefix.replace(/^\//, '').replace(/\/$/, '') + '/' : ''
-    return `${s3PublicUrl}/${cleanPrefix}${args.filename}`
-  }
-  return `/api/${collectionSlug}/file/${args.filename}`
-}
-
-export interface S3CollectionOptions {
-  prefix?: string
-  disableLocalStorage?: boolean
-  generateFileURL?: (args: { filename: string; prefix?: string }) => string
-}
-
-/**
- * Generates standard S3 storage settings for a Payload upload collection.
- */
-export const createS3CollectionConfig = (
-  collectionSlug: string,
-  options: S3CollectionOptions = {},
-) => ({
-  prefix:
-    options.prefix ??
-    (process.env.NODE_ENV === 'development' ? `dev/${collectionSlug}/` : `${collectionSlug}/`),
-  disableLocalStorage: options.disableLocalStorage ?? true,
-  generateFileURL: options.generateFileURL ?? ((args: any) => getS3FileURL(collectionSlug, args)),
-})
+export {
+  getS3FileURL,
+  createS3CollectionConfig,
+  type S3CollectionOptions,
+} from '../../payload-config/plugins/payloadOfficial'
 
 // ── Social Engine Helpers ───────────────────────────────────────────────────
 

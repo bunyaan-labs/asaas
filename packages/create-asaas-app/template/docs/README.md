@@ -1,3 +1,7 @@
+# <a href="https://asaas.foundation" target="_blank" rel="noopener noreferrer"><img src="https://asaas.foundation/api/page-media/file/asaas-logo-small-1.png" alt="Asaas Foundation Logo" width="38" align="absmiddle" /></a> Asaas (أساس) Foundation
+
+> **The modular, enterprise-ready foundation for modern web platforms on Payload CMS v3 and Next.js 16.**
+
 # Asaas Documentation
 
 > Build modern web applications with Asaas — a full-stack platform built on Payload CMS and Next.js.
@@ -84,6 +88,7 @@ Learn how to integrate and customize each feature.
 | [Social](./guides/social.md) | Reviews, likes, shares |
 | [Marketing](./guides/marketing.md) | Newsletters, announcements, contact forms |
 | [Multisites](./guides/multisites.md) | Fleet management, Hub & Spoke architecture |
+| [LiveKit WebRTC & Calling](./guides/livekit.md) | Opt-in video conferencing, 1:1 calls, streaming & mobile SDK |
 | [AI Copilot](./guides/ai-copilot.md) | AI integration (experimental) |
 | [Admin Panel](./guides/admin-panel.md) | Dashboard widgets, bulk editor, live map, collection icons, quick stats |
 | [Admin Settings](./guides/admin-settings.md) | Website settings, theme, currency, locale, payments, profiles, notifications |

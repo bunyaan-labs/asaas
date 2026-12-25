@@ -48,6 +48,16 @@
         "import": "./dist/export/multisites.admin.js",
         "default": "./dist/export/multisites.admin.js"
       },
+      "./livekit": {
+        "types": "./dist/export/livekit.d.ts",
+        "import": "./dist/export/livekit.js",
+        "default": "./dist/export/livekit.js"
+      },
+      "./livekit/client": {
+        "types": "./dist/export/livekit.client.d.ts",
+        "import": "./dist/export/livekit.client.js",
+        "default": "./dist/export/livekit.client.js"
+      },
       "./core": {
         "types": "./dist/export/core.d.ts",
         "import": "./dist/export/core.js",
@@ -678,6 +688,16 @@
       "import": "./src/export/multisites.admin.ts",
       "default": "./src/export/multisites.admin.ts"
     },
+    "./livekit": {
+      "types": "./src/export/livekit.ts",
+      "import": "./src/export/livekit.ts",
+      "default": "./src/export/livekit.ts"
+    },
+    "./livekit/client": {
+      "types": "./src/export/livekit.client.ts",
+      "import": "./src/export/livekit.client.ts",
+      "default": "./src/export/livekit.client.ts"
+    },
     "./core": {
       "types": "./src/export/core.ts",
       "import": "./src/export/core.ts",
@@ -1278,6 +1298,7 @@
     "@bunyaan/payload-categorization": "workspace:*",
     "@bunyaan/payload-frontend-editor": "workspace:*",
     "@bunyaan/payload-gamifications": "workspace:*",
+    "@bunyaan/payload-livekit": "workspace:*",
     "@bunyaan/payload-marketing": "workspace:*",
     "@bunyaan/payload-multisites": "workspace:*",
     "@bunyaan/payload-realtime": "workspace:*",

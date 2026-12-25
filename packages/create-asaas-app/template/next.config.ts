@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
     '@bunyaan/payload-gamifications',
     '@bunyaan/payload-categorization',
     '@bunyaan/payload-frontend-editor',
+    '@bunyaan/payload-livekit',
     '@bunyaan/payload-marketing',
     '@bunyaan/payload-multisites',
     '@bunyaan/payload-realtime',

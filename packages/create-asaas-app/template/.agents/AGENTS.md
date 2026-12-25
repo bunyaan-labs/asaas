@@ -18,7 +18,9 @@ The repository is structured as a **pnpm + Turborepo monorepo** producing the mo
 | **`@bunyaan/payload-marketing`**       | `plugins/marketing`       | **Marketing & Engagement**. Newsletters, subscribers, rotating announcements, and countdown timer.                                                                           |
 | **`@bunyaan/payload-realtime`**        | `plugins/realtime`        | **Notification Dispatcher**. Real-time multichannel notifications (Email via Nodemailer, SMS via Twilio, WebSockets/Pusher).                                                 |
 | **`@bunyaan/payload-multisites`**      | `plugins/multisites`      | **Fleet Control Plane**. Opt-in Hub-and-Spoke monitoring, live KPIs via Bunyaan Realtime Cloud, security posture & 7 auto-wired incident detectors, and POST-only Admin SSO. |
+| **`@bunyaan/payload-livekit`**         | `plugins/livekit`         | **LiveKit WebRTC Suite**. Standalone MACH plugin (optional in Asaas) for conferencing, 1:1 calls, streaming, waiting rooms, Super Chats, audit logs, and zero-dep `/sdk` for mobile. |
 | **`@asaas/asaas-demo`**                | `dev/asaas-demo`          | **Testbed & Reference Application**. Next.js 16 App Router + Payload 3 consumer application (Spoke).                                                                         |
+| **`@asaas/livekit-demo`**              | `dev/livekit-demo`        | **LiveKit Demo App**. Annotated conference rooms & 1:1 calls reference app running on port 3050.                                                                             |
 | **`@asaas/multisites-hub`**            | `dev/multisites-hub`      | **Multisites Hub Demo**. Standalone Hub Control Plane running on port 3040 (`role: 'hub'`).                                                                                  |
 
 ---
@@ -74,7 +76,7 @@ import { LicenseManager } from '@bunyaan/asaas/licensing'
 ```
 
 All `@bunyaan/asaas` subpaths are resolved directly from `plugins/asaas/src/export/*`:
-`./core`, `./ui`, `./sdk`, `./sdk/server`, `./sdk/schema`, `./admin`, `./adminVisibility`, `./licensing`, `./payments`, `./analytics`, `./reservations`, `./ecommerce`, `./accounts`, `./content`, `./form-builder`, `./essentials`, `./theme`, `./search`, `./collections`, `./globals`, `./blocks`, `./blocks/registry`, `./views`, `./providers`, `./client`, `./fields`, `./pagination`, `./plugins`, `./auth`, `./notifications`, `./multisites`, `./multisites/client`, `./multisites/admin`, `./multisites.scss`, `./seed`, `./payload-config`, `./utils`, `./server`, `./export/*`.
+`./core`, `./ui`, `./sdk`, `./sdk/server`, `./sdk/schema`, `./admin`, `./adminVisibility`, `./licensing`, `./payments`, `./analytics`, `./reservations`, `./ecommerce`, `./accounts`, `./content`, `./form-builder`, `./essentials`, `./theme`, `./search`, `./collections`, `./globals`, `./blocks`, `./blocks/registry`, `./views`, `./providers`, `./client`, `./fields`, `./pagination`, `./plugins`, `./auth`, `./notifications`, `./multisites`, `./multisites/client`, `./multisites/admin`, `./multisites.scss`, `./livekit`, `./livekit/client`, `./seed`, `./payload-config`, `./utils`, `./server`, `./export/*`.
 
 ---
 

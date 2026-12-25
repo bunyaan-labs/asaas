@@ -8,6 +8,7 @@ import {
 } from '../hooks/ensureUniqueUploadFilename'
 import { validateTextLength } from '../utils/validations'
 import { withMediaPreview } from '../../admin/components/media-preview/withMediaPreview'
+import { withMediaRootStaticDir } from './mediaRootFolder'
 
 export interface CreateAsaasUploadCollectionOptions {
   slug: string
@@ -60,59 +61,61 @@ export function createAsaasUploadCollection(
     ...fields,
   ]
 
-  return withMediaPreview({
-    slug,
-    labels: labels || {
-      singular: slug,
-      plural: slug,
-    },
-    folders: true,
-    access: access || {
-      create: adminOrEditor,
-      delete: adminOrEditor,
-      read: anyone,
-      update: adminOrEditor,
-    },
-    hooks: {
-      beforeOperation: [
-        ...(hooks?.beforeOperation || []),
-        ensureUniqueUploadFilenameBeforeOperation,
-      ],
-      beforeValidate: [
-        ...(hooks?.beforeValidate || []),
-        ensureUniqueUploadFilenameBeforeValidate,
-      ],
-      beforeChange: [
-        ...(hooks?.beforeChange || []),
-        ({ data }) => {
-          if (!data.alt && data.filename) {
-            data.alt = data.filename
-          }
-          return data
-        },
-      ],
-      afterRead: [...(hooks?.afterRead || []), formatMediaUrl],
-      ...(hooks?.afterChange ? { afterChange: hooks.afterChange } : {}),
-      ...(hooks?.afterDelete ? { afterDelete: hooks.afterDelete } : {}),
-      ...(hooks?.beforeDelete ? { beforeDelete: hooks.beforeDelete } : {}),
-      ...((hooks as any)?.beforeDuplicate
-        ? { beforeDuplicate: (hooks as any).beforeDuplicate }
-        : {}),
-    },
-    admin: {
-      useAsTitle: 'filename',
-      group: false,
-      defaultColumns: ['filename', 'mediaPreview', 'mimeType', 'alt', 'caption', 'filesize'],
-      ...options.admin,
-    },
-    fields: defaultFields,
-    upload: {
-      staticDir: staticDir || `media/${slug}`,
-      adminThumbnail,
-      focalPoint,
-      ...(allowRestrictedFileTypes !== undefined ? { allowRestrictedFileTypes } : {}),
-      ...(mimeTypes ? { mimeTypes } : {}),
-      ...(imageSizes ? { imageSizes } : {}),
-    },
-  })
+  return withMediaRootStaticDir(
+    withMediaPreview({
+      slug,
+      labels: labels || {
+        singular: slug,
+        plural: slug,
+      },
+      folders: true,
+      access: access || {
+        create: adminOrEditor,
+        delete: adminOrEditor,
+        read: anyone,
+        update: adminOrEditor,
+      },
+      hooks: {
+        beforeOperation: [
+          ...(hooks?.beforeOperation || []),
+          ensureUniqueUploadFilenameBeforeOperation,
+        ],
+        beforeValidate: [
+          ...(hooks?.beforeValidate || []),
+          ensureUniqueUploadFilenameBeforeValidate,
+        ],
+        beforeChange: [
+          ...(hooks?.beforeChange || []),
+          ({ data }) => {
+            if (!data.alt && data.filename) {
+              data.alt = data.filename
+            }
+            return data
+          },
+        ],
+        afterRead: [...(hooks?.afterRead || []), formatMediaUrl],
+        ...(hooks?.afterChange ? { afterChange: hooks.afterChange } : {}),
+        ...(hooks?.afterDelete ? { afterDelete: hooks.afterDelete } : {}),
+        ...(hooks?.beforeDelete ? { beforeDelete: hooks.beforeDelete } : {}),
+        ...((hooks as any)?.beforeDuplicate
+          ? { beforeDuplicate: (hooks as any).beforeDuplicate }
+          : {}),
+      },
+      admin: {
+        useAsTitle: 'filename',
+        group: false,
+        defaultColumns: ['filename', 'mediaPreview', 'mimeType', 'alt', 'caption', 'filesize'],
+        ...options.admin,
+      },
+      fields: defaultFields,
+      upload: {
+        staticDir: staticDir || `media/${slug}`,
+        adminThumbnail,
+        focalPoint,
+        ...(allowRestrictedFileTypes !== undefined ? { allowRestrictedFileTypes } : {}),
+        ...(mimeTypes ? { mimeTypes } : {}),
+        ...(imageSizes ? { imageSizes } : {}),
+      },
+    }),
+  )
 }
