@@ -5,6 +5,7 @@ import { ParticipantTile } from '../primitives/ParticipantTile'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
+import { useLiveChat } from '../../hooks/useLiveChat'
 import type { Reaction } from '../primitives/ReactionOverlay'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
@@ -33,8 +34,11 @@ function PlayerInner({
 }: Omit<LiveStreamPlayerProps, 'slug' | 'token' | 'serverUrl' | 'className' | 'style'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
   const { participants, remoteParticipants } = useLiveParticipants()
+  const { unreadCount } = useLiveChat()
   const [reactions, setReactions] = useState<Reaction[]>([])
   const [showChat, setShowChat] = useState(false)
+  const showUnreadBadge = !showChat && unreadCount > 0
+  const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
   const reactionTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
 
   useEffect(() => {
@@ -162,10 +166,14 @@ function PlayerInner({
             type="button"
             onClick={() => setShowChat(!showChat)}
             aria-expanded={showChat}
+            aria-label={showUnreadBadge ? `${t.chat} (${unreadLabel})` : undefined}
             style={{
               position: 'absolute',
               bottom: 16,
               insetInlineEnd: 16,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
               padding: '8px 16px',
               backgroundColor: lkTheme.overlay,
               color: '#fff',
@@ -175,7 +183,30 @@ function PlayerInner({
               fontSize: 13,
             }}
           >
-            {showChat ? t.hideChat : `💬 ${t.chat}`}
+            <span>{showChat ? t.hideChat : `💬 ${t.chat}`}</span>
+            {showUnreadBadge && (
+              <span
+                data-testid="lk-chat-unread-badge"
+                aria-hidden="true"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  minWidth: 18,
+                  height: 18,
+                  padding: '0 5px',
+                  borderRadius: 999,
+                  backgroundColor: lkTheme.danger,
+                  color: '#fff',
+                  fontSize: 10,
+                  fontWeight: 700,
+                  lineHeight: 1,
+                  boxSizing: 'border-box',
+                }}
+              >
+                {unreadLabel}
+              </span>
+            )}
           </button>
         )}
       </div>

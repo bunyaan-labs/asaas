@@ -13,6 +13,7 @@ import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ParticipantListSheet } from '../primitives/ParticipantListSheet'
 import { DeviceSettingsModal } from '../primitives/DeviceSettingsModal'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
+import { useLiveChat } from '../../hooks/useLiveChat'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
@@ -43,6 +44,9 @@ function ConferenceInner({
   const [showPeople, setShowPeople] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const { participants, remoteParticipants, activeSpeaker } = useLiveParticipants()
+  const { unreadCount } = useLiveChat()
+  const showUnreadBadge = !showChat && unreadCount > 0
+  const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
 
   const screenSharer = remoteParticipants.find((p) =>
     p.getTrackPublication(Track.Source.ScreenShare),
@@ -179,10 +183,11 @@ function ConferenceInner({
               <button
                 type="button"
                 className="lk-control-btn"
-                aria-label={t.chat}
+                aria-label={showUnreadBadge ? `${t.chat} (${unreadLabel})` : t.chat}
                 aria-pressed={showChat}
                 onClick={toggleChat}
                 style={{
+                  position: 'relative',
                   borderRadius: '50%',
                   border: 'none',
                   backgroundColor: showChat ? lkTheme.primary : lkTheme.surfaceSubtle,
@@ -192,6 +197,31 @@ function ConferenceInner({
                 }}
               >
                 <span aria-hidden="true">💬</span>
+                {showUnreadBadge && (
+                  <span
+                    data-testid="lk-chat-unread-badge"
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      top: -2,
+                      insetInlineEnd: -2,
+                      minWidth: 18,
+                      height: 18,
+                      padding: '0 5px',
+                      borderRadius: 999,
+                      backgroundColor: lkTheme.danger,
+                      color: '#fff',
+                      fontSize: 10,
+                      fontWeight: 700,
+                      lineHeight: '18px',
+                      textAlign: 'center',
+                      boxSizing: 'border-box',
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    {unreadLabel}
+                  </span>
+                )}
               </button>
             )}
             {enableParticipantList && (
@@ -260,12 +290,17 @@ function ConferenceInner({
             {enableChat && (
               <button
                 type="button"
+                aria-label={showUnreadBadge ? `${t.chat} (${unreadLabel})` : t.chat}
                 onClick={() => {
                   setShowChat(true)
                   setShowPeople(false)
                 }}
                 style={{
                   flex: 1,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
                   padding: '10px',
                   border: 'none',
                   backgroundColor: showChat ? lkTheme.surfaceSubtle : 'transparent',
@@ -274,7 +309,30 @@ function ConferenceInner({
                   fontSize: 13,
                 }}
               >
-                {t.chat}
+                <span>{t.chat}</span>
+                {showUnreadBadge && (
+                  <span
+                    data-testid="lk-chat-tab-badge"
+                    aria-hidden="true"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      minWidth: 18,
+                      height: 18,
+                      padding: '0 5px',
+                      borderRadius: 999,
+                      backgroundColor: lkTheme.danger,
+                      color: '#fff',
+                      fontSize: 10,
+                      fontWeight: 700,
+                      lineHeight: 1,
+                      boxSizing: 'border-box',
+                    }}
+                  >
+                    {unreadLabel}
+                  </span>
+                )}
               </button>
             )}
             {enableParticipantList && (

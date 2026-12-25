@@ -9,6 +9,7 @@ import { ScreenShareToggle } from '../primitives/ScreenShareToggle'
 import { LeaveButton } from '../primitives/LeaveButton'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
+import { useLiveChat } from '../../hooks/useLiveChat'
 import { useLiveEgress } from '../../hooks/useLiveEgress'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
@@ -30,8 +31,11 @@ function StudioInner({
 }: Omit<LiveStreamStudioProps, 'token' | 'serverUrl'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
   const { participants } = useLiveParticipants()
+  const { unreadCount } = useLiveChat()
   const { isRecording, startRecording, stopRecording } = useLiveEgress()
   const [showChat, setShowChat] = useState(false)
+  const showUnreadBadge = !showChat && unreadCount > 0
+  const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
 
   return (
     <div
@@ -94,10 +98,11 @@ function StudioInner({
             <button
               type="button"
               className="lk-control-btn"
-              aria-label={t.chat}
+              aria-label={showUnreadBadge ? `${t.chat} (${unreadLabel})` : t.chat}
               aria-pressed={showChat}
               onClick={() => setShowChat(!showChat)}
               style={{
+                position: 'relative',
                 borderRadius: '50%',
                 border: 'none',
                 backgroundColor: showChat ? lkTheme.primary : lkTheme.surfaceSubtle,
@@ -107,6 +112,31 @@ function StudioInner({
               }}
             >
               <span aria-hidden="true">💬</span>
+              {showUnreadBadge && (
+                <span
+                  data-testid="lk-chat-unread-badge"
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    top: -2,
+                    insetInlineEnd: -2,
+                    minWidth: 18,
+                    height: 18,
+                    padding: '0 5px',
+                    borderRadius: 999,
+                    backgroundColor: lkTheme.danger,
+                    color: '#fff',
+                    fontSize: 10,
+                    fontWeight: 700,
+                    lineHeight: '18px',
+                    textAlign: 'center',
+                    boxSizing: 'border-box',
+                    pointerEvents: 'none',
+                  }}
+                >
+                  {unreadLabel}
+                </span>
+              )}
             </button>
 
             <LeaveButton

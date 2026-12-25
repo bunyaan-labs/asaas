@@ -13,13 +13,14 @@ export interface LiveChatBoxProps {
 
 export function LiveChatBox({ className, style, placeholder, locale: explicitLocale }: LiveChatBoxProps) {
   const { dir, t } = useLiveKitLocale(explicitLocale)
-  const { messages, sendMessage } = useLiveChat()
+  const { messages, sendMessage, clearUnread } = useLiveChat()
   const [input, setInput] = useState('')
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    clearUnread()
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
+  }, [messages, clearUnread])
 
   const handleSend = () => {
     if (!input.trim()) return

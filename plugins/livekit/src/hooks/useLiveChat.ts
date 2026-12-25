@@ -1,10 +1,6 @@
 'use client'
-import { useState, useCallback, useEffect, useContext } from 'react'
-import { RoomEvent } from 'livekit-client'
+import { useCallback, useContext } from 'react'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
-
-const MAX_CHAT_MESSAGES = 500
-const CHAT_TOPIC = 'chat'
 
 export interface ChatMessage {
   id: string
@@ -22,71 +18,18 @@ export interface UseLiveChatReturn {
   clearUnread: () => void
 }
 
+const EMPTY_MESSAGES: ChatMessage[] = []
+
 export function useLiveChat(): UseLiveChatReturn {
   const ctx = useContext(LiveRoomContext)
-  const room = ctx?.room ?? null
 
-  const [messages, setMessages] = useState<ChatMessage[]>([])
-  const [unreadCount, setUnreadCount] = useState(0)
+  const noopSend = useCallback((_text: string) => {}, [])
+  const noopClear = useCallback(() => {}, [])
 
-  useEffect(() => {
-    if (!room) return
-
-    const handleData = (
-      payload: Uint8Array,
-      participant?: { identity?: string; name?: string },
-      _kind?: unknown,
-      topic?: string,
-    ) => {
-      if (topic && topic !== CHAT_TOPIC) return
-      try {
-        const decoded = new TextDecoder().decode(payload)
-        const parsed = JSON.parse(decoded) as { type?: string; text?: string }
-        if (parsed.type !== 'chat' || !parsed.text) return
-
-        const msg: ChatMessage = {
-          id: `${Date.now()}_${Math.random()}`,
-          identity: participant?.identity ?? 'unknown',
-          name: participant?.name ?? participant?.identity ?? 'Unknown',
-          text: parsed.text,
-          timestamp: Date.now(),
-          isLocal: false,
-        }
-        setMessages((prev) => [...prev.slice(-(MAX_CHAT_MESSAGES - 1)), msg])
-        setUnreadCount((n) => n + 1)
-      } catch {
-        // ignore malformed packets
-      }
-    }
-
-    room.on(RoomEvent.DataReceived, handleData)
-    return () => {
-      room.off(RoomEvent.DataReceived, handleData)
-    }
-  }, [room])
-
-  const sendMessage = useCallback(
-    (text: string) => {
-      const trimmed = text.trim()
-      if (!room || !trimmed) return
-      const local = room.localParticipant
-      const payload = new TextEncoder().encode(JSON.stringify({ type: 'chat', text: trimmed }))
-      void local.publishData(payload, { reliable: true, topic: CHAT_TOPIC })
-
-      const msg: ChatMessage = {
-        id: `${Date.now()}_local`,
-        identity: local.identity,
-        name: local.name ?? local.identity,
-        text: trimmed,
-        timestamp: Date.now(),
-        isLocal: true,
-      }
-      setMessages((prev) => [...prev.slice(-(MAX_CHAT_MESSAGES - 1)), msg])
-    },
-    [room],
-  )
-
-  const clearUnread = useCallback(() => setUnreadCount(0), [])
-
-  return { messages, sendMessage, unreadCount, clearUnread }
+  return {
+    messages: ctx?.chatMessages ?? EMPTY_MESSAGES,
+    sendMessage: ctx?.sendChatMessage ?? noopSend,
+    unreadCount: ctx?.chatUnreadCount ?? 0,
+    clearUnread: ctx?.clearChatUnread ?? noopClear,
+  }
 }

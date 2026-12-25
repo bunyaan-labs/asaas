@@ -5,6 +5,10 @@ import type { LocalParticipant, RemoteParticipant } from 'livekit-client'
 import { RoomAudioRenderer } from './RoomAudioRenderer'
 import { useLiveKitClient } from './LiveKitClientProvider'
 import type { LiveKitApiClient } from '../../sdk/client'
+import type { ChatMessage } from '../../hooks/useLiveChat'
+
+const MAX_CHAT_MESSAGES = 500
+const CHAT_TOPIC = 'chat'
 
 export interface LiveRoomContextValue {
   room: Room | null
@@ -17,6 +21,11 @@ export interface LiveRoomContextValue {
   error: Error | null
   connect: (token: string, serverUrl: string) => Promise<void>
   disconnect: () => Promise<void>
+  /** Session-scoped in-memory chat history (persists across sidebar/tab switches). */
+  chatMessages?: ChatMessage[]
+  chatUnreadCount?: number
+  sendChatMessage?: (text: string) => void
+  clearChatUnread?: () => void
 }
 
 export const LiveRoomContext = createContext<LiveRoomContextValue | null>(null)
@@ -78,7 +87,79 @@ export function LiveRoomProvider({
   const [activeSpeakers, setActiveSpeakers] = useState<RemoteParticipant[]>([])
   const [inWaitingRoom, setInWaitingRoom] = useState(false)
   const [error, setError] = useState<Error | null>(null)
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
+  const [chatUnreadCount, setChatUnreadCount] = useState(0)
   const mountedRef = useRef(true)
+  const chatSeqRef = useRef(0)
+
+  // Reset in-memory chat history only when switching to a different room slug
+  useEffect(() => {
+    setChatMessages([])
+    setChatUnreadCount(0)
+  }, [slug])
+
+  // Subscribe to chat packets at the room provider level so messages persist
+  // and continue arriving even when the chat panel/tab is closed or unmounted.
+  useEffect(() => {
+    const handleData = (
+      payload: Uint8Array,
+      participant?: { identity?: string; name?: string },
+      _kind?: unknown,
+      topic?: string,
+    ) => {
+      if (topic && topic !== CHAT_TOPIC) return
+      try {
+        const decoded = new TextDecoder().decode(payload)
+        const parsed = JSON.parse(decoded) as { type?: string; text?: string }
+        if (parsed.type !== 'chat' || typeof parsed.text !== 'string' || !parsed.text.trim()) return
+
+        chatSeqRef.current += 1
+        const msg: ChatMessage = {
+          id: `${Date.now()}_${chatSeqRef.current}_remote`,
+          identity: participant?.identity ?? 'unknown',
+          name: participant?.name ?? participant?.identity ?? 'Unknown',
+          text: parsed.text,
+          timestamp: Date.now(),
+          isLocal: false,
+        }
+        if (mountedRef.current) {
+          setChatMessages((prev) => [...prev.slice(-(MAX_CHAT_MESSAGES - 1)), msg])
+          setChatUnreadCount((n) => n + 1)
+        }
+      } catch {
+        // ignore malformed packets
+      }
+    }
+
+    room.on(RoomEvent.DataReceived, handleData)
+    return () => {
+      room.off(RoomEvent.DataReceived, handleData)
+    }
+  }, [room])
+
+  const sendChatMessage = useCallback(
+    (text: string) => {
+      const trimmed = text.trim()
+      if (!trimmed) return
+      const local = room.localParticipant
+      const payload = new TextEncoder().encode(JSON.stringify({ type: 'chat', text: trimmed }))
+      void local.publishData(payload, { reliable: true, topic: CHAT_TOPIC })
+
+      chatSeqRef.current += 1
+      const msg: ChatMessage = {
+        id: `${Date.now()}_${chatSeqRef.current}_local`,
+        identity: local.identity,
+        name: local.name ?? local.identity,
+        text: trimmed,
+        timestamp: Date.now(),
+        isLocal: true,
+      }
+      setChatMessages((prev) => [...prev.slice(-(MAX_CHAT_MESSAGES - 1)), msg])
+    },
+    [room],
+  )
+
+  const clearChatUnread = useCallback(() => setChatUnreadCount(0), [])
 
   const updateRemote = useCallback(() => {
     if (!mountedRef.current) return
@@ -182,6 +263,10 @@ export function LiveRoomProvider({
     error,
     connect,
     disconnect,
+    chatMessages,
+    chatUnreadCount,
+    sendChatMessage,
+    clearChatUnread,
   }
 
   return (
