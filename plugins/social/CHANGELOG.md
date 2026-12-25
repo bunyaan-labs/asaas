@@ -1,5 +1,12 @@
 # @bunyaan/payload-social
 
+## 1.0.8
+
+### Patch Changes
+
+- Updated dependencies
+  - @bunyaan/payload-ai@1.0.8
+
 ## 1.0.7
 
 ### Patch Changes
