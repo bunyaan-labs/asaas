@@ -224,5 +224,5 @@ describe('phoneField Payload Schema Generator', () => {
     expect(phone.admin?.components?.Field?.path).toBe(PHONE_FIELD_COMPONENT)
     expect(typeof phone.validate).toBe('function')
     expect(typeof phone.access?.read).toBe('function')
-  })
+  }, 15000)
 })

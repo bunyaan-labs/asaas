@@ -219,8 +219,8 @@ export interface InlineMoveBlockResponse {
 export interface BlockFieldSchema {
   /** Field name (dot-notation path within the block) */
   name: string
-  /** Field type: select, checkbox, number, date, radio */
-  type: 'select' | 'checkbox' | 'number' | 'date' | 'radio'
+  /** Field type: select, checkbox, number, date, radio, group, text (for conditional text fields) */
+  type: 'select' | 'checkbox' | 'number' | 'date' | 'radio' | 'group' | 'text'
   /** Human-readable label */
   label: string
   /** Options for select/radio fields */
@@ -229,6 +229,18 @@ export interface BlockFieldSchema {
   required?: boolean
   /** Default value for the field */
   defaultValue?: unknown
+  /** Nested fields for group type */
+  fields?: BlockFieldSchema[]
+  /**
+   * Conditional visibility configuration.
+   * When present, the field is only shown if the condition is met.
+   */
+  condition?: {
+    /** The sibling field name to check */
+    field: string
+    /** The value(s) that make this field visible. Can be a single value or array of values. */
+    equals: unknown | unknown[]
+  }
 }
 
 /** Schema describing the editable fields for a block */

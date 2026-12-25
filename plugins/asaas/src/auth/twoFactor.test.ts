@@ -335,7 +335,7 @@ import { twoFactorAdminEndpoints } from './endpoints/twoFactorAdminEndpoint'
 import { maintenanceStatusEndpoint } from '../essentials/endpoints/maintenanceStatusEndpoint'
 import { createAsaasSsoSessionResponse } from '../multisites/asaasSsoSession'
 import { createMultisitesSsoBypassValue } from './twoFactorSsoBypass'
-import { asaasProxy } from '../proxy'
+import { __resetProxyStatusCacheForTests, asaasProxy } from '../proxy'
 import {
   downloadTwoFactorBackupCodes,
   extractSecretFromTotpUri,
@@ -1785,6 +1785,7 @@ describe('End-to-End Frontend Login, Signup, API, Action & Page 2FA Enforcement'
   })
 
   it('blocks protected /api/* requests and server actions when needsTwoFactorSetup is true, while allowing setup & auth routes', async () => {
+    __resetProxyStatusCacheForTests()
     const origFetch = globalThis.fetch
     globalThis.fetch = vi.fn().mockImplementation(async () =>
       new Response(

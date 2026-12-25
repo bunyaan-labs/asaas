@@ -8,6 +8,7 @@ import {
 export { PageDocumentContext, usePageDocument, PageDocumentProvider }
 import type { Page } from '@/payload-types'
 import { BlockControls } from '@bunyaan/payload-frontend-editor/client'
+import { BlockPreviewSlot } from './BlockPreviewSlot'
 import { HeroCarouselBlock } from '@/content/blocks/hero-carousel/HeroCarouselBlock'
 import { HeroVideoBlock } from '@/content/blocks/hero-video/HeroVideoBlock'
 import { ImageTextBlock } from '@/content/blocks/image-text/ImageTextBlock'
@@ -368,6 +369,18 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = (props) => {
               })
             }
 
+            const canUseBlockControls = Boolean(enableBlockControls && pageId && blockId)
+            const blockProps = {
+              ...(sanitizedBlock as any),
+              ...(sanitizedBlock?.draft === undefined && draft !== undefined ? { draft } : {}),
+              pageId,
+              locale,
+              ...(searchParams !== undefined ? { searchParams } : {}),
+              disableInnerContainer: true,
+            }
+
+            const renderedBlock = <Block {...blockProps} document={document} />
+
             const blockSection = (
               <section
                 key={index}
@@ -378,20 +391,18 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = (props) => {
                 data-block-index={index}
                 data-block-id={blockId}
               >
-                <Block
-                  {...(sanitizedBlock as any)}
-                  {...(sanitizedBlock?.draft === undefined && draft !== undefined ? { draft } : {})}
-                  pageId={pageId}
-                  locale={locale}
-                  document={document}
-                  {...(searchParams !== undefined ? { searchParams } : {})}
-                  disableInnerContainer
-                />
+                {canUseBlockControls ? (
+                  <BlockPreviewSlot blockId={blockId} blockType={blockType} baseProps={blockProps}>
+                    {renderedBlock}
+                  </BlockPreviewSlot>
+                ) : (
+                  renderedBlock
+                )}
               </section>
             )
 
             // Wrap with BlockControls when enabled and block.id is available
-            if (enableBlockControls && pageId && blockId) {
+            if (canUseBlockControls) {
               return (
                 <BlockControls
                   key={index}

@@ -1,7 +1,6 @@
 'use server'
+import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { ASAAS_SLUGS } from '../asaas/constants'
 
 import { fromSmallestUnit, getCurrencyDecimals } from '@/core'
@@ -46,7 +45,7 @@ export async function createPayPalOrder(
   metadata: Record<string, string> = {},
 ) {
   try {
-    const payload = await getPayload({ config })
+    const payload = await getResolvedPayload()
     const headers = await getHeaders()
     const { user } = await payload.auth({ headers })
 
@@ -179,7 +178,7 @@ export async function createPayPalOrder(
 }
 
 export async function capturePayPalOrder(orderId: string) {
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
 
   try {
     const accessToken = await getPayPalAccessToken()

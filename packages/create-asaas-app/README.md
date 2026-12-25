@@ -6,6 +6,24 @@ Creates a production-ready, multilingual, AI-agent-ready enterprise application 
 
 ---
 
+## System Requirements
+
+Before scaffolding a new Asaas project, ensure your environment meets these requirements:
+
+| Dependency  | Required Version | Notes                                                                     |
+| :---------- | :--------------- | :------------------------------------------------------------------------ |
+| **Node.js** | `>= 22.23.5`     | LTS recommended. Check with `node -v`                                     |
+| **pnpm**    | `>= 10.0.0`      | Recommended package manager. Check with `pnpm -v`                         |
+| **MongoDB** | `>= 7.0`         | Required when using MongoDB (default). Mongoose 9.x requires MongoDB 7.0+ |
+
+> **Why these versions?**
+>
+> - **Node.js 22.23.5+**: Required by Payload CMS 3.97.0 and Next.js 16 for native ESM support, stable `fetch`, and performance improvements.
+> - **pnpm 10+**: Ensures proper workspace protocol resolution and faster dependency installation. npm, yarn, and bun are also supported.
+> - **MongoDB 7.0+**: Payload CMS 3.97.0 uses `@payloadcms/db-mongodb` with Mongoose 9.x, which requires MongoDB 7.0+ for full compatibility. Use `--db postgres` if you prefer PostgreSQL.
+
+---
+
 ## Quick Start
 
 Run any of the following in your terminal:

@@ -1,8 +1,7 @@
+import { getResolvedPayload } from '../../core/utils/getResolvedPayload'
 import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 import AsaasPage, {
   generateMetadata as asaasPageGenerateMetadata,
   generateStaticParams as asaasPageGenerateStaticParams,
@@ -120,7 +119,7 @@ export default async function AsaasCatchAllPage(props: AsaasCatchAllPageProps) {
         isDraftMode: draft,
       })
       try {
-        const payload = await getPayload({ config: configPromise })
+        const payload = await getResolvedPayload()
         const locale = await getRequestLocale()
         const pageRes = await payload.find({
           collection: 'pages',
@@ -177,7 +176,7 @@ export default async function AsaasCatchAllPage(props: AsaasCatchAllPageProps) {
     const settings = await appSettingsCache()
     const publicProfileSlug = settings?.publicProfileSlug ?? 'u'
     if (prefix === publicProfileSlug) {
-      const payload = await getPayload({ config: configPromise })
+      const payload = await getResolvedPayload()
       const locale = await getRequestLocale()
       const templateMatch = await resolvePageTemplate({
         payload,
@@ -204,7 +203,7 @@ export default async function AsaasCatchAllPage(props: AsaasCatchAllPageProps) {
     }
 
     const pageUrls = await getPageUrls()
-    const payload = await getPayload({ config: configPromise })
+    const payload = await getResolvedPayload()
     const locale = await getRequestLocale()
 
     // 1. Check if a static CMS page exists in 'pages' collection with slug "prefix/identifier"
@@ -377,7 +376,7 @@ export async function asaasCatchAllGenerateMetadata(
     const settings = await appSettingsCache()
     const publicProfileSlug = settings?.publicProfileSlug ?? 'u'
     if (prefix === publicProfileSlug) {
-      const payload = await getPayload({ config: configPromise })
+      const payload = await getResolvedPayload()
       const templateMatch = await resolvePageTemplate({
         payload,
         collectionSlug: 'users',
@@ -406,7 +405,7 @@ export async function asaasCatchAllGenerateMetadata(
 
     // Try resolving from page-templates for dynamic collection items
     try {
-      const payload = await getPayload({ config: configPromise })
+      const payload = await getResolvedPayload()
       const locale = await getRequestLocale()
       const templateCollectionSlug = resolveTemplateCollectionSlug(prefix, settings)
       const templateMatch = await resolvePageTemplate({
@@ -476,7 +475,7 @@ export async function asaasCatchAllGenerateStaticParams() {
     }))
     .filter((entry: { slug: string[] }) => entry.slug.length > 0)
 
-  const payload = await getPayload({ config: configPromise })
+  const payload = await getResolvedPayload()
 
   const [postsRes, productsRes, servicesRes] = await Promise.allSettled([
     payload.find({

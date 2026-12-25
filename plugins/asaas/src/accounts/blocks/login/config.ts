@@ -11,7 +11,7 @@ export const Login: Block = {
   },
   interfaceName: 'LoginBlockProps',
   admin: {
-    group: 'Auth',
+    group: 'Auth & Accounts',
   },
   fields: [
     {

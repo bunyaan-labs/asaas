@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect, vi } from 'vitest'
 import { adminResetPasswordService } from '../../../../plugins/asaas/src/accounts/services/adminResetPassword.service'
 import { setUserPasswordService } from '../../../../plugins/asaas/src/accounts/services/setUserPassword.service'
@@ -347,7 +348,7 @@ describe('Admin User Creation & Password Reset Architecture', () => {
 
       // Verifies session is created
       expect(sessionCreated).toBeDefined()
-      expect(sessionCreated.userId).toBe('user-valid')
+      expect(sessionCreated.user).toBe('user-valid')
     })
   })
 })

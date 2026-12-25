@@ -31,12 +31,15 @@ import { CartProvider } from '@/ecommerce/providers/Cart.provider'
 import { CheckoutProvider } from '@/ecommerce/providers/Checkout.provider'
 import { Toaster } from '@/ui'
 import { CookieConsentProvider, MarketingLocaleProvider } from '@bunyaan/payload-marketing/client'
+import { isClientPreviewableBlockType } from '../clientBlockPreviewRegistry'
 
 const FrontendEditBridge: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { locale } = useLocale()
   return (
     <MarketingLocaleProvider locale={locale}>
-      <FrontendEditProvider locale={locale}>{children}</FrontendEditProvider>
+      <FrontendEditProvider locale={locale} isBlockPreviewable={isClientPreviewableBlockType}>
+        {children}
+      </FrontendEditProvider>
     </MarketingLocaleProvider>
   )
 }

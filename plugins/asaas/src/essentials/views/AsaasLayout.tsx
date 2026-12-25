@@ -1,17 +1,16 @@
+import { getResolvedPayload } from '../../core/utils/getResolvedPayload'
 import type { Metadata, Viewport } from 'next'
 import { cn } from '@/core'
 import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
 import React from 'react'
 import { AdminBar } from '@/essentials/admin/admin-bar'
-import configPromise from '@payload-config'
 import { ThemeVariables } from '@/theme/ThemeVariables'
 import { Footer } from '@/content/globals/footer/Footer'
 import { Providers } from '@/essentials/providers'
 import { InitTheme } from '@/theme/InitTheme'
 import { mergeOpenGraph } from '@/core'
 import { draftMode, headers } from 'next/headers'
-import { getPayload } from 'payload'
 import { getAuthSettings } from '@/auth/getAuthSettings'
 import { getServerSideURL } from '@/core'
 import { Header } from '@/content/globals/header/Header'
@@ -166,7 +165,7 @@ export async function AsaasLayout({
   enableFloatingCart,
 }: AsaasLayoutProps) {
   const { isEnabled } = await draftMode()
-  const payload = await getPayload({ config: configPromise })
+  const payload = await getResolvedPayload()
   const { user } = await payload.auth({ headers: await headers() })
 
   const now = new Date().toISOString()

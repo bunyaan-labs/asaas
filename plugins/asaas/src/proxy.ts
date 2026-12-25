@@ -11,6 +11,16 @@ import {
   isTwoFactorFrontendExemptPath,
   matchesPathPrefix,
 } from './auth/twoFactorPaths'
+import {
+  ADMIN_LOGIN_PASS_COOKIE_NAME,
+  ADMIN_LOGIN_PASS_QUERY_PARAM,
+  ADMIN_LOGIN_PASS_TTL_SECONDS,
+  createAdminLoginPassCookieValue,
+  hasValidAdminLoginPassCookie,
+  isAdminLoginOrSignupPath,
+  isAdminLoginProtectionEnabled,
+  isValidAdminLoginPass,
+} from './auth/adminLoginProtection'
 
 /**
  * Edge-safe middleware for downstream apps — maintained by the Asaas plugin,
@@ -147,6 +157,8 @@ const AUTH_TRANSITION_PATHS = [
   '/two-factor',
   '/two-factor/setup',
   '/admin/account',
+  '/admin/login',
+  '/admin/create-first-user',
 ]
 
 interface CachedSystemStatusEntry {
@@ -426,9 +438,60 @@ async function handleAsaas(
 
   const bypassCache = shouldBypassStatusCache(pathname)
 
-  // 2. Always pass through admin pages (Payload admin UI + its own auth) —
-  //    app middleware never intercepts the admin panel.
+  // 2. Admin routes — optionally block unauthenticated/non-admin access when
+  //    `ADMIN_LOGIN_PROTECTION` is enabled unless the visitor is already signed in
+  //    with admin panel access or supplies the matching `?pass=` value (fail closed).
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    if (isAdminLoginProtectionEnabled() && !pathname.includes('.')) {
+      const redirectToHome = () => {
+        const response = NextResponse.redirect(new URL('/', request.url))
+        response.headers.set('Cache-Control', 'no-store')
+        return response
+      }
+
+      const passValues = request.nextUrl.searchParams.getAll(ADMIN_LOGIN_PASS_QUERY_PARAM)
+      if (passValues.length === 1 && isValidAdminLoginPass(passValues[0])) {
+        const cookieValue = await createAdminLoginPassCookieValue()
+        if (cookieValue) {
+          const cleanUrl = new URL(request.url)
+          cleanUrl.searchParams.delete(ADMIN_LOGIN_PASS_QUERY_PARAM)
+          const response = NextResponse.redirect(cleanUrl)
+          response.headers.set('Cache-Control', 'no-store')
+          const forwardedProto = request.headers
+            .get('x-forwarded-proto')
+            ?.split(',')[0]
+            ?.trim()
+            .toLowerCase()
+          const isHttps = request.nextUrl.protocol === 'https:' || forwardedProto === 'https'
+          response.cookies.set(ADMIN_LOGIN_PASS_COOKIE_NAME, cookieValue, {
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: isHttps,
+            path: '/admin',
+            maxAge: ADMIN_LOGIN_PASS_TTL_SECONDS,
+          })
+          return response
+        }
+      }
+
+      const cookieHeader = request.headers.get('cookie')
+      const hasPassCookie = await hasValidAdminLoginPassCookie(cookieHeader)
+      const isLoginOrSignup = isAdminLoginOrSignupPath(pathname)
+
+      if (!hasPassCookie) {
+        if (!cookieHeader) {
+          return redirectToHome()
+        }
+
+        if (isLoginOrSignup) {
+          const loginStatus = await getSystemStatus(request, { bypassCache: true })
+          if (!loginStatus.signedIn || loginStatus.canAccessAdminPanel !== true) {
+            return redirectToHome()
+          }
+        }
+      }
+    }
+
     if (
       !isTwoFactorAdminExemptPath(pathname) &&
       !pathname.includes('.') &&

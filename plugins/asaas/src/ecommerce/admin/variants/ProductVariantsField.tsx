@@ -119,9 +119,9 @@ function VariantRowThumbnail({
         aria-hidden="true"
         title={isRtl ? 'لا توجد صورة' : 'No image'}
         style={{
-          width: '36px',
-          height: '36px',
-          borderRadius: '6px',
+          width: '60px',
+          height: '60px',
+          borderRadius: '8px',
           backgroundColor: 'var(--theme-elevation-100, #f3f4f6)',
           border: '1px solid var(--theme-elevation-200, #e2e8f0)',
           color: 'var(--theme-elevation-400, #94a3b8)',
@@ -131,7 +131,7 @@ function VariantRowThumbnail({
           flexShrink: 0,
         }}
       >
-        <ImageIcon size={16} style={{ opacity: 0.5 }} />
+        <ImageIcon size={24} style={{ opacity: 0.5 }} />
       </span>
     )
   }
@@ -141,15 +141,15 @@ function VariantRowThumbnail({
     <img
       src={effectiveUrl}
       alt={alt}
-      width={36}
-      height={36}
+      width={60}
+      height={60}
       data-testid={`variant-thumb-${variantId}`}
       onError={() => setFailedUrl(effectiveUrl)}
       style={{
-        width: '36px',
-        height: '36px',
+        width: '60px',
+        height: '60px',
         objectFit: 'cover',
-        borderRadius: '6px',
+        borderRadius: '8px',
         border: '1px solid var(--theme-elevation-200, #e2e8f0)',
         display: 'block',
         flexShrink: 0,

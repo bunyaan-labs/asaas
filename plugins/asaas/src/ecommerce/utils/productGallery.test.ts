@@ -44,7 +44,7 @@ describe('productGallery utils', () => {
   })
 
   describe('buildProductCarouselImages', () => {
-    it('builds images for product with only thumbnail', () => {
+    it('returns empty list for product with only thumbnail (excluded from UI gallery)', () => {
       const product = {
         id: 'prod-1',
         title: 'T-Shirt',
@@ -53,13 +53,12 @@ describe('productGallery utils', () => {
 
       const { allImages, variantImageMap, imageVariantMap } = buildProductCarouselImages(product)
 
-      expect(allImages).toHaveLength(1)
-      expect(allImages[0].id).toBe('media-main')
+      expect(allImages).toHaveLength(0)
       expect(variantImageMap).toEqual({})
       expect(imageVariantMap).toEqual({})
     })
 
-    it('combines product thumbnail, gallery, and variant images', () => {
+    it('combines product gallery and variant images (excluding thumbnail)', () => {
       const product = {
         id: 'prod-1',
         title: 'T-Shirt',
@@ -88,20 +87,19 @@ describe('productGallery utils', () => {
         variants,
       )
 
-      expect(allImages).toHaveLength(5)
-      expect(allImages[0].id).toBe('img-main')
-      expect(allImages[1].id).toBe('img-gallery-1')
-      expect(allImages[2].id).toBe('img-gallery-2')
-      expect(allImages[3].id).toBe('img-red')
-      expect(allImages[4].id).toBe('img-blue')
+      expect(allImages).toHaveLength(4)
+      expect(allImages[0].id).toBe('img-gallery-1')
+      expect(allImages[1].id).toBe('img-gallery-2')
+      expect(allImages[2].id).toBe('img-red')
+      expect(allImages[3].id).toBe('img-blue')
 
       // Variant ID to image index
-      expect(variantImageMap['var-red']).toBe(3)
-      expect(variantImageMap['var-blue']).toBe(4)
+      expect(variantImageMap['var-red']).toBe(2)
+      expect(variantImageMap['var-blue']).toBe(3)
 
       // Image index to variant ID
-      expect(imageVariantMap[3]).toBe('var-red')
-      expect(imageVariantMap[4]).toBe('var-blue')
+      expect(imageVariantMap[2]).toBe('var-red')
+      expect(imageVariantMap[3]).toBe('var-blue')
     })
 
     it('deduplicates when variant image matches product thumbnail', () => {
@@ -167,15 +165,14 @@ describe('productGallery utils', () => {
         variants,
       )
 
-      expect(allImages).toHaveLength(3)
-      expect(allImages[0].id).toBe('img-main')
-      expect(allImages[1].id).toBe('img-prod-gal')
-      expect(allImages[2].id).toBe('img-black')
+      expect(allImages).toHaveLength(2)
+      expect(allImages[0].id).toBe('img-prod-gal')
+      expect(allImages[1].id).toBe('img-black')
 
       // Only variant.image is mapped; legacy variant thumbnail/gallery are omitted
-      expect(variantImageMap['var-black']).toBe(2)
-      expect(imageVariantMap[2]).toBe('var-black')
-      expect(imageVariantMap[3]).toBeUndefined()
+      expect(variantImageMap['var-black']).toBe(1)
+      expect(imageVariantMap[1]).toBe('var-black')
+      expect(imageVariantMap[2]).toBeUndefined()
     })
 
     it('extracts variants directly from product.variants if not passed as second param', () => {
@@ -193,8 +190,8 @@ describe('productGallery utils', () => {
 
       const { allImages, variantImageMap } = buildProductCarouselImages(product)
 
-      expect(allImages).toHaveLength(2)
-      expect(variantImageMap['v1']).toBe(1)
+      expect(allImages).toHaveLength(1)
+      expect(variantImageMap['v1']).toBe(0)
     })
 
     it('deduplicates variant image matching product.gallery by _id, URL, relative path, or bare ID and points variantImageMap to existing slide', () => {
@@ -208,36 +205,35 @@ describe('productGallery utils', () => {
       }
 
       const variants = [
-        // 1. Matches gallery item 0 (slide index 1) via `_id`
+        // 1. Matches gallery item 0 (slide index 0) via `_id`
         { id: 'v-by-oid', image: { _id: 'img-red' } },
-        // 2. Matches gallery item 1 (slide index 2) via relative pathname when ID differs/absent
+        // 2. Matches gallery item 1 (slide index 1) via relative pathname when ID differs/absent
         { id: 'v-by-path', image: { url: '/media/green.jpg' } },
-        // 3. Matches main thumbnail (slide index 0) via unpopulated bare ID string
+        // 3. Unpopulated bare ID matching excluded thumbnail -> ignored cleanly (never rendered as broken URL)
         { id: 'v-by-bare-id', image: 'img-main' },
         // 4. Unpopulated bare ID NOT in product gallery -> ignored cleanly (never rendered as broken URL)
         { id: 'v-unpopulated-missing', image: '67abc123def4560000111222' },
-        // 5. Truly distinct variation image not in product gallery -> appended once at index 3
+        // 5. Truly distinct variation image not in product gallery -> appended once at index 2
         { id: 'v-blue-1', image: { id: 'img-blue', url: '/media/blue.jpg' } },
-        // 6. Another variation using that same newly-added blue image -> shares slide index 3 without duplicate
+        // 6. Another variation using that same newly-added blue image -> shares slide index 2 without duplicate
         { id: 'v-blue-2', image: { id: 'img-blue', url: 'https://cdn.example.com/media/blue.jpg' } },
       ]
 
       const { allImages, variantImageMap } = buildProductCarouselImages(product, variants)
 
-      expect(allImages).toHaveLength(4)
+      expect(allImages).toHaveLength(3)
       expect(allImages.map((img) => img.url)).toEqual([
-        'https://cdn.example.com/media/main.jpg',
         'https://cdn.example.com/media/red.jpg',
         'https://cdn.example.com/media/green.jpg',
         '/media/blue.jpg',
       ])
 
-      expect(variantImageMap['v-by-oid']).toBe(1)
-      expect(variantImageMap['v-by-path']).toBe(2)
-      expect(variantImageMap['v-by-bare-id']).toBe(0)
+      expect(variantImageMap['v-by-oid']).toBe(0)
+      expect(variantImageMap['v-by-path']).toBe(1)
+      expect(variantImageMap['v-by-bare-id']).toBeUndefined()
       expect(variantImageMap['v-unpopulated-missing']).toBeUndefined()
-      expect(variantImageMap['v-blue-1']).toBe(3)
-      expect(variantImageMap['v-blue-2']).toBe(3)
+      expect(variantImageMap['v-blue-1']).toBe(2)
+      expect(variantImageMap['v-blue-2']).toBe(2)
     })
   })
 

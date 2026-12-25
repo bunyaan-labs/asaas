@@ -1,11 +1,10 @@
+import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 import React from 'react'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { cookies, headers } from 'next/headers'
 import { i18n } from '@/essentials/i18n'
 
 export const WelcomeWidget: React.FC = async () => {
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
   const { user } = await payload.auth({ headers: await headers() })
 
   const cookieStore = await cookies()

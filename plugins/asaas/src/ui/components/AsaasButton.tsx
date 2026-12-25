@@ -14,6 +14,7 @@
  *    the dark mode is active.
  *  - Icon support: optional `icon` rendered before the label with RTL-aware spacing.
  *  - Locale / text-direction: reads the `language` cookie and sets `dir` + `lang`.
+ *  - Frontend editing: optional `editable` prop makes button labels inline-editable.
  */
 
 import React, { useMemo, useState } from 'react'
@@ -22,6 +23,7 @@ import { cn } from '@/core'
 import { buttonVariants } from '@bunyaan/ui'
 import { Loader as LoaderIcon } from 'lucide-react'
 import { AsaasIcon, AsaasIconProps, hasAsaasIcon } from './AsaasIcon'
+import { EditableText, useFrontendEdit } from '@bunyaan/payload-frontend-editor/client'
 
 export type ButtonVariantName =
   | 'primary'
@@ -39,6 +41,20 @@ export interface ButtonVariantStyle {
   border?: string
   hoverBackgroundColor?: string
   hoverColor?: string
+}
+
+/** Config for making the button label editable via frontend editor */
+export interface AsaasButtonEditableConfig {
+  /** ID of the Page document this block belongs to */
+  pageId: string | number
+  /** ID of the block inside page.layout[] */
+  blockId: string
+  /** Field path for the button label (e.g. 'primaryButton.link.label') */
+  field: string
+  /** Locale code */
+  locale?: string
+  /** Placeholder text shown when label is empty */
+  placeholder?: string
 }
 
 // ---------------------------------------------------------------------------
@@ -97,6 +113,11 @@ interface AsaasButtonBaseProps {
   role?: React.AriaRole
   /** Optional gamification activity to trigger when the button is clicked */
   triggerActivity?: string | any
+  /**
+   * Configuration for making the button label editable via frontend editor.
+   * When provided, the label becomes inline-editable in edit mode.
+   */
+  editable?: AsaasButtonEditableConfig
   /** Data attributes passed through via rest spread. */
   [key: `data-${string}`]: unknown
 }
@@ -269,8 +290,12 @@ export const AsaasButton = React.memo(
       iconPosition = 'left',
       'aria-label': ariaLabel,
       triggerActivity,
+      editable,
       ...rest
     } = props
+
+    // Frontend editing context
+    const { editModeActive } = useFrontendEdit()
 
     const activityKey = useMemo(() => {
       if (!triggerActivity) return undefined
@@ -425,6 +450,59 @@ export const AsaasButton = React.memo(
     // ------------------------------------------------------------------
     // Inner content
     // ------------------------------------------------------------------
+    // Render the label - either as EditableText (when editable config provided and in edit mode)
+    // or as a plain span.
+    //
+    // IMPORTANT: If `label` is already a React element (e.g., an EditableText passed by the parent),
+    // we render it as-is to avoid nested EditableText components which would cause rendering issues.
+    // The `editable` prop only applies when `label` is a string or empty.
+    //
+    // When editable is provided and edit mode is active, we show EditableText even if label is empty,
+    // so admins can discover and edit hidden buttons.
+    const renderLabel = () => {
+      // If label is a React element, render it directly without wrapping
+      // This handles cases where the parent already passes an EditableText as the label
+      if (React.isValidElement(label)) {
+        return (
+          <span dir={dir} className={isIconOnly ? 'sr-only' : undefined}>
+            {label}
+          </span>
+        )
+      }
+
+      const labelText = typeof label === 'string' ? label : ''
+
+      // Use EditableText when editable config is provided and edit mode is active
+      // This allows admins to edit empty/hidden button labels
+      if (editable && editModeActive) {
+        return (
+          <EditableText
+            value={labelText}
+            pageId={editable.pageId}
+            blockId={editable.blockId}
+            field={editable.field}
+            locale={editable.locale}
+            as="span"
+            className={isIconOnly ? 'sr-only' : undefined}
+            placeholder={editable.placeholder ?? 'Button'}
+          />
+        )
+      }
+
+      // No label and no editable config - render nothing
+      if (!label) return null
+
+      return (
+        <span dir={dir} className={isIconOnly ? 'sr-only' : undefined}>
+          {label}
+        </span>
+      )
+    }
+
+    // In edit mode with editable config, always render the button even without label/href
+    // so admins can discover hidden buttons
+    const shouldRenderInEditMode = editable && editModeActive
+
     const innerContent = (
       <span className={cn('flex items-center justify-center gap-2 flex-row')}>
         {loading && iconPosition === 'left' && (
@@ -437,11 +515,7 @@ export const AsaasButton = React.memo(
             {renderIcon(icon, size)}
           </span>
         )}
-        {label && (
-          <span dir={dir} className={isIconOnly ? 'sr-only' : undefined}>
-            {label}
-          </span>
-        )}
+        {renderLabel()}
         {loading && iconPosition === 'right' && (
           <span className="inline-flex shrink-0 items-center animate-spin" aria-hidden="true">
             <LoaderIcon />

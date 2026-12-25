@@ -486,7 +486,7 @@ asaasPlugin({
       labels: { singular: 'Help Question', plural: 'Help Questions' },
     }),
     login: {
-      admin: { group: 'Authentication' },
+      admin: { group: 'Auth & Accounts' },
     },
   },
 })

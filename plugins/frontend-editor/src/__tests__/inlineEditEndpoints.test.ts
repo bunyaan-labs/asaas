@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { PayloadRequest } from 'payload'
 import { inlineEditEndpoint } from '../endpoints/inlineEdit'
-import { inlineEditImageEndpoint } from '../endpoints/inlineEditImage'
+import {
+  inlineEditImageEndpoint,
+  inlineEditImageListEndpoint,
+} from '../endpoints/inlineEditImage'
 import { resolveInlineEditTargetLocale } from '../utils/inlineEditPage'
 
 function createMockRequest({
@@ -17,7 +20,7 @@ function createMockRequest({
   cookie?: string
   pageDoc?: Record<string, unknown> | null
 }) {
-  const findByID = vi.fn(async () => pageDoc)
+  const findByID = vi.fn(async (_args?: { collection?: string; id?: string }) => pageDoc)
   const update = vi.fn(async (args: Record<string, unknown>) => args.data)
   const create = vi.fn(async () => ({
     id: 'media-1',
@@ -398,5 +401,157 @@ describe('inlineEdit & inlineEditImage security validations', () => {
     const imgRes = await inlineEditImageEndpoint.handler(imgReq)
     expect(imgRes.status).toBe(200)
     expect((create.mock.calls[0] as any)[0].data.alt).toBe('Clean Alt')
+  })
+})
+
+describe('inlineEditImage library browsing & existing mediaId selection', () => {
+  it('lists images from the collection referenced by the block schema (GET)', async () => {
+    const find = vi.fn(async () => ({
+      docs: [
+        {
+          id: 'pm-1',
+          url: '/api/product-media/file/shoe.png',
+          sizes: { thumbnail: { url: '/api/product-media/file/shoe-thumb.png' } },
+          alt: 'Running Shoe',
+          filename: 'shoe.png',
+          mimeType: 'image/png',
+          width: 800,
+          height: 600,
+        },
+      ],
+      totalDocs: 1,
+      page: 1,
+      totalPages: 1,
+      hasNextPage: false,
+    }))
+
+    const { req } = createMockRequest({
+      pageDoc: {
+        id: 'page-home',
+        slug: 'home',
+        layout: [{ id: 'blk-1', blockType: 'heroSplit', mockupImage: {} }],
+      },
+    })
+    ;(req as any).url =
+      'http://localhost:3030/api/inline-edit-image?pageId=page-home&blockId=blk-1&field=mockupImage&q=shoe'
+    ;(req.payload as any).find = find
+    ;(req.payload as any).collections['product-media'] = {}
+    ;(req.payload.config.collections[0] as any).fields[1].blocks[0].fields[1].fields[0].relationTo =
+      'product-media'
+
+    const res = await inlineEditImageListEndpoint.handler(req)
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as Record<string, any>
+    expect(body.success).toBe(true)
+    expect(body.collection).toBe('product-media')
+    expect(body.docs).toHaveLength(1)
+    expect(body.docs[0]).toMatchObject({
+      id: 'pm-1',
+      url: '/api/product-media/file/shoe.png',
+      thumbnailURL: '/api/product-media/file/shoe-thumb.png',
+      alt: 'Running Shoe',
+    })
+    expect(find).toHaveBeenCalledWith(
+      expect.objectContaining({
+        collection: 'product-media',
+        where: {
+          and: [
+            { mimeType: { contains: 'image/' } },
+            { or: [{ filename: { contains: 'shoe' } }, { alt: { contains: 'shoe' } }] },
+          ],
+        },
+      }),
+    )
+  })
+
+  it('rejects unauthenticated and non-editor callers on GET', async () => {
+    const { req: unauth } = createMockRequest({ user: null })
+    ;(unauth as any).url = 'http://localhost:3030/api/inline-edit-image'
+    expect((await inlineEditImageListEndpoint.handler(unauth)).status).toBe(401)
+
+    const { req: member } = createMockRequest({ user: { id: 'm-1', roles: ['member'] } })
+    ;(member as any).url = 'http://localhost:3030/api/inline-edit-image'
+    expect((await inlineEditImageListEndpoint.handler(member)).status).toBe(403)
+  })
+
+  it('attaches an existing mediaId without creating a duplicate upload (POST)', async () => {
+    const form = new FormData()
+    form.append('mediaId', 'existing-42')
+    form.append('pageId', 'page-home')
+    form.append('blockId', 'blk-1')
+    form.append('field', 'mockupImage')
+    form.append('fitField', 'mockupImage.fit')
+    form.append('fitValue', 'contain')
+
+    const { req, create, update, findByID } = createMockRequest({
+      formData: form,
+      pageDoc: {
+        id: 'page-home',
+        slug: 'home',
+        _status: 'published',
+        layout: [{ id: 'blk-1', blockType: 'heroSplit', mockupImage: { image: null, fit: 'cover' } }],
+      },
+    })
+    findByID.mockImplementation(async (args?: { collection?: string; id?: string }) => {
+      if (args?.collection === 'pages') {
+        return {
+          id: 'page-home',
+          slug: 'home',
+          _status: 'published',
+          layout: [{ id: 'blk-1', blockType: 'heroSplit', mockupImage: { image: null, fit: 'cover' } }],
+        }
+      }
+      return {
+        id: 'existing-42',
+        url: '/api/page-media/file/existing.png',
+        alt: 'Existing Image',
+        filename: 'existing.png',
+        mimeType: 'image/png',
+      }
+    })
+
+    const res = await inlineEditImageEndpoint.handler(req)
+    expect(res.status).toBe(200)
+    expect(create).not.toHaveBeenCalled()
+    expect(update).toHaveBeenCalledTimes(1)
+    const body = (await res.json()) as Record<string, any>
+    expect(body.collection).toBe('page-media')
+    expect(body.media.id).toBe('existing-42')
+    expect((update.mock.calls[0]![0] as any).data.layout[0].mockupImage).toEqual({
+      image: 'existing-42',
+      fit: 'contain',
+    })
+  })
+
+  it('rejects non-image existing mediaId (400) and missing mediaId (404)', async () => {
+    const formPdf = new FormData()
+    formPdf.append('mediaId', 'pdf-1')
+    formPdf.append('pageId', 'page-home')
+    formPdf.append('blockId', 'blk-1')
+    formPdf.append('field', 'mockupImage')
+
+    const { req: pdfReq, findByID: findPdf } = createMockRequest({ formData: formPdf })
+    findPdf.mockImplementation(async (args?: { collection?: string }) => {
+      if (args?.collection === 'pages') {
+        return { id: 'page-home', layout: [{ id: 'blk-1', blockType: 'heroSplit', mockupImage: {} }] }
+      }
+      return { id: 'pdf-1', mimeType: 'application/pdf', filename: 'doc.pdf' }
+    })
+    expect((await inlineEditImageEndpoint.handler(pdfReq)).status).toBe(400)
+
+    const formMissing = new FormData()
+    formMissing.append('mediaId', 'missing-99')
+    formMissing.append('pageId', 'page-home')
+    formMissing.append('blockId', 'blk-1')
+    formMissing.append('field', 'mockupImage')
+
+    const { req: missReq, findByID: findMiss } = createMockRequest({ formData: formMissing })
+    findMiss.mockImplementation(async (args?: { collection?: string }) => {
+      if (args?.collection === 'pages') {
+        return { id: 'page-home', layout: [{ id: 'blk-1', blockType: 'heroSplit', mockupImage: {} }] }
+      }
+      return null
+    })
+    expect((await inlineEditImageEndpoint.handler(missReq)).status).toBe(404)
   })
 })

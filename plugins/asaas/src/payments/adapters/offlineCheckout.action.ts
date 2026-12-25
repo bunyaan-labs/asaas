@@ -1,8 +1,7 @@
 'use server'
+import { getResolvedPayload } from '../../core/utils/getResolvedPayload'
 
 import { headers as getHeaders } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import type { PaymentGateway, PaymentMethod } from '../types'
 import { ASAAS_SLUGS } from './asaas/constants'
 import { notifyPaymentOrderPlaced } from '../utils/notifications'
@@ -29,7 +28,7 @@ export async function processOfflineCheckout({
   isSubscription?: boolean
   subscriptionInterval?: 'month' | 'year' | 'week' | 'day'
 }) {
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
   const headersList = await getHeaders()
   const { user } = await payload.auth({ headers: headersList })
 

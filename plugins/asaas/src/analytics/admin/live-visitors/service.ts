@@ -3,6 +3,7 @@ import { adminOrEditor } from '@/core'
 import { getGeoDetailsFromHeadersAsync } from '@/core'
 import { getLivePresenceDriver } from './drivers/driverManager'
 import type { LiveSession, LiveVisitorsStats } from './drivers/types'
+import { resolveDeviceType } from '../../deviceDetection'
 
 export const getLiveVisitorsStats = async (payload: Payload): Promise<LiveVisitorsStats> => {
   const settings = await payload.findGlobal({ slug: 'settings', overrideAccess: true })
@@ -70,7 +71,8 @@ export const liveHeartbeatEndpoint: Endpoint = {
       const geoDetails = await getGeoDetailsFromHeadersAsync(req.headers)
       const currentPath = typeof body.currentPath === 'string' ? body.currentPath : '/'
       const lastSeenAt = new Date().toISOString()
-      const deviceType = body.deviceType || 'desktop'
+      const userAgent = req.headers.get('user-agent') || ''
+      const deviceType = resolveDeviceType(body.deviceType, userAgent)
       const browser = body.browser || ''
 
       const session: LiveSession = {

@@ -2,7 +2,10 @@ import type { Config, Plugin } from 'payload'
 import type { FrontendEditorPluginOptions, ResolvedFrontendEditorConfig } from './types'
 import { defaultIsAdmin, defaultIsEditor } from './auth/roleChecks'
 import { inlineEditEndpoint } from './endpoints/inlineEdit'
-import { inlineEditImageEndpoint } from './endpoints/inlineEditImage'
+import {
+  inlineEditImageEndpoint,
+  inlineEditImageListEndpoint,
+} from './endpoints/inlineEditImage'
 import { inlineMoveBlockEndpoint } from './endpoints/inlineMoveBlock'
 import {
   inlineBlockSettingsEndpoint,
@@ -59,6 +62,7 @@ export const frontendEditorPlugin =
 
     const endpointsToInject = [
       options.endpoints?.inlineEdit !== false ? inlineEditEndpoint : null,
+      options.endpoints?.inlineEditImage !== false ? inlineEditImageListEndpoint : null,
       options.endpoints?.inlineEditImage !== false ? inlineEditImageEndpoint : null,
       inlineMoveBlockEndpoint,
       inlineBlockSettingsEndpoint,
@@ -92,7 +96,10 @@ export default frontendEditorPlugin
 // ── Re-exports ───────────────────────────────────────────────────────────────
 export { editableImageField } from './editableImage.field'
 export { inlineEditEndpoint } from './endpoints/inlineEdit'
-export { inlineEditImageEndpoint } from './endpoints/inlineEditImage'
+export {
+  inlineEditImageEndpoint,
+  inlineEditImageListEndpoint,
+} from './endpoints/inlineEditImage'
 export { inlineMoveBlockEndpoint } from './endpoints/inlineMoveBlock'
 export {
   inlineBlockSettingsEndpoint,

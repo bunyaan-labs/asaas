@@ -55,13 +55,15 @@ describe('createAsaasSsoSessionResponse', () => {
         typeof (res.headers as any).getSetCookie === 'function'
           ? ((res.headers as any).getSetCookie() as string[])
           : [res.headers.get('set-cookie') || '']
-      expect(setCookies).toHaveLength(1)
+      expect(setCookies).toHaveLength(3)
 
       const cookieLine = setCookies[0]
       expect(cookieLine).toContain('better-auth.session_token=')
       expect(cookieLine).toContain('HttpOnly')
       expect(cookieLine).toContain('SameSite=Lax')
       expect(cookieLine).not.toContain('; Secure')
+      expect(setCookies[1]).toContain('better-auth.multisites_sso=')
+      expect(setCookies[2]).toContain('better-auth.two_factor=;')
 
       const rawValue = cookieLine.split(';')[0]!.split('=').slice(1).join('=')
       const decoded = decodeURIComponent(rawValue)
@@ -122,11 +124,15 @@ describe('createAsaasSsoSessionResponse', () => {
       typeof (res.headers as any).getSetCookie === 'function'
         ? ((res.headers as any).getSetCookie() as string[])
         : [res.headers.get('set-cookie') || '']
-    expect(setCookies).toHaveLength(2)
+    expect(setCookies).toHaveLength(6)
     expect(setCookies[0]).toContain('asaas.session_token=')
     expect(setCookies[0]).toContain('; Secure')
     expect(setCookies[1]).toContain('__Secure-asaas.session_token=')
     expect(setCookies[1]).toContain('; Secure')
+    expect(setCookies[2]).toContain('asaas.multisites_sso=')
+    expect(setCookies[3]).toContain('__Secure-asaas.multisites_sso=')
+    expect(setCookies[4]).toContain('asaas.two_factor=;')
+    expect(setCookies[5]).toContain('__Secure-asaas.two_factor=;')
 
     const rawValue = setCookies[0]!.split(';')[0]!.split('=').slice(1).join('=')
     const decoded = decodeURIComponent(rawValue)

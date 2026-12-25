@@ -16,16 +16,25 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default (async () => {
-  let databaseURL = process.env.DATABASE_URL || ''
+  let databaseURL = (process.env.DATABASE_URL || '').trim()
 
   if (!databaseURL) {
     if (process.env.NODE_ENV !== 'production') {
-      if (!(global as any)._mongoMemoryServerInstance) {
-        console.log('No DATABASE_URL provided. Starting in-memory MongoDB...')
-        const { MongoMemoryServer } = await import('mongodb-memory-server')
-        ;(global as any)._mongoMemoryServerInstance = MongoMemoryServer.create()
+      const globalForMongo = globalThis as typeof globalThis & {
+        _mongoMemoryServerPromise?: Promise<import('mongodb-memory-server').MongoMemoryServer>
       }
-      const mongod = await (global as any)._mongoMemoryServerInstance
+      if (!globalForMongo._mongoMemoryServerPromise) {
+        console.log(
+          'No DATABASE_URL provided. Starting in-memory MongoDB (ephemeral dev database)...',
+        )
+        globalForMongo._mongoMemoryServerPromise = import('mongodb-memory-server')
+          .then(({ MongoMemoryServer }) => MongoMemoryServer.create())
+          .catch((err) => {
+            delete globalForMongo._mongoMemoryServerPromise
+            throw err
+          })
+      }
+      const mongod = await globalForMongo._mongoMemoryServerPromise
       databaseURL = mongod.getUri()
       process.env.DATABASE_URL = databaseURL
     } else {

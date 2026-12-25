@@ -54,16 +54,22 @@ export const LogoCardsBlock: React.FC<LogoCardsBlockProps> = (props) => {
               <div className="flex justify-center">
                 {(() => {
                   const btn = primaryButton
-                  const resolved = resolveLink(btn.link)
-                  return resolved?.href ? (
+                  const resolved = btn?.link ? resolveLink(btn.link) : null
+                  const hasContent = resolved?.href || btn?.link?.label
+                  const showInEditMode = canEdit && editModeActive
+
+                  if (!hasContent && !showInEditMode) return null
+
+                  return (
                     <AsaasButton
-                      href={resolved.href}
-                      newTab={resolved.newTab}
+                      href={resolved?.href || '#'}
+                      newTab={resolved?.newTab}
                       {...resolveButtonFieldProps(btn, {
                         variant: 'primary',
                         size: 'medium',
                         iconPosition: 'right',
                       })}
+                      className={`shadow-lg shadow-primary/20${!resolved?.href && showInEditMode ? ' opacity-60' : ''}`}
                       label={
                         pageId && blockId ? (
                           <EditableText
@@ -72,16 +78,15 @@ export const LogoCardsBlock: React.FC<LogoCardsBlockProps> = (props) => {
                             blockId={blockId}
                             field="primaryButton.link.label"
                             locale={locale}
-                            placeholder={resolved.label}
+                            placeholder="View All"
                             as="span"
                           />
                         ) : (
-                          resolved.label
+                          resolved?.label || 'View All'
                         )
                       }
-                      className="shadow-lg shadow-primary/20"
                     />
-                  ) : null
+                  )
                 })()}
               </div>
             )}
@@ -145,9 +150,7 @@ export const LogoCardsBlock: React.FC<LogoCardsBlockProps> = (props) => {
                 >
                   <div
                     className={`relative h-14 sm:h-16 md:h-20 w-full flex items-center justify-center ${
-                      cardFit === 'contain'
-                        ? 'max-w-[144px] sm:max-w-[176px] md:max-w-[200px]'
-                        : ''
+                      cardFit === 'contain' ? 'max-w-[144px] sm:max-w-[176px] md:max-w-[200px]' : ''
                     }`}
                   >
                     <EditableImage

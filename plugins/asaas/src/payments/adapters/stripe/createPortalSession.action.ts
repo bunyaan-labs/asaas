@@ -1,8 +1,7 @@
 'use server'
+import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 
 import { headers as getHeaders } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { getMerchantStripeContext } from './getStripeClient'
 import { callExpressBroker } from '../../utils/expressGateway'
 import { resolveSameIntervalPortalConfiguration } from './stripePortalCatalog'
@@ -47,7 +46,7 @@ export async function createStripePortalSession(
   }
 
   try {
-    const payload = await getPayload({ config })
+    const payload = await getResolvedPayload()
     const headers = await getHeaders()
     const { user } = await payload.auth({ headers })
 

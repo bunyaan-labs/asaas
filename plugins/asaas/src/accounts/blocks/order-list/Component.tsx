@@ -1,7 +1,6 @@
+import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 import React from 'react'
 import { headers } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { getServerSession } from '@delmaredigital/payload-better-auth'
 import { getUserOrdersService, type EcommerceOrder } from '@/ecommerce/services/userOrders.service'
 import {
@@ -23,7 +22,7 @@ export interface OrderListBlockProps {
 export const OrderListBlock: React.FC<OrderListBlockProps> = async (props) => {
   const { enableEcommerce = true, enableBookings = true } = props
 
-  const payload = await getPayload({ config })
+  const payload = await getResolvedPayload()
   const headersList = await headers()
   const session = await getServerSession(payload, headersList)
   const signInUrl = await getPageUrl('signIn')

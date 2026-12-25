@@ -9,7 +9,7 @@ export const ForgotPassword: Block = {
   },
   interfaceName: 'ForgotPasswordBlockProps',
   admin: {
-    group: 'Auth',
+    group: 'Auth & Accounts',
   },
   fields: [
     {

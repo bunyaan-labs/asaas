@@ -1,7 +1,7 @@
+import { getResolvedPayload } from '../../../../core/utils/getResolvedPayload'
 import type { Metadata } from 'next'
 import { PayloadRedirects } from '@/payload-config/PayloadRedirects'
-import configPromise from '@payload-config'
-import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
+import { type RequiredDataFromCollectionSlug  } from 'payload'
 import { draftMode } from 'next/headers'
 import { cache } from 'react'
 import { generateMeta } from '@/core'
@@ -15,7 +15,7 @@ import { enforceFrontendTwoFactorSetup } from '@/auth/enforceFrontendTwoFactorSe
 
 export async function generateStaticParams() {
   try {
-    const payload = await getPayload({ config: configPromise })
+    const payload = await getResolvedPayload()
     const pages = await payload.find({
       collection: 'pages',
       draft: false,
@@ -111,7 +111,7 @@ export async function generateMetadata({
 const queryPageBySlug = cache(async ({ slug, locale }: { slug: string; locale: AppLocale }) => {
   const { isEnabled: draft } = await draftMode()
 
-  const payload = await getPayload({ config: configPromise })
+  const payload = await getResolvedPayload()
 
   const result = await payload.find({
     collection: 'pages',
