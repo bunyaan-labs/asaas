@@ -119,18 +119,18 @@ export function RoomClientView({
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-6 py-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-3 overflow-x-hidden px-3 py-3 sm:gap-4 sm:px-6 sm:py-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-wrap items-start gap-2 sm:items-center sm:gap-3">
           <Link
             href="/"
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+            className="shrink-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium hover:bg-slate-50 sm:px-3 sm:text-sm"
           >
             ← Back to Hub
           </Link>
-          <div>
-            <h1 className="text-xl font-bold">{title}</h1>
-            <p className="text-xs text-slate-500">
+          <div className="min-w-0 flex-1">
+            <h1 className="break-words text-lg font-bold sm:text-xl">{title}</h1>
+            <p className="break-words text-[11px] text-slate-500 sm:text-xs">
               Type: <code>{roomType}</code> · Access: <code>{access}</code> · Status:{' '}
               <code>{status}</code>
               {enableWaitingRoom ? ' · Waiting Room Enabled' : ''}
@@ -145,7 +145,7 @@ export function RoomClientView({
             <>
               <Link
                 href={`/rooms/${encodeURIComponent(slug)}`}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium sm:px-3 sm:text-sm ${
                   !isStudio
                     ? 'bg-slate-900 text-white'
                     : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
@@ -155,7 +155,7 @@ export function RoomClientView({
               </Link>
               <Link
                 href={`/rooms/${encodeURIComponent(slug)}?mode=studio`}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium sm:px-3 sm:text-sm ${
                   isStudio
                     ? 'bg-slate-900 text-white'
                     : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
@@ -170,7 +170,7 @@ export function RoomClientView({
               type="button"
               disabled={ending}
               onClick={() => void handleEndRoom()}
-              className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-500 disabled:opacity-60"
+              className="rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-red-500 disabled:opacity-60 sm:px-3 sm:text-sm"
             >
               {ending ? 'Ending…' : 'End Room'}
             </button>
@@ -212,7 +212,7 @@ export function RoomClientView({
       ) : !joined ? (
         <form
           onSubmit={(e) => void handleJoin(e)}
-          className="mx-auto flex w-full max-w-md flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
+          className="mx-auto flex w-full max-w-md flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:rounded-2xl sm:p-8"
         >
           <div>
             <h2 className="text-lg font-bold text-slate-900">Ready to join?</h2>
@@ -267,7 +267,7 @@ export function RoomClientView({
           </button>
         </form>
       ) : (
-        <div className="h-[640px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-950">
+        <div className="h-[calc(100dvh-160px)] min-h-[460px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-950 sm:min-h-[520px] sm:rounded-2xl md:h-[640px]">
           {roomType === 'stream' && isStudio && (
             <LiveStreamStudio
               slug={slug}

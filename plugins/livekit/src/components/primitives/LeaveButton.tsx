@@ -25,12 +25,12 @@ export function LeaveButton({ onLeave, confirmLeave = true, isHost = false, clas
 
   if (confirming) {
     return (
-      <div style={{ display: 'flex', gap: 8 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
         {isHost && (
           <button
             type="button"
             onClick={() => void doLeave()}
-            style={{ padding: '6px 14px', backgroundColor: lkTheme.danger, color: lkTheme.text, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 13 }}
+            style={{ padding: '6px 12px', backgroundColor: lkTheme.danger, color: lkTheme.text, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}
           >
             {resolvedLocale === 'ar' ? 'إنهاء للجميع' : 'End for All'}
           </button>
@@ -38,14 +38,14 @@ export function LeaveButton({ onLeave, confirmLeave = true, isHost = false, clas
         <button
           type="button"
           onClick={() => void doLeave()}
-          style={{ padding: '6px 14px', backgroundColor: '#f97316', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 13 }}
+          style={{ padding: '6px 12px', backgroundColor: '#f97316', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}
         >
           {resolvedLocale === 'ar' ? 'مغادرة فقط' : 'Just Me'}
         </button>
         <button
           type="button"
           onClick={() => setConfirming(false)}
-          style={{ padding: '6px 14px', backgroundColor: lkTheme.surfaceSubtle, color: lkTheme.text, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 13 }}
+          style={{ padding: '6px 12px', backgroundColor: lkTheme.surfaceSubtle, color: lkTheme.text, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}
         >
           {t.cancel}
         </button>
@@ -57,12 +57,12 @@ export function LeaveButton({ onLeave, confirmLeave = true, isHost = false, clas
     <button
       type="button"
       onClick={confirmLeave ? () => setConfirming(true) : () => void doLeave()}
-      className={className}
+      className={className ? `lk-leave-btn ${className}` : 'lk-leave-btn'}
       title={t.leave}
       aria-label={t.leave}
       style={{
-        display: 'inline-flex', alignItems: 'center', gap: 6,
-        padding: '8px 16px', backgroundColor: lkTheme.danger, color: lkTheme.text,
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+        padding: '8px 14px', backgroundColor: lkTheme.danger, color: lkTheme.text,
         border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 13,
       }}
     >
@@ -71,7 +71,7 @@ export function LeaveButton({ onLeave, confirmLeave = true, isHost = false, clas
         <polyline points="16 17 21 12 16 7" />
         <line x1="21" y1="12" x2="9" y2="12" />
       </svg>
-      {t.leave}
+      <span className="lk-leave-label">{t.leave}</span>
     </button>
   )
 }

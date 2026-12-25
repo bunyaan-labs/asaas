@@ -22,7 +22,13 @@ export function MicToggle({ variant = 'icon', className, locale }: MicToggleProp
       title={label}
       aria-label={label}
       aria-pressed={!isMicEnabled}
-      className={className}
+      className={
+        variant === 'icon'
+          ? className
+            ? `lk-control-btn ${className}`
+            : 'lk-control-btn'
+          : className
+      }
       style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         width: variant === 'icon' ? 44 : undefined,

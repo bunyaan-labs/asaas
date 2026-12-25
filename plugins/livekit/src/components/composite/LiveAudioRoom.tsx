@@ -3,12 +3,14 @@ import React, { useState } from 'react'
 import { Track } from 'livekit-client'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { AudioVisualizer } from '../primitives/AudioVisualizer'
+import { ControlBar } from '../primitives/ControlBar'
 import { MicToggle } from '../primitives/MicToggle'
 import { LeaveButton } from '../primitives/LeaveButton'
 import { HandRaiseButton } from '../primitives/HandRaiseButton'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
+import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
 
 export interface LiveAudioRoomProps {
   slug: string
@@ -30,22 +32,30 @@ function AudioRoomInner({
   return (
     <div
       dir={dir}
+      className="lk-audio-room"
       style={{
-        padding: 24,
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        minHeight: 320,
+        boxSizing: 'border-box',
         backgroundColor: lkTheme.surface,
         borderRadius: 16,
         color: lkTheme.text,
-        minHeight: 400,
       }}
     >
-      <h2 style={{ textAlign: 'center', marginBottom: 24, fontSize: 20 }}>{t.audioRoom}</h2>
+      <style>{LIVEKIT_RESPONSIVE_CSS}</style>
+      <h2 style={{ textAlign: 'center', margin: '0 0 20px', fontSize: 20, flexShrink: 0 }}>{t.audioRoom}</h2>
       <div
         style={{
+          flex: 1,
+          overflowY: 'auto',
           display: 'flex',
           flexWrap: 'wrap',
           gap: 16,
           justifyContent: 'center',
-          marginBottom: 32,
+          alignContent: 'flex-start',
+          marginBottom: 16,
         }}
       >
         {participants.map((p) => {
@@ -90,15 +100,17 @@ function AudioRoomInner({
           )
         })}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
-        <MicToggle locale={locale} />
-        <HandRaiseButton isRaised={handRaised} onToggle={() => setHandRaised(!handRaised)} locale={locale} />
-        <LeaveButton
-          locale={locale}
-          onLeave={() => {
-            if (onLeaveUrl) window.location.href = onLeaveUrl
-          }}
-        />
+      <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+        <ControlBar variant="floating">
+          <MicToggle locale={locale} />
+          <HandRaiseButton isRaised={handRaised} onToggle={() => setHandRaised(!handRaised)} locale={locale} />
+          <LeaveButton
+            locale={locale}
+            onLeave={() => {
+              if (onLeaveUrl) window.location.href = onLeaveUrl
+            }}
+          />
+        </ControlBar>
       </div>
     </div>
   )

@@ -29,8 +29,8 @@ export function LiveRoomBlockView({
 
   const containerStyle: React.CSSProperties =
     displayMode === 'fullscreen'
-      ? { position: 'fixed', inset: 0, zIndex: 9999 }
-      : { height, borderRadius: 16, overflow: 'hidden' }
+      ? { position: 'fixed', inset: 0, zIndex: 9999, width: '100%', height: '100dvh' }
+      : { height: `min(${height}px, 80dvh)`, minHeight: 420, width: '100%', borderRadius: 16, overflow: 'hidden' }
 
   return (
     <div style={containerStyle}>

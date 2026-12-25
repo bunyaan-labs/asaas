@@ -15,6 +15,7 @@ import { DeviceSettingsModal } from '../primitives/DeviceSettingsModal'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
+import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
 
 export interface LiveConferenceProps {
   slug: string
@@ -43,9 +44,30 @@ function ConferenceInner({
   const [showSettings, setShowSettings] = useState(false)
   const { participants, remoteParticipants, activeSpeaker } = useLiveParticipants()
 
-  const screenSharer = remoteParticipants.find((p) => p.getTrackPublication(Track.Source.ScreenShare))
+  const screenSharer = remoteParticipants.find((p) =>
+    p.getTrackPublication(Track.Source.ScreenShare),
+  )
   const activeSpeakerOrFirst =
     layout === 'speaker' ? (activeSpeaker ?? remoteParticipants[0] ?? null) : null
+
+  const desktopCols = Math.min(Math.max(participants.length, 1), 3)
+  const mobileCols = participants.length <= 2 ? 1 : 2
+
+  const toggleChat = () => {
+    setShowChat((prev) => {
+      const next = !prev
+      if (next) setShowPeople(false)
+      return next
+    })
+  }
+
+  const togglePeople = () => {
+    setShowPeople((prev) => {
+      const next = !prev
+      if (next) setShowChat(false)
+      return next
+    })
+  }
 
   return (
     <div
@@ -53,48 +75,78 @@ function ConferenceInner({
       style={{
         display: 'flex',
         height: '100%',
+        width: '100%',
+        maxWidth: '100%',
         backgroundColor: lkTheme.bg,
         color: lkTheme.text,
         overflow: 'hidden',
         position: 'relative',
       }}
     >
+      <style>{LIVEKIT_RESPONSIVE_CSS}</style>
+
       {/* Main area */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        <div style={{ flex: 1, padding: 12, overflow: 'hidden' }}>
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          minWidth: 0,
+          minHeight: 0,
+        }}
+      >
+        <div
+          className="lk-conference-stage"
+          style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}
+        >
           {screenSharer ? (
-            <div style={{ display: 'flex', gap: 8, height: '100%' }}>
-              <ScreenShareView participant={screenSharer} style={{ flex: 1, minHeight: 0 }} />
-              <div style={{ width: 160, display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto' }}>
+            <div className="lk-conference-split">
+              <ScreenShareView
+                participant={screenSharer}
+                className="lk-conference-split-main"
+              />
+              <div className="lk-conference-filmstrip">
                 {participants.map((p) => (
-                  <ParticipantTile key={p.identity} participant={p} locale={locale} style={{ aspectRatio: '4/3' }} />
+                  <ParticipantTile
+                    key={p.identity}
+                    participant={p}
+                    locale={locale}
+                    style={{ aspectRatio: '4/3' }}
+                  />
                 ))}
               </div>
             </div>
           ) : layout === 'speaker' && activeSpeakerOrFirst ? (
-            <div style={{ display: 'flex', gap: 8, height: '100%' }}>
+            <div className="lk-conference-split">
               <ParticipantTile
                 participant={activeSpeakerOrFirst}
                 isActiveSpeaker
                 locale={locale}
-                style={{ flex: 1, aspectRatio: undefined, height: '100%' }}
+                className="lk-conference-split-main"
+                style={{ aspectRatio: undefined, height: '100%' }}
               />
-              <div style={{ width: 160, display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto' }}>
+              <div className="lk-conference-filmstrip">
                 {participants
                   .filter((p) => p.identity !== activeSpeakerOrFirst.identity)
                   .map((p) => (
-                    <ParticipantTile key={p.identity} participant={p} locale={locale} style={{ aspectRatio: '4/3' }} />
+                    <ParticipantTile
+                      key={p.identity}
+                      participant={p}
+                      locale={locale}
+                      style={{ aspectRatio: '4/3' }}
+                    />
                   ))}
               </div>
             </div>
           ) : (
             <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: `repeat(${Math.min(Math.max(participants.length, 1), 3)}, 1fr)`,
-                gap: 8,
-                height: '100%',
-              }}
+              className="lk-conference-grid"
+              style={
+                {
+                  '--lk-cols-desktop': String(desktopCols),
+                  '--lk-cols-mobile': String(mobileCols),
+                } as React.CSSProperties
+              }
             >
               {participants.map((p) => (
                 <ParticipantTile
@@ -108,8 +160,17 @@ function ConferenceInner({
           )}
         </div>
 
-        {/* Control bar */}
-        <div style={{ padding: '0 12px 12px', display: 'flex', justifyContent: 'center' }}>
+        {/* Control bar — wraps cleanly and shrinks buttons on phones so nothing clips */}
+        <div
+          style={{
+            padding: '0 8px 10px',
+            display: 'flex',
+            justifyContent: 'center',
+            width: '100%',
+            boxSizing: 'border-box',
+            flexShrink: 0,
+          }}
+        >
           <ControlBar variant="floating">
             <MicToggle locale={locale} />
             <CameraToggle locale={locale} />
@@ -117,12 +178,11 @@ function ConferenceInner({
             {enableChat && (
               <button
                 type="button"
+                className="lk-control-btn"
                 aria-label={t.chat}
                 aria-pressed={showChat}
-                onClick={() => setShowChat(!showChat)}
+                onClick={toggleChat}
                 style={{
-                  width: 44,
-                  height: 44,
                   borderRadius: '50%',
                   border: 'none',
                   backgroundColor: showChat ? lkTheme.primary : lkTheme.surfaceSubtle,
@@ -137,12 +197,11 @@ function ConferenceInner({
             {enableParticipantList && (
               <button
                 type="button"
+                className="lk-control-btn"
                 aria-label={t.people}
                 aria-pressed={showPeople}
-                onClick={() => setShowPeople(!showPeople)}
+                onClick={togglePeople}
                 style={{
-                  width: 44,
-                  height: 44,
                   borderRadius: '50%',
                   border: 'none',
                   backgroundColor: showPeople ? lkTheme.primary : lkTheme.surfaceSubtle,
@@ -156,11 +215,10 @@ function ConferenceInner({
             )}
             <button
               type="button"
+              className="lk-control-btn"
               aria-label={t.settings}
               onClick={() => setShowSettings(true)}
               style={{
-                width: 44,
-                height: 44,
                 borderRadius: '50%',
                 border: 'none',
                 backgroundColor: lkTheme.surfaceSubtle,
@@ -181,19 +239,24 @@ function ConferenceInner({
         </div>
       </div>
 
-      {/* Sidebar */}
+      {/* Sidebar (desktop) / full-screen overlay drawer (mobile < 768px) */}
       {(showChat || showPeople) && (
         <aside
+          className="lk-sidebar"
           aria-label={showChat ? t.chat : t.people}
           style={{
-            width: 300,
             borderInlineStart: `1px solid ${lkTheme.border}`,
             backgroundColor: lkTheme.surface,
-            display: 'flex',
-            flexDirection: 'column',
           }}
         >
-          <div style={{ display: 'flex', borderBottom: `1px solid ${lkTheme.border}` }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              borderBottom: `1px solid ${lkTheme.border}`,
+              flexShrink: 0,
+            }}
+          >
             {enableChat && (
               <button
                 type="button"
@@ -234,8 +297,29 @@ function ConferenceInner({
                 {t.people} ({participants.length})
               </button>
             )}
+            <button
+              type="button"
+              className="lk-sidebar-close"
+              aria-label={t.close}
+              onClick={() => {
+                setShowChat(false)
+                setShowPeople(false)
+              }}
+              style={{
+                width: 40,
+                height: 40,
+                border: 'none',
+                background: 'transparent',
+                color: lkTheme.textMuted,
+                cursor: 'pointer',
+                fontSize: 18,
+                flexShrink: 0,
+              }}
+            >
+              ✕
+            </button>
           </div>
-          <div style={{ flex: 1, overflow: 'hidden' }}>
+          <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
             {showChat && <LiveChatBox locale={locale} style={{ height: '100%' }} />}
             {showPeople && (
               <ParticipantListSheet

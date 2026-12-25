@@ -21,4 +21,22 @@ test.describe('Frontend', () => {
 
     expect(pageErrors).toEqual([])
   })
+
+  test('renders hub and calls without horizontal overflow on mobile viewports', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: /LiveKit Demo Hub/i })).toBeVisible()
+    const hubOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+    )
+    expect(hubOverflow).toBe(true)
+
+    await page.goto('/calls')
+    await expect(page.getByRole('heading', { name: /1:1 Audio & Video Calls/i })).toBeVisible()
+    const callsOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+    )
+    expect(callsOverflow).toBe(true)
+  })
 })

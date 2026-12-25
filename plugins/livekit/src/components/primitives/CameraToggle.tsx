@@ -22,7 +22,13 @@ export function CameraToggle({ variant = 'icon', className, locale }: CameraTogg
       title={label}
       aria-label={label}
       aria-pressed={!isCameraEnabled}
-      className={className}
+      className={
+        variant === 'icon'
+          ? className
+            ? `lk-control-btn ${className}`
+            : 'lk-control-btn'
+          : className
+      }
       style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         width: variant === 'icon' ? 44 : undefined, height: variant === 'icon' ? 44 : undefined,

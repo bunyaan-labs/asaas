@@ -43,7 +43,7 @@ export function CallsClientView({ users, isSignedIn, hasCredentials }: CallsClie
 
   return (
     <LiveCallProvider>
-      <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-6 py-12">
+      <main className="mx-auto flex w-full max-w-4xl flex-col gap-5 overflow-x-hidden px-4 py-6 sm:gap-6 sm:px-6 sm:py-12">
         {/* Polls GET /api/livekit/call/pending every 3s while idle so two tabs ring immediately */}
         <IncomingCallListener pollIntervalMs={isSignedIn && hasCredentials ? 3000 : 0} />
         <FloatingCallWindow />
@@ -113,13 +113,13 @@ export function CallsClientView({ users, isSignedIn, hasCredentials }: CallsClie
             {users.map((u) => (
               <div
                 key={u.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
               >
-                <div>
-                  <p className="font-semibold text-slate-900">{u.name || u.email}</p>
-                  <p className="text-xs text-slate-500">{u.email}</p>
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-slate-900">{u.name || u.email}</p>
+                  <p className="truncate text-xs text-slate-500">{u.email}</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <CallButton
                     targetUserId={u.id}
                     targetName={u.name || u.email}

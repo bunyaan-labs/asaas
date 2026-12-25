@@ -12,9 +12,13 @@ export interface ControlBarProps {
 export function ControlBar({ variant = 'docked', className, style, children }: ControlBarProps) {
   const base: React.CSSProperties = {
     display: 'flex',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
-    padding: '8px 16px',
+    padding: '8px 14px',
+    maxWidth: '100%',
+    boxSizing: 'border-box',
     backgroundColor: lkTheme.surface,
     backdropFilter: variant === 'floating' ? 'blur(8px)' : undefined,
     borderRadius: variant === 'floating' ? 999 : undefined,
@@ -22,8 +26,11 @@ export function ControlBar({ variant = 'docked', className, style, children }: C
     border: variant === 'floating' ? `1px solid ${lkTheme.border}` : undefined,
   }
 
+  const variantClass = `lk-control-bar lk-control-bar--${variant}`
+  const mergedClassName = className ? `${variantClass} ${className}` : variantClass
+
   return (
-    <div role="toolbar" className={className} style={{ ...base, ...style }}>
+    <div role="toolbar" className={mergedClassName} style={{ ...base, ...style }}>
       {children}
     </div>
   )

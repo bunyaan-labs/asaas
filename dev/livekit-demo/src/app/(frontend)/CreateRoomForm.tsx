@@ -93,7 +93,7 @@ export function CreateRoomForm({ isSignedIn, hasCredentials }: CreateRoomFormPro
   return (
     <form
       onSubmit={(e) => void handleSubmit(e)}
-      className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+      className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
     >
       {!hasCredentials && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
@@ -105,7 +105,7 @@ export function CreateRoomForm({ isSignedIn, hasCredentials }: CreateRoomFormPro
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
         <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
           Room Title *
           <input
@@ -189,15 +189,15 @@ export function CreateRoomForm({ isSignedIn, hasCredentials }: CreateRoomFormPro
         </div>
       )}
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-3">
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60"
+          className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60 sm:w-auto sm:py-2"
         >
           {submitting ? 'Creating Room…' : 'Create Conference Room'}
         </button>
-        <span className="text-xs text-slate-500">
+        <span className="text-center text-xs text-slate-500 sm:text-left">
           Calls <code>livekitClient.createRoom()</code> → redirects to your new room.
         </span>
       </div>

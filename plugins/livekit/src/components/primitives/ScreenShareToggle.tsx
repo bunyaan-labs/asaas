@@ -22,7 +22,13 @@ export function ScreenShareToggle({ variant = 'icon', className, locale }: Scree
       title={label}
       aria-label={label}
       aria-pressed={isScreenSharing}
-      className={className}
+      className={
+        variant === 'icon'
+          ? className
+            ? `lk-control-btn ${className}`
+            : 'lk-control-btn'
+          : className
+      }
       style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         width: variant === 'icon' ? 44 : undefined, height: variant === 'icon' ? 44 : undefined,

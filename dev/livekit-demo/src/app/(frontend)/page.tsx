@@ -58,15 +58,15 @@ export default async function LiveKitDemoHomePage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-12">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 overflow-x-hidden px-4 py-6 sm:gap-10 sm:px-6 sm:py-12">
       {/* ── Hero Header ─────────────────────────────────────────────────────── */}
-      <header className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-950 p-8 text-white shadow-sm">
-        <div className="flex flex-wrap items-center gap-3">
+      <header className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-950 p-5 text-white shadow-sm sm:p-8">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <span className="rounded-full bg-indigo-500/20 px-3 py-1 text-xs font-semibold text-indigo-200">
             @bunyaan/payload-livekit
           </span>
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+            className={`max-w-full break-all rounded-full px-3 py-1 text-xs font-semibold sm:break-normal ${
               connection.configured
                 ? 'bg-emerald-500/20 text-emerald-200'
                 : 'bg-amber-500/20 text-amber-200'
@@ -78,7 +78,7 @@ export default async function LiveKitDemoHomePage() {
           </span>
         </div>
 
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">LiveKit Demo Hub</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">LiveKit Demo Hub</h1>
         <p className="max-w-2xl text-sm text-slate-300 sm:text-base">
           A minimal developer reference app for <strong>conference rooms</strong> and{' '}
           <strong>1:1 audio/video calls</strong> powered by{' '}
@@ -87,28 +87,28 @@ export default async function LiveKitDemoHomePage() {
           and test live media across two browser tabs.
         </p>
 
-        <div className="flex flex-wrap gap-3 pt-2">
+        <div className="flex flex-wrap gap-2 pt-2 sm:gap-3">
           <Link
             href="/calls"
-            className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-400"
+            className="w-full rounded-lg bg-indigo-500 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-indigo-400 sm:w-auto"
           >
             Open 1:1 Calls Demo
           </Link>
           <Link
             href="/admin/globals/livekit-settings"
-            className="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20"
+            className="flex-1 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-center text-xs font-semibold text-white transition hover:bg-white/20 sm:flex-none sm:px-4 sm:text-sm"
           >
             LiveKit Settings (Admin)
           </Link>
           <Link
             href="/admin/collections/live-rooms"
-            className="rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:bg-white/10"
+            className="flex-1 rounded-lg border border-white/20 px-3 py-2 text-center text-xs font-semibold text-slate-100 transition hover:bg-white/10 sm:flex-none sm:px-4 sm:text-sm"
           >
             Manage Rooms
           </Link>
           <Link
             href="/live-showcase"
-            className="rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:bg-white/10"
+            className="w-full rounded-lg border border-white/20 px-3 py-2 text-center text-xs font-semibold text-slate-100 transition hover:bg-white/10 sm:w-auto sm:px-4 sm:text-sm"
           >
             CMS Block Example
           </Link>
@@ -117,7 +117,7 @@ export default async function LiveKitDemoHomePage() {
 
       {/* ── Where to Connect Your LiveKit Server ────────────────────────────── */}
       <section
-        className={`rounded-2xl border p-6 text-sm ${
+        className={`rounded-2xl border p-4 text-sm sm:p-6 ${
           connection.configured
             ? 'border-emerald-200 bg-emerald-50/60 text-slate-800'
             : 'border-amber-300 bg-amber-50 text-amber-950'
@@ -129,41 +129,42 @@ export default async function LiveKitDemoHomePage() {
           Settings overrides <code>.env</code> at runtime without restarting):
         </p>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-black/10 bg-white/80 p-4">
+          <div className="min-w-0 rounded-xl border border-black/10 bg-white/80 p-4">
             <h3 className="font-semibold text-slate-900">Option A — Environment Variables</h3>
             <p className="mt-1 text-xs text-slate-600">
-              Edit <code>dev/livekit-demo/.env</code> (copy from <code>.env.example</code>):
+              Edit <code className="break-all">dev/livekit-demo/.env</code> (copy from{' '}
+              <code>.env.example</code>):
             </p>
-            <pre className="mt-2 overflow-x-auto rounded-lg bg-slate-950 p-3 text-xs text-slate-100">{`LIVEKIT_URL=wss://your-project.livekit.cloud
+            <pre className="mt-2 max-w-full overflow-x-auto rounded-lg bg-slate-950 p-3 text-xs text-slate-100">{`LIVEKIT_URL=wss://your-project.livekit.cloud
 LIVEKIT_API_KEY=your-api-key
 LIVEKIT_API_SECRET=your-api-secret
 LIVEKIT_WEBHOOK_SECRET=your-webhook-secret`}</pre>
             <p className="mt-2 text-xs text-slate-600">
               No cloud account? Run locally with Docker:
             </p>
-            <pre className="mt-1 overflow-x-auto rounded-lg bg-slate-100 p-2 text-[11px] text-slate-800">
+            <pre className="mt-1 max-w-full overflow-x-auto rounded-lg bg-slate-100 p-2 text-[11px] text-slate-800">
               docker run --rm -p 7880:7880 -p 7881:7881 -p 7882:7882/udp livekit/livekit-server --dev
             </pre>
           </div>
-          <div className="rounded-xl border border-black/10 bg-white/80 p-4">
+          <div className="min-w-0 rounded-xl border border-black/10 bg-white/80 p-4">
             <h3 className="font-semibold text-slate-900">Option B — Payload Admin UI</h3>
             <p className="mt-1 text-xs text-slate-600">
               Save credentials encrypted at rest (AES-256-GCM) in Payload Admin:
             </p>
             <Link
               href="/admin/globals/livekit-settings"
-              className="mt-3 inline-block rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+              className="mt-3 inline-block max-w-full break-all rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
             >
               Open /admin/globals/livekit-settings
             </Link>
             <p className="mt-3 text-xs text-slate-600">
               <strong>Webhooks:</strong> Point LiveKit Server webhooks to{' '}
-              <code>/api/livekit/webhooks</code> to auto-update room status, sessions, and audit
-              logs.
+              <code className="break-all">/api/livekit/webhooks</code> to auto-update room status,
+              sessions, and audit logs.
             </p>
             <p className="mt-2 text-xs text-slate-600">
               <strong>Health check:</strong>{' '}
-              <a className="font-medium underline" href="/api/livekit/health" target="_blank" rel="noreferrer">
+              <a className="break-all font-medium underline" href="/api/livekit/health" target="_blank" rel="noreferrer">
                 GET /api/livekit/health
               </a>
             </p>
@@ -185,7 +186,7 @@ LIVEKIT_WEBHOOK_SECRET=your-webhook-secret`}</pre>
 
       {/* ── Existing Conference Rooms ───────────────────────────────────────── */}
       <section className="flex flex-col gap-4">
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
           <div>
             <h2 className="text-xl font-bold">Conference Rooms</h2>
             <p className="text-sm text-slate-600">
@@ -195,7 +196,7 @@ LIVEKIT_WEBHOOK_SECRET=your-webhook-secret`}</pre>
           </div>
           <Link
             href="/admin/collections/live-rooms"
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+            className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
           >
             Open in Admin
           </Link>
@@ -226,9 +227,9 @@ LIVEKIT_WEBHOOK_SECRET=your-webhook-secret`}</pre>
               return (
                 <article
                   key={room.id}
-                  className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                  className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
                 >
-                  <div className="flex flex-col gap-2">
+                  <div className="flex min-w-0 flex-col gap-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700">
                         {room.roomType === 'conference' ? 'Conference' : room.roomType}
@@ -246,7 +247,7 @@ LIVEKIT_WEBHOOK_SECRET=your-webhook-secret`}</pre>
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+                    <h3 className="break-words text-lg font-semibold text-slate-900">{title}</h3>
                     <div className="flex flex-wrap gap-1.5 text-[11px] text-slate-600">
                       <span className="rounded bg-slate-100 px-2 py-0.5">
                         {room.access === 'members_only' ? 'Members only' : room.access || 'public'}
@@ -262,7 +263,7 @@ LIVEKIT_WEBHOOK_SECRET=your-webhook-secret`}</pre>
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="break-all text-xs text-slate-500">
                       Slug: <code>{room.slug}</code>
                     </p>
                   </div>
@@ -270,7 +271,7 @@ LIVEKIT_WEBHOOK_SECRET=your-webhook-secret`}</pre>
                   <div className="flex flex-wrap gap-2">
                     <Link
                       href={`/rooms/${encodeURIComponent(room.slug)}`}
-                      className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
+                      className="flex-1 rounded-lg bg-slate-900 px-3 py-2 text-center text-sm font-medium text-white hover:bg-slate-800 sm:flex-none sm:py-1.5"
                     >
                       Join Conference
                     </Link>
@@ -285,37 +286,37 @@ LIVEKIT_WEBHOOK_SECRET=your-webhook-secret`}</pre>
 
       {/* ── Developer Code Tour ─────────────────────────────────────────────── */}
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
           <h2 className="text-base font-bold">Developer Code Tour</h2>
           <p className="mt-1 text-xs text-slate-600">
             Every key file in <code>dev/livekit-demo/</code> is annotated to show how to integrate
             the plugin in your own web or mobile app:
           </p>
-          <ul className="mt-3 space-y-1.5 text-xs text-slate-700">
-            <li><code>src/payload.config.ts</code> — Plugin setup, credentials, role hooks &amp; standalone snippet</li>
-            <li><code>src/lib/livekitClient.ts</code> — Zero-dependency SDK (<code>@bunyaan/payload-livekit/sdk</code>)</li>
-            <li><code>src/lib/getLiveKitConnectionStatus.ts</code> — Runtime DB + <code>.env</code> config check</li>
-            <li><code>src/app/(frontend)/CreateRoomForm.tsx</code> — Creating conference rooms from the frontend</li>
-            <li><code>src/app/(frontend)/rooms/[slug]/RoomClientView.tsx</code> — Pre-join token flow + <code>&lt;LiveConference /&gt;</code></li>
-            <li><code>src/app/(frontend)/calls/CallsClientView.tsx</code> — 1:1 calling + <code>&lt;IncomingCallListener /&gt;</code></li>
+          <ul className="mt-3 space-y-1.5 break-words text-xs text-slate-700">
+            <li><code className="break-all">src/payload.config.ts</code> — Plugin setup, credentials, role hooks &amp; standalone snippet</li>
+            <li><code className="break-all">src/lib/livekitClient.ts</code> — Zero-dependency SDK (<code className="break-all">@bunyaan/payload-livekit/sdk</code>)</li>
+            <li><code className="break-all">src/lib/getLiveKitConnectionStatus.ts</code> — Runtime DB + <code>.env</code> config check</li>
+            <li><code className="break-all">src/app/(frontend)/CreateRoomForm.tsx</code> — Creating conference rooms from the frontend</li>
+            <li><code className="break-all">src/app/(frontend)/rooms/[slug]/RoomClientView.tsx</code> — Pre-join token flow + <code>&lt;LiveConference /&gt;</code></li>
+            <li><code className="break-all">src/app/(frontend)/calls/CallsClientView.tsx</code> — 1:1 calling + <code>&lt;IncomingCallListener /&gt;</code></li>
           </ul>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
           <h2 className="text-base font-bold">Core REST Endpoints (Web &amp; Mobile)</h2>
           <p className="mt-1 text-xs text-slate-600">
             All endpoints work identically from browsers (cookies) and native mobile apps (JWT /
             Bearer):
           </p>
-          <ul className="mt-3 space-y-1.5 text-xs text-slate-700">
-            <li><code>GET /api/livekit/health</code> — LiveKit connection &amp; capabilities</li>
-            <li><code>POST /api/livekit/rooms</code> — Create &amp; provision a conference room</li>
-            <li><code>POST /api/livekit/rooms/:slug/end</code> — End a room (host/admin)</li>
-            <li><code>POST /api/livekit/token</code> — Mint LiveKit JWT (enforces roles &amp; waiting room)</li>
-            <li><code>POST /api/livekit/call/start</code> — Start a 1:1 audio/video call</li>
-            <li><code>GET /api/livekit/call/pending</code> — Poll/hydrate incoming calls</li>
-            <li><code>POST /api/livekit/call/respond</code> &amp; <code>/call/end</code> — Accept, decline, or hang up</li>
-            <li><code>POST /api/livekit/webhooks</code> — LiveKit server lifecycle events</li>
+          <ul className="mt-3 space-y-1.5 break-words text-xs text-slate-700">
+            <li><code className="break-all">GET /api/livekit/health</code> — LiveKit connection &amp; capabilities</li>
+            <li><code className="break-all">POST /api/livekit/rooms</code> — Create &amp; provision a conference room</li>
+            <li><code className="break-all">POST /api/livekit/rooms/:slug/end</code> — End a room (host/admin)</li>
+            <li><code className="break-all">POST /api/livekit/token</code> — Mint LiveKit JWT (enforces roles &amp; waiting room)</li>
+            <li><code className="break-all">POST /api/livekit/call/start</code> — Start a 1:1 audio/video call</li>
+            <li><code className="break-all">GET /api/livekit/call/pending</code> — Poll/hydrate incoming calls</li>
+            <li><code className="break-all">POST /api/livekit/call/respond</code> &amp; <code>/call/end</code> — Accept, decline, or hang up</li>
+            <li><code className="break-all">POST /api/livekit/webhooks</code> — LiveKit server lifecycle events</li>
           </ul>
         </div>
       </section>

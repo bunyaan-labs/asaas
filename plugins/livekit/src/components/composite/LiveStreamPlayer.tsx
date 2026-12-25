@@ -8,6 +8,7 @@ import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import type { Reaction } from '../primitives/ReactionOverlay'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
+import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
 
 const REACTIONS = ['❤️', '👏', '🔥', '🎉', '😂', '😮']
 
@@ -63,13 +64,16 @@ function PlayerInner({
       style={{
         display: 'flex',
         height: '100%',
+        width: '100%',
         backgroundColor: lkTheme.bg,
         color: lkTheme.text,
         position: 'relative',
+        overflow: 'hidden',
       }}
     >
+      <style>{LIVEKIT_RESPONSIVE_CSS}</style>
       {/* Video */}
-      <div style={{ flex: 1, position: 'relative' }}>
+      <div style={{ flex: 1, minWidth: 0, minHeight: 0, position: 'relative' }}>
         {broadcaster ? (
           <ParticipantTile
             participant={broadcaster}
@@ -135,26 +139,16 @@ function PlayerInner({
         </div>
 
         {enableReactions && (
-          <div
-            style={{
-              position: 'absolute',
-              bottom: 70,
-              insetInlineEnd: 16,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'flex-end',
-              gap: 4,
-            }}
-          >
+          <div className="lk-stream-reactions">
             <ReactionOverlay reactions={reactions} />
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div className="lk-stream-reaction-row">
               {REACTIONS.map((emoji) => (
                 <button
                   key={emoji}
                   type="button"
                   aria-label={`React ${emoji}`}
                   onClick={() => sendReaction(emoji)}
-                  style={{ fontSize: 22, background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
+                  style={{ fontSize: 20, background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
                 >
                   {emoji}
                 </button>
@@ -186,27 +180,50 @@ function PlayerInner({
         )}
       </div>
 
-      {/* Chat panel */}
+      {/* Chat panel (sidebar on desktop, overlay drawer on mobile < 768px) */}
       {enableChat && showChat && (
         <aside
+          className="lk-sidebar"
           aria-label={t.liveChat}
           style={{
-            width: 300,
             backgroundColor: lkTheme.surface,
             borderInlineStart: `1px solid ${lkTheme.border}`,
           }}
         >
           <div
             style={{
-              padding: '12px 16px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '8px 12px',
               borderBottom: `1px solid ${lkTheme.border}`,
               fontWeight: 700,
               fontSize: 14,
+              flexShrink: 0,
             }}
           >
-            {t.liveChat}
+            <span>{t.liveChat}</span>
+            <button
+              type="button"
+              className="lk-sidebar-close"
+              aria-label={t.close}
+              onClick={() => setShowChat(false)}
+              style={{
+                width: 36,
+                height: 36,
+                border: 'none',
+                background: 'transparent',
+                color: lkTheme.textMuted,
+                cursor: 'pointer',
+                fontSize: 18,
+              }}
+            >
+              ✕
+            </button>
           </div>
-          <LiveChatBox locale={locale} style={{ height: 'calc(100% - 48px)' }} />
+          <div style={{ flex: 1, minHeight: 0 }}>
+            <LiveChatBox locale={locale} style={{ height: '100%' }} />
+          </div>
         </aside>
       )}
     </div>

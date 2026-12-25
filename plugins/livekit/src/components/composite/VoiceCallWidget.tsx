@@ -7,6 +7,7 @@ import { LeaveButton } from '../primitives/LeaveButton'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
+import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
 
 export interface VoiceCallWidgetProps {
   roomSlug: string
@@ -28,9 +29,10 @@ function WidgetInner({ onEnd, locale: explicitLocale }: Pick<VoiceCallWidgetProp
       aria-label={t.onACallWith}
       style={{
         position: 'fixed',
-        bottom: 20,
-        insetInlineEnd: 20,
-        width: 220,
+        bottom: 12,
+        insetInlineEnd: 12,
+        width: 'min(260px, calc(100vw - 24px))',
+        boxSizing: 'border-box',
         backgroundColor: lkTheme.surface,
         borderRadius: 16,
         padding: 16,
@@ -40,6 +42,7 @@ function WidgetInner({ onEnd, locale: explicitLocale }: Pick<VoiceCallWidgetProp
         zIndex: 9000,
       }}
     >
+      <style>{LIVEKIT_RESPONSIVE_CSS}</style>
       <div style={{ fontSize: 12, color: lkTheme.textMuted, marginBottom: 10 }}>{t.onACallWith}</div>
       {remotes.map((p) => (
         <div key={p.identity} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
@@ -61,7 +64,7 @@ function WidgetInner({ onEnd, locale: explicitLocale }: Pick<VoiceCallWidgetProp
           <span style={{ fontSize: 14, fontWeight: 600 }}>{p.name ?? p.identity}</span>
         </div>
       ))}
-      <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
         <MicToggle locale={locale} />
         <CameraToggle locale={locale} />
         <LeaveButton onLeave={onEnd} confirmLeave={false} locale={locale} />

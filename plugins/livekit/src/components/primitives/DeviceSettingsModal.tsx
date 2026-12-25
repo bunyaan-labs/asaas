@@ -51,6 +51,8 @@ export function DeviceSettingsModal({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        padding: 12,
+        boxSizing: 'border-box',
         zIndex: 9999,
       }}
     >
@@ -58,10 +60,13 @@ export function DeviceSettingsModal({
         style={{
           backgroundColor: lkTheme.surfaceElevated,
           borderRadius: 16,
-          padding: 24,
-          minWidth: 360,
+          padding: 20,
+          minWidth: 0,
           maxWidth: 480,
-          width: '90vw',
+          width: '100%',
+          maxHeight: '90dvh',
+          overflowY: 'auto',
+          boxSizing: 'border-box',
           color: lkTheme.text,
           border: `1px solid ${lkTheme.border}`,
         }}
