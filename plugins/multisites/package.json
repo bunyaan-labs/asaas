@@ -1,6 +1,6 @@
 {
   "name": "@bunyaan/payload-multisites",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Open-source Hub-and-Spoke Fleet Control Plane for managing networks of separate Payload CMS & Asaas websites with Bunyaan Realtime Cloud live updates, security auditing, incident detection, Admin SSO, and remote actions.",
   "license": "MIT",
   "type": "module",

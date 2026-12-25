@@ -1,6 +1,6 @@
 {
   "name": "@bunyaan/payload-categorization",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Hierarchical category management and tree relationship field plugin for Payload CMS",
   "license": "MIT",
   "publishConfig": {
