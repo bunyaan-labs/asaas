@@ -9,6 +9,7 @@ import { seedClinic } from './seedClinic'
 import { seedDefaultPageTemplates } from './seedDefaultPageTemplates'
 import { seedPages } from './seedPages'
 import { seedPagesEndpoint } from './seedPagesEndpoint'
+import { seedContentEndpoint } from './seedContentEndpoint'
 import { migratePages } from './migratePages'
 import { seedPosts } from './seedPosts'
 import { seedProducts } from './seedProducts'
@@ -837,5 +838,129 @@ describe('seedPagesEndpoint (Admin Panel Non-Destructive Seed)', () => {
     expect(mock.updateGlobal).not.toHaveBeenCalled()
     expect(homePage!.layout).toEqual([{ blockType: 'customHero', title: 'Keep Me' }])
     expect(mock.globals.settings.cartSlug).toBe('my-basket')
+  })
+})
+
+describe('seedContentEndpoint (Website Status Non-Destructive Content Seed)', () => {
+  it('rejects unauthorized callers (403) and invalid targets (400)', async () => {
+    const mock = createStatefulMockPayload()
+
+    const unauthRes = await (seedContentEndpoint.handler as any)({
+      user: { role: 'member' },
+      payload: mock.payload,
+      query: {},
+      json: async () => ({ target: 'products' }),
+    })
+    expect(unauthRes.status).toBe(403)
+
+    const badTargetRes = await (seedContentEndpoint.handler as any)({
+      user: { role: 'admin' },
+      payload: mock.payload,
+      query: {},
+      json: async () => ({ target: 'all' }),
+    })
+    expect(badTargetRes.status).toBe(400)
+    expect(mock.create).not.toHaveBeenCalled()
+  })
+
+  it('seeds products, services (without fake bookings), and posts strictly by missing title/name and never updates or deletes existing docs', async () => {
+    const mock = createStatefulMockPayload({
+      categories: [
+        // Existing category missing parent/rootSlug — must NOT be updated non-destructively
+        { id: 'cat-existing', title: 'Electronics', slug: 'electronics' },
+      ],
+      products: [
+        // Same title with a custom slug — must be skipped and untouched
+        {
+          id: 'prod-existing',
+          title: 'Wireless Noise-Canceling Headphones',
+          slug: 'custom-headphones-slug',
+          inventory: 99,
+        },
+      ],
+      services: [
+        // Same name — must be skipped and untouched
+        {
+          id: 'srv-existing',
+          name: 'Comprehensive Cardiology Consultation & ECG',
+          priceInUSD: 99999,
+        },
+      ],
+      posts: [
+        // Same title with a custom slug — must be skipped and untouched
+        {
+          id: 'post-existing',
+          title: 'Sample Post 1 — Platform & Development Update',
+          slug: 'my-custom-post-1',
+        },
+      ],
+    })
+
+    // Seed products with hostile override flags
+    const prodRes = await (seedContentEndpoint.handler as any)({
+      user: { role: 'admin' },
+      payload: mock.payload,
+      query: { override: 'true' },
+      json: async () => ({ target: 'products', override: true }),
+    })
+    expect(prodRes.status).toBe(200)
+    const prodBody = await prodRes.json()
+    expect(prodBody.success).toBe(true)
+    expect(prodBody.created.length).toBeGreaterThan(0)
+    expect(prodBody.skipped).toContain('Product: Wireless Noise-Canceling Headphones')
+    expect(mock.update).not.toHaveBeenCalled()
+    expect(mock.delete).not.toHaveBeenCalled()
+    expect((mock.store.products ?? []).find((p) => p.id === 'prod-existing')?.inventory).toBe(99)
+    expect((mock.store.categories ?? []).find((c) => c.id === 'cat-existing')?.parent).toBeUndefined()
+
+    mock.clearSpies()
+
+    // Seed services with hostile override flags (and must not create fake bookings)
+    const srvRes = await (seedContentEndpoint.handler as any)({
+      user: { role: 'editor' },
+      payload: mock.payload,
+      query: { override: 'true' },
+      json: async () => ({ target: 'services', override: true }),
+    })
+    expect(srvRes.status).toBe(200)
+    const srvBody = await srvRes.json()
+    expect(srvBody.success).toBe(true)
+    expect(srvBody.skipped).toContain('Service: Comprehensive Cardiology Consultation & ECG')
+    expect(mock.update).not.toHaveBeenCalled()
+    expect(mock.delete).not.toHaveBeenCalled()
+    expect((mock.store.services ?? []).find((s) => s.id === 'srv-existing')?.priceInUSD).toBe(99999)
+    expect(mock.store.reservations ?? []).toHaveLength(0)
+
+    mock.clearSpies()
+
+    // Seed posts with hostile override flags
+    const postRes = await (seedContentEndpoint.handler as any)({
+      user: { role: 'admin' },
+      payload: mock.payload,
+      query: { override: 'true' },
+      json: async () => ({ target: 'posts', override: true }),
+    })
+    expect(postRes.status).toBe(200)
+    const postBody = await postRes.json()
+    expect(postBody.success).toBe(true)
+    expect(postBody.skipped).toContain('Post: Sample Post 1 — Platform & Development Update')
+    expect(mock.update).not.toHaveBeenCalled()
+    expect(mock.delete).not.toHaveBeenCalled()
+    expect((mock.store.posts ?? []).find((p) => p.id === 'post-existing')?.slug).toBe(
+      'my-custom-post-1',
+    )
+
+    // Re-running products must perform zero creates and zero updates (including variants)
+    mock.clearSpies()
+    const prodRes2 = await (seedContentEndpoint.handler as any)({
+      user: { role: 'admin' },
+      payload: mock.payload,
+      query: {},
+      json: async () => ({ target: 'products' }),
+    })
+    expect(prodRes2.status).toBe(200)
+    expect(mock.create).not.toHaveBeenCalled()
+    expect(mock.update).not.toHaveBeenCalled()
+    expect(mock.delete).not.toHaveBeenCalled()
   })
 })

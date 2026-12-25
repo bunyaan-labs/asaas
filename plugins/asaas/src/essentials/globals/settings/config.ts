@@ -269,6 +269,15 @@ export function buildSettingsGlobal(extraLocales?: (string | LocaleConfig)[]): G
                 },
               },
               {
+                name: 'seedSampleContent',
+                type: 'ui',
+                admin: {
+                  components: {
+                    Field: '@bunyaan/asaas/admin/SeedContentButtons.client#SeedContentButtons',
+                  },
+                },
+              },
+              {
                 name: 'enableGamification',
                 label: settingsLocales.labelEnableGamification,
                 type: 'checkbox',

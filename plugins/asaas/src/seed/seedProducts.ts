@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import type { SeedResult } from './seedPages'
 import { createRichLexical } from './website/helpers'
 
 export interface SeedProductsOptions {
@@ -267,79 +268,100 @@ const sampleProductsWithVariants = [
 export async function seedProducts(
   payload: Payload,
   options: SeedProductsOptions = {},
-): Promise<void> {
+): Promise<SeedResult> {
   const log = options.silent ? () => {} : console.log
+  const created: string[] = []
+  const skipped: string[] = []
+  const errors: string[] = []
 
   log('\n🛍️ Seeding eCommerce Products, Taxonomies & Variations...')
 
   // A. Products Root Category
   log('  📦 Ensuring root "Products" category exists...')
-  let productsRootId: string | number
+  let productsRootId: string | number | undefined
 
-  const productsRootRes = await payload.find({
-    collection: 'categories' as any,
-    where: { slug: { equals: 'products' } },
-    limit: 1,
-    overrideAccess: true,
-  })
-
-  if (productsRootRes.docs.length > 0) {
-    productsRootId = productsRootRes.docs[0].id
-  } else {
-    const created = await payload.create({
+  try {
+    const productsRootRes = await payload.find({
       collection: 'categories' as any,
-      data: {
-        title: 'Products',
-        slug: 'products',
-        parent: null,
-        rootSlug: 'products',
+      where: {
+        or: [{ title: { equals: 'Products' } }, { slug: { equals: 'products' } }],
       },
+      limit: 1,
       overrideAccess: true,
     })
-    productsRootId = created.id
-    log(`  + Created root category "Products" (ID: ${created.id})`)
+
+    if (productsRootRes.docs.length > 0) {
+      productsRootId = productsRootRes.docs[0].id
+      skipped.push('Category: Products')
+    } else {
+      const createdRoot = await payload.create({
+        collection: 'categories' as any,
+        data: {
+          title: 'Products',
+          slug: 'products',
+          parent: null,
+          rootSlug: 'products',
+        },
+        overrideAccess: true,
+      })
+      productsRootId = createdRoot.id
+      created.push('Category: Products')
+      log(`  + Created root category "Products" (ID: ${createdRoot.id})`)
+    }
+  } catch (err: any) {
+    errors.push(`Category Products: ${err?.message || String(err)}`)
   }
 
   // B. Product Child Categories
   const categoryMap: Record<string, string | number> = {}
 
   for (const cat of sampleProductCategories) {
-    const existing = await payload.find({
-      collection: 'categories' as any,
-      where: { slug: { equals: cat.slug } },
-      limit: 1,
-      overrideAccess: true,
-    })
+    try {
+      const existing = await payload.find({
+        collection: 'categories' as any,
+        where: {
+          or: [{ title: { equals: cat.title } }, { slug: { equals: cat.slug } }],
+        },
+        limit: 1,
+        overrideAccess: true,
+      })
 
-    if (existing.docs.length > 0) {
-      const doc = existing.docs[0]
-      categoryMap[cat.slug] = doc.id
-      if (options.override || !doc.parent || !doc.rootSlug) {
-        await payload.update({
+      if (existing.docs.length > 0) {
+        const doc = existing.docs[0]
+        categoryMap[cat.slug] = doc.id
+        if (options.override) {
+          await payload.update({
+            collection: 'categories' as any,
+            id: doc.id,
+            data: {
+              title: cat.title,
+              parent: productsRootId,
+              rootSlug: 'products',
+            },
+            overrideAccess: true,
+          })
+          created.push(`Category (updated): ${cat.title}`)
+        } else {
+          skipped.push(`Category: ${cat.title}`)
+        }
+        log(`  ✓ Category "${cat.title}" confirmed (ID: ${doc.id})`)
+      } else {
+        const createdCat = await payload.create({
           collection: 'categories' as any,
-          id: doc.id,
           data: {
-            ...(options.override ? { title: cat.title } : {}),
+            title: cat.title,
+            slug: cat.slug,
             parent: productsRootId,
             rootSlug: 'products',
           },
           overrideAccess: true,
         })
+        categoryMap[cat.slug] = createdCat.id
+        created.push(`Category: ${cat.title}`)
+        log(`  + Created category "${cat.title}" under Products root`)
       }
-      log(`  ✓ Category "${cat.title}" confirmed (ID: ${doc.id})`)
-    } else {
-      const created = await payload.create({
-        collection: 'categories' as any,
-        data: {
-          title: cat.title,
-          slug: cat.slug,
-          parent: productsRootId,
-          rootSlug: 'products',
-        },
-        overrideAccess: true,
-      })
-      categoryMap[cat.slug] = created.id
-      log(`  + Created category "${cat.title}" under Products root`)
+    } catch (err: any) {
+      errors.push(`Category ${cat.title}: ${err?.message || String(err)}`)
     }
   }
 
@@ -419,66 +441,75 @@ export async function seedProducts(
   // D. Standard Products
   log('  🛒 Creating standard products...')
   for (const prod of sampleProducts) {
-    const existing = await payload.find({
-      collection: 'products' as any,
-      where: { slug: { equals: prod.slug } },
-      limit: 1,
-      overrideAccess: true,
-    })
+    try {
+      const existing = await payload.find({
+        collection: 'products' as any,
+        where: {
+          or: [{ title: { equals: prod.title } }, { slug: { equals: prod.slug } }],
+        },
+        limit: 1,
+        overrideAccess: true,
+      })
 
-    const catId = categoryMap[prod.categorySlug]
-    const copy = buildSupporterProductDescriptions(prod.description)
+      const catId = categoryMap[prod.categorySlug]
+      const copy = buildSupporterProductDescriptions(prod.description)
 
-    const productData: any = {
-      title: prod.title,
-      slug: prod.slug,
-      inventory: prod.inventory,
-      shippable: (prod as any).shippable ?? true,
-      shippingRule: (prod as any).shippingRule ?? 'all',
-      isSubscription: (prod as any).isSubscription ?? false,
-      subscriptionInterval: (prod as any).subscriptionInterval ?? 'month',
-      priceInUSD: prod.priceUSD,
-      priceInUSDEnabled: true,
-      compareAtPriceInUSD: (prod as any).compareAtPriceUSD ?? null,
-      priceInEUR: prod.priceEUR,
-      priceInEUREnabled: true,
-      priceInGBP: prod.priceGBP,
-      priceInGBPEnabled: true,
-      priceInSAR: prod.priceSAR,
-      priceInSAREnabled: true,
-      compareAtPriceInSAR: (prod as any).compareAtPriceSAR ?? null,
-      priceInAED: prod.priceAED,
-      priceInAEDEnabled: true,
-      categories: catId ? [catId] : [],
-      shortDescription: copy.shortDescription,
-      description: copy.description,
-      enableVariants: false,
-      _status: 'published',
-      meta: {
+      const productData: any = {
         title: prod.title,
-        description: `${prod.metaDescription} Buy to test our live eCommerce checkout and support the open-source Asaas project.`,
-      },
-    }
-
-    if (existing.docs.length > 0) {
-      if (!options.override) {
-        log(`  - Skipped existing product: "${prod.title}"`)
-        continue
+        slug: prod.slug,
+        inventory: prod.inventory,
+        shippable: (prod as any).shippable ?? true,
+        shippingRule: (prod as any).shippingRule ?? 'all',
+        isSubscription: (prod as any).isSubscription ?? false,
+        subscriptionInterval: (prod as any).subscriptionInterval ?? 'month',
+        priceInUSD: prod.priceUSD,
+        priceInUSDEnabled: true,
+        compareAtPriceInUSD: (prod as any).compareAtPriceUSD ?? null,
+        priceInEUR: prod.priceEUR,
+        priceInEUREnabled: true,
+        priceInGBP: prod.priceGBP,
+        priceInGBPEnabled: true,
+        priceInSAR: prod.priceSAR,
+        priceInSAREnabled: true,
+        compareAtPriceInSAR: (prod as any).compareAtPriceSAR ?? null,
+        priceInAED: prod.priceAED,
+        priceInAEDEnabled: true,
+        categories: catId ? [catId] : [],
+        shortDescription: copy.shortDescription,
+        description: copy.description,
+        enableVariants: false,
+        _status: 'published',
+        meta: {
+          title: prod.title,
+          description: `${prod.metaDescription} Buy to test our live eCommerce checkout and support the open-source Asaas project.`,
+        },
       }
-      await payload.update({
-        collection: 'products' as any,
-        id: existing.docs[0].id,
-        data: productData,
-        overrideAccess: true,
-      })
-      log(`  ✓ Updated product: "${prod.title}"`)
-    } else {
-      await payload.create({
-        collection: 'products' as any,
-        data: productData,
-        overrideAccess: true,
-      })
-      log(`  + Created product: "${prod.title}" ($${(prod.priceUSD / 100).toFixed(2)})`)
+
+      if (existing.docs.length > 0) {
+        if (!options.override) {
+          skipped.push(`Product: ${prod.title}`)
+          log(`  - Skipped existing product: "${prod.title}"`)
+          continue
+        }
+        await payload.update({
+          collection: 'products' as any,
+          id: existing.docs[0].id,
+          data: productData,
+          overrideAccess: true,
+        })
+        created.push(`Product (updated): ${prod.title}`)
+        log(`  ✓ Updated product: "${prod.title}"`)
+      } else {
+        await payload.create({
+          collection: 'products' as any,
+          data: productData,
+          overrideAccess: true,
+        })
+        created.push(`Product: ${prod.title}`)
+        log(`  + Created product: "${prod.title}" ($${(prod.priceUSD / 100).toFixed(2)})`)
+      }
+    } catch (err: any) {
+      errors.push(`Product "${prod.title}": ${err?.message || String(err)}`)
     }
   }
 
@@ -491,120 +522,151 @@ export async function seedProducts(
     const variantTypeIds = [sizeTypeId, colorTypeId].filter(Boolean)
 
     for (const pWithVars of sampleProductsWithVariants) {
-      const catId = categoryMap[pWithVars.categorySlug]
-      let productId: string
+      try {
+        const catId = categoryMap[pWithVars.categorySlug]
+        let productId: string
 
-      const existingProduct = await payload.find({
-        collection: 'products' as any,
-        where: { slug: { equals: pWithVars.slug } },
-        limit: 1,
-        overrideAccess: true,
-      })
-
-      const totalInventory = pWithVars.variants.reduce((acc, v) => acc + v.inventory, 0)
-      const copy = buildSupporterProductDescriptions(pWithVars.description)
-
-      const productPayloadData: any = {
-        title: pWithVars.title,
-        slug: pWithVars.slug,
-        inventory: totalInventory,
-        priceInUSD: pWithVars.basePriceUSD,
-        priceInUSDEnabled: true,
-        compareAtPriceInUSD: pWithVars.baseCompareAtPriceUSD,
-        categories: catId ? [catId] : [],
-        shortDescription: copy.shortDescription,
-        description: copy.description,
-        enableVariants: true,
-        variantTypes: variantTypeIds,
-        _status: 'published',
-        meta: {
-          title: pWithVars.title,
-          description: `${pWithVars.metaDescription} Buy to test our live eCommerce checkout and support the open-source Asaas project.`,
-        },
-      }
-
-      if (existingProduct.docs.length > 0) {
-        if (!options.override) {
-          log(`  - Skipped existing product with variants: "${pWithVars.title}"`)
-          continue
-        }
-        productId = String(existingProduct.docs[0].id)
-        await payload.update({
+        const existingProduct = await payload.find({
           collection: 'products' as any,
-          id: productId,
-          data: productPayloadData,
-          overrideAccess: true,
-        })
-        log(`  ✓ Updated parent product: "${pWithVars.title}"`)
-      } else {
-        const created = await payload.create({
-          collection: 'products' as any,
-          data: productPayloadData,
-          overrideAccess: true,
-        })
-        productId = String(created.id)
-        log(`  + Created parent product: "${pWithVars.title}"`)
-      }
-
-      // Seed child variations in 'variants' collection
-      for (const vItem of pWithVars.variants) {
-        const sizeOptId = variantOptionMap[`size_${vItem.size}`]
-        const colorOptId = variantOptionMap[`color_${vItem.color}`]
-
-        const sizeLabel =
-          sampleVariantTypes
-            .find((vt) => vt.name === 'size')
-            ?.options.find((o) => o.value === vItem.size)?.label || vItem.size.toUpperCase()
-        const colorLabel =
-          sampleVariantTypes
-            .find((vt) => vt.name === 'color')
-            ?.options.find((o) => o.value === vItem.color)?.label || vItem.color
-
-        const variantTitle = `${pWithVars.title} (${sizeLabel} / ${colorLabel})`
-        const optionsArray = [sizeOptId, colorOptId].filter(Boolean)
-
-        const existingVariant = await payload.find({
-          collection: 'variants' as any,
           where: {
-            and: [
-              { product: { equals: productId } },
-              { options: { contains: sizeOptId } },
-              { options: { contains: colorOptId } },
+            or: [
+              { title: { equals: pWithVars.title } },
+              { slug: { equals: pWithVars.slug } },
             ],
           },
           limit: 1,
           overrideAccess: true,
         })
 
-        const variantData: any = {
-          product: productId,
-          title: variantTitle,
-          options: optionsArray,
-          priceInUSD: vItem.priceUSD,
+        const totalInventory = pWithVars.variants.reduce((acc, v) => acc + v.inventory, 0)
+        const copy = buildSupporterProductDescriptions(pWithVars.description)
+
+        const productPayloadData: any = {
+          title: pWithVars.title,
+          slug: pWithVars.slug,
+          inventory: totalInventory,
+          priceInUSD: pWithVars.basePriceUSD,
           priceInUSDEnabled: true,
-          compareAtPriceInUSD: vItem.comparePriceUSD,
-          inventory: vItem.inventory,
+          compareAtPriceInUSD: pWithVars.baseCompareAtPriceUSD,
+          categories: catId ? [catId] : [],
+          shortDescription: copy.shortDescription,
+          description: copy.description,
+          enableVariants: true,
+          variantTypes: variantTypeIds,
           _status: 'published',
+          meta: {
+            title: pWithVars.title,
+            description: `${pWithVars.metaDescription} Buy to test our live eCommerce checkout and support the open-source Asaas project.`,
+          },
         }
 
-        if (existingVariant.docs.length > 0) {
+        if (existingProduct.docs.length > 0) {
+          if (!options.override) {
+            skipped.push(`Product: ${pWithVars.title}`)
+            log(`  - Skipped existing product with variants: "${pWithVars.title}"`)
+            continue
+          }
+          productId = String(existingProduct.docs[0].id)
           await payload.update({
-            collection: 'variants' as any,
-            id: existingVariant.docs[0].id,
-            data: variantData,
+            collection: 'products' as any,
+            id: productId,
+            data: productPayloadData,
             overrideAccess: true,
           })
+          created.push(`Product (updated): ${pWithVars.title}`)
+          log(`  ✓ Updated parent product: "${pWithVars.title}"`)
         } else {
-          await payload.create({
-            collection: 'variants' as any,
-            data: variantData,
+          const createdProd = await payload.create({
+            collection: 'products' as any,
+            data: productPayloadData,
             overrideAccess: true,
           })
+          productId = String(createdProd.id)
+          created.push(`Product: ${pWithVars.title}`)
+          log(`  + Created parent product: "${pWithVars.title}"`)
         }
+
+        // Seed child variations in 'variants' collection
+        for (const vItem of pWithVars.variants) {
+          const sizeOptId = variantOptionMap[`size_${vItem.size}`]
+          const colorOptId = variantOptionMap[`color_${vItem.color}`]
+
+          const sizeLabel =
+            sampleVariantTypes
+              .find((vt) => vt.name === 'size')
+              ?.options.find((o) => o.value === vItem.size)?.label || vItem.size.toUpperCase()
+          const colorLabel =
+            sampleVariantTypes
+              .find((vt) => vt.name === 'color')
+              ?.options.find((o) => o.value === vItem.color)?.label || vItem.color
+
+          const variantTitle = `${pWithVars.title} (${sizeLabel} / ${colorLabel})`
+          const optionsArray = [sizeOptId, colorOptId].filter(Boolean)
+
+          const existingVariant = await payload.find({
+            collection: 'variants' as any,
+            where: {
+              or: [
+                { title: { equals: variantTitle } },
+                {
+                  and: [
+                    { product: { equals: productId } },
+                    { options: { contains: sizeOptId } },
+                    { options: { contains: colorOptId } },
+                  ],
+                },
+              ],
+            },
+            limit: 1,
+            overrideAccess: true,
+          })
+
+          const variantData: any = {
+            product: productId,
+            title: variantTitle,
+            options: optionsArray,
+            priceInUSD: vItem.priceUSD,
+            priceInUSDEnabled: true,
+            compareAtPriceInUSD: vItem.comparePriceUSD,
+            inventory: vItem.inventory,
+            _status: 'published',
+          }
+
+          if (existingVariant.docs.length > 0) {
+            if (options.override) {
+              await payload.update({
+                collection: 'variants' as any,
+                id: existingVariant.docs[0].id,
+                data: variantData,
+                overrideAccess: true,
+              })
+            } else {
+              skipped.push(`Variant: ${variantTitle}`)
+            }
+          } else {
+            await payload.create({
+              collection: 'variants' as any,
+              data: variantData,
+              overrideAccess: true,
+            })
+            created.push(`Variant: ${variantTitle}`)
+          }
+        }
+        log(`    ✓ Seeded ${pWithVars.variants.length} variations for "${pWithVars.title}"`)
+      } catch (err: any) {
+        errors.push(`Product "${pWithVars.title}": ${err?.message || String(err)}`)
       }
-      log(`    ✓ Seeded ${pWithVars.variants.length} variations for "${pWithVars.title}"`)
     }
   }
 
-  log('✅ Products & Variations seeding completed!')
+  const message = `Products seeding complete: ${created.length} created/updated, ${skipped.length} existing skipped, ${errors.length} errors.`
+  log(`✅ ${message}`)
+
+  return {
+    success: errors.length === 0,
+    created,
+    skipped,
+    errors,
+    message,
+  }
 }

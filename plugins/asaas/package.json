@@ -108,6 +108,11 @@
         "import": "./dist/essentials/admin/SeedPagesButton.client.js",
         "default": "./dist/essentials/admin/SeedPagesButton.client.js"
       },
+      "./admin/SeedContentButtons.client": {
+        "types": "./dist/essentials/admin/SeedContentButtons.client.d.ts",
+        "import": "./dist/essentials/admin/SeedContentButtons.client.js",
+        "default": "./dist/essentials/admin/SeedContentButtons.client.js"
+      },
       "./admin/MediaHubView": {
         "types": "./dist/core/media/MediaHubView.d.ts",
         "import": "./dist/core/media/MediaHubView.js",
@@ -752,6 +757,11 @@
       "types": "./src/essentials/admin/SeedPagesButton.client.tsx",
       "import": "./src/essentials/admin/SeedPagesButton.client.tsx",
       "default": "./src/essentials/admin/SeedPagesButton.client.tsx"
+    },
+    "./admin/SeedContentButtons.client": {
+      "types": "./src/essentials/admin/SeedContentButtons.client.tsx",
+      "import": "./src/essentials/admin/SeedContentButtons.client.tsx",
+      "default": "./src/essentials/admin/SeedContentButtons.client.tsx"
     },
     "./admin/MediaHubView": {
       "types": "./src/core/media/MediaHubView.tsx",

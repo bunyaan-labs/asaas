@@ -17,6 +17,7 @@ import {
 import { collectionStatsEndpoint } from '@/essentials/admin/collections-overview/service'
 import { seedInitialDataEndpoint } from '../seed/seedEndpoint'
 import { seedPagesEndpoint } from '../seed/seedPagesEndpoint'
+import { seedContentEndpoint } from '../seed/seedContentEndpoint'
 import {
   adminThumbnailsEndpoint,
   asaasThumbnailsEndpoint,
@@ -68,6 +69,7 @@ export const asaasApiEndpoints: Omit<Endpoint, 'root'>[] = [
   collectionStatsEndpoint,
   seedInitialDataEndpoint,
   seedPagesEndpoint,
+  seedContentEndpoint,
   // Note: `populateProductVariantsEndpoint` (`POST /populate-variants`) is mounted directly
   // on the `products` collection so Payload resolves `POST /api/products/populate-variants`.
   adminThumbnailsEndpoint,
