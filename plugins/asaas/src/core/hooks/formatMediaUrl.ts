@@ -1,4 +1,5 @@
 import type { CollectionAfterReadHook } from 'payload'
+import { applyMediaRootToPrefix } from '../media/mediaRootFolder'
 
 const checkS3KeysExist = () => {
   return !!(
@@ -33,12 +34,15 @@ export const formatMediaUrl: CollectionAfterReadHook = ({ doc, collection }) => 
         return existingUrl
       }
 
-      const cleanPrefix = prefix ? prefix.replace(/^\//, '').replace(/\/$/, '') + '/' : ''
-
       if (existingUrl && !existingUrl.startsWith('/api/')) {
         const relativeUrl = existingUrl.startsWith('/') ? existingUrl.slice(1) : existingUrl
-        return `${s3PublicUrl}/${relativeUrl}`
+        return `${s3PublicUrl}/${applyMediaRootToPrefix(relativeUrl)}`
       }
+
+      const effectivePrefix = applyMediaRootToPrefix(prefix)
+      const cleanPrefix = effectivePrefix
+        ? effectivePrefix.replace(/^\/+/, '').replace(/\/+$/, '') + '/'
+        : ''
 
       return `${s3PublicUrl}/${cleanPrefix}${filename}`
     }
