@@ -327,6 +327,12 @@ export const MODULE_VISIBILITY_MAPPINGS: Record<string, ModuleVisibilityMapping>
     blocks: [],
     widgets: ['multisites-network-overview'],
   },
+  livekit: {
+    collections: ['live-rooms', 'live-recordings', 'live-sessions', 'live-audit-logs'],
+    globals: ['livekit-settings'],
+    blocks: ['liveRoomBlock'],
+    widgets: [],
+  },
 }
 
 /**

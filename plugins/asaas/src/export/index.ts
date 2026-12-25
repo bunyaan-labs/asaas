@@ -225,6 +225,7 @@ import type {
   SocialPluginConfig,
 } from './plugins'
 import type { MultisitesPluginOptions } from '@bunyaan/payload-multisites'
+import type { LiveKitPluginOptions } from '@bunyaan/payload-livekit'
 import { deepMerge } from '../core/utils/deepMerge'
 import {
   assertValidAsaasOptions,
@@ -1039,6 +1040,12 @@ export interface AsaasPluginOptions {
      * @default false
      */
     multisites?: boolean
+    /**
+     * Opt-in toggle for LiveKit WebRTC (`@bunyaan/payload-livekit`).
+     * Prefer `plugins.livekit` for full options and ecosystem bridges.
+     * @default false
+     */
+    livekit?: boolean
   }
 
   /**
@@ -1267,6 +1274,18 @@ export interface AsaasPluginOptions {
         | boolean
         | MultisitesPluginOptions
         | ((defaults: MultisitesPluginOptions) => MultisitesPluginOptions)
+
+      /**
+       * Opt-in LiveKit WebRTC suite (`@bunyaan/payload-livekit`).
+       *
+       * Disabled by default (`false` / omitted) unless explicitly configured.
+       * When enabled, wires Asaas role checks, Realtime incoming-call alerts,
+       * Gamification session XP, optional Reservation auto-rooms, and `liveRoomBlock`.
+       */
+      livekit?:
+        | boolean
+        | (LiveKitPluginOptions & { autoCreateReservationRooms?: boolean })
+        | ((defaults: LiveKitPluginOptions) => LiveKitPluginOptions)
 
       collectionActivity?:
         | boolean
@@ -2202,6 +2221,19 @@ export const asaasPlugin =
       typeof rawMultisitesPluginOpt === 'object' &&
       rawMultisitesPluginOpt !== null &&
       rawMultisitesPluginOpt.hidden === true
+    const rawLiveKitPluginOpt = options.plugins?.livekit
+    const rawLiveKitModuleOpt = options.modules?.livekit
+    const isLiveKitDisabled =
+      rawLiveKitModuleOpt === false ||
+      rawLiveKitPluginOpt === false ||
+      (rawLiveKitPluginOpt === undefined && rawLiveKitModuleOpt !== true) ||
+      (typeof rawLiveKitPluginOpt === 'object' &&
+        rawLiveKitPluginOpt !== null &&
+        (rawLiveKitPluginOpt.enabled === false || rawLiveKitPluginOpt.disabled === true))
+    const isLiveKitHidden =
+      typeof rawLiveKitPluginOpt === 'object' &&
+      rawLiveKitPluginOpt !== null &&
+      rawLiveKitPluginOpt.hidden === true
 
     // ── Resolve Content & Theme Module Options ──────────────────────────────
     const {
@@ -2414,6 +2446,13 @@ export const asaasPlugin =
       moduleHiddenGlobals.push(...MODULE_VISIBILITY_MAPPINGS.multisites.globals)
       moduleHiddenBlocks.push(...MODULE_VISIBILITY_MAPPINGS.multisites.blocks)
       moduleHiddenWidgets.push(...MODULE_VISIBILITY_MAPPINGS.multisites.widgets)
+    }
+
+    if (isLiveKitDisabled || isLiveKitHidden) {
+      moduleHiddenCollections.push(...MODULE_VISIBILITY_MAPPINGS.livekit.collections)
+      moduleHiddenGlobals.push(...MODULE_VISIBILITY_MAPPINGS.livekit.globals)
+      moduleHiddenBlocks.push(...MODULE_VISIBILITY_MAPPINGS.livekit.blocks)
+      moduleHiddenWidgets.push(...MODULE_VISIBILITY_MAPPINGS.livekit.widgets)
     }
 
     // Register theme templates if provided in module options
@@ -3230,6 +3269,64 @@ export const asaasPlugin =
       }
     }
 
+    // 17.6 LiveKit WebRTC (@bunyaan/payload-livekit, opt-in)
+    const livekitExtraBlocks: Block[] = []
+    const livekitOption =
+      options.plugins?.livekit ?? (options.modules?.livekit === true ? true : false)
+    if (!isLiveKitDisabled && livekitOption !== false && livekitOption !== undefined) {
+      const lkMod: any = await import('@bunyaan/payload-livekit')
+      const lkPluginFn = lkMod.livekitPlugin ?? lkMod.default
+      const lkRoomBlock: Block | undefined = lkMod.liveRoomBlock
+      const { buildAsaasLiveKitDefaults, attachAsaasLiveKitHooks } =
+        await import('../livekit/asaasLivekitBridges')
+
+      const defaultLiveKit = buildAsaasLiveKitDefaults()
+      const autoCreateReservationRooms =
+        typeof livekitOption === 'object' && livekitOption !== null
+          ? livekitOption.autoCreateReservationRooms
+          : undefined
+
+      const resolvedLiveKit: LiveKitPluginOptions =
+        livekitOption === true
+          ? defaultLiveKit
+          : typeof livekitOption === 'function'
+            ? livekitOption(defaultLiveKit)
+            : {
+                ...defaultLiveKit,
+                ...livekitOption,
+                isAdmin: livekitOption.isAdmin ?? defaultLiveKit.isAdmin,
+                isEditor: livekitOption.isEditor ?? defaultLiveKit.isEditor,
+                hooks: {
+                  ...(defaultLiveKit.hooks ?? {}),
+                  ...(livekitOption.hooks ?? {}),
+                },
+              }
+
+      const isResolvedLiveKitEnabled =
+        resolvedLiveKit &&
+        resolvedLiveKit.enabled !== false &&
+        resolvedLiveKit.disabled !== true
+
+      if (isResolvedLiveKitEnabled) {
+        if (typeof lkPluginFn === 'function') {
+          config = await lkPluginFn(resolvedLiveKit)(config)
+        }
+        config = attachAsaasLiveKitHooks(config, { autoCreateReservationRooms })
+        if (lkRoomBlock) {
+          livekitExtraBlocks.push(lkRoomBlock)
+        }
+        if (resolvedLiveKit.hidden === true) {
+          moduleHiddenCollections.push(...MODULE_VISIBILITY_MAPPINGS.livekit.collections)
+          moduleHiddenGlobals.push(...MODULE_VISIBILITY_MAPPINGS.livekit.globals)
+          moduleHiddenBlocks.push(...MODULE_VISIBILITY_MAPPINGS.livekit.blocks)
+        }
+      } else {
+        moduleHiddenCollections.push(...MODULE_VISIBILITY_MAPPINGS.livekit.collections)
+        moduleHiddenGlobals.push(...MODULE_VISIBILITY_MAPPINGS.livekit.globals)
+        moduleHiddenBlocks.push(...MODULE_VISIBILITY_MAPPINGS.livekit.blocks)
+      }
+    }
+
     // 18. Additional Host Plugins
     if (options.plugins?.additional && Array.isArray(options.plugins.additional)) {
       for (const plugin of options.plugins.additional) {
@@ -3275,7 +3372,12 @@ export const asaasPlugin =
         {
           blocks: options.blocks,
           pageBlocks: options.pageBlocks,
-          extraBlocks: options.extraBlocks,
+          extraBlocks: [
+            ...(options.extraBlocks ?? []),
+            ...livekitExtraBlocks.filter(
+              (blk) => !(options.extraBlocks ?? []).some((e) => e?.slug === blk?.slug),
+            ),
+          ],
           blockGroups: options.blockGroups,
           defaultGroup: options.defaultBlockGroup || options.defaultGroup,
           overrides: options.overrides,

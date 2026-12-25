@@ -1,0 +1,254 @@
+import type { BasePayload } from 'payload'
+import type {
+  LiveKitPluginLifecycleHooks,
+  LiveKitPluginOptions,
+  LiveKitRoleCheck,
+  LiveKitRoleUser,
+  LiveKitSuperChatVerifier,
+  LiveKitTicketVerifier,
+  LiveKitUserResolver,
+} from './types'
+import { tryDecryptLiveKitSecret } from './security/secrets'
+
+export const LIVEKIT_CUSTOM_CONFIG_KEY = 'livekitPlugin'
+
+export interface ResolvedLiveKitConfig {
+  enabled: boolean
+  serverUrl: string
+  apiKey: string
+  apiSecret: string
+  webhookSecret: string
+  adminGroup: string
+  usersCollection: string
+  allowedRoleOptions?: Array<{ label: string; value: string }>
+  hasSettingsGlobal: boolean
+  isAdmin: LiveKitRoleCheck
+  isEditor: LiveKitRoleCheck
+  resolveUser?: LiveKitUserResolver
+  verifyTicket?: LiveKitTicketVerifier
+  verifySuperChatPayment?: LiveKitSuperChatVerifier
+  allowUnverifiedSuperChat?: boolean
+  enableRestApi: boolean
+  restApiBasePath: string
+  roomDefaults: {
+    maxParticipants: number
+    emptyTimeout: number
+    enableRecording: boolean
+    enableChat: boolean
+    enableScreenShare: boolean
+    enableWaitingRoom: boolean
+    autoEndIdleMinutes: number
+  }
+  tokenDefaults: {
+    ttl: number
+    permissions: {
+      canPublish: boolean
+      canSubscribe: boolean
+      canPublishData: boolean
+      canUpdateOwnMetadata: boolean
+    }
+  }
+  egress: {
+    bucket: string
+    accessKey: string
+    secretKey: string
+    region: string
+    endpoint: string
+    pathPrefix: string
+  }
+  hooks?: LiveKitPluginLifecycleHooks
+}
+
+export function defaultIsAdmin(user: LiveKitRoleUser | null | undefined): boolean {
+  if (!user) return false
+  if (user.role === 'admin') return true
+  if (Array.isArray(user.roles) && user.roles.includes('admin')) return true
+  return false
+}
+
+export function defaultIsEditor(user: LiveKitRoleUser | null | undefined): boolean {
+  if (!user) return false
+  if (defaultIsAdmin(user)) return true
+  if (user.role === 'editor') return true
+  if (Array.isArray(user.roles) && user.roles.includes('editor')) return true
+  return false
+}
+
+export function resolveConfig(options: LiveKitPluginOptions): ResolvedLiveKitConfig {
+  const serverUrl = options.serverUrl || process.env.LIVEKIT_URL || ''
+  const apiKey = options.apiKey || process.env.LIVEKIT_API_KEY || ''
+  const apiSecret = options.apiSecret || process.env.LIVEKIT_API_SECRET || ''
+  const webhookSecret = options.webhookSecret || process.env.LIVEKIT_WEBHOOK_SECRET || ''
+
+  if (!serverUrl && process.env.NODE_ENV !== 'test') {
+    console.warn(
+      '[@bunyaan/payload-livekit] No server URL configured. ' +
+        'Set LIVEKIT_URL env var or pass serverUrl option.',
+    )
+  }
+
+  if ((!apiKey || !apiSecret) && process.env.NODE_ENV !== 'test') {
+    console.warn(
+      '[@bunyaan/payload-livekit] No API credentials configured. ' +
+        'Set LIVEKIT_API_KEY and LIVEKIT_API_SECRET env vars.',
+    )
+  }
+
+  const enableRestApi = options.enableRestApi !== false
+  const rawRestApiBasePath =
+    typeof options.enableRestApi === 'object'
+      ? (options.enableRestApi.basePath ?? '/livekit')
+      : '/livekit'
+  // Payload mounts `config.endpoints` under `/api`, so strip a leading `/api`
+  // prefix to avoid double-mounting at `/api/api/livekit/*`.
+  const restApiBasePath =
+    rawRestApiBasePath.replace(/^\/api(?=\/|$)/, '').replace(/\/+$/, '') || '/livekit'
+
+  const isAdmin = options.isAdmin ?? defaultIsAdmin
+  const isEditor = options.isEditor ?? ((user) => isAdmin(user) || defaultIsEditor(user))
+
+  return {
+    enabled: true,
+    serverUrl,
+    apiKey,
+    apiSecret,
+    webhookSecret,
+    adminGroup: options.adminGroup ?? 'LiveKit',
+    usersCollection: options.usersCollection?.trim() || 'users',
+    allowedRoleOptions: options.allowedRoleOptions,
+    hasSettingsGlobal: options.globals?.liveKitSettings !== false,
+    isAdmin,
+    isEditor,
+    resolveUser: options.resolveUser,
+    verifyTicket: options.verifyTicket,
+    verifySuperChatPayment: options.verifySuperChatPayment,
+    allowUnverifiedSuperChat: options.allowUnverifiedSuperChat ?? false,
+    enableRestApi,
+    restApiBasePath,
+    roomDefaults: {
+      maxParticipants: options.roomDefaults?.maxParticipants ?? 50,
+      emptyTimeout: options.roomDefaults?.emptyTimeout ?? 300,
+      enableRecording: options.roomDefaults?.enableRecording ?? false,
+      enableChat: options.roomDefaults?.enableChat ?? true,
+      enableScreenShare: options.roomDefaults?.enableScreenShare ?? true,
+      enableWaitingRoom: options.roomDefaults?.enableWaitingRoom ?? false,
+      autoEndIdleMinutes: options.roomDefaults?.autoEndIdleMinutes ?? 15,
+    },
+    tokenDefaults: {
+      ttl: options.tokenDefaults?.ttl ?? 3600,
+      permissions: {
+        canPublish: options.tokenDefaults?.permissions?.canPublish ?? true,
+        canSubscribe: options.tokenDefaults?.permissions?.canSubscribe ?? true,
+        canPublishData: options.tokenDefaults?.permissions?.canPublishData ?? true,
+        canUpdateOwnMetadata: options.tokenDefaults?.permissions?.canUpdateOwnMetadata ?? true,
+      },
+    },
+    egress: {
+      bucket: options.egress?.bucket || process.env.LIVEKIT_EGRESS_S3_BUCKET || '',
+      accessKey: options.egress?.accessKey || process.env.LIVEKIT_EGRESS_S3_ACCESS_KEY || '',
+      secretKey: options.egress?.secretKey || process.env.LIVEKIT_EGRESS_S3_SECRET_KEY || '',
+      region: options.egress?.region || process.env.LIVEKIT_EGRESS_S3_REGION || 'us-east-1',
+      endpoint: options.egress?.endpoint || process.env.LIVEKIT_EGRESS_S3_ENDPOINT || '',
+      pathPrefix: options.egress?.pathPrefix || 'recordings/',
+    },
+    hooks: options.hooks,
+  }
+}
+
+let _resolvedConfig: ResolvedLiveKitConfig | null = null
+
+export function setResolvedConfig(config: ResolvedLiveKitConfig): void {
+  _resolvedConfig = config
+}
+
+export function getResolvedConfig(): ResolvedLiveKitConfig {
+  if (!_resolvedConfig) {
+    throw new Error(
+      '[@bunyaan/payload-livekit] Plugin not initialized. ' +
+        'Add livekitPlugin() to your Payload config.',
+    )
+  }
+  return _resolvedConfig
+}
+
+export function isConfigured(): boolean {
+  return _resolvedConfig !== null
+}
+
+function nonEmptyString(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : undefined
+}
+
+/**
+ * Resolves the effective LiveKit configuration for a request.
+ *
+ * Reads the base config from `payload.config.custom.livekitPlugin` FIRST for
+ * stateless multi-instance / multi-tenant isolation, falling back to the
+ * process-level singleton only when `payload` does not carry custom config.
+ * Then overlays decrypted values from the `livekit-settings` global (when present).
+ */
+export async function resolveRuntimeLiveKitConfig(
+  payload?: BasePayload,
+): Promise<ResolvedLiveKitConfig> {
+  const customConfig = (
+    payload?.config?.custom as Record<string, unknown> | undefined
+  )?.[LIVEKIT_CUSTOM_CONFIG_KEY] as ResolvedLiveKitConfig | undefined
+  const base = customConfig ?? getResolvedConfig()
+  if (!payload || typeof payload.findGlobal !== 'function') {
+    return base
+  }
+
+  if (base.hasSettingsGlobal === false) {
+    return base
+  }
+
+  const globals = payload.config?.globals
+  if (Array.isArray(globals) && !globals.some((g) => String(g?.slug) === 'livekit-settings')) {
+    return base
+  }
+
+  let settings: Record<string, unknown> | null = null
+  try {
+    settings = (await payload.findGlobal({
+      slug: 'livekit-settings' as any,
+      depth: 0,
+      overrideAccess: true,
+      context: { internalLiveKitRead: true },
+    })) as Record<string, unknown> | null
+  } catch {
+    return base
+  }
+
+  if (!settings || typeof settings !== 'object') {
+    return base
+  }
+
+  const decryptedApiSecret = nonEmptyString(settings.apiSecret)
+    ? tryDecryptLiveKitSecret(settings.apiSecret as string)
+    : ''
+  const decryptedWebhookSecret = nonEmptyString(settings.webhookSecret)
+    ? tryDecryptLiveKitSecret(settings.webhookSecret as string)
+    : ''
+  const decryptedEgressSecret = nonEmptyString(settings.egressS3SecretKey)
+    ? tryDecryptLiveKitSecret(settings.egressS3SecretKey as string)
+    : ''
+
+  return {
+    ...base,
+    enabled: typeof settings.enabled === 'boolean' ? settings.enabled : base.enabled,
+    serverUrl: nonEmptyString(settings.serverUrl) ?? base.serverUrl,
+    apiKey: nonEmptyString(settings.apiKey) ?? base.apiKey,
+    apiSecret: decryptedApiSecret || base.apiSecret,
+    webhookSecret: decryptedWebhookSecret || base.webhookSecret,
+    egress: {
+      bucket: nonEmptyString(settings.egressS3Bucket) ?? base.egress.bucket,
+      accessKey: nonEmptyString(settings.egressS3AccessKey) ?? base.egress.accessKey,
+      secretKey: decryptedEgressSecret || base.egress.secretKey,
+      region: nonEmptyString(settings.egressS3Region) ?? base.egress.region,
+      endpoint: nonEmptyString(settings.egressS3Endpoint) ?? base.egress.endpoint,
+      pathPrefix: nonEmptyString(settings.egressPathPrefix) ?? base.egress.pathPrefix,
+    },
+  }
+}

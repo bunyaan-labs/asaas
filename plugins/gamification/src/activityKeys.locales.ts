@@ -10,4 +10,6 @@ export const activityLocales = {
   labelProductPurchased: { en: 'Product Purchased', ar: 'شراء منتج' },
   labelTotalPurchases: { en: 'Total Purchases', ar: 'إجمالي المشتريات' },
   labelServiceBooked: { en: 'Service Booked', ar: 'حجز خدمة' },
+  labelLiveSessionAttended: { en: 'Live Session Attended', ar: 'حضور جلسة مباشرة' },
+  labelLiveSuperChat: { en: 'Live Super Chat', ar: 'رسالة دعم مباشرة' },
 }

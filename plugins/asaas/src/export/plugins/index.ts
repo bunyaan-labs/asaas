@@ -24,6 +24,7 @@ export { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { categorizationPlugin } from '@bunyaan/payload-categorization'
 import { frontendEditorPlugin } from '@bunyaan/payload-frontend-editor'
 import { gamificationPlugin } from '@bunyaan/payload-gamifications'
+import { livekitPlugin } from '@bunyaan/payload-livekit'
 import { marketingPlugin } from '@bunyaan/payload-marketing'
 import { multisitesPlugin } from '@bunyaan/payload-multisites'
 import { realtimePlugin } from '@bunyaan/payload-realtime'
@@ -33,6 +34,7 @@ export {
   categorizationPlugin,
   frontendEditorPlugin,
   gamificationPlugin,
+  livekitPlugin,
   marketingPlugin,
   multisitesPlugin,
   realtimePlugin,
@@ -123,6 +125,7 @@ export {
 export type CategorizationPluginOptions = Parameters<typeof categorizationPlugin>[0]
 export type FrontendEditorPluginOptions = Parameters<typeof frontendEditorPlugin>[0]
 export type GamificationPluginOptions = Parameters<typeof gamificationPlugin>[0]
+export type LiveKitPluginOptions = Parameters<typeof livekitPlugin>[0]
 export type MarketingPluginOptions = Parameters<typeof marketingPlugin>[0]
 export type MultisitesPluginOptions = Parameters<typeof multisitesPlugin>[0]
 export type RealtimePluginOptions = Parameters<typeof realtimePlugin>[0]

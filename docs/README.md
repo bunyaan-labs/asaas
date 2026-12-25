@@ -44,6 +44,7 @@ asaas/
 
 ### Extension Guides
 - [Payment Adapters](./development/payment-adapters.md) — Adding payment gateways
+- [LiveKit Plugin](./development/livekit-plugin.md) — WebRTC video/streaming architecture
 
 ### Architecture
 - [System Design](./architecture/system-design.md) — High-level overview
@@ -62,6 +63,7 @@ Each `@bunyaan/*` plugin can be used independently in any Payload CMS project. S
 - [@bunyaan/payload-multisites](../plugins/multisites/README.md) — Hub & Spoke fleet management
 - [@bunyaan/payload-realtime](../plugins/realtime/README.md) — Notifications, WebSocket, push
 - [@bunyaan/payload-social](../plugins/social/README.md) — Reviews, likes, shares
+- [@bunyaan/payload-livekit](../plugins/livekit/README.md) — WebRTC video conferencing and live streaming
 
 ### Publishing
 - [Publishing Guide](./publishing-and-testing-guide.md) — npm releases

@@ -1,0 +1,153 @@
+'use client'
+import { useEffect, useState } from 'react'
+
+export type LiveKitLocale = 'en' | 'ar'
+
+export const LIVEKIT_STRINGS = {
+  en: {
+    send: 'Send',
+    sendMessage: 'Send a message…',
+    chat: 'Chat',
+    people: 'People',
+    liveChat: 'Live Chat',
+    hideChat: 'Hide Chat',
+    audioRoom: 'Audio Room',
+    readyToJoin: 'Ready to join?',
+    enterName: 'Enter your display name before joining',
+    yourName: 'Your name',
+    joinRoom: 'Join Room',
+    deviceSettings: 'Device Settings',
+    microphone: 'Microphone',
+    camera: 'Camera',
+    speaker: 'Speaker',
+    done: 'Done',
+    close: 'Close',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    stopVideo: 'Stop Video',
+    startVideo: 'Start Video',
+    shareScreen: 'Share Screen',
+    stopShare: 'Stop Share',
+    leave: 'Leave',
+    videoCall: 'Video Call',
+    voiceCall: 'Voice Call',
+    incomingVideoCall: 'Incoming video call…',
+    incomingVoiceCall: 'Incoming voice call…',
+    calling: 'Calling…',
+    callingVideo: 'Calling (video)…',
+    accept: 'Accept',
+    decline: 'Decline',
+    cancel: 'Cancel',
+    onACallWith: 'On a call with',
+    waitingForStream: 'Waiting for stream to start…',
+    record: 'Record',
+    stopRecording: 'Stop Recording',
+    sendSuperChat: 'Send Super Chat',
+    addMessage: 'Add a message (optional)…',
+    sending: 'Sending…',
+    raiseHand: 'Raise Hand',
+    lowerHand: 'Lower Hand',
+    you: 'You',
+    waitingRoom: 'Waiting Room',
+    admit: 'Admit',
+    admitAll: 'Admit All',
+    polls: 'Polls',
+    qna: 'Q&A',
+    breakoutRooms: 'Breakout Rooms',
+    subtitles: 'Subtitles',
+    virtualBackground: 'Virtual Background',
+    live: 'LIVE',
+    settings: 'Settings',
+  },
+  ar: {
+    send: 'إرسال',
+    sendMessage: 'أرسل رسالة…',
+    chat: 'الدردشة',
+    people: 'المشاركون',
+    liveChat: 'الدردشة المباشرة',
+    hideChat: 'إخفاء الدردشة',
+    audioRoom: 'غرفة صوتية',
+    readyToJoin: 'هل أنت مستعد للانضمام؟',
+    enterName: 'أدخل اسمك الظاهر قبل الانضمام',
+    yourName: 'اسمك',
+    joinRoom: 'انضمام إلى الغرفة',
+    deviceSettings: 'إعدادات الأجهزة',
+    microphone: 'الميكروفون',
+    camera: 'الكاميرا',
+    speaker: 'مكبر الصوت',
+    done: 'تم',
+    close: 'إغلاق',
+    mute: 'كتم الصوت',
+    unmute: 'إلغاء الكتم',
+    stopVideo: 'إيقاف الفيديو',
+    startVideo: 'تشغيل الفيديو',
+    shareScreen: 'مشاركة الشاشة',
+    stopShare: 'إيقاف المشاركة',
+    leave: 'مغادرة',
+    videoCall: 'مكالمة فيديو',
+    voiceCall: 'مكالمة صوتية',
+    incomingVideoCall: 'مكالمة فيديو واردة…',
+    incomingVoiceCall: 'مكالمة صوتية واردة…',
+    calling: 'جارٍ الاتصال…',
+    callingVideo: 'جارٍ الاتصال بالفيديو…',
+    accept: 'قبول',
+    decline: 'رفض',
+    cancel: 'إلغاء',
+    onACallWith: 'في مكالمة مع',
+    waitingForStream: 'في انتظار بدء البث…',
+    record: 'تسجيل',
+    stopRecording: 'إيقاف التسجيل',
+    sendSuperChat: 'إرسال رسالة دعم',
+    addMessage: 'أضف رسالة (اختياري)…',
+    sending: 'جارٍ الإرسال…',
+    raiseHand: 'رفع اليد',
+    lowerHand: 'خفض اليد',
+    you: 'أنت',
+    waitingRoom: 'غرفة الانتظار',
+    admit: 'قبول الدخول',
+    admitAll: 'قبول الجميع',
+    polls: 'استطلاعات الرأي',
+    qna: 'الأسئلة والأجوبة',
+    breakoutRooms: 'الغرف الفرعية',
+    subtitles: 'الترجمة الفورية',
+    virtualBackground: 'خلفية افتراضية',
+    live: 'مباشر',
+    settings: 'الإعدادات',
+  },
+} as const
+
+export type LiveKitStrings = (typeof LIVEKIT_STRINGS)[LiveKitLocale]
+
+/**
+ * SSR-safe locale hook for LiveKit UI components.
+ * Uses `explicitLocale` when passed; otherwise detects `<html lang="ar">` or
+ * `<html dir="rtl">` inside `useEffect` (defaulting to `'en'` during SSR to
+ * prevent hydration mismatches).
+ */
+export function useLiveKitLocale(explicitLocale?: LiveKitLocale): {
+  locale: LiveKitLocale
+  dir: 'ltr' | 'rtl'
+  t: LiveKitStrings
+} {
+  const [detected, setDetected] = useState<LiveKitLocale>(explicitLocale ?? 'en')
+
+  useEffect(() => {
+    if (explicitLocale) {
+      setDetected(explicitLocale)
+      return
+    }
+    if (typeof document === 'undefined') return
+    const html = document.documentElement
+    const isRtl =
+      html.getAttribute('lang')?.toLowerCase().startsWith('ar') ||
+      html.getAttribute('dir')?.toLowerCase() === 'rtl'
+    setDetected(isRtl ? 'ar' : 'en')
+  }, [explicitLocale])
+
+  const locale: LiveKitLocale = explicitLocale ?? detected
+  return {
+    locale,
+    dir: locale === 'ar' ? 'rtl' : 'ltr',
+    t: LIVEKIT_STRINGS[locale],
+  }
+}
