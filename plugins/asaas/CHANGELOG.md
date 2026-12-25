@@ -1,5 +1,27 @@
 # @bunyaan/asaas
 
+## 1.0.9
+
+### Patch Changes
+
+- Added Asaas logos in public folder
+
+  Added the ability to sepcify a media root folder to re-use the same S3 bucket with several apps and isloating each app in its own folder
+
+  Added a new Plugin 'Payload-Livekit' which add a full integration between Payload nad Livekit
+
+- Updated dependencies
+  - @bunyaan/ui@1.0.9
+  - @bunyaan/payload-ai@1.0.9
+  - @bunyaan/payload-categorization@1.0.9
+  - @bunyaan/payload-frontend-editor@1.0.9
+  - @bunyaan/payload-gamifications@1.0.9
+  - @bunyaan/payload-livekit@1.0.9
+  - @bunyaan/payload-marketing@1.0.9
+  - @bunyaan/payload-multisites@1.0.9
+  - @bunyaan/payload-realtime@1.0.9
+  - @bunyaan/payload-social@1.0.9
+
 ## 1.0.8
 
 ### Patch Changes

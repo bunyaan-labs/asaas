@@ -1,6 +1,6 @@
 {
   "name": "@bunyaan/payload-social",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Social, Community, Discussions, Likes, Ratings & Reviews plugin for Payload CMS 3.x",
   "license": "MIT",
   "publishConfig": {
