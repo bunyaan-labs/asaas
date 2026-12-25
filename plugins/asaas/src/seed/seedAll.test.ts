@@ -8,6 +8,7 @@ import {
 import { seedClinic } from './seedClinic'
 import { seedDefaultPageTemplates } from './seedDefaultPageTemplates'
 import { seedPages } from './seedPages'
+import { seedPagesEndpoint } from './seedPagesEndpoint'
 import { migratePages } from './migratePages'
 import { seedPosts } from './seedPosts'
 import { seedProducts } from './seedProducts'
@@ -774,5 +775,67 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
     const navUrls = headerNav.map((item) => item.link?.url)
     expect(navUrls).toContain('/features')
     expect(navUrls).toContain('/admin-features')
+  })
+})
+
+describe('seedPagesEndpoint (Admin Panel Non-Destructive Seed)', () => {
+  it('rejects unauthorized callers with 403', async () => {
+    const mock = createStatefulMockPayload()
+    const res = await (seedPagesEndpoint.handler as any)({
+      user: { role: 'member' },
+      payload: mock.payload,
+      query: {},
+    })
+
+    expect(res.status).toBe(403)
+    const body = await res.json()
+    expect(body.success).toBe(false)
+    expect(mock.create).not.toHaveBeenCalled()
+  })
+
+  it('always runs non-destructively even if override flags are passed in query or body', async () => {
+    const mock = createStatefulMockPayload()
+
+    // First run seeds all pages
+    const firstRes = await (seedPagesEndpoint.handler as any)({
+      user: { role: 'admin' },
+      payload: mock.payload,
+      query: {},
+      json: async () => ({}),
+    })
+    expect(firstRes.status).toBe(200)
+    const firstBody = await firstRes.json()
+    expect(firstBody.success).toBe(true)
+    expect(firstBody.created.length).toBeGreaterThan(0)
+
+    // Customize an existing page title/layout & settings slug
+    const homePage = (mock.store.pages ?? []).find((p) => p.slug === 'home')
+    expect(homePage).toBeDefined()
+    homePage!.layout = [{ blockType: 'customHero', title: 'Keep Me' }]
+    mock.globals.settings = { ...(mock.globals.settings ?? {}), cartSlug: 'my-basket' }
+    mock.clearSpies()
+
+    // Second run with hostile override flags in both query and body must still skip everything
+    const secondRes = await (seedPagesEndpoint.handler as any)({
+      user: { role: 'editor' },
+      payload: mock.payload,
+      query: { override: 'true', overwriteLayouts: 'true', all: 'true' },
+      json: async () => ({ override: true, overwriteLayouts: true, all: true }),
+    })
+    expect(secondRes.status).toBe(200)
+    const secondBody = await secondRes.json()
+    expect(secondBody.success).toBe(true)
+    expect(secondBody.created).toHaveLength(0)
+    expect(secondBody.skipped.length).toBeGreaterThan(0)
+
+    expect(
+      mock.create.mock.calls.filter(([args]) => ['pages', 'page-templates'].includes(args.collection)),
+    ).toHaveLength(0)
+    expect(
+      mock.update.mock.calls.filter(([args]) => ['pages', 'page-templates'].includes(args.collection)),
+    ).toHaveLength(0)
+    expect(mock.updateGlobal).not.toHaveBeenCalled()
+    expect(homePage!.layout).toEqual([{ blockType: 'customHero', title: 'Keep Me' }])
+    expect(mock.globals.settings.cartSlug).toBe('my-basket')
   })
 })

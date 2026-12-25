@@ -388,8 +388,8 @@ export const settingsLocales = {
   },
   labelPageSlugs: { en: 'Page Slugs', ar: 'روابط الصفحات' },
   descriptionPageSlugs: {
-    en: 'Asaas uses these pages across different features and workflows, so it needs to know where to find them. Because page slugs can be customized for your application, configure them here and ensure each page contains the required UI blocks to work as expected. You can run the seed script `seed --pages` at any time to create all of these pages with Asaas default blocks and replace them with your own whenever you wish.',
-    ar: 'يستخدم نظام أساس هذه الصفحات لمختلف الميزات والوظائف، ولذلك يحتاج إلى معرفة روابطها. ونظراً لإمكانية تخصيص روابط الصفحات في تطبيقك، يرجى تحديدها هنا والتأكد من احتواء كل صفحة على المكوّنات (Blocks) المناسبة لتعمل بشكل صحيح. يمكنك دائماً تشغيل سكربت التهيئة `seed --pages` لإنشاء جميع هذه الصفحات بمكوّنات أساس الافتراضية واستبدالها بمكوّناتك الخاصة متى شئت.',
+    en: 'Asaas uses these pages across different features and workflows, so it needs to know where to find them. Because page slugs can be customized for your application, configure them here and ensure each page contains the required UI blocks to work as expected. Use the Seed Pages button below to safely create any missing pages with Asaas default blocks (existing pages are always skipped), or run `seed --pages` from the terminal if you need developer override flags.',
+    ar: 'يستخدم نظام أساس هذه الصفحات لمختلف الميزات والوظائف، ولذلك يحتاج إلى معرفة روابطها. ونظراً لإمكانية تخصيص روابط الصفحات في تطبيقك، يرجى تحديدها هنا والتأكد من احتواء كل صفحة على المكوّنات (Blocks) المناسبة لتعمل بشكل صحيح. استخدم زر تهيئة الصفحات أدناه لإنشاء جميع الصفحات المفقودة بأمان بمكوّنات أساس الافتراضية (يتم تخطي الصفحات الموجودة دائماً)، أو شغّل `seed --pages` من الطرفية عند الحاجة إلى خيارات الاستبدال للمطورين.',
   },
   labelHomeSlug: { en: 'Home Page Slug', ar: 'رابط الصفحة الرئيسية' },
   descriptionHomeSlug: {

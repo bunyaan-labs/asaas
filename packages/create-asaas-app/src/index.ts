@@ -12,7 +12,6 @@ import {
   detectPackageManager,
   getInstallCommand,
   getRunCommand,
-  getSeedCommand,
   type PackageManager,
 } from './utils/pkgManager.js'
 import { initGitRepository } from './utils/git.js'
@@ -28,52 +27,6 @@ function normalizeMultisitesMode(raw?: string): MultisitesMode | null {
   return null
 }
 
-export type SeedMode = 'none' | 'pages' | 'all'
-
-export function normalizeSeedMode(raw?: string): SeedMode | null {
-  if (typeof raw !== 'string') return null
-  const val = raw.trim().toLowerCase()
-  if (val === 'none' || val === 'false' || val === 'off' || val === 'no') return 'none'
-  if (val === 'pages') return 'pages'
-  if (val === 'all' || val === 'mock' || val === 'full') return 'all'
-  return null
-}
-
-export function buildSeedPromptQuestions(): prompts.PromptObject[] {
-  return [
-    {
-      type: 'confirm',
-      name: 'seedPages',
-      message: 'Would you like to seed pages?',
-      initial: true,
-    },
-    {
-      type: (prev: boolean) => (prev ? 'confirm' : null),
-      name: 'seedMockData',
-      message:
-        'Would you like to seed initial mock data (sample products, services, blog posts, and categories)?',
-      initial: true,
-    },
-  ]
-}
-
-export function resolveSeedModeFromAnswers(answers: {
-  seedPages?: boolean
-  seedMockData?: boolean
-}): SeedMode {
-  if (!answers.seedPages) return 'none'
-  if (answers.seedMockData) return 'all'
-  return 'pages'
-}
-
-function hasConfiguredDatabaseUrl(projectDir: string): boolean {
-  const envPath = path.join(projectDir, '.env')
-  if (!fs.existsSync(envPath)) return false
-  const content = fs.readFileSync(envPath, 'utf8')
-  const match = content.match(/^DATABASE_URL=([^\r\n]*)/m)
-  return Boolean(match && match[1].trim().length > 0)
-}
-
 async function main(): Promise<void> {
   const program = new Command()
     .name('create-asaas-app')
@@ -84,8 +37,6 @@ async function main(): Promise<void> {
     .option('--pm <packageManager>', 'Package manager to use (pnpm, npm, yarn, bun)')
     .option('--db <database>', 'Database provider (mongodb, postgres)')
     .option('--multisites <mode>', 'Multisites mode: disabled (default), agent (spoke), or hub', 'disabled')
-    .option('--seed <mode>', 'Seed database after install: none, pages, or all')
-    .option('--skip-seed', 'Skip database seeding')
     .parse(process.argv)
 
   const cliOptions = program.opts()
@@ -99,21 +50,6 @@ async function main(): Promise<void> {
       ),
     )
     process.exit(1)
-  }
-
-  let cliSeedMode: SeedMode | null = null
-  if (cliOptions.skipSeed) {
-    cliSeedMode = 'none'
-  } else if (cliOptions.seed !== undefined) {
-    cliSeedMode = normalizeSeedMode(cliOptions.seed)
-    if (!cliSeedMode) {
-      console.error(
-        pc.red(
-          `Invalid --seed value "${cliOptions.seed}". Expected: none, pages, or all.`,
-        ),
-      )
-      process.exit(1)
-    }
   }
 
   console.log()
@@ -256,22 +192,6 @@ async function main(): Promise<void> {
   const pm = (pmAnswer || detectedPm) as PackageManager
   const projectName = path.basename(resolvedTarget)
 
-  let seedMode: SeedMode = cliSeedMode ?? 'none'
-  if (cliSeedMode === null) {
-    console.log(
-      pc.dim(
-        '\nℹ Tip: You can seed or re-seed anytime later by running `pnpm seed` (or `npm run seed`) in your terminal.',
-      ),
-    )
-    const seedAnswers = await prompts(buildSeedPromptQuestions(), {
-      onCancel: () => {
-        console.log(pc.yellow('\nOperation cancelled.'))
-        process.exit(0)
-      },
-    })
-    seedMode = resolveSeedModeFromAnswers(seedAnswers)
-  }
-
   console.log(pc.cyan(`\n📦 Scaffolding Asaas Foundation application in ${pc.bold(resolvedTarget)}...`))
 
   try {
@@ -327,55 +247,12 @@ async function main(): Promise<void> {
     }
   }
 
-  // Seed database if requested
-  let seedSucceeded = false
-  const seedFlag = seedMode === 'all' ? '--all' : seedMode === 'pages' ? '--pages' : undefined
-  const hasDatabaseUrl = hasConfiguredDatabaseUrl(resolvedTarget)
-  if (seedFlag && shouldInstall && installSucceeded) {
-    if (database === 'mongodb' && !hasDatabaseUrl) {
-      console.log(
-        pc.yellow(
-          `\n⚠ Skipping initial seed because DATABASE_URL is not set in .env (in-memory MongoDB is ephemeral and discards seeded data when the seed process exits).\n` +
-            `  Set DATABASE_URL in .env to a persistent MongoDB instance, then run \`${getSeedCommand(pm, seedFlag)}\`.`,
-        ),
-      )
-    } else {
-      const seedCmd = getSeedCommand(pm, seedFlag)
-      console.log(
-        pc.cyan(
-          `\n🌱 Seeding ${seedMode === 'all' ? 'pages and initial mock data' : 'pages'} with ${pc.bold(seedCmd)}...`,
-        ),
-      )
-      try {
-        execSync(seedCmd, {
-          cwd: resolvedTarget,
-          stdio: 'inherit',
-        })
-        seedSucceeded = true
-        console.log(
-          pc.green(
-            `✔ Seeded ${seedMode === 'all' ? 'pages and initial mock data' : 'pages'} successfully.`,
-          ),
-        )
-      } catch {
-        console.log(
-          pc.yellow(
-            `⚠ Could not complete "${seedCmd}" (ensure your database in .env is running). You can run it anytime later.`,
-          ),
-        )
-      }
-    }
-  }
-
   // Outro & Next Steps
   console.log(pc.bold(pc.green('\n🎉 Your Asaas Foundation application is ready!\n')))
 
   const nextSteps: string[] = [`cd ${targetDir}`]
   if (!shouldInstall || !installSucceeded) {
     nextSteps.push(getInstallCommand(pm))
-  }
-  if (seedFlag && !seedSucceeded) {
-    nextSteps.push(getSeedCommand(pm, seedFlag))
   }
   nextSteps.push(getRunCommand(pm, 'dev'))
 
@@ -405,7 +282,7 @@ async function main(): Promise<void> {
   console.log(pc.bold('Database Seeding:'))
   console.log(
     pc.dim(
-      `  You can seed or re-seed data anytime by running \`${getRunCommand(pm, 'seed')}\` (e.g. \`pnpm seed\` or \`npm run seed\`) in your terminal.`,
+      `  After configuring \`DATABASE_URL\` in \`.env\`, you can seed pages and optional sample data anytime by running \`${getRunCommand(pm, 'seed')}\` (e.g. \`pnpm seed\` or \`npm run seed\`) in your terminal.`,
     ),
   )
 
@@ -428,7 +305,6 @@ async function main(): Promise<void> {
 }
 
 export { scaffoldProject, updateDocsFiles, type MultisitesMode } from './scaffold.js'
-export { getSeedCommand, type SeedFlag } from './utils/pkgManager.js'
 
 const isDirectExecution = Boolean(
   process.argv[1] &&

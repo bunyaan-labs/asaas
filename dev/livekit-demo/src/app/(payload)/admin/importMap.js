@@ -96,6 +96,7 @@ import { RowLabel as RowLabel_9b0dbdddbc94adc43437bbaa472644eb } from '@bunyaan/
 import { RowLabel as RowLabel_6a310cadfe5b0e87be03db2ce5f2444a } from '@bunyaan/asaas/admin/FooterRowLabel'
 import { FaviconUploader as FaviconUploader_4c24718c038d0d3171f80487cf87ebb6 } from '@bunyaan/asaas/admin/FaviconUploader'
 import { GenerateSitemapButton as GenerateSitemapButton_d3b66ef58ff40c62c4cc074a98491528 } from '@bunyaan/asaas/admin/GenerateSitemapButton.client'
+import { SeedPagesButton as SeedPagesButton_180a81669fd95f3a33ed470abca7c00b } from '@bunyaan/asaas/admin/SeedPagesButton.client'
 import { PageSlugStatus as PageSlugStatus_7ee6872e2033c70a55a62e4a4e03f151 } from '@bunyaan/asaas/admin/PageSlugStatus'
 import { PasteTextField as PasteTextField_a0223a0b49f156556bae5cf676c1f951 } from '@bunyaan/asaas/admin/PasteTextField'
 import { MediaHubView as MediaHubView_b24704e3b0ed5e87b3d33abdbcedcc03 } from '@bunyaan/asaas/admin/MediaHubView'
@@ -238,6 +239,7 @@ export const importMap = {
   "@bunyaan/asaas/admin/FooterRowLabel#RowLabel": RowLabel_6a310cadfe5b0e87be03db2ce5f2444a,
   "@bunyaan/asaas/admin/FaviconUploader#FaviconUploader": FaviconUploader_4c24718c038d0d3171f80487cf87ebb6,
   "@bunyaan/asaas/admin/GenerateSitemapButton.client#GenerateSitemapButton": GenerateSitemapButton_d3b66ef58ff40c62c4cc074a98491528,
+  "@bunyaan/asaas/admin/SeedPagesButton.client#SeedPagesButton": SeedPagesButton_180a81669fd95f3a33ed470abca7c00b,
   "@bunyaan/asaas/admin/PageSlugStatus#PageSlugStatus": PageSlugStatus_7ee6872e2033c70a55a62e4a4e03f151,
   "@bunyaan/asaas/admin/PasteTextField#PasteTextField": PasteTextField_a0223a0b49f156556bae5cf676c1f951,
   "@bunyaan/asaas/admin/MediaHubView#MediaHubView": MediaHubView_b24704e3b0ed5e87b3d33abdbcedcc03,

@@ -103,6 +103,11 @@
         "import": "./dist/essentials/admin/GenerateSitemapButton.client.js",
         "default": "./dist/essentials/admin/GenerateSitemapButton.client.js"
       },
+      "./admin/SeedPagesButton.client": {
+        "types": "./dist/essentials/admin/SeedPagesButton.client.d.ts",
+        "import": "./dist/essentials/admin/SeedPagesButton.client.js",
+        "default": "./dist/essentials/admin/SeedPagesButton.client.js"
+      },
       "./admin/MediaHubView": {
         "types": "./dist/core/media/MediaHubView.d.ts",
         "import": "./dist/core/media/MediaHubView.js",
@@ -742,6 +747,11 @@
       "types": "./src/essentials/admin/GenerateSitemapButton.client.tsx",
       "import": "./src/essentials/admin/GenerateSitemapButton.client.tsx",
       "default": "./src/essentials/admin/GenerateSitemapButton.client.tsx"
+    },
+    "./admin/SeedPagesButton.client": {
+      "types": "./src/essentials/admin/SeedPagesButton.client.tsx",
+      "import": "./src/essentials/admin/SeedPagesButton.client.tsx",
+      "default": "./src/essentials/admin/SeedPagesButton.client.tsx"
     },
     "./admin/MediaHubView": {
       "types": "./src/core/media/MediaHubView.tsx",

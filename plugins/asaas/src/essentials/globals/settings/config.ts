@@ -313,6 +313,15 @@ export function buildSettingsGlobal(extraLocales?: (string | LocaleConfig)[]): G
             label: settingsLocales.labelPageSlugs,
             description: settingsLocales.descriptionPageSlugs,
             fields: [
+              {
+                name: 'seedPagesAction',
+                type: 'ui',
+                admin: {
+                  components: {
+                    Field: '@bunyaan/asaas/admin/SeedPagesButton.client#SeedPagesButton',
+                  },
+                },
+              },
               // ── Core, Content & Legal ──────────────────────────────────────────
               {
                 type: 'row',
