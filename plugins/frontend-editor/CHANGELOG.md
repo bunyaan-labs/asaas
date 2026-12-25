@@ -1,5 +1,65 @@
 # Changelog
 
+## 1.0.8
+
+### Patch Changes
+
+- Exclude EditableBackground fields from settings popup, Preserve group field hierarchy instead of flattenin
+
+  use frontend editor on newsletter unsubscribe block fields
+
+  allow AsaasButton to have editable label by default
+
+  show conditional fields in FEE settings popup
+
+  give different colors to the groups items to make them visually clear
+
+  show ghost Asaas Button with no labels when editing mode is active
+
+  fixed issue some buttons are still invisible in edit mode
+
+  find an anchor element when enabling or disabling edit mode to keep scroll position
+
+  by default close top level drawers and show sub-levels in Frontend Editor settings popup
+
+  always render pen to edit the text next to the text
+
+  fixed the scrolling issue cleanly, now scroll stays fixed when enabling or disabling edit mode
+
+  added ability to live preview settings changes in frontend editor
+
+  allow in place text editing for frontend editor
+
+  added the ability to use image in the frontend editor from the exiting upload collection
+
+  fixed mongo-in-memory not working in the scafoldded create-asaas-app
+
+  fixed the testimonials collection in social plugin is disabled
+
+  improved product and variations thumbnail size in admin panel
+
+  fixed admin panel responsiveness issue for screen less than 1440px
+
+  group auth blocks together
+
+  add admin paths protection if no user is signed it, use optional env variable to restrict access to admin login or signup pages
+
+  add admin paths protection if no user is signed it, use optional env variable to restrict access to admin login or signup pages
+
+  fixed tracking visitor device type in Asaas analytics
+
+  fixed broken unit tests
+
+  remove redundent documentation files in multisite demo app
+
+  added missing master prompt file
+
+  update readme files
+
+- Updated dependencies
+  - @bunyaan/locale-utils@1.0.8
+  - @bunyaan/ui@1.0.8
+
 ## 1.0.7
 
 ### Patch Changes
