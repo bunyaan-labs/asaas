@@ -33,6 +33,7 @@ import {
   readExpressConnection,
   readStripeExpressConnections,
   resolveMollieOperatingMode,
+  resolveRequestStoreOrigin,
   resolveStripeOperatingMode,
 } from '../utils/expressGateway'
 import {
@@ -109,28 +110,7 @@ function extractProvider(req: PayloadRequest): ExpressPaymentProvider | null {
 }
 
 function resolveStoreOrigin(req: PayloadRequest): string {
-  const configured =
-    process.env.NEXT_PUBLIC_SERVER_URL?.trim() || process.env.PAYLOAD_PUBLIC_SERVER_URL?.trim()
-  if (configured) {
-    return configured.replace(/\/+$/, '')
-  }
-
-  const host = getHeader(req, 'x-forwarded-host') || getHeader(req, 'host')
-  const protoHeader = getHeader(req, 'x-forwarded-proto')
-  if (host) {
-    const proto = protoHeader?.split(',')[0]?.trim() || (host.startsWith('localhost') ? 'http' : 'https')
-    return `${proto}://${host}`.replace(/\/+$/, '')
-  }
-
-  if (req.url && /^https?:\/\//i.test(req.url)) {
-    try {
-      return new URL(req.url).origin
-    } catch {
-      // fall through
-    }
-  }
-
-  return 'http://localhost:3000'
+  return resolveRequestStoreOrigin(req.headers, req.url)
 }
 
 function getSearchParams(req: PayloadRequest, origin: string): URLSearchParams {
@@ -484,6 +464,17 @@ export const expressConnectCallbackEndpoint: Endpoint = {
           {
             expressError:
               'Stripe Broker returned a publishable key that does not match the requested mode. Please try again.',
+          },
+          clearCookieHeader,
+        )
+      }
+
+      if (isLocalhostUrl(origin) && (brokerMode === 'live' || keyMode === 'live')) {
+        return paymentSettingsRedirect(
+          origin,
+          {
+            expressError:
+              'Live Stripe Express accounts cannot be connected on localhost. Localhost connections are restricted to Test Mode.',
           },
           clearCookieHeader,
         )

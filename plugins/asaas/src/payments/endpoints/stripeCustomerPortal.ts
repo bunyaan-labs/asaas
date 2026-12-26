@@ -1,7 +1,7 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 import { getMerchantStripeContext } from '../adapters/stripe/getStripeClient'
 import { resolveSameIntervalPortalConfiguration } from '../adapters/stripe/stripePortalCatalog'
-import { callExpressBroker } from '../utils/expressGateway'
+import { callExpressBroker, resolveRequestStoreOrigin } from '../utils/expressGateway'
 import { verifyPortalToken } from '../utils/portalToken'
 import { getRoleChecks } from '@/auth/roleChecks'
 import { ASAAS_SLUGS } from '../adapters/asaas/constants'
@@ -20,10 +20,7 @@ export const stripeCustomerPortalEndpoint: Endpoint = {
   path: '/stripe/portal',
   method: 'get',
   handler: async (req: PayloadRequest): Promise<Response> => {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_SERVER_URL ||
-      process.env.PAYLOAD_PUBLIC_SERVER_URL ||
-      'http://localhost:3000'
+    const baseUrl = resolveRequestStoreOrigin(req.headers, req.url)
 
     const url = new URL(req.url || '', 'http://localhost')
     const token = url.searchParams.get('token')
