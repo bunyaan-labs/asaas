@@ -1,6 +1,6 @@
 {
   "name": "@bunyaan/ui",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Internal UI components for the Asaas ecosystem - not intended for standalone use",
   "keywords": [
     "asaas",
