@@ -1,6 +1,6 @@
 {
   "name": "@bunyaan/payload-gamifications",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Gamification engine (Points, Badges, Activity Tracking, and Progress) for Payload CMS",
   "license": "MIT",
   "publishConfig": {
