@@ -412,18 +412,18 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   )
   const profileLinkData = resolveTileLink(
     profileLink,
-    user?.id ? `/profile?userId=${user.id}` : '/profile',
+    user?.id ? `/my-profile?userId=${user.id}` : '/my-profile',
   )
   const addressesLinkData = resolveTileLink(addressesLink, pageUrls.accountAddresses)
   const reviewsLinkData = resolveTileLink(reviewsLink, pageUrls.accountReviews)
-  const orderTrackerLinkData = resolveTileLink(orderTrackerLink, '/orders/track')
+  const orderTrackerLinkData = resolveTileLink(orderTrackerLink, '/my-orders/track')
   const notificationsLinkData = resolveTileLink(notificationsLink, pageUrls.accountNotifications)
   const securityLinkData = resolveTileLink(securityLink, pageUrls.accountSecurity)
   const bookAppointmentLinkData = resolveTileLink(bookAppointmentLink, '/booking')
   const servicesLinkData = resolveTileLink(servicesLink, pageUrls.services)
   const giftCardsLinkData = resolveTileLink(
     giftCardsLink,
-    pageUrls.accountGiftCards || '/account/gift-cards',
+    pageUrls.accountGiftCards || '/my-account/gift-cards',
   )
 
   return (

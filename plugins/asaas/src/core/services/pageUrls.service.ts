@@ -31,7 +31,7 @@ export async function getPageUrls(): Promise<PageUrls> {
   // that are invalidated globally across all serverless instances — avoiding the stale-per-process
   // issue of a module-level variable.
   const settings = await appSettingsCache()
-  const accountBase = `/${settings?.accountSlug ?? 'account'}`
+  const accountBase = `/${settings?.accountSlug ?? 'my-account'}`
   return {
     home: '/',
     signIn: `/${settings?.loginSlug ?? 'login'}`,

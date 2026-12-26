@@ -804,11 +804,11 @@ describe('Dynamic Page Seeding, Block Hiding & Developer Extensibility', () => {
     const seededSlugs = createdPages.map((p) => p.slug)
     expect(seededSlugs).toContain('two-factor')
     expect(seededSlugs).toContain('two-factor/setup')
-    expect(seededSlugs).toContain('account/security')
+    expect(seededSlugs).toContain('my-account/security')
 
     const twoFactorPage = createdPages.find((p) => p.slug === 'two-factor')
     const setupPage = createdPages.find((p) => p.slug === 'two-factor/setup')
-    const securityPage = createdPages.find((p) => p.slug === 'account/security')
+    const securityPage = createdPages.find((p) => p.slug === 'my-account/security')
     expect(twoFactorPage.layout[0].blockType).toBe('two-factor')
     expect(setupPage.layout[0].blockType).toBe('two-factor-setup')
     expect(securityPage.layout[0].blockType).toBe('accountSecurity')
@@ -818,7 +818,7 @@ describe('Dynamic Page Seeding, Block Hiding & Developer Extensibility', () => {
     expect(settingsData.securitySlug).toBe('security')
   })
 
-  it('migrates two-factor, two-factor/setup, and account/security pages via migratePages and exposes 2FA UI blocks cleanly', async () => {
+  it('migrates two-factor, two-factor/setup, and my-account/security pages via migratePages and exposes 2FA UI blocks cleanly', async () => {
     const migratedPages: any[] = []
     let settingsData: any = null
 
@@ -838,7 +838,7 @@ describe('Dynamic Page Seeding, Block Hiding & Developer Extensibility', () => {
     const migRes = await migratePages(mockPayload, { silent: true })
     expect(migRes.errors).toEqual([])
     expect(migratedPages.map((p) => p.slug)).toEqual(
-      expect.arrayContaining(['two-factor', 'two-factor/setup', 'account/security']),
+      expect.arrayContaining(['two-factor', 'two-factor/setup', 'my-account/security']),
     )
     expect(migratedPages.find((p) => p.slug === 'two-factor')?.layout?.[0]?.blockType).toBe(
       'two-factor',
@@ -846,7 +846,7 @@ describe('Dynamic Page Seeding, Block Hiding & Developer Extensibility', () => {
     expect(migratedPages.find((p) => p.slug === 'two-factor/setup')?.layout?.[0]?.blockType).toBe(
       'two-factor-setup',
     )
-    expect(migratedPages.find((p) => p.slug === 'account/security')?.layout?.[0]?.blockType).toBe(
+    expect(migratedPages.find((p) => p.slug === 'my-account/security')?.layout?.[0]?.blockType).toBe(
       'accountSecurity',
     )
     expect(settingsData.twoFactorSlug).toBe('two-factor')

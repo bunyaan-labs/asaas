@@ -6,7 +6,7 @@ const DEFAULT_REDIRECT_PARAM_KEYS = ['redirect', 'redirectTo'] as const
  */
 export function isSafeInternalRedirectPath(
   path: string | null | undefined,
-  fallback = '/account',
+  fallback = '/my-account',
 ): string {
   if (!path || typeof path !== 'string') return fallback
   const trimmed = path.trim()

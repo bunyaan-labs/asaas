@@ -53,7 +53,7 @@ export const EmailVerificationCodeForm: React.FC<EmailVerificationCodeFormProps>
   autoSendOnMount = false,
   backLabel,
   signInUrl = '/login',
-  redirectUrl = '/account',
+  redirectUrl = '/my-account',
   twoFactorBaseUrl = '/two-factor',
   twoFactorSetupBaseUrl = '/two-factor/setup',
   onBack,

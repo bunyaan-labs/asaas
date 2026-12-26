@@ -257,7 +257,7 @@ export async function resolvePostAuthDestination({
   redirectUrl: string
   defaultTwoFactorSetupPath?: string
 }): Promise<{ destination: string; needsSetup: boolean; twoFactorSetupUrl: string }> {
-  const safeDest = isSafeInternalRedirectPath(redirectUrl, '/account')
+  const safeDest = isSafeInternalRedirectPath(redirectUrl, '/my-account')
   const status = await fetchClientTwoFactorStatus()
   const setupBase =
     typeof status?.setupPath === 'string' && status.setupPath.startsWith('/')

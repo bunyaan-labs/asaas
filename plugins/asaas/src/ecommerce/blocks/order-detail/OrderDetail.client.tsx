@@ -376,7 +376,7 @@ export const OrderDetailClient: React.FC<OrderDetailClientProps> = ({
                 : 'Please check your order reference or browse your order history.'}
             </p>
             <AsaasButton
-              href="/orders"
+              href="/my-orders"
               variant="outline"
               size="small"
               label={locale === 'ar' ? 'عرض كافة الطلبات' : 'View All Orders'}
@@ -404,7 +404,7 @@ export const OrderDetailClient: React.FC<OrderDetailClientProps> = ({
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Link
-                href="/orders"
+                href="/my-orders"
                 className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
                 {isRtl ? <ChevronRight className="size-3.5" /> : <ChevronLeft className="size-3.5" />}

@@ -61,7 +61,7 @@ export async function createStripePortalSession(
 
     // Resolve return path: use provided prop or fall back to account orders URL from settings
     const resolvedReturnPath =
-      returnPath ?? (await getPageUrl('accountOrders').catch(() => '/account/orders'))
+      returnPath ?? (await getPageUrl('accountOrders').catch(() => '/my-account/orders'))
 
     const sub: any = await payload.findByID({
       collection: ASAAS_SLUGS.subscriptions,

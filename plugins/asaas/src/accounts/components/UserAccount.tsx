@@ -63,7 +63,7 @@ const UserAccount = () => {
         </div>
         {user.id && (
           <Link
-            href={`/profile?userId=${user.id}`}
+            href={`/my-profile?userId=${user.id}`}
             className="mb-3 block text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
             {t('profile.viewMyProfile')}

@@ -46,14 +46,14 @@ export async function migratePages(
     { slug: 'checkout', title: { en: 'Checkout', ar: 'الدفع' } },
     { slug: 'login', title: { en: 'Login', ar: 'تسجيل الدخول' } },
     { slug: 'register', title: { en: 'Register', ar: 'إنشاء حساب' } },
-    { slug: 'account', title: { en: 'Account', ar: 'حسابي' } },
-    { slug: 'profile', title: { en: 'Profile', ar: 'الملف الشخصي' } },
-    { slug: 'orders', title: { en: 'Order History', ar: 'سجل الطلبات' } },
-    { slug: 'order-detail', title: { en: 'Order Details', ar: 'تفاصيل الطلب' } },
-    { slug: 'favourites', title: { en: 'My Favourites', ar: 'المفضلة' } },
+    { slug: 'my-account', title: { en: 'My Account', ar: 'حسابي' } },
+    { slug: 'my-profile', title: { en: 'My Profile', ar: 'ملفي الشخصي' } },
+    { slug: 'my-orders', title: { en: 'Order History', ar: 'سجل الطلبات' } },
+    { slug: 'my-order-detail', title: { en: 'Order Details', ar: 'تفاصيل الطلب' } },
+    { slug: 'my-favourites', title: { en: 'My Favourites', ar: 'المفضلة' } },
     { slug: 'booking', title: { en: 'Book an Appointment', ar: 'احجز موعداً' } },
-    { slug: 'bookings', title: { en: 'My Bookings', ar: 'سجل الحجوزات' } },
-    { slug: 'booking-detail', title: { en: 'Booking Details', ar: 'تفاصيل الحجز' } },
+    { slug: 'my-bookings', title: { en: 'My Bookings', ar: 'سجل الحجوزات' } },
+    { slug: 'my-booking-detail', title: { en: 'Booking Details', ar: 'تفاصيل الحجز' } },
     { slug: 'search', title: { en: 'Search', ar: 'البحث' } },
     { slug: 'posts', title: { en: 'Blog', ar: 'المدونة' } },
     { slug: 'products', title: { en: 'Shop', ar: 'المتجر' } },
@@ -73,16 +73,16 @@ export async function migratePages(
     { slug: 'about', title: { en: 'About Us', ar: 'من نحن' } },
     { slug: 'submit-testimonial', title: { en: 'Leave a Testimonial', ar: 'شاركنا رأيك وتجربتك' } },
     // Account sub-pages (for direct block rendering routes)
-    { slug: 'account/orders', title: { en: 'Order History', ar: 'سجل الطلبات' } },
-    { slug: 'account/addresses', title: { en: 'Saved Addresses', ar: 'العناوين المحفوظة' } },
-    { slug: 'account/notifications', title: { en: 'Notifications', ar: 'الإشعارات' } },
+    { slug: 'my-account/orders', title: { en: 'Order History', ar: 'سجل الطلبات' } },
+    { slug: 'my-account/addresses', title: { en: 'Saved Addresses', ar: 'العناوين المحفوظة' } },
+    { slug: 'my-account/notifications', title: { en: 'Notifications', ar: 'الإشعارات' } },
     {
-      slug: 'account/security',
+      slug: 'my-account/security',
       title: { en: 'Security & Two-Factor Auth', ar: 'الأمان والمصادقة الثنائية' },
     },
-    { slug: 'account/bookings', title: { en: 'My Bookings', ar: 'حجوزاتي' } },
-    { slug: 'account/favourites', title: { en: 'My Favourites', ar: 'المفضلة' } },
-    { slug: 'account/reviews', title: { en: 'My Reviews', ar: 'تقييماتي' } },
+    { slug: 'my-account/bookings', title: { en: 'My Bookings', ar: 'حجوزاتي' } },
+    { slug: 'my-account/favourites', title: { en: 'My Favourites', ar: 'المفضلة' } },
+    { slug: 'my-account/reviews', title: { en: 'My Reviews', ar: 'تقييماتي' } },
     {
       slug: 'newsletter/unsubscribe',
       title: { en: 'Newsletter Unsubscribe', ar: 'إلغاء الاشتراك في النشرة البريدية' },
@@ -98,7 +98,7 @@ export async function migratePages(
     checkout: [{ blockType: 'checkout', title: 'Checkout' }],
     login: [{ blockType: 'login', title: 'Welcome Back', showForgotPassword: true }],
     register: [{ blockType: 'register', title: 'Create Your Account' }],
-    account: [
+    'my-account': [
       {
         blockType: 'account',
         showOrders: true,
@@ -106,8 +106,8 @@ export async function migratePages(
         showFavourites: true,
       },
     ],
-    profile: [{ blockType: 'profile', showBadges: true, showActivity: true }],
-    orders: [
+    'my-profile': [{ blockType: 'profile', showBadges: true, showActivity: true }],
+    'my-orders': [
       {
         blockType: 'orderHistory',
         title: 'My Order History',
@@ -117,7 +117,7 @@ export async function migratePages(
         allowClaimGuestOrders: true,
       },
     ],
-    favourites: [
+    'my-favourites': [
       {
         blockType: 'favouriteProducts',
         title: 'My Saved Favourites',
@@ -132,7 +132,7 @@ export async function migratePages(
         allowResourceSelection: true,
       },
     ],
-    bookings: [
+    'my-bookings': [
       {
         blockType: 'bookingHistory',
         title: 'My Appointments',
@@ -227,16 +227,16 @@ export async function migratePages(
       },
     ],
     // Account sub-pages
-    'account/orders': [
+    'my-account/orders': [
       {
         blockType: 'orderList',
         enableEcommerce: true,
         enableBookings: true,
       },
     ],
-    'account/addresses': [{ blockType: 'addressList' }],
-    'account/notifications': [{ blockType: 'notificationsList' }],
-    'account/security': [
+    'my-account/addresses': [{ blockType: 'addressList' }],
+    'my-account/notifications': [{ blockType: 'notificationsList' }],
+    'my-account/security': [
       {
         blockType: 'accountSecurity',
         title: 'Security & Two-Factor Auth',
@@ -246,9 +246,9 @@ export async function migratePages(
         allowBackupCodeRegeneration: true,
       },
     ],
-    'account/bookings': [{ blockType: 'bookingsList' }],
-    'account/favourites': [{ blockType: 'favouritesList', layout: 'grid', columns: '3' }],
-    'account/reviews': [
+    'my-account/bookings': [{ blockType: 'bookingsList' }],
+    'my-account/favourites': [{ blockType: 'favouritesList', layout: 'grid', columns: '3' }],
+    'my-account/reviews': [
       {
         blockType: 'reviewsList',
         title: 'My Reviews',
@@ -401,14 +401,14 @@ export async function migratePages(
       checkoutSlug: 'checkout',
       loginSlug: 'login',
       registerSlug: 'register',
-      accountSlug: 'account',
-      profileSlug: 'profile',
+      accountSlug: 'my-account',
+      profileSlug: 'my-profile',
       ordersSlug: 'orders',
-      orderDetailSlug: 'order-detail',
+      orderDetailSlug: 'my-order-detail',
       favouritesSlug: 'favourites',
       bookingSlug: 'booking',
       bookingsSlug: 'bookings',
-      bookingDetailSlug: 'booking-detail',
+      bookingDetailSlug: 'my-booking-detail',
       searchSlug: 'search',
       postsSlug: 'posts',
       productsSlug: 'products',

@@ -740,7 +740,7 @@ export async function notifyOrderPlaced(args: OrderPlacedNotificationArgs): Prom
         headline: `Order Confirmed: #${orderRef}`,
         content: customerEmailBody,
         cta: {
-          url: `${serverUrl}/account/orders?tab=ecommerce&orderId=${encodeURIComponent(args.orderId)}${args.reference ? `&ref=${encodeURIComponent(args.reference)}` : ''}`,
+          url: `${serverUrl}/my-account/orders?tab=ecommerce&orderId=${encodeURIComponent(args.orderId)}${args.reference ? `&ref=${encodeURIComponent(args.reference)}` : ''}`,
           buttonLabel: 'View Your Order',
         },
       },
@@ -880,7 +880,7 @@ export async function notifyOrderPlaced(args: OrderPlacedNotificationArgs): Prom
           classification: 'info',
           priority: '3',
           icon: 'ShoppingCart',
-          url: `/account/orders?tab=ecommerce&orderId=${args.orderId}&ref=${encodeURIComponent(orderRef)}`,
+          url: `/my-account/orders?tab=ecommerce&orderId=${args.orderId}&ref=${encodeURIComponent(orderRef)}`,
           alertType: 'order_placed',
           reference: {
             relationTo: 'orders',
@@ -985,7 +985,7 @@ export async function notifyBookingCreated(args: BookingCreatedNotificationArgs)
         cta: args.isGuest
           ? undefined
           : {
-              url: `${serverUrl}/account/orders?tab=bookings&bookingId=${encodeURIComponent(args.bookingId)}`,
+              url: `${serverUrl}/my-account/orders?tab=bookings&bookingId=${encodeURIComponent(args.bookingId)}`,
               buttonLabel: 'Manage Your Appointment',
             },
       },
@@ -1075,7 +1075,7 @@ export async function notifyBookingCreated(args: BookingCreatedNotificationArgs)
           classification: 'info',
           priority: '3',
           icon: 'Calendar',
-          url: `/account/orders?tab=bookings&bookingId=${args.bookingId}`,
+          url: `/my-account/orders?tab=bookings&bookingId=${args.bookingId}`,
           alertType: 'booking_created',
           reference: {
             relationTo: 'reservations',
@@ -1166,7 +1166,7 @@ export async function notifyRefundRaised(args: RefundRaisedNotificationArgs): Pr
         headline: `Return & Refund Request Received: #${args.reference || args.refundId}`,
         content: emailBody,
         cta: {
-          url: `${serverUrl}/account/orders?tab=ecommerce&refundId=${encodeURIComponent(args.refundId)}${args.orderReference ? `&ref=${encodeURIComponent(args.orderReference)}` : ''}`,
+          url: `${serverUrl}/my-account/orders?tab=ecommerce&refundId=${encodeURIComponent(args.refundId)}${args.orderReference ? `&ref=${encodeURIComponent(args.orderReference)}` : ''}`,
           buttonLabel: 'Track Return & Refund',
         },
       },
@@ -1248,7 +1248,7 @@ export async function notifyRefundRaised(args: RefundRaisedNotificationArgs): Pr
           classification: 'info',
           priority: '3',
           icon: 'AlertTriangle',
-          url: `/account/orders?tab=ecommerce&refundId=${args.refundId}`,
+          url: `/my-account/orders?tab=ecommerce&refundId=${args.refundId}`,
           alertType: 'refund_raised',
           reference: {
             relationTo: 'refunds',
@@ -1319,7 +1319,7 @@ export async function notifyRefundIssued(args: RefundIssuedNotificationArgs): Pr
         headline: `Refund Processed: #${refundRef}`,
         content: emailBody,
         cta: {
-          url: `${serverUrl}/account/orders?tab=ecommerce&refundId=${encodeURIComponent(args.refundId)}${args.orderReference ? `&ref=${encodeURIComponent(args.orderReference)}` : ''}`,
+          url: `${serverUrl}/my-account/orders?tab=ecommerce&refundId=${encodeURIComponent(args.refundId)}${args.orderReference ? `&ref=${encodeURIComponent(args.orderReference)}` : ''}`,
           buttonLabel: 'View Refund in Account',
         },
       },
@@ -1400,7 +1400,7 @@ export async function notifyRefundIssued(args: RefundIssuedNotificationArgs): Pr
           classification: 'info',
           priority: '3',
           icon: 'RotateCcw',
-          url: `/account/orders?tab=ecommerce&refundId=${args.refundId}`,
+          url: `/my-account/orders?tab=ecommerce&refundId=${args.refundId}`,
           alertType: 'refund_issued',
           reference: {
             relationTo: 'refunds',
@@ -1475,7 +1475,7 @@ export async function notifyBookingRescheduled(
         headline: `Appointment Rescheduled: ${args.serviceName}`,
         content: emailBody,
         cta: {
-          url: `${serverUrl}/account/orders?tab=bookings&bookingId=${encodeURIComponent(args.bookingId)}&rescheduled=true`,
+          url: `${serverUrl}/my-account/orders?tab=bookings&bookingId=${encodeURIComponent(args.bookingId)}&rescheduled=true`,
           buttonLabel: 'View Updated Appointment',
         },
       },
@@ -1535,7 +1535,7 @@ export async function notifyBookingRescheduled(
           classification: 'info',
           priority: '3',
           icon: 'Clock',
-          url: `/account/orders?tab=bookings&bookingId=${args.bookingId}&rescheduled=true`,
+          url: `/my-account/orders?tab=bookings&bookingId=${args.bookingId}&rescheduled=true`,
           alertType: 'booking_rescheduled',
           reference: {
             relationTo: 'reservations',
@@ -1662,7 +1662,7 @@ export async function notifyBookingCancelled(
           classification: 'warning',
           priority: '3',
           icon: 'CalendarX',
-          url: `/account/orders?tab=bookings&bookingId=${args.bookingId}`,
+          url: `/my-account/orders?tab=bookings&bookingId=${args.bookingId}`,
           alertType: 'booking_cancelled',
           reference: {
             relationTo: 'reservations',
@@ -1732,7 +1732,7 @@ export async function notifyPasswordChanged(args: PasswordChangedNotificationArg
         headline: 'Password Changed Successfully',
         content: emailBody,
         cta: {
-          url: `${serverUrl}/account?section=security&updated=password`,
+          url: `${serverUrl}/my-account?section=security&updated=password`,
           buttonLabel: 'Go to Security Settings',
         },
       },
@@ -1767,7 +1767,7 @@ export async function notifyPasswordChanged(args: PasswordChangedNotificationArg
         classification: 'info',
         priority: '3',
         icon: 'Key',
-        url: '/account?section=security',
+        url: '/my-account?section=security',
         alertType: 'password_changed',
       },
     }).catch(() => {})

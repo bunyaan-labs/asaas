@@ -40,7 +40,7 @@ export const defaultEmailTranslations = {
     WELCOME_USER: {
       title: 'Welcome to our Platform',
       content: 'We are happy to have you join us! Your account has been created successfully.',
-      cta: { url: '/account?welcome=true', buttonLabel: 'Go to Your Account' },
+      cta: { url: '/my-account?welcome=true', buttonLabel: 'Go to Your Account' },
     },
     ADMIN_CONTACT: {
       title: 'Reply to Your Inquiry',
@@ -157,7 +157,7 @@ export const defaultEmailTranslations = {
     WELCOME_USER: {
       title: 'مرحباً بك',
       content: 'نحن سعداء بانضمامك إلينا! تم إنشاء حسابك بنجاح.',
-      cta: { url: '/account?welcome=true', buttonLabel: 'الذهاب إلى حسابك' },
+      cta: { url: '/my-account?welcome=true', buttonLabel: 'الذهاب إلى حسابك' },
     },
     ADMIN_CONTACT: {
       title: 'رد على استفسارك',

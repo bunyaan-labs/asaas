@@ -68,7 +68,7 @@ export const AccountSecurityBlock: React.FC<AccountSecurityBlockProps> = (props)
   const { canEdit, isEditModeActive } = useFrontendEdit()
   const editModeActive = canEdit && isEditModeActive
 
-  const accountUrl = pageUrls?.account || '/account'
+  const accountUrl = pageUrls?.account || '/my-account'
   const signInUrl = pageUrls?.signIn || '/login'
   const accountFallbackStrings = getAccountMessages(activeLocale)
 
@@ -293,7 +293,7 @@ export const AccountSecurityBlock: React.FC<AccountSecurityBlockProps> = (props)
           </CardHeader>
           <CardContent className="flex justify-center px-6 pb-6 pt-3 sm:px-8 sm:pb-8">
             <AsaasButton
-              href={`${signInUrl}?redirect=${encodeURIComponent(pageUrls?.accountSecurity || '/account/security')}`}
+              href={`${signInUrl}?redirect=${encodeURIComponent(pageUrls?.accountSecurity || '/my-account/security')}`}
               variant="primary"
               size="medium"
               dir={rtl}

@@ -8,6 +8,8 @@ import {
 import { seedClinic } from './seedClinic'
 import { seedDefaultPageTemplates } from './seedDefaultPageTemplates'
 import { seedPages } from './seedPages'
+import { seedPagesEndpoint } from './seedPagesEndpoint'
+import { seedContentEndpoint } from './seedContentEndpoint'
 import { migratePages } from './migratePages'
 import { seedPosts } from './seedPosts'
 import { seedProducts } from './seedProducts'
@@ -463,10 +465,10 @@ describe('Non-destructive Seeding vs --override Behavior', () => {
 describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => {
   it('resolveCandidatePageSlugs & matchPageForSlug resolve account sub-paths against ${accountSlug}/${subpath}', () => {
     const seededPages = [
-      { id: '1', slug: 'account/addresses', title: 'Saved Addresses' },
-      { id: '2', slug: 'account/notifications', title: 'Notifications & Alerts' },
-      { id: '3', slug: 'account/security', title: 'Security & Two-Factor Auth' },
-      { id: '4', slug: 'account/reviews', title: 'My Reviews' },
+      { id: '1', slug: 'my-account/addresses', title: 'Saved Addresses' },
+      { id: '2', slug: 'my-account/notifications', title: 'Notifications & Alerts' },
+      { id: '3', slug: 'my-account/security', title: 'Security & Two-Factor Auth' },
+      { id: '4', slug: 'my-account/reviews', title: 'My Reviews' },
       { id: '5', slug: 'newsletter/unsubscribe', title: 'Newsletter Unsubscribe' },
       { id: '6', slug: 'dashboard/addresses', title: 'Custom Dashboard Addresses' },
     ]
@@ -487,15 +489,15 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
       resolveCandidatePageSlugs({
         fieldPath: 'addressesSlug',
         value: 'addresses',
-        accountSlug: 'account',
+        accountSlug: 'my-account',
       }),
-    ).toEqual(['account/addresses', 'addresses'])
+    ).toEqual(['my-account/addresses', 'addresses'])
 
     expect(
       matchPageForSlug(seededPages, {
         fieldPath: 'addressesSlug',
         value: 'addresses',
-        accountSlug: 'account',
+        accountSlug: 'my-account',
       })?.id,
     ).toBe('1')
 
@@ -503,7 +505,7 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
       matchPageForSlug(seededPages, {
         fieldPath: 'notificationsSlug',
         value: 'notifications',
-        accountSlug: 'account',
+        accountSlug: 'my-account',
       })?.id,
     ).toBe('2')
 
@@ -511,7 +513,7 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
       matchPageForSlug(seededPages, {
         fieldPath: 'securitySlug',
         value: 'security',
-        accountSlug: 'account',
+        accountSlug: 'my-account',
       })?.id,
     ).toBe('3')
 
@@ -519,7 +521,7 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
       matchPageForSlug(seededPages, {
         fieldPath: 'reviewsSlug',
         value: 'reviews',
-        accountSlug: 'account',
+        accountSlug: 'my-account',
       })?.id,
     ).toBe('4')
 
@@ -527,7 +529,7 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
       matchPageForSlug(seededPages, {
         fieldPath: 'newsletterUnsubscribeSlug',
         value: 'newsletter/unsubscribe',
-        accountSlug: 'account',
+        accountSlug: 'my-account',
       })?.id,
     ).toBe('5')
 
@@ -543,13 +545,13 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
     expect(
       resolveCandidatePageSlugs({
         fieldPath: 'addressesSlug',
-        value: 'account/addresses',
-        accountSlug: 'account',
+        value: 'my-account/addresses',
+        accountSlug: 'my-account',
       }),
-    ).toEqual(['account/addresses'])
+    ).toEqual(['my-account/addresses'])
   })
 
-  it('seedPages seeds account/reviews, newsletter/unsubscribe, and all required page-slug entries with blocks', async () => {
+  it('seedPages seeds my-account/reviews, newsletter/unsubscribe, and all required page-slug entries with blocks', async () => {
     const mock = createStatefulMockPayload()
 
     const result = await seedPages(mock.payload, { silent: true })
@@ -560,10 +562,10 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
 
     // All 5 previously unreported/unmatched settings pages exist with proper UI blocks & initial content
     const expectedSubPages: Array<[string, string]> = [
-      ['account/addresses', 'addressList'],
-      ['account/notifications', 'notificationsList'],
-      ['account/security', 'accountSecurity'],
-      ['account/reviews', 'reviewsList'],
+      ['my-account/addresses', 'addressList'],
+      ['my-account/notifications', 'notificationsList'],
+      ['my-account/security', 'accountSecurity'],
+      ['my-account/reviews', 'reviewsList'],
       ['newsletter/unsubscribe', 'newsletterUnsubscribe'],
     ]
 
@@ -574,7 +576,7 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
       expect((doc?.layout as any[])[0]?.blockType).toBe(expectedBlockType)
     }
 
-    const reviewsDoc = pageBySlug.get('account/reviews')
+    const reviewsDoc = pageBySlug.get('my-account/reviews')
     expect((reviewsDoc?.layout as any[])[0]?.title).toBeTruthy()
     expect((reviewsDoc?.layout as any[])[0]?.subtitle).toBeTruthy()
 
@@ -584,6 +586,10 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
 
     // Settings global receives newsletterUnsubscribeSlug alongside every other default page slug
     const settings = mock.globals.settings
+    expect(settings.accountSlug).toBe('my-account')
+    expect(settings.profileSlug).toBe('my-profile')
+    expect(settings.orderDetailSlug).toBe('my-order-detail')
+    expect(settings.bookingDetailSlug).toBe('my-booking-detail')
     expect(settings.newsletterUnsubscribeSlug).toBe('newsletter/unsubscribe')
     expect(settings.addressesSlug).toBe('addresses')
     expect(settings.notificationsSlug).toBe('notifications')
@@ -650,7 +656,7 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
     expect(result.errors).toEqual([])
 
     const slugs = new Set((mock.store.pages ?? []).map((p) => String(p.slug)))
-    expect(slugs.has('account/reviews')).toBe(true)
+    expect(slugs.has('my-account/reviews')).toBe(true)
     expect(slugs.has('newsletter/unsubscribe')).toBe(true)
     expect(mock.globals.settings?.newsletterUnsubscribeSlug).toBe('newsletter/unsubscribe')
   })
@@ -774,5 +780,191 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
     const navUrls = headerNav.map((item) => item.link?.url)
     expect(navUrls).toContain('/features')
     expect(navUrls).toContain('/admin-features')
+  })
+})
+
+describe('seedPagesEndpoint (Admin Panel Non-Destructive Seed)', () => {
+  it('rejects unauthorized callers with 403', async () => {
+    const mock = createStatefulMockPayload()
+    const res = await (seedPagesEndpoint.handler as any)({
+      user: { role: 'member' },
+      payload: mock.payload,
+      query: {},
+    })
+
+    expect(res.status).toBe(403)
+    const body = await res.json()
+    expect(body.success).toBe(false)
+    expect(mock.create).not.toHaveBeenCalled()
+  })
+
+  it('always runs non-destructively even if override flags are passed in query or body', async () => {
+    const mock = createStatefulMockPayload()
+
+    // First run seeds all pages
+    const firstRes = await (seedPagesEndpoint.handler as any)({
+      user: { role: 'admin' },
+      payload: mock.payload,
+      query: {},
+      json: async () => ({}),
+    })
+    expect(firstRes.status).toBe(200)
+    const firstBody = await firstRes.json()
+    expect(firstBody.success).toBe(true)
+    expect(firstBody.created.length).toBeGreaterThan(0)
+
+    // Customize an existing page title/layout & settings slug
+    const homePage = (mock.store.pages ?? []).find((p) => p.slug === 'home')
+    expect(homePage).toBeDefined()
+    homePage!.layout = [{ blockType: 'customHero', title: 'Keep Me' }]
+    mock.globals.settings = { ...(mock.globals.settings ?? {}), cartSlug: 'my-basket' }
+    mock.clearSpies()
+
+    // Second run with hostile override flags in both query and body must still skip everything
+    const secondRes = await (seedPagesEndpoint.handler as any)({
+      user: { role: 'editor' },
+      payload: mock.payload,
+      query: { override: 'true', overwriteLayouts: 'true', all: 'true' },
+      json: async () => ({ override: true, overwriteLayouts: true, all: true }),
+    })
+    expect(secondRes.status).toBe(200)
+    const secondBody = await secondRes.json()
+    expect(secondBody.success).toBe(true)
+    expect(secondBody.created).toHaveLength(0)
+    expect(secondBody.skipped.length).toBeGreaterThan(0)
+
+    expect(
+      mock.create.mock.calls.filter(([args]) => ['pages', 'page-templates'].includes(args.collection)),
+    ).toHaveLength(0)
+    expect(
+      mock.update.mock.calls.filter(([args]) => ['pages', 'page-templates'].includes(args.collection)),
+    ).toHaveLength(0)
+    expect(mock.updateGlobal).not.toHaveBeenCalled()
+    expect(homePage!.layout).toEqual([{ blockType: 'customHero', title: 'Keep Me' }])
+    expect(mock.globals.settings.cartSlug).toBe('my-basket')
+  })
+})
+
+describe('seedContentEndpoint (Website Status Non-Destructive Content Seed)', () => {
+  it('rejects unauthorized callers (403) and invalid targets (400)', async () => {
+    const mock = createStatefulMockPayload()
+
+    const unauthRes = await (seedContentEndpoint.handler as any)({
+      user: { role: 'member' },
+      payload: mock.payload,
+      query: {},
+      json: async () => ({ target: 'products' }),
+    })
+    expect(unauthRes.status).toBe(403)
+
+    const badTargetRes = await (seedContentEndpoint.handler as any)({
+      user: { role: 'admin' },
+      payload: mock.payload,
+      query: {},
+      json: async () => ({ target: 'all' }),
+    })
+    expect(badTargetRes.status).toBe(400)
+    expect(mock.create).not.toHaveBeenCalled()
+  })
+
+  it('seeds products, services (without fake bookings), and posts strictly by missing title/name and never updates or deletes existing docs', async () => {
+    const mock = createStatefulMockPayload({
+      categories: [
+        // Existing category missing parent/rootSlug — must NOT be updated non-destructively
+        { id: 'cat-existing', title: 'Electronics', slug: 'electronics' },
+      ],
+      products: [
+        // Same title with a custom slug — must be skipped and untouched
+        {
+          id: 'prod-existing',
+          title: 'Wireless Noise-Canceling Headphones',
+          slug: 'custom-headphones-slug',
+          inventory: 99,
+        },
+      ],
+      services: [
+        // Same name — must be skipped and untouched
+        {
+          id: 'srv-existing',
+          name: 'Comprehensive Cardiology Consultation & ECG',
+          priceInUSD: 99999,
+        },
+      ],
+      posts: [
+        // Same title with a custom slug — must be skipped and untouched
+        {
+          id: 'post-existing',
+          title: 'Sample Post 1 — Platform & Development Update',
+          slug: 'my-custom-post-1',
+        },
+      ],
+    })
+
+    // Seed products with hostile override flags
+    const prodRes = await (seedContentEndpoint.handler as any)({
+      user: { role: 'admin' },
+      payload: mock.payload,
+      query: { override: 'true' },
+      json: async () => ({ target: 'products', override: true }),
+    })
+    expect(prodRes.status).toBe(200)
+    const prodBody = await prodRes.json()
+    expect(prodBody.success).toBe(true)
+    expect(prodBody.created.length).toBeGreaterThan(0)
+    expect(prodBody.skipped).toContain('Product: Wireless Noise-Canceling Headphones')
+    expect(mock.update).not.toHaveBeenCalled()
+    expect(mock.delete).not.toHaveBeenCalled()
+    expect((mock.store.products ?? []).find((p) => p.id === 'prod-existing')?.inventory).toBe(99)
+    expect((mock.store.categories ?? []).find((c) => c.id === 'cat-existing')?.parent).toBeUndefined()
+
+    mock.clearSpies()
+
+    // Seed services with hostile override flags (and must not create fake bookings)
+    const srvRes = await (seedContentEndpoint.handler as any)({
+      user: { role: 'editor' },
+      payload: mock.payload,
+      query: { override: 'true' },
+      json: async () => ({ target: 'services', override: true }),
+    })
+    expect(srvRes.status).toBe(200)
+    const srvBody = await srvRes.json()
+    expect(srvBody.success).toBe(true)
+    expect(srvBody.skipped).toContain('Service: Comprehensive Cardiology Consultation & ECG')
+    expect(mock.update).not.toHaveBeenCalled()
+    expect(mock.delete).not.toHaveBeenCalled()
+    expect((mock.store.services ?? []).find((s) => s.id === 'srv-existing')?.priceInUSD).toBe(99999)
+    expect(mock.store.reservations ?? []).toHaveLength(0)
+
+    mock.clearSpies()
+
+    // Seed posts with hostile override flags
+    const postRes = await (seedContentEndpoint.handler as any)({
+      user: { role: 'admin' },
+      payload: mock.payload,
+      query: { override: 'true' },
+      json: async () => ({ target: 'posts', override: true }),
+    })
+    expect(postRes.status).toBe(200)
+    const postBody = await postRes.json()
+    expect(postBody.success).toBe(true)
+    expect(postBody.skipped).toContain('Post: Sample Post 1 — Platform & Development Update')
+    expect(mock.update).not.toHaveBeenCalled()
+    expect(mock.delete).not.toHaveBeenCalled()
+    expect((mock.store.posts ?? []).find((p) => p.id === 'post-existing')?.slug).toBe(
+      'my-custom-post-1',
+    )
+
+    // Re-running products must perform zero creates and zero updates (including variants)
+    mock.clearSpies()
+    const prodRes2 = await (seedContentEndpoint.handler as any)({
+      user: { role: 'admin' },
+      payload: mock.payload,
+      query: {},
+      json: async () => ({ target: 'products' }),
+    })
+    expect(prodRes2.status).toBe(200)
+    expect(mock.create).not.toHaveBeenCalled()
+    expect(mock.update).not.toHaveBeenCalled()
+    expect(mock.delete).not.toHaveBeenCalled()
   })
 })
