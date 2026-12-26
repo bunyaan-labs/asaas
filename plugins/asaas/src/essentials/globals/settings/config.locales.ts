@@ -563,6 +563,62 @@ export const settingsLocales = {
     en: 'Dynamic URL prefix for viewing any user\'s public read-only profile at /<prefix>/<userId> (e.g. /u/123). Not a standalone page — checked against Page Templates (Users template with the Public Profile block).',
     ar: 'بادئة رابط ديناميكية لعرض الملف الشخصي العام (للقراءة فقط) لأي مستخدم عبر /<prefix>/<userId> (مثل: /u/123). ليست صفحة مستقلة — يتم التحقق منها في قوالب الصفحات Page Templates (قالب users مع مكوّن Public Profile).',
   },
+  groupSlugCoreContent: {
+    en: 'Core Website, Content & Legal',
+    ar: 'الصفحات الأساسية والمحتوى والقانونية',
+  },
+  descriptionSlugCoreContent: {
+    en: 'Home page, blog, search, contact, FAQ, and legal policy pages.',
+    ar: 'الصفحة الرئيسية، المدونة، البحث، اتصل بنا، الأسئلة الشائعة، والصفحات القانونية.',
+  },
+  groupSlugAuth: {
+    en: 'Authentication & Two-Factor Security',
+    ar: 'المصادقة والأمان والتحقق بخطوتين',
+  },
+  descriptionSlugAuth: {
+    en: 'Sign-in, registration, password recovery, and 2FA challenge/setup flows.',
+    ar: 'صفحات تسجيل الدخول، إنشاء الحساب، استعادة كلمة المرور، وإعداد/التحقق بخطوتين.',
+  },
+  groupSlugAccounts: {
+    en: 'Accounts & User Area',
+    ar: 'الحسابات ومنطقة المستخدم',
+  },
+  descriptionSlugAccounts: {
+    en: 'Signed-in account hub, private profile, dynamic public profile prefix (/u/<id>), and nested account sub-pages (/my-account/*).',
+    ar: 'لوحة حساب المستخدم المسجّل، الملف الشخصي الخاص، بادئة الملف الشخصي العام (/u/<id>)، والصفحات الفرعية للحساب (/my-account/*).',
+  },
+  groupSlugEcommerce: {
+    en: 'eCommerce & Orders',
+    ar: 'المتجر الإلكتروني والطلبات',
+  },
+  descriptionSlugEcommerce: {
+    en: 'Store catalog, cart, checkout, confirmation, order history/details, and favourites.',
+    ar: 'كتالوج المتجر، السلة، الدفع، تأكيد الطلب، سجل/تفاصيل الطلبات، والمفضلة.',
+  },
+  groupSlugBookings: {
+    en: 'Bookings & Services',
+    ar: 'الحجوزات والخدمات',
+  },
+  descriptionSlugBookings: {
+    en: 'Services catalog, appointment booking wizard, and customer booking history/details.',
+    ar: 'كتالوج الخدمات، معالج حجز المواعيد، وسجل/تفاصيل حجوزات العميل.',
+  },
+  groupSlugEngagement: {
+    en: 'Engagement & Marketing',
+    ar: 'التفاعل والتسويق',
+  },
+  descriptionSlugEngagement: {
+    en: 'Customer testimonial submission and newsletter unsubscribe pages.',
+    ar: 'صفحات إرسال توصيات العملاء وإلغاء الاشتراك في النشرة البريدية.',
+  },
+  groupSlugSystem: {
+    en: 'System & Error Pages',
+    ar: 'صفحات النظام والأخطاء',
+  },
+  descriptionSlugSystem: {
+    en: 'Fallback pages for missing routes (404) and offline PWA state.',
+    ar: 'صفحات بديلة للمسارات غير الموجودة (404) وحالة عدم الاتصال بالإنترنت.',
+  },
   labelNotFoundSlug: { en: '404 Not Found Page', ar: 'صفحة 404 غير موجودة' },
   labelOfflineSlug: { en: 'Offline Page', ar: 'صفحة عدم الاتصال' },
 }

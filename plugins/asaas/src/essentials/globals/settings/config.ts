@@ -331,303 +331,389 @@ export function buildSettingsGlobal(extraLocales?: (string | LocaleConfig)[]): G
                   },
                 },
               },
-              // ── Core, Content & Legal ──────────────────────────────────────────
+              // ── 1. Core Website, Content & Legal ───────────────────────────────
               {
-                type: 'row',
+                type: 'collapsible',
+                label: settingsLocales.groupSlugCoreContent,
+                admin: {
+                  initCollapsed: false,
+                  description: settingsLocales.descriptionSlugCoreContent,
+                },
                 fields: [
-                  createSlugField({
-                    name: 'homeSlug',
-                    label: settingsLocales.labelHomeSlug,
-                    defaultValue: 'home',
-                    description: settingsLocales.descriptionHomeSlug,
-                    readOnly: true,
-                    width: '33%',
-                    hooks: {
-                      beforeValidate: [() => 'home'],
-                    },
-                  }),
-                  createSlugField({
-                    name: 'postsSlug',
-                    label: settingsLocales.labelPostsSlug,
-                    defaultValue: 'posts',
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'searchSlug',
-                    label: settingsLocales.labelSearchSlug,
-                    defaultValue: 'search',
-                    width: '33%',
-                  }),
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'homeSlug',
+                        label: settingsLocales.labelHomeSlug,
+                        defaultValue: 'home',
+                        description: settingsLocales.descriptionHomeSlug,
+                        readOnly: true,
+                        width: '33%',
+                        hooks: {
+                          beforeValidate: [() => 'home'],
+                        },
+                      }),
+                      createSlugField({
+                        name: 'postsSlug',
+                        label: settingsLocales.labelPostsSlug,
+                        defaultValue: 'posts',
+                        width: '33%',
+                      }),
+                      createSlugField({
+                        name: 'searchSlug',
+                        label: settingsLocales.labelSearchSlug,
+                        defaultValue: 'search',
+                        width: '33%',
+                      }),
+                    ],
+                  },
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'contactSlug',
+                        label: settingsLocales.labelContactSlug,
+                        defaultValue: 'contact',
+                        width: '50%',
+                      }),
+                      createSlugField({
+                        name: 'faqSlug',
+                        label: settingsLocales.labelFaqSlug,
+                        defaultValue: 'faq',
+                        width: '50%',
+                      }),
+                    ],
+                  },
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'termsSlug',
+                        label: settingsLocales.labelTermsSlug,
+                        defaultValue: 'terms',
+                        width: '50%',
+                      }),
+                      createSlugField({
+                        name: 'privacySlug',
+                        label: settingsLocales.labelPrivacySlug,
+                        defaultValue: 'privacy',
+                        width: '50%',
+                      }),
+                    ],
+                  },
                 ],
               },
+              // ── 2. Authentication & Two-Factor Security ────────────────────────
               {
-                type: 'row',
+                type: 'collapsible',
+                label: settingsLocales.groupSlugAuth,
+                admin: {
+                  initCollapsed: false,
+                  description: settingsLocales.descriptionSlugAuth,
+                },
                 fields: [
-                  createSlugField({
-                    name: 'productsSlug',
-                    label: settingsLocales.labelProductsSlug,
-                    defaultValue: 'products',
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'servicesSlug',
-                    label: settingsLocales.labelServicesSlug,
-                    defaultValue: 'services',
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'contactSlug',
-                    label: settingsLocales.labelContactSlug,
-                    defaultValue: 'contact',
-                    width: '33%',
-                  }),
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'loginSlug',
+                        label: settingsLocales.labelLoginSlug,
+                        defaultValue: 'login',
+                        width: '33%',
+                      }),
+                      createSlugField({
+                        name: 'registerSlug',
+                        label: settingsLocales.labelRegisterSlug,
+                        defaultValue: 'register',
+                        width: '33%',
+                      }),
+                      createSlugField({
+                        name: 'forgotPasswordSlug',
+                        label: settingsLocales.labelForgotPasswordSlug,
+                        defaultValue: 'forgot-password',
+                        description: settingsLocales.descriptionForgotPasswordSlug,
+                        width: '33%',
+                      }),
+                    ],
+                  },
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'passwordResetSlug',
+                        label: settingsLocales.labelPasswordResetSlug,
+                        defaultValue: 'password-reset',
+                        description: settingsLocales.descriptionPasswordResetSlug,
+                        width: '33%',
+                      }),
+                      createSlugField({
+                        name: 'twoFactorSlug',
+                        label: settingsLocales.labelTwoFactorSlug,
+                        defaultValue: 'two-factor',
+                        description: settingsLocales.descriptionTwoFactorSlug,
+                        width: '33%',
+                      }),
+                      createSlugField({
+                        name: 'twoFactorSetupSlug',
+                        label: settingsLocales.labelTwoFactorSetupSlug,
+                        defaultValue: 'two-factor/setup',
+                        description: settingsLocales.descriptionTwoFactorSetupSlug,
+                        width: '33%',
+                      }),
+                    ],
+                  },
                 ],
               },
+              // ── 3. Accounts & User Area ────────────────────────────────────────
               {
-                type: 'row',
+                type: 'collapsible',
+                label: settingsLocales.groupSlugAccounts,
+                admin: {
+                  initCollapsed: false,
+                  description: settingsLocales.descriptionSlugAccounts,
+                },
                 fields: [
-                  createSlugField({
-                    name: 'faqSlug',
-                    label: settingsLocales.labelFaqSlug,
-                    defaultValue: 'faq',
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'termsSlug',
-                    label: settingsLocales.labelTermsSlug,
-                    defaultValue: 'terms',
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'privacySlug',
-                    label: settingsLocales.labelPrivacySlug,
-                    defaultValue: 'privacy',
-                    width: '33%',
-                  }),
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'accountSlug',
+                        label: settingsLocales.labelAccountSlug,
+                        defaultValue: 'my-account',
+                        description: settingsLocales.descriptionAccountSlug,
+                        width: '33%',
+                      }),
+                      createSlugField({
+                        name: 'profileSlug',
+                        label: settingsLocales.labelProfileSlug,
+                        defaultValue: 'my-profile',
+                        description: settingsLocales.descriptionProfileSlug,
+                        width: '33%',
+                      }),
+                      createSlugField({
+                        name: 'publicProfileSlug',
+                        label: settingsLocales.labelPublicProfileSlug,
+                        defaultValue: 'u',
+                        description: settingsLocales.descriptionPublicProfileSlug,
+                        width: '33%',
+                      }),
+                    ],
+                  },
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'addressesSlug',
+                        label: settingsLocales.labelAddressesSlug,
+                        defaultValue: 'addresses',
+                        description: settingsLocales.descriptionAddressesSlug,
+                        width: '33%',
+                      }),
+                      createSlugField({
+                        name: 'notificationsSlug',
+                        label: settingsLocales.labelNotificationsSlug,
+                        defaultValue: 'notifications',
+                        description: settingsLocales.descriptionNotificationsSlug,
+                        width: '33%',
+                      }),
+                      createSlugField({
+                        name: 'securitySlug',
+                        label: settingsLocales.labelSecuritySlug,
+                        defaultValue: 'security',
+                        description: settingsLocales.descriptionSecuritySlug,
+                        width: '33%',
+                      }),
+                    ],
+                  },
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'reviewsSlug',
+                        label: settingsLocales.labelReviewsSlug,
+                        defaultValue: 'reviews',
+                        description: settingsLocales.descriptionReviewsSlug,
+                        width: '33%',
+                      }),
+                    ],
+                  },
                 ],
               },
-              // ── Authentication ─────────────────────────────────────────────────
+              // ── 4. eCommerce & Orders ──────────────────────────────────────────
               {
-                type: 'row',
+                type: 'collapsible',
+                label: settingsLocales.groupSlugEcommerce,
+                admin: {
+                  initCollapsed: false,
+                  description: settingsLocales.descriptionSlugEcommerce,
+                },
                 fields: [
-                  createSlugField({
-                    name: 'loginSlug',
-                    label: settingsLocales.labelLoginSlug,
-                    defaultValue: 'login',
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'registerSlug',
-                    label: settingsLocales.labelRegisterSlug,
-                    defaultValue: 'register',
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'forgotPasswordSlug',
-                    label: settingsLocales.labelForgotPasswordSlug,
-                    defaultValue: 'forgot-password',
-                    description: settingsLocales.descriptionForgotPasswordSlug,
-                    width: '33%',
-                  }),
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'productsSlug',
+                        label: settingsLocales.labelProductsSlug,
+                        defaultValue: 'products',
+                        width: '33%',
+                      }),
+                      createSlugField({
+                        name: 'cartSlug',
+                        label: settingsLocales.labelCartSlug,
+                        defaultValue: 'cart',
+                        width: '33%',
+                      }),
+                      createSlugField({
+                        name: 'checkoutSlug',
+                        label: settingsLocales.labelCheckoutSlug,
+                        defaultValue: 'checkout',
+                        width: '33%',
+                      }),
+                    ],
+                  },
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'orderConfirmationSlug',
+                        label: settingsLocales.labelOrderConfirmationSlug,
+                        defaultValue: 'order-confirmation',
+                        width: '33%',
+                      }),
+                      createSlugField({
+                        name: 'ordersSlug',
+                        label: settingsLocales.labelOrdersSlug,
+                        defaultValue: 'orders',
+                        description: settingsLocales.descriptionOrdersSlug,
+                        width: '33%',
+                      }),
+                      createSlugField({
+                        name: 'orderDetailSlug',
+                        label: settingsLocales.labelOrderDetailSlug,
+                        defaultValue: 'my-order-detail',
+                        description: settingsLocales.descriptionOrderDetailSlug,
+                        width: '33%',
+                      }),
+                    ],
+                  },
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'favouritesSlug',
+                        label: settingsLocales.labelFavouritesSlug,
+                        defaultValue: 'favourites',
+                        description: settingsLocales.descriptionFavouritesSlug,
+                        width: '33%',
+                      }),
+                    ],
+                  },
                 ],
               },
+              // ── 5. Bookings & Services ─────────────────────────────────────────
               {
-                type: 'row',
+                type: 'collapsible',
+                label: settingsLocales.groupSlugBookings,
+                admin: {
+                  initCollapsed: false,
+                  description: settingsLocales.descriptionSlugBookings,
+                },
                 fields: [
-                  createSlugField({
-                    name: 'passwordResetSlug',
-                    label: settingsLocales.labelPasswordResetSlug,
-                    defaultValue: 'password-reset',
-                    description: settingsLocales.descriptionPasswordResetSlug,
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'twoFactorSlug',
-                    label: settingsLocales.labelTwoFactorSlug,
-                    defaultValue: 'two-factor',
-                    description: settingsLocales.descriptionTwoFactorSlug,
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'twoFactorSetupSlug',
-                    label: settingsLocales.labelTwoFactorSetupSlug,
-                    defaultValue: 'two-factor/setup',
-                    description: settingsLocales.descriptionTwoFactorSetupSlug,
-                    width: '33%',
-                  }),
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'servicesSlug',
+                        label: settingsLocales.labelServicesSlug,
+                        defaultValue: 'services',
+                        width: '50%',
+                      }),
+                      createSlugField({
+                        name: 'bookingSlug',
+                        label: settingsLocales.labelBookingSlug,
+                        defaultValue: 'booking',
+                        width: '50%',
+                      }),
+                    ],
+                  },
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'bookingsSlug',
+                        label: settingsLocales.labelBookingsSlug,
+                        defaultValue: 'bookings',
+                        description: settingsLocales.descriptionBookingsSlug,
+                        width: '50%',
+                      }),
+                      createSlugField({
+                        name: 'bookingDetailSlug',
+                        label: settingsLocales.labelBookingDetailSlug,
+                        defaultValue: 'my-booking-detail',
+                        description: settingsLocales.descriptionBookingDetailSlug,
+                        width: '50%',
+                      }),
+                    ],
+                  },
                 ],
               },
-              // ── Accounts & User ────────────────────────────────────────────────
+              // ── 6. Engagement & Marketing ──────────────────────────────────────
               {
-                type: 'row',
+                type: 'collapsible',
+                label: settingsLocales.groupSlugEngagement,
+                admin: {
+                  initCollapsed: false,
+                  description: settingsLocales.descriptionSlugEngagement,
+                },
                 fields: [
-                  createSlugField({
-                    name: 'accountSlug',
-                    label: settingsLocales.labelAccountSlug,
-                    defaultValue: 'my-account',
-                    description: settingsLocales.descriptionAccountSlug,
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'profileSlug',
-                    label: settingsLocales.labelProfileSlug,
-                    defaultValue: 'my-profile',
-                    description: settingsLocales.descriptionProfileSlug,
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'publicProfileSlug',
-                    label: settingsLocales.labelPublicProfileSlug,
-                    defaultValue: 'u',
-                    description: settingsLocales.descriptionPublicProfileSlug,
-                    width: '33%',
-                  }),
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'submitTestimonialSlug',
+                        label: settingsLocales.labelSubmitTestimonialSlug,
+                        defaultValue: 'submit-testimonial',
+                        description: settingsLocales.descriptionSubmitTestimonialSlug,
+                        width: '50%',
+                      }),
+                      createSlugField({
+                        name: 'newsletterUnsubscribeSlug',
+                        label: settingsLocales.labelNewsletterUnsubscribeSlug,
+                        defaultValue: 'newsletter/unsubscribe',
+                        description: settingsLocales.descriptionNewsletterUnsubscribeSlug,
+                        width: '50%',
+                      }),
+                    ],
+                  },
                 ],
               },
+              // ── 7. System & Error Pages ────────────────────────────────────────
               {
-                type: 'row',
+                type: 'collapsible',
+                label: settingsLocales.groupSlugSystem,
+                admin: {
+                  initCollapsed: false,
+                  description: settingsLocales.descriptionSlugSystem,
+                },
                 fields: [
-                  createSlugField({
-                    name: 'addressesSlug',
-                    label: settingsLocales.labelAddressesSlug,
-                    defaultValue: 'addresses',
-                    description: settingsLocales.descriptionAddressesSlug,
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'notificationsSlug',
-                    label: settingsLocales.labelNotificationsSlug,
-                    defaultValue: 'notifications',
-                    description: settingsLocales.descriptionNotificationsSlug,
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'securitySlug',
-                    label: settingsLocales.labelSecuritySlug,
-                    defaultValue: 'security',
-                    description: settingsLocales.descriptionSecuritySlug,
-                    width: '33%',
-                  }),
-                ],
-              },
-              // ── E-Commerce & Orders ────────────────────────────────────────────
-              {
-                type: 'row',
-                fields: [
-                  createSlugField({
-                    name: 'cartSlug',
-                    label: settingsLocales.labelCartSlug,
-                    defaultValue: 'cart',
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'checkoutSlug',
-                    label: settingsLocales.labelCheckoutSlug,
-                    defaultValue: 'checkout',
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'orderConfirmationSlug',
-                    label: settingsLocales.labelOrderConfirmationSlug,
-                    defaultValue: 'order-confirmation',
-                    width: '33%',
-                  }),
-                ],
-              },
-              {
-                type: 'row',
-                fields: [
-                  createSlugField({
-                    name: 'ordersSlug',
-                    label: settingsLocales.labelOrdersSlug,
-                    defaultValue: 'orders',
-                    description: settingsLocales.descriptionOrdersSlug,
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'orderDetailSlug',
-                    label: settingsLocales.labelOrderDetailSlug,
-                    defaultValue: 'my-order-detail',
-                    description: settingsLocales.descriptionOrderDetailSlug,
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'favouritesSlug',
-                    label: settingsLocales.labelFavouritesSlug,
-                    defaultValue: 'favourites',
-                    description: settingsLocales.descriptionFavouritesSlug,
-                    width: '33%',
-                  }),
-                ],
-              },
-              // ── Bookings & Reservations ────────────────────────────────────────
-              {
-                type: 'row',
-                fields: [
-                  createSlugField({
-                    name: 'bookingSlug',
-                    label: settingsLocales.labelBookingSlug,
-                    defaultValue: 'booking',
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'bookingsSlug',
-                    label: settingsLocales.labelBookingsSlug,
-                    defaultValue: 'bookings',
-                    description: settingsLocales.descriptionBookingsSlug,
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'bookingDetailSlug',
-                    label: settingsLocales.labelBookingDetailSlug,
-                    defaultValue: 'my-booking-detail',
-                    description: settingsLocales.descriptionBookingDetailSlug,
-                    width: '33%',
-                  }),
-                ],
-              },
-              // ── Engagement & System ────────────────────────────────────────────
-              {
-                type: 'row',
-                fields: [
-                  createSlugField({
-                    name: 'reviewsSlug',
-                    label: settingsLocales.labelReviewsSlug,
-                    defaultValue: 'reviews',
-                    description: settingsLocales.descriptionReviewsSlug,
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'submitTestimonialSlug',
-                    label: settingsLocales.labelSubmitTestimonialSlug,
-                    defaultValue: 'submit-testimonial',
-                    description: settingsLocales.descriptionSubmitTestimonialSlug,
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'newsletterUnsubscribeSlug',
-                    label: settingsLocales.labelNewsletterUnsubscribeSlug,
-                    defaultValue: 'newsletter/unsubscribe',
-                    description: settingsLocales.descriptionNewsletterUnsubscribeSlug,
-                    width: '33%',
-                  }),
-                ],
-              },
-              {
-                type: 'row',
-                fields: [
-                  createSlugField({
-                    name: 'notFoundSlug',
-                    label: settingsLocales.labelNotFoundSlug,
-                    defaultValue: '404',
-                    width: '33%',
-                  }),
-                  createSlugField({
-                    name: 'offlineSlug',
-                    label: settingsLocales.labelOfflineSlug,
-                    defaultValue: 'offline',
-                    width: '33%',
-                  }),
+                  {
+                    type: 'row',
+                    fields: [
+                      createSlugField({
+                        name: 'notFoundSlug',
+                        label: settingsLocales.labelNotFoundSlug,
+                        defaultValue: '404',
+                        width: '50%',
+                      }),
+                      createSlugField({
+                        name: 'offlineSlug',
+                        label: settingsLocales.labelOfflineSlug,
+                        defaultValue: 'offline',
+                        width: '50%',
+                      }),
+                    ],
+                  },
                 ],
               },
             ],
