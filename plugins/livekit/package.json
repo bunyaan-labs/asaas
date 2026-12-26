@@ -1,6 +1,6 @@
 {
   "name": "@bunyaan/payload-livekit",
-  "version": "1.0.0",
+  "version": "1.0.10",
   "description": "LiveKit WebRTC video conferencing, live streaming, 1:1 calling, and real-time communication plugin for Payload CMS 3.x",
   "license": "MIT",
   "publishConfig": {
