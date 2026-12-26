@@ -567,6 +567,11 @@
         "import": "./dist/payments/admin/StripeConnectFieldServer.js",
         "default": "./dist/payments/admin/StripeConnectFieldServer.js"
       },
+      "./admin/StripeTestModeBannerServer": {
+        "types": "./dist/payments/admin/StripeTestModeBannerServer.d.ts",
+        "import": "./dist/payments/admin/StripeTestModeBannerServer.js",
+        "default": "./dist/payments/admin/StripeTestModeBannerServer.js"
+      },
       "./admin/MollieConnectFieldServer": {
         "types": "./dist/payments/admin/MollieConnectFieldServer.d.ts",
         "import": "./dist/payments/admin/MollieConnectFieldServer.js",
@@ -1216,6 +1221,11 @@
       "types": "./src/payments/admin/StripeConnectFieldServer.tsx",
       "import": "./src/payments/admin/StripeConnectFieldServer.tsx",
       "default": "./src/payments/admin/StripeConnectFieldServer.tsx"
+    },
+    "./admin/StripeTestModeBannerServer": {
+      "types": "./src/payments/admin/StripeTestModeBannerServer.tsx",
+      "import": "./src/payments/admin/StripeTestModeBannerServer.tsx",
+      "default": "./src/payments/admin/StripeTestModeBannerServer.tsx"
     },
     "./admin/MollieConnectFieldServer": {
       "types": "./src/payments/admin/MollieConnectFieldServer.tsx",

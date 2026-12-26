@@ -6,6 +6,7 @@ import type {
   ExpressConnectPanelProps,
   ExpressPanelConnectionProps,
   ExpressPaymentProvider,
+  ExpressStripeEnvironment,
 } from '../utils/expressGateway'
 import type { StripeGeoStatus } from '../utils/stripeGeoRules'
 
@@ -117,7 +118,7 @@ const PROVIDER_META: Record<
     keysLabel: string
     connectCollectionSlug: string
     connectDashboardUrl: string
-    getAccountDashboardUrl: (accountId: string) => string
+    getAccountDashboardUrl: (accountId: string, env?: ExpressStripeEnvironment) => string
   }
 > = {
   stripe: {
@@ -132,7 +133,10 @@ const PROVIDER_META: Record<
     keysLabel: 'stripe.com/apikeys ↗',
     connectCollectionSlug: 'stripe-connected-accounts',
     connectDashboardUrl: 'https://dashboard.stripe.com/connect/accounts/overview',
-    getAccountDashboardUrl: (accountId) => `https://dashboard.stripe.com/${accountId}`,
+    getAccountDashboardUrl: (accountId, env) =>
+      env === 'test'
+        ? `https://dashboard.stripe.com/test/${accountId}`
+        : `https://dashboard.stripe.com/${accountId}`,
   },
   mollie: {
     displayName: 'Mollie',
@@ -274,62 +278,225 @@ const PlatformModePanel: React.FC<{ provider: ExpressPaymentProvider }> = ({ pro
   )
 }
 
+function isSlotLinked(slot: ExpressPanelConnectionProps | null | undefined): boolean {
+  if (!slot || !slot.accountId) return false
+  return slot.status === 'connected' || slot.status === 'restricted'
+}
+
 const ExpressConnectPanel: React.FC<{
   provider: ExpressPaymentProvider
   initialConnection: ExpressPanelConnectionProps | null
   brokerUrl: string
-}> = ({ provider, initialConnection, brokerUrl }) => {
+  initialActiveEnvironment?: ExpressStripeEnvironment
+  isProduction?: boolean
+  isLocalhost?: boolean
+  initialEnvironments?: {
+    test: ExpressPanelConnectionProps | null
+    live: ExpressPanelConnectionProps | null
+  }
+}> = ({
+  provider,
+  initialConnection,
+  brokerUrl,
+  initialActiveEnvironment,
+  isProduction = false,
+  isLocalhost = false,
+  initialEnvironments,
+}) => {
   const meta = PROVIDER_META[provider]
-  const [connection, setConnection] = useState<ExpressPanelConnectionProps | null>(initialConnection)
+  const isStripe = provider === 'stripe'
+
+  const resolvedInitialEnv: ExpressStripeEnvironment =
+    initialActiveEnvironment ?? initialConnection?.environment ?? 'test'
+
+  const [activeEnv, setActiveEnv] = useState<ExpressStripeEnvironment>(resolvedInitialEnv)
+  const [envSlots, setEnvSlots] = useState<{
+    test: ExpressPanelConnectionProps | null
+    live: ExpressPanelConnectionProps | null
+  }>(() => {
+    if (initialEnvironments) return initialEnvironments
+    return {
+      test: resolvedInitialEnv === 'test' ? initialConnection : null,
+      live: resolvedInitialEnv === 'live' ? initialConnection : null,
+    }
+  })
+  const [mollieConnection, setMollieConnection] = useState<ExpressPanelConnectionProps | null>(
+    initialConnection,
+  )
+  const [switchingMode, setSwitchingMode] = useState(false)
+  const [pendingOnboardingEnv, setPendingOnboardingEnv] =
+    useState<ExpressStripeEnvironment | null>(null)
   const [disconnecting, setDisconnecting] = useState(false)
   const [feedbackError, setFeedbackError] = useState<string | null>(null)
   const [feedbackSuccess, setFeedbackSuccess] = useState<string | null>(null)
+
+  const connection = isStripe ? envSlots[activeEnv] : mollieConnection
+  const testSlot = envSlots.test
+  const liveSlot = envSlots.live
+  const testLinked = isSlotLinked(testSlot)
+  const liveLinked = isSlotLinked(liveSlot)
+  const anyStripeLinked = testLinked || liveLinked
+  const otherEnv: ExpressStripeEnvironment = activeEnv === 'live' ? 'test' : 'live'
+  const otherSlot = envSlots[otherEnv]
+  const otherLinked = isSlotLinked(otherSlot)
 
   useEffect(() => {
     if (typeof window === 'undefined') return
     const params = new URLSearchParams(window.location.search)
     const err = params.get('expressError')
     const ok = params.get('expressSuccess')
+    const modeParam = params.get('expressMode')
     if (err) {
       setFeedbackError(err)
     } else if (ok === provider) {
-      setFeedbackSuccess(`${meta.displayName} Express account connected successfully.`)
+      if (provider === 'stripe' && modeParam === 'test') {
+        setFeedbackSuccess(
+          'Stripe Express connected in Test Mode. You can safely test checkout and switch to Live Mode whenever you are ready.',
+        )
+      } else if (provider === 'stripe' && modeParam === 'live') {
+        setFeedbackSuccess(
+          'Stripe Express is now connected in Live Mode and ready to accept real customer payments.',
+        )
+      } else {
+        setFeedbackSuccess(`${meta.displayName} Express account connected successfully.`)
+      }
     }
   }, [provider, meta.displayName])
 
   const isConnected = connection?.status === 'connected'
   const isRestricted = connection?.status === 'restricted'
 
-  const handleConnect = () => {
+  const notifyBannerOfModeChange = (nextMode: ExpressStripeEnvironment, isActive: boolean) => {
+    if (typeof window === 'undefined' || !isStripe) return
+    window.dispatchEvent(
+      new CustomEvent('asaas:stripe-mode-changed', {
+        detail: {
+          mode: nextMode,
+          active: isActive,
+          hasLiveConnected: liveLinked || (nextMode === 'live' && isActive),
+        },
+      }),
+    )
+  }
+
+  const handleConnect = (targetEnv?: ExpressStripeEnvironment) => {
+    if (isStripe) {
+      const envToConnect = targetEnv ?? (anyStripeLinked ? activeEnv : 'test')
+      window.location.href = `/api/payments/express/stripe/start?mode=${envToConnect}`
+      return
+    }
     window.location.href = `/api/payments/express/${provider}/start`
   }
 
+  const handleSelectMode = async (targetEnv: ExpressStripeEnvironment) => {
+    if (!isStripe || targetEnv === activeEnv || switchingMode) return
+    setFeedbackError(null)
+    setFeedbackSuccess(null)
+
+    if (targetEnv === 'live' && isLocalhost) {
+      setFeedbackError(
+        'Live Mode requires a deployed HTTPS site URL. Localhost development always runs in Test Mode.',
+      )
+      return
+    }
+
+    const targetSlot = envSlots[targetEnv]
+    if (!isSlotLinked(targetSlot)) {
+      setPendingOnboardingEnv(targetEnv)
+      return
+    }
+
+    setPendingOnboardingEnv(null)
+    setSwitchingMode(true)
+    try {
+      const res = await fetch('/api/payments/express/stripe/mode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: targetEnv }),
+      })
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean
+        requiresOnboarding?: boolean
+        connection?: ExpressPanelConnectionProps
+        error?: string
+      }
+
+      if (res.status === 409 && json.requiresOnboarding) {
+        setPendingOnboardingEnv(targetEnv)
+        return
+      }
+
+      if (!res.ok) {
+        throw new Error(json.error || 'Failed to switch Stripe mode')
+      }
+
+      if (json.connection) {
+        setEnvSlots((prev) => ({ ...prev, [targetEnv]: json.connection! }))
+      }
+      setActiveEnv(targetEnv)
+      setFeedbackSuccess(
+        targetEnv === 'live'
+          ? 'Switched to Stripe Live Mode. Your store is now accepting real customer payments.'
+          : 'Switched to Stripe Test Mode. Checkout will use Stripe test cards until you switch back to Live Mode.',
+      )
+      notifyBannerOfModeChange(targetEnv, true)
+    } catch (err: unknown) {
+      setFeedbackError(err instanceof Error ? err.message : 'Failed to switch Stripe mode')
+    } finally {
+      setSwitchingMode(false)
+    }
+  }
+
   const handleDisconnect = async () => {
-    if (!confirm(`Disconnect your ${meta.displayName} Express account from this store?`)) return
+    const modeLabel = isStripe ? ` (${activeEnv === 'live' ? 'Live' : 'Test'} Mode)` : ''
+    if (!confirm(`Disconnect your ${meta.displayName} Express${modeLabel} account from this store?`)) {
+      return
+    }
     setDisconnecting(true)
     setFeedbackError(null)
     setFeedbackSuccess(null)
+    setPendingOnboardingEnv(null)
     try {
-      const res = await fetch(`/api/payments/express/${provider}/disconnect`, { method: 'POST' })
+      const res = await fetch(`/api/payments/express/${provider}/disconnect`, {
+        method: 'POST',
+        ...(isStripe
+          ? {
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ mode: activeEnv }),
+            }
+          : {}),
+      })
       const json = (await res.json().catch(() => ({}))) as { error?: string }
       if (!res.ok) throw new Error(json.error || 'Disconnect failed')
-      setConnection({
+
+      const disconnectedState: ExpressPanelConnectionProps = {
         connected: false,
         status: 'disconnected',
+        ...(isStripe ? { environment: activeEnv } : {}),
         accountId: null,
         accountName: null,
         accountEmail: null,
         chargesEnabled: false,
         payoutsEnabled: false,
         paymentsEnabled: false,
-      })
-      setFeedbackSuccess(`${meta.displayName} Express account disconnected.`)
+      }
+
+      if (isStripe) {
+        setEnvSlots((prev) => ({ ...prev, [activeEnv]: disconnectedState }))
+        notifyBannerOfModeChange(activeEnv, false)
+      } else {
+        setMollieConnection(disconnectedState)
+      }
+      setFeedbackSuccess(`${meta.displayName} Express${modeLabel} account disconnected.`)
     } catch (err: unknown) {
       setFeedbackError(err instanceof Error ? err.message : 'Failed to disconnect')
     } finally {
       setDisconnecting(false)
     }
   }
+
+  const showProdTestWarning =
+    isStripe && isProduction && activeEnv === 'test' && (isConnected || isRestricted)
 
   return (
     <div style={cardStyle}>
@@ -339,6 +506,25 @@ const ExpressConnectPanel: React.FC<{
           {meta.displayName} Express
         </span>
         <span style={badgeStyle('#eff6ff', '#1d4ed8')}>Default</span>
+        {isStripe && anyStripeLinked && (
+          <span
+            style={badgeStyle(
+              activeEnv === 'live' ? '#d1fae5' : '#fef3c7',
+              activeEnv === 'live' ? '#065f46' : '#92400e',
+            )}
+          >
+            <span
+              style={{
+                width: '7px',
+                height: '7px',
+                borderRadius: '50%',
+                background: activeEnv === 'live' ? '#10b981' : '#f59e0b',
+                flexShrink: 0,
+              }}
+            />
+            {activeEnv === 'live' ? 'Live Mode' : 'Test Mode'}
+          </span>
+        )}
         <span
           style={badgeStyle(
             isConnected ? '#d1fae5' : isRestricted ? '#fef3c7' : '#f1f5f9',
@@ -349,14 +535,244 @@ const ExpressConnectPanel: React.FC<{
         </span>
       </div>
 
+      {/* ── Production Test Mode Warning Banner ──────────────────────────────── */}
+      {showProdTestWarning && (
+        <div
+          role="alert"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            flexWrap: 'wrap',
+            padding: '12px 14px',
+            background: '#fffbeb',
+            border: '1px solid #f59e0b',
+            borderRadius: '6px',
+            color: '#92400e',
+          }}
+        >
+          <div style={{ flex: '1 1 260px', fontSize: '13px', lineHeight: 1.5 }}>
+            <strong style={{ display: 'block', color: '#78350f', marginBottom: '2px' }}>
+              ⚠️ Stripe is running in Test Mode on a production site
+            </strong>
+            Checkout is currently using test cards and will not accept real customer payments.
+          </div>
+          <button
+            type="button"
+            disabled={switchingMode}
+            onClick={() =>
+              liveLinked ? handleSelectMode('live') : handleConnect('live')
+            }
+            style={{
+              ...btnStyle('#d97706', '#fff'),
+              whiteSpace: 'nowrap',
+              opacity: switchingMode ? 0.7 : 1,
+            }}
+          >
+            {switchingMode
+              ? 'Switching…'
+              : liveLinked
+                ? 'Switch to Live Mode'
+                : 'Go Live (Connect Live Account)'}
+          </button>
+        </div>
+      )}
+
+      {/* ── Stripe Test / Live Segmented Toggle ──────────────────────────────── */}
+      {isStripe && anyStripeLinked && (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            padding: '10px 12px',
+            background: '#fff',
+            border: '1px solid #e2e8f0',
+            borderRadius: '6px',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '13px', fontWeight: 600, color: '#1e293b' }}>
+                Stripe Environment
+              </div>
+              <div style={{ fontSize: '12px', color: '#64748b' }}>
+                {isLocalhost
+                  ? 'Localhost always uses Test Mode. Deploy to an HTTPS URL to connect Live Mode.'
+                  : 'Switch seamlessly between Test Mode and Live Mode at any time.'}
+              </div>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Stripe Express Mode"
+              style={{
+                display: 'inline-flex',
+                padding: '3px',
+                background: '#f1f5f9',
+                borderRadius: '8px',
+                border: '1px solid #e2e8f0',
+                gap: '3px',
+              }}
+            >
+              <button
+                type="button"
+                disabled={switchingMode}
+                aria-pressed={activeEnv === 'test'}
+                onClick={() => handleSelectMode('test')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  borderRadius: '6px',
+                  border: 'none',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: switchingMode ? 'not-allowed' : 'pointer',
+                  background: activeEnv === 'test' ? '#fef3c7' : 'transparent',
+                  color: activeEnv === 'test' ? '#92400e' : '#475569',
+                  boxShadow:
+                    activeEnv === 'test' ? '0 1px 2px rgba(15,23,42,0.08)' : 'none',
+                }}
+              >
+                <span
+                  style={{
+                    width: '6px',
+                    height: '6px',
+                    borderRadius: '50%',
+                    background: testLinked ? '#f59e0b' : '#cbd5e1',
+                  }}
+                />
+                Test Mode
+              </button>
+
+              <button
+                type="button"
+                disabled={switchingMode || isLocalhost}
+                aria-pressed={activeEnv === 'live'}
+                title={
+                  isLocalhost
+                    ? 'Live Mode requires a deployed HTTPS site URL'
+                    : liveLinked
+                      ? 'Switch immediately to Live Mode'
+                      : 'Connect your Live Stripe Express account'
+                }
+                onClick={() => handleSelectMode('live')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  borderRadius: '6px',
+                  border: 'none',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: switchingMode || isLocalhost ? 'not-allowed' : 'pointer',
+                  opacity: isLocalhost ? 0.5 : 1,
+                  background: activeEnv === 'live' ? '#d1fae5' : 'transparent',
+                  color: activeEnv === 'live' ? '#065f46' : '#475569',
+                  boxShadow:
+                    activeEnv === 'live' ? '0 1px 2px rgba(15,23,42,0.08)' : 'none',
+                }}
+              >
+                <span
+                  style={{
+                    width: '6px',
+                    height: '6px',
+                    borderRadius: '50%',
+                    background: liveLinked ? '#10b981' : '#cbd5e1',
+                  }}
+                />
+                Live Mode{!liveLinked && !isLocalhost ? ' (Setup)' : ''}
+              </button>
+            </div>
+          </div>
+
+          {pendingOnboardingEnv && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                flexWrap: 'wrap',
+                padding: '10px 12px',
+                background: pendingOnboardingEnv === 'live' ? '#f0fdf4' : '#fffbeb',
+                border:
+                  pendingOnboardingEnv === 'live'
+                    ? '1px solid #86efac'
+                    : '1px solid #fde68a',
+                borderRadius: '6px',
+                fontSize: '12px',
+                color: pendingOnboardingEnv === 'live' ? '#166534' : '#92400e',
+              }}
+            >
+              <div style={{ flex: '1 1 240px', lineHeight: 1.5 }}>
+                {pendingOnboardingEnv === 'live' ? (
+                  <>
+                    <strong>One-time Live Stripe setup required:</strong> Complete the Live Stripe
+                    Express wizard once to accept real payments. Your Test Mode connection stays
+                    saved so you can switch back anytime.
+                  </>
+                ) : (
+                  <>
+                    <strong>Connect a Stripe Test account:</strong> Complete the quick Test Mode
+                    wizard to run safe test transactions without affecting your Live account.
+                  </>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => handleConnect(pendingOnboardingEnv)}
+                  style={btnStyle(
+                    pendingOnboardingEnv === 'live' ? '#059669' : '#d97706',
+                    '#fff',
+                  )}
+                >
+                  {pendingOnboardingEnv === 'live'
+                    ? 'Connect Live Stripe Account →'
+                    : 'Connect Test Stripe Account →'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPendingOnboardingEnv(null)}
+                  style={btnStyle('#fff', '#475569', '1px solid #cbd5e1')}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       <p style={{ margin: 0, fontSize: '13px', color: '#475569', lineHeight: 1.6 }}>
         {isConnected || isRestricted
           ? `Your store is linked via Bunyaan ${meta.displayName} Express (${brokerUrl}). Customer payments route directly to your connected ${meta.displayName} account without placing secret keys in code or .env.`
-          : `Connect your ${meta.displayName} Express account directly from the Admin Panel — zero API secrets in open-source code or .env required.`}
+          : isStripe
+            ? `Connect your Stripe Express account directly from the Admin Panel — zero API secrets in open-source code or .env required. Your first connection automatically starts in Test Mode so you can test checkout safely before toggling to Live Mode.`
+            : `Connect your ${meta.displayName} Express account directly from the Admin Panel — zero API secrets in open-source code or .env required.`}
       </p>
 
       {(isConnected || isRestricted) && connection?.accountId && (
         <div style={infoRowStyle}>
+          {isStripe && (
+            <div>
+              <strong>Environment:</strong>{' '}
+              {activeEnv === 'live' ? 'Live (Real Payments)' : 'Test (Sandbox)'}
+            </div>
+          )}
           {connection.accountName && (
             <div>
               <strong>Business:</strong> {connection.accountName}
@@ -402,6 +818,23 @@ const ExpressConnectPanel: React.FC<{
               </span>
             )}
           </div>
+          {isStripe && otherLinked && otherSlot?.accountId && (
+            <div
+              style={{
+                marginTop: '6px',
+                paddingTop: '6px',
+                borderTop: '1px solid #f1f5f9',
+                fontSize: '12px',
+                color: '#64748b',
+              }}
+            >
+              {otherEnv === 'live' ? 'Live' : 'Test'} account also saved (
+              <code style={{ fontFamily: 'monospace', fontSize: '11px' }}>
+                {otherSlot.accountId}
+              </code>
+              ) — switch anytime using the toggle above.
+            </div>
+          )}
         </div>
       )}
 
@@ -455,16 +888,21 @@ const ExpressConnectPanel: React.FC<{
         {!isConnected && !isRestricted ? (
           <button
             type="button"
-            onClick={handleConnect}
+            onClick={() => handleConnect(isStripe ? (anyStripeLinked ? activeEnv : 'test') : undefined)}
             style={btnStyle(meta.accentColor, '#fff')}
           >
-            Connect {meta.displayName} Express Account
+            {isStripe && anyStripeLinked
+              ? `Connect ${meta.displayName} Express (${activeEnv === 'live' ? 'Live' : 'Test'} Mode)`
+              : `Connect ${meta.displayName} Express Account`}
           </button>
         ) : (
           <>
             {connection?.accountId && (
               <a
-                href={meta.getAccountDashboardUrl(connection.accountId)}
+                href={meta.getAccountDashboardUrl(
+                  connection.accountId,
+                  isStripe ? activeEnv : undefined,
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={btnStyle('#fff', meta.accentColor, `1px solid ${meta.accentColor}`)}
@@ -474,7 +912,7 @@ const ExpressConnectPanel: React.FC<{
             )}
             <button
               type="button"
-              onClick={handleConnect}
+              onClick={() => handleConnect(isStripe ? activeEnv : undefined)}
               style={btnStyle('#fff', '#334155', '1px solid #cbd5e1')}
             >
               Reconnect Account
@@ -493,6 +931,26 @@ const ExpressConnectPanel: React.FC<{
           </>
         )}
       </div>
+
+      {isStripe && (
+        <div
+          style={{
+            padding: '10px 14px',
+            background: '#eff6ff',
+            border: '1px solid #bfdbfe',
+            borderRadius: '6px',
+            fontSize: '12px',
+            color: '#1e3a8a',
+            lineHeight: 1.55,
+          }}
+        >
+          <strong>Platform Fee Notice:</strong> Stripe Express applies a{' '}
+          <strong>1% Bunyaan platform fee</strong> on top of Stripe&apos;s standard processing fees
+          to help support the Asaas open-source project. You can add your own Stripe Direct keys in
+          your <code style={{ fontFamily: 'monospace' }}>.env</code> file at any time to bypass this
+          fee (0% platform fee).
+        </div>
+      )}
 
       <details style={{ fontSize: '12px', color: '#64748b', lineHeight: 1.5 }}>
         <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#475569' }}>
@@ -558,6 +1016,10 @@ export const SharedExpressConnectField: React.FC<ExpressConnectPanelProps> = ({
   directConfigStatus,
   brokerUrl,
   geoStatus,
+  activeEnvironment,
+  isProduction,
+  isLocalhost,
+  environments,
 }) => {
   if (provider === 'stripe' && geoStatus && !geoStatus.allowed) {
     return <StripeGeoBlockedPanel geoStatus={geoStatus} />
@@ -573,6 +1035,10 @@ export const SharedExpressConnectField: React.FC<ExpressConnectPanelProps> = ({
       provider={provider}
       initialConnection={connection}
       brokerUrl={brokerUrl}
+      initialActiveEnvironment={activeEnvironment}
+      isProduction={isProduction}
+      isLocalhost={isLocalhost}
+      initialEnvironments={environments}
     />
   )
 }

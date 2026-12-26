@@ -5,6 +5,10 @@ import React, { createContext, useContext, ReactNode } from 'react'
 export interface StripePublicSettings {
   enabled: boolean
   mode?: 'express' | 'connect' | 'direct'
+  /** Active Stripe environment (`'test'` or `'live'`) when known. */
+  environment?: 'test' | 'live'
+  /** True when Stripe is currently operating in Test Mode (`pk_test_*` or Express test slot). */
+  isTestMode?: boolean
   connectedAccountId?: string | null
   merchantUserId: string | null
   platformFeePercent: number

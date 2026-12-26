@@ -8,9 +8,13 @@ import {
 } from '../index'
 import { notifyMultisitesWebhookSignatureFailure } from '../../multisites/securityDetectorsBridge'
 import {
+  buildStripeExpressSectionUpdate,
   callExpressBroker,
   type ExpressConnectionRecord,
-  readExpressConnection,
+  type ExpressStripeEnvironment,
+  readStripeExpressConnections,
+  resolveActiveStripeExpressEnvironment,
+  resolveStripeExpressSlot,
   resolveStripeOperatingMode,
   verifyExpressBrokerSignature,
 } from '../utils/expressGateway'
@@ -63,39 +67,58 @@ function createExpressStripeWebhookProxy(connection: ExpressConnectionRecord): S
 async function syncExpressAccountLifecycle(
   event: Stripe.Event,
   payload: PayloadRequest['payload'],
+  targetEnvironment: ExpressStripeEnvironment,
 ) {
   const current: any = await payload
     .findGlobal({ slug: ASAAS_SLUGS.paymentSettings as any, depth: 0, overrideAccess: true })
     .catch(() => null)
   const stripeSection = current?.stripe || {}
+  const activeEnvironment = resolveActiveStripeExpressEnvironment(stripeSection)
+  const existingSlot = resolveStripeExpressSlot(stripeSection, targetEnvironment)
+  if (!existingSlot) return
 
   if (event.type === 'account.updated') {
     const account = event.data.object as Stripe.Account
     const status = account.charges_enabled && account.payouts_enabled ? 'connected' : 'restricted'
+    const nextSlot: ExpressConnectionRecord = {
+      ...existingSlot,
+      status,
+      chargesEnabled: Boolean(account.charges_enabled),
+      payoutsEnabled: Boolean(account.payouts_enabled),
+    }
+
+    const updatedSection = buildStripeExpressSectionUpdate(stripeSection, {
+      activeEnvironment,
+      ...(targetEnvironment === 'live' ? { liveSlot: nextSlot } : { testSlot: nextSlot }),
+    })
+
     await payload.updateGlobal({
       slug: ASAAS_SLUGS.paymentSettings as any,
       data: {
-        stripe: {
-          ...stripeSection,
-          expressStatus: status,
-          expressChargesEnabled: Boolean(account.charges_enabled),
-          expressPayoutsEnabled: Boolean(account.payouts_enabled),
-        },
+        stripe: updatedSection,
       } as any,
       overrideAccess: true,
     })
   } else if (event.type === 'account.application.deauthorized') {
+    const nextSlot: ExpressConnectionRecord = {
+      ...existingSlot,
+      status: 'disconnected',
+      chargesEnabled: false,
+      payoutsEnabled: false,
+      gatewaySecret: '',
+    }
+
+    const updatedSection = buildStripeExpressSectionUpdate(stripeSection, {
+      activeEnvironment,
+      ...(targetEnvironment === 'live' ? { liveSlot: nextSlot } : { testSlot: nextSlot }),
+      enabled:
+        targetEnvironment === activeEnvironment ? false : Boolean(stripeSection?.enabled),
+    })
+
     await payload.updateGlobal({
       slug: ASAAS_SLUGS.paymentSettings as any,
       data: {
-        stripe: {
-          ...stripeSection,
-          enabled: false,
-          expressStatus: 'disconnected',
-          expressChargesEnabled: false,
-          expressPayoutsEnabled: false,
-          expressGatewaySecret: '',
-        },
+        stripe: updatedSection,
       } as any,
       overrideAccess: true,
     })
@@ -205,8 +228,31 @@ export const stripeWebhookEndpoint: Endpoint = {
 
     // ── EXPRESS MODE (Default when no STRIPE_SECRET_KEY in .env) ─────────────
     if (operatingMode === 'express') {
-      const expressConn = await readExpressConnection(req.payload, 'stripe')
-      if (!expressConn?.gatewaySecret) {
+      const dual = await readStripeExpressConnections(req.payload)
+      const envHintRaw = req.headers?.get('x-bunyaan-environment')?.trim().toLowerCase()
+      const candidates: Array<{ env: ExpressStripeEnvironment; conn: ExpressConnectionRecord }> = []
+
+      const pushIfSecret = (env: ExpressStripeEnvironment, conn: ExpressConnectionRecord | null) => {
+        if (conn?.gatewaySecret) {
+          candidates.push({ env, conn })
+        }
+      }
+
+      if (envHintRaw === 'live') {
+        pushIfSecret('live', dual.live)
+        pushIfSecret('test', dual.test)
+      } else if (envHintRaw === 'test') {
+        pushIfSecret('test', dual.test)
+        pushIfSecret('live', dual.live)
+      } else if (dual.activeEnvironment === 'live') {
+        pushIfSecret('live', dual.live)
+        pushIfSecret('test', dual.test)
+      } else {
+        pushIfSecret('test', dual.test)
+        pushIfSecret('live', dual.live)
+      }
+
+      if (candidates.length === 0) {
         req.payload.logger?.error?.(
           '[stripe-webhook] Express gateway secret is not configured in payment-settings',
         )
@@ -216,9 +262,11 @@ export const stripeWebhookEndpoint: Endpoint = {
       const bSignature = req.headers?.get('x-bunyaan-signature')
       const bTimestamp = req.headers?.get('x-bunyaan-timestamp')
 
-      if (
-        !verifyExpressBrokerSignature(rawBody, bSignature, bTimestamp, expressConn.gatewaySecret)
-      ) {
+      const matched = candidates.find(({ conn }) =>
+        verifyExpressBrokerSignature(rawBody, bSignature, bTimestamp, conn.gatewaySecret),
+      )
+
+      if (!matched) {
         req.payload.logger?.error?.('[stripe-webhook] Express HMAC signature verification failed')
         notifyMultisitesWebhookSignatureFailure(req.payload, { source: 'stripe', ip: clientIp })
         return Response.json({ error: 'Webhook verification failed' }, { status: 400 })
@@ -232,20 +280,20 @@ export const stripeWebhookEndpoint: Endpoint = {
       }
 
       if (event.type === 'account.updated' || event.type === 'account.application.deauthorized') {
-        await syncExpressAccountLifecycle(event, req.payload)
+        await syncExpressAccountLifecycle(event, req.payload, matched.env)
         return Response.json({ received: true })
       }
 
       const handler = stripeWebhookHandlers[event.type as keyof typeof stripeWebhookHandlers]
       const connectedAccountId =
-        expressConn.accountId || ((event as any).account as string | undefined)
+        matched.conn.accountId || ((event as any).account as string | undefined)
 
       if (handler) {
         try {
           await handler({
             event,
             payload: req.payload,
-            stripe: createExpressStripeWebhookProxy(expressConn),
+            stripe: createExpressStripeWebhookProxy(matched.conn),
             connectedAccountId,
             userId: null,
           })

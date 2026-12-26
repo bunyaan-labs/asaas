@@ -14,6 +14,7 @@ import {
   expressConnectCallbackEndpoint,
   expressConnectDisconnectEndpoint,
   expressConnectStartEndpoint,
+  expressConnectSwitchModeEndpoint,
 } from '../payments/endpoints/expressConnect'
 import { stripeCustomerPortalEndpoint } from '../payments/endpoints/stripeCustomerPortal'
 import {
@@ -69,10 +70,31 @@ export const asaasPaymentsPlugin =
     if (!config.collections) config.collections = []
     if (!config.endpoints) config.endpoints = []
 
-    // 1. Inject Global
+    // 1. Inject Global & Global Admin Test-Mode Warning Banner
     if (options.globals?.paymentSettings !== false) {
       if (!config.globals.some((g) => g.slug === PaymentSettings.slug)) {
         config.globals.push(PaymentSettings)
+      }
+
+      const bannerComponent =
+        '@bunyaan/asaas/admin/StripeTestModeBannerServer#StripeTestModeBannerServer'
+      const existingHeaders = config.admin?.components?.header ?? []
+      const hasBanner = existingHeaders.some((entry) =>
+        typeof entry === 'string'
+          ? entry === bannerComponent
+          : typeof entry === 'object' &&
+            entry !== null &&
+            'path' in entry &&
+            (entry as any).path === bannerComponent,
+      )
+      if (!hasBanner) {
+        config.admin = {
+          ...(config.admin || {}),
+          components: {
+            ...(config.admin?.components || {}),
+            header: [...existingHeaders, bannerComponent],
+          },
+        }
       }
     }
 
@@ -112,6 +134,7 @@ export const asaasPaymentsPlugin =
       options.endpoints?.stripeConnect !== false ? stripeConnectDisconnectEndpoint : null,
       options.endpoints?.expressConnect !== false ? expressConnectStartEndpoint : null,
       options.endpoints?.expressConnect !== false ? expressConnectCallbackEndpoint : null,
+      options.endpoints?.expressConnect !== false ? expressConnectSwitchModeEndpoint : null,
       options.endpoints?.expressConnect !== false ? expressConnectDisconnectEndpoint : null,
       options.endpoints?.stripeCustomerPortal !== false ? stripeCustomerPortalEndpoint : null,
     ].filter(Boolean)
@@ -224,6 +247,7 @@ export { stripeConnectDisconnectEndpoint } from '../payments/endpoints/stripeCon
 export {
   expressConnectStartEndpoint,
   expressConnectCallbackEndpoint,
+  expressConnectSwitchModeEndpoint,
   expressConnectDisconnectEndpoint,
 } from '../payments/endpoints/expressConnect'
 export { stripeCustomerPortalEndpoint } from '../payments/endpoints/stripeCustomerPortal'

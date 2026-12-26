@@ -22,6 +22,7 @@ import { resolveStripeGeoCompliance, type StripeGeoStatus } from './stripeGeoCom
 
 export type PaymentGatewayOperatingMode = 'express' | 'direct' | 'platform'
 export type ExpressPaymentProvider = 'stripe' | 'mollie'
+export type ExpressStripeEnvironment = 'test' | 'live'
 
 export const DEFAULT_BUNYAAN_CONNECT_BROKER_URL = 'https://billing.bunyaan.io'
 export const DEFAULT_BUNYAAN_CONNECT_PAGE_URL = `${DEFAULT_BUNYAAN_CONNECT_BROKER_URL}/connect`
@@ -30,6 +31,8 @@ export const EXPRESS_REQUEST_MAX_SKEW_SECONDS = 300
 export interface ExpressConnectionRecord {
   provider: ExpressPaymentProvider
   enabled: boolean
+  /** Active Stripe Express environment (`'test'` | `'live'`); omitted for Mollie. */
+  environment?: ExpressStripeEnvironment
   siteId: string
   gatewaySecret: string
   accountId: string
@@ -40,6 +43,128 @@ export interface ExpressConnectionRecord {
   payoutsEnabled: boolean
   paymentsEnabled: boolean
   status: 'unconnected' | 'connected' | 'restricted' | 'disconnected'
+}
+
+export interface StripeExpressDualConnections {
+  enabled: boolean
+  activeEnvironment: ExpressStripeEnvironment
+  test: ExpressConnectionRecord | null
+  live: ExpressConnectionRecord | null
+}
+
+/**
+ * Infers `'test'` or `'live'` from a Stripe publishable key prefix (`pk_test_` / `pk_live_`).
+ */
+export function inferStripeEnvironmentFromPublishableKey(
+  publishableKey?: string | null,
+): ExpressStripeEnvironment | null {
+  if (!publishableKey || typeof publishableKey !== 'string') return null
+  const trimmed = publishableKey.trim()
+  if (trimmed.startsWith('pk_test_')) return 'test'
+  if (trimmed.startsWith('pk_live_')) return 'live'
+  return null
+}
+
+/**
+ * Returns `true` if a URL or host string points to a local development host
+ * (`localhost`, `127.0.0.1`, `::1`, `0.0.0.0`, `*.localhost`, `*.local`).
+ */
+export function isLocalhostUrl(urlOrHost?: string | null): boolean {
+  if (!urlOrHost || typeof urlOrHost !== 'string') return false
+  const raw = urlOrHost.trim()
+  if (!raw) return false
+
+  let hostname = ''
+  try {
+    const parsed = /^https?:\/\//i.test(raw) ? new URL(raw) : new URL(`http://${raw}`)
+    hostname = parsed.hostname.toLowerCase()
+  } catch {
+    hostname = raw.split(':')[0]?.toLowerCase() || ''
+  }
+
+  // Strip IPv6 brackets if present
+  hostname = hostname.replace(/^\[|\]$/g, '')
+
+  return (
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname === '::1' ||
+    hostname === '0.0.0.0' ||
+    hostname.endsWith('.localhost') ||
+    hostname.endsWith('.local')
+  )
+}
+
+function readHeaderValue(
+  reqHeaders: Headers | Record<string, string | string[] | undefined> | null | undefined,
+  name: string,
+): string | null {
+  if (!reqHeaders) return null
+  if (typeof (reqHeaders as Headers).get === 'function') {
+    return (reqHeaders as Headers).get(name)
+  }
+  const lower = name.toLowerCase()
+  for (const [k, v] of Object.entries(reqHeaders)) {
+    if (k.toLowerCase() === lower) {
+      if (typeof v === 'string') return v
+      if (Array.isArray(v) && typeof v[0] === 'string') return v[0]
+    }
+  }
+  return null
+}
+
+/**
+ * Determines whether the current request/runtime is running on localhost.
+ * Prefers the incoming host header when available, then configured server URLs.
+ */
+export function isLocalhostEnvironment(
+  reqHeaders?: Headers | Record<string, string | string[] | undefined> | null,
+  originOverride?: string | null,
+): boolean {
+  if (originOverride?.trim()) {
+    return isLocalhostUrl(originOverride)
+  }
+
+  const forwardedHost = readHeaderValue(reqHeaders, 'x-forwarded-host')?.split(',')[0]?.trim()
+  const host = forwardedHost || readHeaderValue(reqHeaders, 'host')?.trim()
+  if (host) {
+    return isLocalhostUrl(host)
+  }
+
+  const configured =
+    process.env.NEXT_PUBLIC_SERVER_URL?.trim() || process.env.PAYLOAD_PUBLIC_SERVER_URL?.trim()
+  if (configured) {
+    return isLocalhostUrl(configured)
+  }
+
+  return process.env.NODE_ENV !== 'production'
+}
+
+/**
+ * Returns `true` when the store is running on a deployed non-localhost domain
+ * (used to surface production Test Mode warnings to admins).
+ */
+export function isProductionRuntime(
+  reqHeaders?: Headers | Record<string, string | string[] | undefined> | null,
+  originOverride?: string | null,
+): boolean {
+  if (originOverride?.trim()) {
+    return !isLocalhostUrl(originOverride)
+  }
+
+  const forwardedHost = readHeaderValue(reqHeaders, 'x-forwarded-host')?.split(',')[0]?.trim()
+  const host = forwardedHost || readHeaderValue(reqHeaders, 'host')?.trim()
+  if (host) {
+    return !isLocalhostUrl(host)
+  }
+
+  const configured =
+    process.env.NEXT_PUBLIC_SERVER_URL?.trim() || process.env.PAYLOAD_PUBLIC_SERVER_URL?.trim()
+  if (configured) {
+    return !isLocalhostUrl(configured)
+  }
+
+  return process.env.NODE_ENV === 'production'
 }
 
 export function getExpressBrokerBaseUrl(): string {
@@ -132,14 +257,264 @@ export function verifyExpressBrokerSignature(
   return crypto.timingSafeEqual(expectedBuf, actualBuf)
 }
 
+function hasPopulatedSlot(slot: any): boolean {
+  if (!slot || typeof slot !== 'object') return false
+  return Boolean(
+    slot.accountId ||
+      slot.siteId ||
+      (slot.status && slot.status !== 'unconnected'),
+  )
+}
+
+function slotToConnectionRecord(
+  slot: any,
+  enabled: boolean,
+  environment: ExpressStripeEnvironment,
+): ExpressConnectionRecord {
+  return {
+    provider: 'stripe',
+    enabled,
+    environment,
+    siteId: String(slot?.siteId || ''),
+    gatewaySecret: String(slot?.gatewaySecret || ''),
+    accountId: String(slot?.accountId || ''),
+    accountName: slot?.accountName ? String(slot.accountName) : null,
+    accountEmail: slot?.accountEmail ? String(slot.accountEmail) : null,
+    publishableKey: slot?.publishableKey ? String(slot.publishableKey) : null,
+    chargesEnabled: Boolean(slot?.chargesEnabled),
+    payoutsEnabled: Boolean(slot?.payoutsEnabled),
+    paymentsEnabled: false,
+    status: (slot?.status || 'unconnected') as ExpressConnectionRecord['status'],
+  }
+}
+
+function resolveLegacyFlatStripeEnvironment(stripeSection: any): ExpressStripeEnvironment {
+  const fromKey = inferStripeEnvironmentFromPublishableKey(stripeSection?.expressPublishableKey)
+  if (fromKey) return fromKey
+  if (stripeSection?.expressEnvironment === 'test' || stripeSection?.expressEnvironment === 'live') {
+    return stripeSection.expressEnvironment
+  }
+  // Pre-dual-mode production stores with an existing accountId without a pk_test_ prefix stay live.
+  return stripeSection?.expressAccountId ? 'live' : 'test'
+}
+
+/**
+ * Resolves a specific Stripe Express environment slot (`'test'` or `'live'`) from
+ * the `payment-settings.stripe` section, transparently falling back to legacy flat
+ * `express*` fields when a store connected prior to dual-mode support.
+ */
+export function resolveStripeExpressSlot(
+  stripeSection: any,
+  environment: ExpressStripeEnvironment,
+): ExpressConnectionRecord | null {
+  if (!stripeSection || typeof stripeSection !== 'object') return null
+
+  const enabled = Boolean(stripeSection.enabled)
+  const slotKey = environment === 'live' ? 'expressLive' : 'expressTest'
+  const slot = stripeSection[slotKey]
+
+  if (hasPopulatedSlot(slot)) {
+    return slotToConnectionRecord(slot, enabled, environment)
+  }
+
+  // Legacy fallback: only if neither dual slot has an account yet, map legacy flat fields
+  // into the environment inferred from their publishable key.
+  const hasAnyDualAccount = Boolean(
+    stripeSection.expressTest?.accountId || stripeSection.expressLive?.accountId,
+  )
+  if (!hasAnyDualAccount && (stripeSection.expressAccountId || stripeSection.expressStatus !== 'unconnected')) {
+    const legacyEnv = resolveLegacyFlatStripeEnvironment(stripeSection)
+    if (legacyEnv === environment && (stripeSection.expressAccountId || stripeSection.expressStatus)) {
+      return {
+        provider: 'stripe',
+        enabled,
+        environment,
+        siteId: String(stripeSection.expressSiteId || ''),
+        gatewaySecret: String(stripeSection.expressGatewaySecret || ''),
+        accountId: String(stripeSection.expressAccountId || ''),
+        accountName: stripeSection.expressAccountName ? String(stripeSection.expressAccountName) : null,
+        accountEmail: stripeSection.expressAccountEmail ? String(stripeSection.expressAccountEmail) : null,
+        publishableKey: stripeSection.expressPublishableKey ? String(stripeSection.expressPublishableKey) : null,
+        chargesEnabled: Boolean(stripeSection.expressChargesEnabled),
+        payoutsEnabled: Boolean(stripeSection.expressPayoutsEnabled),
+        paymentsEnabled: false,
+        status: (stripeSection.expressStatus || 'unconnected') as ExpressConnectionRecord['status'],
+      }
+    }
+  }
+
+  return null
+}
+
+/**
+ * Resolves the active Stripe Express environment (`'test'` | `'live'`).
+ * - Defaults to `'test'` for unconnected stores.
+ * - Preserves `'live'` for existing pre-dual-mode production stores (`pk_live_*`).
+ */
+export function resolveActiveStripeExpressEnvironment(
+  stripeSection: any,
+): ExpressStripeEnvironment {
+  if (!stripeSection || typeof stripeSection !== 'object') return 'test'
+
+  const hasDualSlots =
+    hasPopulatedSlot(stripeSection.expressTest) || hasPopulatedSlot(stripeSection.expressLive)
+
+  if (stripeSection.expressEnvironment === 'live' || stripeSection.expressEnvironment === 'test') {
+    if (hasDualSlots) {
+      return stripeSection.expressEnvironment
+    }
+    // If legacy flat account exists without dual slots, trust publishableKey prefix if present
+    if (stripeSection.expressAccountId) {
+      return (
+        inferStripeEnvironmentFromPublishableKey(stripeSection.expressPublishableKey) ??
+        stripeSection.expressEnvironment
+      )
+    }
+    return stripeSection.expressEnvironment
+  }
+
+  if (hasDualSlots) {
+    const liveActive =
+      stripeSection.expressLive?.status === 'connected' ||
+      stripeSection.expressLive?.status === 'restricted'
+    const testActive =
+      stripeSection.expressTest?.status === 'connected' ||
+      stripeSection.expressTest?.status === 'restricted'
+    if (liveActive && !testActive) return 'live'
+    return 'test'
+  }
+
+  if (stripeSection.expressAccountId) {
+    return resolveLegacyFlatStripeEnvironment(stripeSection)
+  }
+
+  return 'test'
+}
+
+export function isExpressSlotConnected(record: ExpressConnectionRecord | null): boolean {
+  if (!record || !record.accountId) return false
+  return record.status === 'connected' || record.status === 'restricted'
+}
+
+function recordToSlotData(record: ExpressConnectionRecord | null): Record<string, unknown> {
+  if (!record) {
+    return {
+      siteId: '',
+      gatewaySecret: '',
+      accountId: '',
+      accountName: '',
+      accountEmail: '',
+      publishableKey: '',
+      chargesEnabled: false,
+      payoutsEnabled: false,
+      status: 'unconnected',
+    }
+  }
+  return {
+    siteId: record.siteId || '',
+    gatewaySecret: record.gatewaySecret || '',
+    accountId: record.accountId || '',
+    accountName: record.accountName ?? '',
+    accountEmail: record.accountEmail ?? '',
+    publishableKey: record.publishableKey ?? '',
+    chargesEnabled: Boolean(record.chargesEnabled),
+    payoutsEnabled: Boolean(record.payoutsEnabled),
+    status: record.status || 'unconnected',
+  }
+}
+
+/**
+ * Pure helper that updates the `payment-settings.stripe` global section for dual-slot
+ * Stripe Express while mirroring the active slot into legacy flat `express*` fields
+ * so all existing callers and REST queries stay 100% backward compatible.
+ */
+export function buildStripeExpressSectionUpdate(
+  currentStripeSection: any,
+  updates: {
+    activeEnvironment: ExpressStripeEnvironment
+    testSlot?: ExpressConnectionRecord | null
+    liveSlot?: ExpressConnectionRecord | null
+    enabled?: boolean
+  },
+): Record<string, unknown> {
+  const existingTest =
+    updates.testSlot !== undefined
+      ? updates.testSlot
+      : resolveStripeExpressSlot(currentStripeSection, 'test')
+  const existingLive =
+    updates.liveSlot !== undefined
+      ? updates.liveSlot
+      : resolveStripeExpressSlot(currentStripeSection, 'live')
+
+  const activeSlot = updates.activeEnvironment === 'live' ? existingLive : existingTest
+  const nextEnabled =
+    updates.enabled !== undefined ? updates.enabled : Boolean(currentStripeSection?.enabled)
+
+  return {
+    ...(currentStripeSection || {}),
+    enabled: nextEnabled,
+    expressEnvironment: updates.activeEnvironment,
+    expressTest: recordToSlotData(existingTest),
+    expressLive: recordToSlotData(existingLive),
+    // Mirror active environment into legacy flat fields for backward compatibility
+    expressSiteId: activeSlot?.siteId || '',
+    expressGatewaySecret: activeSlot?.gatewaySecret || '',
+    expressAccountId: activeSlot?.accountId || '',
+    expressAccountName: activeSlot?.accountName ?? '',
+    expressAccountEmail: activeSlot?.accountEmail ?? '',
+    expressPublishableKey: activeSlot?.publishableKey ?? '',
+    expressChargesEnabled: Boolean(activeSlot?.chargesEnabled),
+    expressPayoutsEnabled: Boolean(activeSlot?.payoutsEnabled),
+    expressStatus: activeSlot?.status || 'unconnected',
+  }
+}
+
+/**
+ * Reads both Stripe Express environment slots (`test` and `live`) plus the active
+ * environment from `payment-settings` using `overrideAccess: true`.
+ */
+export async function readStripeExpressConnections(
+  payload: Payload,
+): Promise<StripeExpressDualConnections> {
+  try {
+    const raw: any = await payload.findGlobal({
+      slug: ASAAS_SLUGS.paymentSettings as any,
+      depth: 0,
+      overrideAccess: true,
+    })
+
+    const section = raw?.stripe
+    if (!section) {
+      return { enabled: false, activeEnvironment: 'test', test: null, live: null }
+    }
+
+    const activeEnvironment = resolveActiveStripeExpressEnvironment(section)
+    const test = resolveStripeExpressSlot(section, 'test')
+    const live = resolveStripeExpressSlot(section, 'live')
+
+    return {
+      enabled: Boolean(section.enabled),
+      activeEnvironment,
+      test,
+      live,
+    }
+  } catch {
+    return { enabled: false, activeEnvironment: 'test', test: null, live: null }
+  }
+}
+
 /**
  * Reads Express connection settings for a provider from `payment-settings`
  * using `overrideAccess: true` so server-only `expressGatewaySecret` is available
  * internally without ever exposing it to REST or browser responses.
+ *
+ * For `'stripe'`, returns the active environment slot (or `targetEnvironment` if
+ * explicitly requested), with transparent fallback to legacy flat fields.
  */
 export async function readExpressConnection(
   payload: Payload,
   provider: ExpressPaymentProvider,
+  targetEnvironment?: ExpressStripeEnvironment,
 ): Promise<ExpressConnectionRecord | null> {
   try {
     const raw: any = await payload.findGlobal({
@@ -150,6 +525,27 @@ export async function readExpressConnection(
 
     const section = raw?.[provider]
     if (!section) return null
+
+    if (provider === 'stripe') {
+      const env = targetEnvironment ?? resolveActiveStripeExpressEnvironment(section)
+      const slot = resolveStripeExpressSlot(section, env)
+      if (slot) return slot
+      return {
+        provider: 'stripe',
+        enabled: Boolean(section.enabled),
+        environment: env,
+        siteId: '',
+        gatewaySecret: '',
+        accountId: '',
+        accountName: null,
+        accountEmail: null,
+        publishableKey: null,
+        chargesEnabled: false,
+        payoutsEnabled: false,
+        paymentsEnabled: false,
+        status: 'unconnected',
+      }
+    }
 
     return {
       provider,
@@ -179,6 +575,7 @@ export function isExpressConnectionActive(record: ExpressConnectionRecord | null
 export interface ExpressPanelConnectionProps {
   connected: boolean
   status: 'unconnected' | 'connected' | 'restricted' | 'disconnected'
+  environment?: ExpressStripeEnvironment
   accountId: string | null
   accountName: string | null
   accountEmail: string | null
@@ -197,6 +594,36 @@ export interface ExpressConnectPanelProps {
   }
   brokerUrl: string
   geoStatus?: StripeGeoStatus | null
+  /** Stripe Express dual-mode state (`'test'` | `'live'`). */
+  activeEnvironment?: ExpressStripeEnvironment
+  /** Whether Stripe is enabled in `payment-settings`. */
+  stripeEnabled?: boolean
+  /** True on deployed non-localhost domains (triggers Test Mode production warnings). */
+  isProduction?: boolean
+  /** True on localhost / 127.0.0.1 (locks Stripe Express to Test Mode). */
+  isLocalhost?: boolean
+  /** Both Stripe Express slots so admins can toggle Test <-> Live seamlessly. */
+  environments?: {
+    test: ExpressPanelConnectionProps | null
+    live: ExpressPanelConnectionProps | null
+  }
+}
+
+function toPanelConnectionProps(
+  record: ExpressConnectionRecord | null,
+): ExpressPanelConnectionProps | null {
+  if (!record) return null
+  return {
+    connected: record.status === 'connected',
+    status: record.status,
+    ...(record.environment ? { environment: record.environment } : {}),
+    accountId: record.accountId || null,
+    accountName: record.accountName,
+    accountEmail: record.accountEmail,
+    chargesEnabled: record.chargesEnabled,
+    payoutsEnabled: record.payoutsEnabled,
+    paymentsEnabled: record.paymentsEnabled,
+  }
 }
 
 /**
@@ -221,20 +648,26 @@ export async function buildAdminConnectFieldProps(
           hasWebhookSecret: Boolean(process.env.MOLLIE_WEBHOOK_SECRET?.trim()),
         }
 
+  const isLocalhost = isLocalhostEnvironment(reqHeaders)
+  const isProduction = isProductionRuntime(reqHeaders)
+
   let connection: ExpressPanelConnectionProps | null = null
+  let activeEnvironment: ExpressStripeEnvironment | undefined
+  let stripeEnabled: boolean | undefined
+  let environments: ExpressConnectPanelProps['environments']
+
   if (mode === 'express') {
-    const record = await readExpressConnection(payload, provider)
-    if (record) {
-      connection = {
-        connected: record.status === 'connected',
-        status: record.status,
-        accountId: record.accountId || null,
-        accountName: record.accountName,
-        accountEmail: record.accountEmail,
-        chargesEnabled: record.chargesEnabled,
-        payoutsEnabled: record.payoutsEnabled,
-        paymentsEnabled: record.paymentsEnabled,
-      }
+    if (provider === 'stripe') {
+      const dual = await readStripeExpressConnections(payload)
+      activeEnvironment = dual.activeEnvironment
+      stripeEnabled = dual.enabled
+      const testPanel = toPanelConnectionProps(dual.test)
+      const livePanel = toPanelConnectionProps(dual.live)
+      environments = { test: testPanel, live: livePanel }
+      connection = activeEnvironment === 'live' ? livePanel : testPanel
+    } else {
+      const record = await readExpressConnection(payload, provider)
+      connection = toPanelConnectionProps(record)
     }
   }
 
@@ -248,6 +681,15 @@ export async function buildAdminConnectFieldProps(
     directConfigStatus,
     brokerUrl: getExpressBrokerBaseUrl(),
     ...(geoStatus ? { geoStatus } : {}),
+    ...(provider === 'stripe'
+      ? {
+          activeEnvironment: activeEnvironment ?? 'test',
+          stripeEnabled: stripeEnabled ?? false,
+          isProduction,
+          isLocalhost,
+          ...(environments ? { environments } : {}),
+        }
+      : {}),
   }
 }
 
@@ -285,6 +727,7 @@ export async function callExpressBroker<T = any>(args: {
   const bodyStr = JSON.stringify({
     siteId: connection.siteId,
     accountId: connection.accountId,
+    ...(connection.environment ? { mode: connection.environment } : {}),
     ...body,
   })
   const signed = signExpressBrokerRequest(bodyStr, connection.gatewaySecret)
@@ -297,6 +740,7 @@ export async function callExpressBroker<T = any>(args: {
         'X-Bunyaan-Site-ID': connection.siteId,
         'X-Bunyaan-Signature': signed.signature,
         'X-Bunyaan-Timestamp': signed.timestamp,
+        ...(connection.environment ? { 'X-Bunyaan-Environment': connection.environment } : {}),
       },
       body: bodyStr,
       signal: AbortSignal.timeout(timeoutMs),
