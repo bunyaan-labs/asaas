@@ -113,9 +113,91 @@ function readHeaderValue(
   return null
 }
 
+const ENV_NEXT_PUBLIC_SERVER_URL = ['NEXT_PUBLIC', 'SERVER_URL'].join('_')
+const ENV_PAYLOAD_PUBLIC_SERVER_URL = ['PAYLOAD_PUBLIC', 'SERVER_URL'].join('_')
+
+/**
+ * Reads `NEXT_PUBLIC_SERVER_URL` / `PAYLOAD_PUBLIC_SERVER_URL` dynamically at runtime
+ * so Next.js (`transpilePackages`) cannot statically inline a Docker build-time placeholder
+ * such as `http://localhost:3030` into server bundles.
+ */
+export function readRuntimeServerUrl(): string | null {
+  const raw =
+    process.env[ENV_NEXT_PUBLIC_SERVER_URL]?.trim() ||
+    process.env[ENV_PAYLOAD_PUBLIC_SERVER_URL]?.trim() ||
+    ''
+  return raw ? raw.replace(/\/+$/, '') : null
+}
+
+function extractRequestOrigin(
+  reqHeaders?: Headers | Record<string, string | string[] | undefined> | null,
+  reqUrl?: string | null,
+): string | null {
+  const forwardedHost = readHeaderValue(reqHeaders, 'x-forwarded-host')?.split(',')[0]?.trim()
+  const host = forwardedHost || readHeaderValue(reqHeaders, 'host')?.trim()
+  if (host) {
+    const rawProto = readHeaderValue(reqHeaders, 'x-forwarded-proto')?.split(',')[0]?.trim()
+    const proto = (rawProto || (isLocalhostUrl(host) ? 'http' : 'https')).replace(/:+$/, '')
+    return `${proto}://${host}`.replace(/\/+$/, '')
+  }
+
+  if (reqUrl && /^https?:\/\//i.test(reqUrl)) {
+    try {
+      return new URL(reqUrl).origin.replace(/\/+$/, '')
+    } catch {
+      // fall through
+    }
+  }
+
+  return null
+}
+
+/**
+ * Resolves the authoritative store origin for payment redirects & OAuth callbacks.
+ *
+ * Precedence:
+ * 1. Incoming non-localhost `X-Forwarded-Host` / `Host` / `req.url` origin (always wins
+ *    over a build-time baked `http://localhost:3030`).
+ * 2. Runtime `NEXT_PUBLIC_SERVER_URL` / `PAYLOAD_PUBLIC_SERVER_URL` if non-localhost and
+ *    either no request origin exists or `NODE_ENV === 'production'` (covers proxies that
+ *    rewrite `Host` to an internal bind address like `0.0.0.0:3030` or `localhost:3030`).
+ * 3. Incoming localhost request origin (preserves local dev port, e.g. `http://localhost:3030`).
+ * 4. Runtime env URL (if any).
+ * 5. `'http://localhost:3000'`.
+ */
+export function resolveRequestStoreOrigin(
+  reqHeaders?: Headers | Record<string, string | string[] | undefined> | null,
+  reqUrl?: string | null,
+): string {
+  const requestOrigin = extractRequestOrigin(reqHeaders, reqUrl)
+  const envOrigin = readRuntimeServerUrl()
+
+  if (requestOrigin && !isLocalhostUrl(requestOrigin)) {
+    return requestOrigin
+  }
+
+  if (
+    envOrigin &&
+    !isLocalhostUrl(envOrigin) &&
+    (!requestOrigin || process.env.NODE_ENV === 'production')
+  ) {
+    return envOrigin
+  }
+
+  if (requestOrigin) {
+    return requestOrigin
+  }
+
+  if (envOrigin) {
+    return envOrigin
+  }
+
+  return 'http://localhost:3000'
+}
+
 /**
  * Determines whether the current request/runtime is running on localhost.
- * Prefers the incoming host header when available, then configured server URLs.
+ * Prefers the incoming host header when available, then runtime server URLs.
  */
 export function isLocalhostEnvironment(
   reqHeaders?: Headers | Record<string, string | string[] | undefined> | null,
@@ -127,12 +209,16 @@ export function isLocalhostEnvironment(
 
   const forwardedHost = readHeaderValue(reqHeaders, 'x-forwarded-host')?.split(',')[0]?.trim()
   const host = forwardedHost || readHeaderValue(reqHeaders, 'host')?.trim()
+  const configured = readRuntimeServerUrl()
+
   if (host) {
-    return isLocalhostUrl(host)
+    if (!isLocalhostUrl(host)) return false
+    if (configured && !isLocalhostUrl(configured) && process.env.NODE_ENV === 'production') {
+      return false
+    }
+    return true
   }
 
-  const configured =
-    process.env.NEXT_PUBLIC_SERVER_URL?.trim() || process.env.PAYLOAD_PUBLIC_SERVER_URL?.trim()
   if (configured) {
     return isLocalhostUrl(configured)
   }
@@ -154,12 +240,16 @@ export function isProductionRuntime(
 
   const forwardedHost = readHeaderValue(reqHeaders, 'x-forwarded-host')?.split(',')[0]?.trim()
   const host = forwardedHost || readHeaderValue(reqHeaders, 'host')?.trim()
+  const configured = readRuntimeServerUrl()
+
   if (host) {
-    return !isLocalhostUrl(host)
+    if (!isLocalhostUrl(host)) return true
+    if (configured && !isLocalhostUrl(configured) && process.env.NODE_ENV === 'production') {
+      return true
+    }
+    return false
   }
 
-  const configured =
-    process.env.NEXT_PUBLIC_SERVER_URL?.trim() || process.env.PAYLOAD_PUBLIC_SERVER_URL?.trim()
   if (configured) {
     return !isLocalhostUrl(configured)
   }

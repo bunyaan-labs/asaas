@@ -4,7 +4,7 @@ import { CategorySelectField as CategorySelectField_c98c8a387c2c48c23efb9f8e108f
 import { ExportListMenuItem as ExportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ImportListMenuItem as ImportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { PhoneFieldComponent as PhoneFieldComponent_c616220c8152cdda380eac660e6dc4be } from '@bunyaan/asaas/admin/PhoneFieldComponent'
-import { default as default_6a5f2e4835a564ac2c49f3b63ef754fa } from '@bunyaan/asaas/admin/ColourPickerClearButton'
+import { default as default_478c04aefaca1c37a1c690e95092eb09 } from '@bunyaan/asaas/admin/ColorValueField'
 import { IconNameField as IconNameField_4ece9ba3a4280d6636b8da7f45b23f48 } from '@bunyaan/asaas/admin/IconNameField'
 import { RegisterRoleSecurityField as RegisterRoleSecurityField_5cf5f0356cfbff67b10833a388000622 } from '@bunyaan/asaas/admin/RegisterRoleSecurityField'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -76,7 +76,6 @@ import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloa
 import { WordCloud as WordCloud_aa01ee3fb446bfa4bbdce095e9dff218 } from 'payload-plugin-related-items/client'
 import { ReindexButton as ReindexButton_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { VariantOptionsSelector as VariantOptionsSelector_558623e513f8e25d1b40e5ee862e1643 } from '@bunyaan/asaas/admin/VariantOptionsSelector'
-import { default as default_478c04aefaca1c37a1c690e95092eb09 } from '@bunyaan/asaas/admin/ColorValueField'
 import { FormatField as FormatField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { LimitField as LimitField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { Page as Page_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -109,6 +108,7 @@ import { MollieConnectFieldServer as MollieConnectFieldServer_e97f1e27acee4ece7f
 import { NotificationDashboard as NotificationDashboard_c26f4bafd97f7d356d602fda29b94e59 } from '@bunyaan/payload-realtime/client'
 import { UsageAnalyticsPageView as UsageAnalyticsPageView_c425476a862342a7ee5eb14f0e60cc40 } from '@bunyaan/payload-realtime/admin/UsageAnalyticsPageView'
 import { ProviderTestButton as ProviderTestButton_10a0c441f006f28f7f0085f2b513512d } from '@bunyaan/payload-ai/admin/components/ProviderTestButton'
+import { LiveKitManagedDashboard as LiveKitManagedDashboard_ab2e9dfcb7436840238bae505529c945 } from '@bunyaan/payload-livekit/client'
 import { StripeTestModeBannerServer as StripeTestModeBannerServer_2f357e4d314304ee52db81018294c5c4 } from '@bunyaan/asaas/admin/StripeTestModeBannerServer'
 import { AdminIcon as AdminIcon_a184d1b568d5f32ff97a327d63632d51 } from '@bunyaan/asaas/admin/AdminLogo'
 import { AdminLogo as AdminLogo_a184d1b568d5f32ff97a327d63632d51 } from '@bunyaan/asaas/admin/AdminLogo'
@@ -149,7 +149,7 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#ExportListMenuItem": ExportListMenuItem_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ImportListMenuItem": ImportListMenuItem_cdf7e044479f899a31f804427d568b36,
   "@bunyaan/asaas/admin/PhoneFieldComponent#PhoneFieldComponent": PhoneFieldComponent_c616220c8152cdda380eac660e6dc4be,
-  "@bunyaan/asaas/admin/ColourPickerClearButton#default": default_6a5f2e4835a564ac2c49f3b63ef754fa,
+  "@bunyaan/asaas/admin/ColorValueField#default": default_478c04aefaca1c37a1c690e95092eb09,
   "@bunyaan/asaas/admin/IconNameField#IconNameField": IconNameField_4ece9ba3a4280d6636b8da7f45b23f48,
   "@bunyaan/asaas/admin/RegisterRoleSecurityField#RegisterRoleSecurityField": RegisterRoleSecurityField_5cf5f0356cfbff67b10833a388000622,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -221,7 +221,6 @@ export const importMap = {
   "payload-plugin-related-items/client#WordCloud": WordCloud_aa01ee3fb446bfa4bbdce095e9dff218,
   "@payloadcms/plugin-search/client#ReindexButton": ReindexButton_aead06e4cbf6b2620c5c51c9ab283634,
   "@bunyaan/asaas/admin/VariantOptionsSelector#VariantOptionsSelector": VariantOptionsSelector_558623e513f8e25d1b40e5ee862e1643,
-  "@bunyaan/asaas/admin/ColorValueField#default": default_478c04aefaca1c37a1c690e95092eb09,
   "@payloadcms/plugin-import-export/rsc#FormatField": FormatField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#LimitField": LimitField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#Page": Page_cdf7e044479f899a31f804427d568b36,
@@ -254,6 +253,7 @@ export const importMap = {
   "@bunyaan/payload-realtime/client#NotificationDashboard": NotificationDashboard_c26f4bafd97f7d356d602fda29b94e59,
   "@bunyaan/payload-realtime/admin/UsageAnalyticsPageView#UsageAnalyticsPageView": UsageAnalyticsPageView_c425476a862342a7ee5eb14f0e60cc40,
   "@bunyaan/payload-ai/admin/components/ProviderTestButton#ProviderTestButton": ProviderTestButton_10a0c441f006f28f7f0085f2b513512d,
+  "@bunyaan/payload-livekit/client#LiveKitManagedDashboard": LiveKitManagedDashboard_ab2e9dfcb7436840238bae505529c945,
   "@bunyaan/asaas/admin/StripeTestModeBannerServer#StripeTestModeBannerServer": StripeTestModeBannerServer_2f357e4d314304ee52db81018294c5c4,
   "@bunyaan/asaas/admin/AdminLogo#AdminIcon": AdminIcon_a184d1b568d5f32ff97a327d63632d51,
   "@bunyaan/asaas/admin/AdminLogo#AdminLogo": AdminLogo_a184d1b568d5f32ff97a327d63632d51,

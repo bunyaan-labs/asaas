@@ -180,13 +180,11 @@ export function RoomClientView({
 
       {!hasCredentials && (
         <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-          LiveKit server credentials are not configured yet. Add{' '}
-          <code>LIVEKIT_URL</code>, <code>LIVEKIT_API_KEY</code>, and{' '}
-          <code>LIVEKIT_API_SECRET</code> in <code>dev/livekit-demo/.env</code> or{' '}
+          LiveKit server credentials are not configured yet. Open{' '}
           <Link className="font-semibold underline" href="/admin/globals/livekit-settings">
             Admin → Settings → LiveKit Settings
           </Link>{' '}
-          before joining.
+          to configure your Self-Hosted or Third-Party LiveKit server before joining.
         </div>
       )}
 

@@ -8,34 +8,22 @@ Runs on **port `3050`** (alongside `asaas-demo` on `3030` and `multisites-hub` o
 
 ## 1. Where to Connect Your LiveKit Server
 
-You can configure your LiveKit SFU connection in **either** place below (Option B overrides Option A at runtime with no server restart):
+Configure your LiveKit SFU connection directly in Payload Admin (**no `LIVEKIT_*` env variables required**):
 
-### Option A — Environment Variables (`dev/livekit-demo/.env`)
-```bash
-cp dev/livekit-demo/.env.example dev/livekit-demo/.env
-```
-Set these four variables in `dev/livekit-demo/.env`:
-```env
-LIVEKIT_URL=wss://your-project.livekit.cloud
-LIVEKIT_API_KEY=your-livekit-api-key
-LIVEKIT_API_SECRET=your-livekit-api-secret
-LIVEKIT_WEBHOOK_SECRET=your-livekit-webhook-secret
-```
+Open `http://localhost:3050/admin/globals/livekit-settings` and select your **LiveKit Service Mode**:
+
+- **Self-Hosted / Third-Party LiveKit Server** — enter your LiveKit server URL, API Key, API Secret, and Webhook Secret from your own self-hosted LiveKit instance or any third-party provider such as LiveKit Cloud (plus optional S3/R2 egress recording credentials).
+- **Bunyaan Managed Service (Coming Soon)** — managed LiveKit hosting by `bunyaan.io` will be launching soon.
 
 **No LiveKit Cloud account?** Run a local zero-account LiveKit SFU with Docker:
 ```bash
 docker run --rm -p 7880:7880 -p 7881:7881 -p 7882:7882/udp livekit/livekit-server --dev
 ```
-Then set:
-```env
-LIVEKIT_URL=ws://localhost:7880
-LIVEKIT_API_KEY=devkey
-LIVEKIT_API_SECRET=secret
-LIVEKIT_WEBHOOK_SECRET=secret
-```
-
-### Option B — Payload Admin Panel (Encrypted at Rest)
-Open `http://localhost:3050/admin/globals/livekit-settings` and save your LiveKit URL, API Key, API Secret, and Webhook Secret. Secrets are encrypted with AES-256-GCM before being stored in MongoDB.
+Then enter in **Admin → Settings → LiveKit Settings**:
+- **Server URL:** `ws://localhost:7880`
+- **API Key:** `devkey`
+- **API Secret:** `secret`
+- **Webhook Secret:** `secret`
 
 ### Webhooks & Health Check
 - **Webhook URL:** `https://<your-public-url>/api/livekit/webhooks` (use ngrok or Cloudflare Tunnel locally)
@@ -70,7 +58,7 @@ pnpm --filter @asaas/livekit-demo seed --pages
 | :--- | :--- |
 | [`src/payload.config.ts`](./src/payload.config.ts) | Plugin setup, LiveKit credentials, `isEditor: (u) => Boolean(u)` room creation rule, and a commented standalone Payload snippet (no Asaas required) |
 | [`src/lib/livekitClient.ts`](./src/lib/livekitClient.ts) | Shared zero-dependency SDK client (`@bunyaan/payload-livekit/sdk`) with mobile `baseUrl`/`authToken` example |
-| [`src/lib/getLiveKitConnectionStatus.ts`](./src/lib/getLiveKitConnectionStatus.ts) | Server-side check using `resolveRuntimeLiveKitConfig(payload)` (reads DB global + `.env`) |
+| [`src/lib/getLiveKitConnectionStatus.ts`](./src/lib/getLiveKitConnectionStatus.ts) | Server-side check using `resolveRuntimeLiveKitConfig(payload)` (reads encrypted `livekit-settings` global) |
 | [`src/app/(frontend)/CreateRoomForm.tsx`](./src/app/(frontend)/CreateRoomForm.tsx) | Frontend conference room creation via `livekitClient.createRoom()` (`POST /api/livekit/rooms`) |
 | [`src/app/(frontend)/rooms/[slug]/RoomClientView.tsx`](./src/app/(frontend)/rooms/[slug]/RoomClientView.tsx) | Pre-join lobby calling `livekitClient.getToken()`, waiting-room notice, host **End Room**, and `<LiveConference />` |
 | [`src/app/(frontend)/calls/CallsClientView.tsx`](./src/app/(frontend)/calls/CallsClientView.tsx) | `<LiveCallProvider>`, `<CallButton />`, `<IncomingCallListener pollIntervalMs={3000} />`, and `<FloatingCallWindow />` |

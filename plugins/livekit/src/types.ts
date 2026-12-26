@@ -1,5 +1,16 @@
 import type { CollectionConfig } from 'payload'
 
+// ── Service mode ──────────────────────────────────────────────────────────────
+
+export type LiveKitServiceMode = 'self-hosted' | 'managed'
+
+export type LiveKitManagedSubscriptionStatus =
+  | 'active'
+  | 'trialing'
+  | 'past_due'
+  | 'canceled'
+  | 'unconnected'
+
 // ── Role helpers ──────────────────────────────────────────────────────────────
 
 export type LiveKitRoleCheck = (user: LiveKitRoleUser | null | undefined) => boolean
@@ -162,6 +173,8 @@ export interface LiveKitHealthResponse {
   ok: boolean
   enabled: boolean
   configured: boolean
+  mode?: LiveKitServiceMode
+  managedComingSoon?: boolean
   serverUrl: string
   capabilities: {
     recording: boolean
@@ -351,18 +364,34 @@ export interface LiveKitPluginOptions {
   hooks?: LiveKitPluginLifecycleHooks
 
   /**
-   * LiveKit server URL (e.g. 'wss://project.livekit.cloud').
-   * Falls back to LIVEKIT_URL env var.
+   * Default LiveKit service mode before an admin saves `LiveKit Settings`.
+   * @default 'self-hosted'
+   */
+  defaultMode?: LiveKitServiceMode
+
+  /**
+   * Optional programmatic override for LiveKit server URL (e.g. tests or custom code).
+   * In production, configure credentials in Admin → Settings → LiveKit Settings (encrypted at rest).
+   * No `.env` fallback is read.
    */
   serverUrl?: string
 
-  /** Falls back to LIVEKIT_API_KEY env var. */
+  /**
+   * Optional programmatic override for LiveKit API Key.
+   * Configure credentials in Admin → Settings → LiveKit Settings (no `.env` fallback).
+   */
   apiKey?: string
 
-  /** Falls back to LIVEKIT_API_SECRET env var. */
+  /**
+   * Optional programmatic override for LiveKit API Secret.
+   * Configure credentials in Admin → Settings → LiveKit Settings (encrypted at rest, no `.env` fallback).
+   */
   apiSecret?: string
 
-  /** Falls back to LIVEKIT_WEBHOOK_SECRET env var. */
+  /**
+   * Optional programmatic override for LiveKit Webhook Secret.
+   * Configure credentials in Admin → Settings → LiveKit Settings (encrypted at rest, no `.env` fallback).
+   */
   webhookSecret?: string
 
   /**
@@ -450,7 +479,8 @@ export interface LiveKitPluginOptions {
   }
 
   /**
-   * S3/R2 bucket config for egress recordings.
+   * Optional programmatic override for S3/R2 egress recording config.
+   * In production, configure credentials in Admin → Settings → LiveKit Settings (no `.env` fallback).
    */
   egress?: {
     bucket?: string

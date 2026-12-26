@@ -111,11 +111,11 @@ export function createNotificationSettingsGlobal(
         defaultValue: DEFAULT_DELIVERY_MODE,
         options: [
           { label: 'Self-Hosted', value: 'self-hosted' },
-          { label: 'Managed (SaaS — Early Access)', value: 'saas' },
+          { label: 'Managed (SaaS — Coming Soon)', value: 'saas' },
         ],
         admin: {
           description:
-            'Choose between your own self-hosted infrastructure (default, free & unlimited) or Bunyaan Managed Cloud (Early Access).',
+            'Choose between your own self-hosted infrastructure (default, free & unlimited) or Bunyaan Managed Cloud (Coming Soon).',
         },
       },
 

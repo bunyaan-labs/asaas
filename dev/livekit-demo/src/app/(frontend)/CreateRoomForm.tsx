@@ -97,11 +97,11 @@ export function CreateRoomForm({ isSignedIn, hasCredentials }: CreateRoomFormPro
     >
       {!hasCredentials && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
-          Connect your LiveKit server first (via <code>dev/livekit-demo/.env</code> or{' '}
+          Connect your LiveKit server first in{' '}
           <Link className="font-semibold underline" href="/admin/globals/livekit-settings">
-            LiveKit Settings
-          </Link>
-          ) so the SFU room can be provisioned when you submit.
+            Admin → Settings → LiveKit Settings
+          </Link>{' '}
+          (Self-Hosted or Third-Party LiveKit) so the SFU room can be provisioned when you submit.
         </div>
       )}
 

@@ -418,59 +418,113 @@ export function resolveThemeMode(
  * const themeData = resolveThemeData('default_monochrome')
  * ```
  */
+function nonEmptyColorString(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : undefined
+}
+
+/**
+ * Resolves an optional custom Dark Mode 8-color tuple when `colors.mode === 'custom'`.
+ * Returns `undefined` when no dark core colors are set (preserving default auto-dark derivation).
+ * When one or more dark core colors are supplied, fills any remaining slots with smart dark defaults.
+ */
+function resolveCustomDarkColors(
+  custom: Record<string, unknown> | undefined,
+  lightColors: ThemeColorTuple,
+): ThemeColorTuple | undefined {
+  if (!custom) return undefined
+
+  const dp = nonEmptyColorString(custom.darkPrimary)
+  const ds = nonEmptyColorString(custom.darkSecondary)
+  const da = nonEmptyColorString(custom.darkAccent)
+  const db = nonEmptyColorString(custom.darkBackground)
+  const dsurf = nonEmptyColorString(custom.darkSurface)
+  const dtp = nonEmptyColorString(custom.darkTextPrimary)
+  const dts = nonEmptyColorString(custom.darkTextSecondary)
+  const dbdr = nonEmptyColorString(custom.darkBorder)
+
+  if (!dp && !ds && !da && !db && !dsurf && !dtp && !dts && !dbdr) {
+    return undefined
+  }
+
+  const isBlackPri = relativeLuminance(lightColors[0]) !== null && relativeLuminance(lightColors[0])! < 0.15
+  const fallbackPrimary = isBlackPri ? '#ffffff' : lightColors[0]
+
+  return [
+    dp ? normalizeHex(dp) : fallbackPrimary,
+    ds ? normalizeHex(ds) : '#27272a',
+    da ? normalizeHex(da) : lightColors[2],
+    db ? normalizeHex(db) : '#121214',
+    dsurf ? normalizeHex(dsurf) : '#18181b',
+    dtp ? normalizeHex(dtp) : '#f8fafc',
+    dts ? normalizeHex(dts) : '#a1a1aa',
+    dbdr ? normalizeHex(dbdr) : '#27272a',
+  ]
+}
+
 export function resolveThemeData(
   theme?: ThemeGlobal | Partial<ThemeGlobal> | string | null,
   fallbackPreset = 'default_monochrome',
 ): ThemeGlobalData {
   const colors = resolveThemeColors(theme, fallbackPreset)
 
+  const isCustomMode =
+    typeof theme === 'object' &&
+    theme !== null &&
+    (theme as ThemeGlobal)?.colors?.mode === 'custom'
+
   const presetKey =
     typeof theme === 'string'
       ? theme
-      : (theme as ThemeGlobal)?.colors?.mode === 'preset'
+      : !isCustomMode
         ? (theme as ThemeGlobal)?.colors?.preset || fallbackPreset
         : undefined
 
   const entry = presetKey ? getThemeTemplate(presetKey) || palettes[presetKey] : undefined
+  const custom = isCustomMode ? ((theme as ThemeGlobal)?.colors?.custom as any) : undefined
 
-  // Resolve custom dark colors if the preset template specified explicit dark colors
+  // Resolve custom dark colors from preset template or explicit custom dark fields
   let customDarkColors: ThemeColorTuple | undefined
-  if (entry?.darkColors) {
+  if (isCustomMode && custom) {
+    customDarkColors = resolveCustomDarkColors(custom, colors)
+  } else if (entry?.darkColors) {
     customDarkColors = entry.darkColors.map(normalizeHex) as ThemeColorTuple
   }
 
-  const custom = (theme as ThemeGlobal)?.colors?.custom as any
-  const customLightRoles: HeaderFooterRoles | undefined = custom
-    ? {
-        headerBg: custom.headerBg,
-        headerText: custom.headerText,
-        footerBg: custom.footerBg,
-        footerText: custom.footerText,
-      }
-    : entry
+  const customLightRoles: HeaderFooterRoles | undefined =
+    isCustomMode && custom
       ? {
-          headerBg: entry.headerBg,
-          headerText: entry.headerText,
-          footerBg: entry.footerBg,
-          footerText: entry.footerText,
+          headerBg: nonEmptyColorString(custom.headerBg),
+          headerText: nonEmptyColorString(custom.headerText),
+          footerBg: nonEmptyColorString(custom.footerBg),
+          footerText: nonEmptyColorString(custom.footerText),
         }
-      : undefined
+      : entry
+        ? {
+            headerBg: entry.headerBg,
+            headerText: entry.headerText,
+            footerBg: entry.footerBg,
+            footerText: entry.footerText,
+          }
+        : undefined
 
-  const customDarkRoles: HeaderFooterRoles | undefined = custom
-    ? {
-        headerBg: custom.darkHeaderBg || custom.headerBg,
-        headerText: custom.darkHeaderText || custom.headerText,
-        footerBg: custom.darkFooterBg || custom.footerBg,
-        footerText: custom.darkFooterText || custom.footerText,
-      }
-    : entry
+  const customDarkRoles: HeaderFooterRoles | undefined =
+    isCustomMode && custom
       ? {
-          headerBg: entry.darkHeaderBg || entry.headerBg,
-          headerText: entry.darkHeaderText || entry.headerText,
-          footerBg: entry.darkFooterBg || entry.footerBg,
-          footerText: entry.darkFooterText || entry.footerText,
+          headerBg: nonEmptyColorString(custom.darkHeaderBg),
+          headerText: nonEmptyColorString(custom.darkHeaderText),
+          footerBg: nonEmptyColorString(custom.darkFooterBg),
+          footerText: nonEmptyColorString(custom.darkFooterText),
         }
-      : undefined
+      : entry
+        ? {
+            headerBg: entry.darkHeaderBg || entry.headerBg,
+            headerText: entry.darkHeaderText || entry.headerText,
+            footerBg: entry.darkFooterBg || entry.footerBg,
+            footerText: entry.darkFooterText || entry.footerText,
+          }
+        : undefined
 
   const typography = resolveThemeTypography(
     typeof theme === 'object' && theme !== null ? (theme as ThemeGlobal) : null,

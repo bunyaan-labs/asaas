@@ -129,32 +129,18 @@ import { livekitPlugin } from '@bunyaan/payload-livekit'
 
 export default buildConfig({
   db: mongooseAdapter({ url: process.env.DATABASE_URL || '' }),
-  plugins: [
-    livekitPlugin({
-      serverUrl: process.env.LIVEKIT_URL,
-      apiKey: process.env.LIVEKIT_API_KEY,
-      apiSecret: process.env.LIVEKIT_API_SECRET,
-      webhookSecret: process.env.LIVEKIT_WEBHOOK_SECRET,
-    }),
-  ],
+  plugins: [livekitPlugin()],
 })
 ```
 
-### 2. Set environment variables
+### 2. Configure LiveKit in Payload Admin
 
-```bash
-# .env.local
-LIVEKIT_URL=wss://your-project.livekit.cloud
-LIVEKIT_API_KEY=your_api_key
-LIVEKIT_API_SECRET=your_api_secret
-LIVEKIT_WEBHOOK_SECRET=your_webhook_secret
+Open **Admin → Settings → LiveKit Settings** (`/admin/globals/livekit-settings`) and choose your **LiveKit Service Mode**:
 
-# Optional: Egress recording to S3/R2
-LIVEKIT_EGRESS_S3_BUCKET=my-recordings
-LIVEKIT_EGRESS_S3_ACCESS_KEY=...
-LIVEKIT_EGRESS_S3_SECRET_KEY=...
-LIVEKIT_EGRESS_S3_REGION=us-east-1
-```
+- **Self-Hosted / Third-Party LiveKit Server** — enter your LiveKit server URL, API Key, API Secret, and Webhook Secret from your own self-hosted LiveKit instance or any third-party provider such as LiveKit Cloud (plus optional S3/R2 egress recording credentials).
+- **Bunyaan Managed Service (Coming Soon)** — managed LiveKit hosting by `bunyaan.io` will be launching soon.
+
+All secrets saved in **LiveKit Settings** are encrypted at rest with **AES-256-GCM** using `FIELD_ENCRYPTION_KEY` (or `PAYLOAD_SECRET`). No `LIVEKIT_*` environment variables are needed.
 
 ### 3. Use a turnkey component in your Next.js app
 
@@ -189,17 +175,12 @@ This enables automatic room status updates and session tracking.
 
 ## Environment Variables
 
+LiveKit server credentials (`serverUrl`, `apiKey`, `apiSecret`, `webhookSecret`, and S3/R2 egress recording keys) are configured inside **Admin → Settings → LiveKit Settings** (encrypted at rest — no `LIVEKIT_*` environment variables are read).
+
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `LIVEKIT_URL` | ✅ | WebSocket URL (e.g., `wss://project.livekit.cloud`) |
-| `LIVEKIT_API_KEY` | ✅ | Your LiveKit API Key |
-| `LIVEKIT_API_SECRET` | ✅ | Your LiveKit API Secret |
-| `LIVEKIT_WEBHOOK_SECRET` | Recommended | For HMAC signature verification |
-| `LIVEKIT_EGRESS_S3_BUCKET` | For recording | S3/R2 bucket name |
-| `LIVEKIT_EGRESS_S3_ACCESS_KEY` | For recording | S3 access key |
-| `LIVEKIT_EGRESS_S3_SECRET_KEY` | For recording | S3 secret key |
-| `LIVEKIT_EGRESS_S3_REGION` | For recording | Region (default: `us-east-1`) |
-| `LIVEKIT_EGRESS_S3_ENDPOINT` | For R2/MinIO | Custom S3 endpoint |
+| `FIELD_ENCRYPTION_KEY` | Recommended | Master key for AES-256-GCM encryption of LiveKit secrets in DB (falls back to `PAYLOAD_SECRET`) |
+| `PAYLOAD_SECRET` | ✅ | Payload secret (also fallback encryption key for stored LiveKit secrets) |
 | `OPENAI_API_KEY` | For AI summaries | OpenAI API key |
 
 ---
@@ -208,15 +189,16 @@ This enables automatic room status updates and session tracking.
 
 ```typescript
 livekitPlugin({
-  // ── Required ───────────────────────────────────────────────────────────────
-  serverUrl: process.env.LIVEKIT_URL,
-  apiKey: process.env.LIVEKIT_API_KEY,
-  apiSecret: process.env.LIVEKIT_API_SECRET,
-
   // ── Optional ───────────────────────────────────────────────────────────────
   disabled: false,                      // Disable the entire plugin
+  defaultMode: 'self-hosted',           // 'self-hosted' | 'managed'
   adminGroup: 'LiveKit',                // Admin panel sidebar group
-  webhookSecret: process.env.LIVEKIT_WEBHOOK_SECRET,
+
+  // Programmatic credential overrides (normally configured in Admin → Settings → LiveKit Settings)
+  // serverUrl: 'wss://...',
+  // apiKey: '...',
+  // apiSecret: '...',
+  // webhookSecret: '...',
 
   // REST API endpoints
   enableRestApi: true,                  // or { basePath: '/api/livekit' }

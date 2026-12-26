@@ -1,13 +1,11 @@
 import 'only-server'
 import { IngressClient, IngressInput } from 'livekit-server-sdk'
 import type { BasePayload } from 'payload'
-import { resolveRuntimeLiveKitConfig } from '../config'
+import { assertLiveKitCredentials, resolveRuntimeLiveKitConfig } from '../config'
 
 async function getIngressClient(payload?: BasePayload): Promise<IngressClient> {
   const config = await resolveRuntimeLiveKitConfig(payload)
-  if (!config.serverUrl || !config.apiKey || !config.apiSecret) {
-    throw new Error('[@bunyaan/payload-livekit] Credentials not configured.')
-  }
+  assertLiveKitCredentials(config)
   const apiUrl = config.serverUrl.replace('wss://', 'https://').replace('ws://', 'http://')
   return new IngressClient(apiUrl, config.apiKey, config.apiSecret)
 }

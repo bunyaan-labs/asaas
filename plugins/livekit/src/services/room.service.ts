@@ -1,7 +1,11 @@
 import 'only-server'
 import { DataPacket_Kind, RoomServiceClient, type ParticipantPermission } from 'livekit-server-sdk'
 import type { BasePayload } from 'payload'
-import { resolveRuntimeLiveKitConfig, type ResolvedLiveKitConfig } from '../config'
+import {
+  assertLiveKitCredentials,
+  resolveRuntimeLiveKitConfig,
+  type ResolvedLiveKitConfig,
+} from '../config'
 import type {
   CreateRoomRequest,
   LiveKitRoleUser,
@@ -18,9 +22,7 @@ async function getClient(
   payload?: BasePayload,
 ): Promise<{ client: RoomServiceClient; config: ResolvedLiveKitConfig }> {
   const config = await resolveRuntimeLiveKitConfig(payload)
-  if (!config.serverUrl || !config.apiKey || !config.apiSecret) {
-    throw new Error('[@bunyaan/payload-livekit] Credentials not configured.')
-  }
+  assertLiveKitCredentials(config)
   const apiUrl = config.serverUrl.replace('wss://', 'https://').replace('ws://', 'http://')
   return { client: new RoomServiceClient(apiUrl, config.apiKey, config.apiSecret), config }
 }

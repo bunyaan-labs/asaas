@@ -1533,23 +1533,34 @@ describe('Managed Cloud Quota, Billing Endpoints & Push Metering', () => {
     }
   })
 
-  it('renders DisconnectedView Early Access CTA as a new-tab waitlist link using MANAGED_EARLY_ACCESS_URL without callback_url', async () => {
+  it('renders DisconnectedView with a Coming Soon notice and no packages, prices, or plan links', async () => {
     const React = await import('react')
     const { renderToStaticMarkup } = await import('react-dom/server')
     const { DisconnectedView } = await import('../components/NotificationDashboard/DisconnectedView')
 
     const defaultHtml = renderToStaticMarkup(React.createElement(DisconnectedView))
-    expect(defaultHtml).toContain('href="https://bunyaan.io/early-access?plan=starter"')
+    expect(defaultHtml).toContain('Coming Soon')
+    expect(defaultHtml).toContain('Bunyaan Managed Notifications Cloud')
+    expect(defaultHtml).toContain('coming soon')
+    expect(defaultHtml).toContain('href="https://bunyaan.io"')
     expect(defaultHtml).toContain('target="_blank"')
     expect(defaultHtml).toContain('rel="noopener noreferrer"')
+    expect(defaultHtml).toContain('Self-Hosted')
+    expect(defaultHtml).not.toContain('early-access')
     expect(defaultHtml).not.toContain('callback_url')
+    expect(defaultHtml).not.toContain('Starter')
+    expect(defaultHtml).not.toContain('Growth')
+    expect(defaultHtml).not.toContain('Recommended')
+    expect(defaultHtml).not.toContain('/mo')
+    expect(defaultHtml).not.toContain('Have Early Access Keys')
 
     const customHtml = renderToStaticMarkup(
       React.createElement(DisconnectedView, {
-        saasConnectUrl: 'https://bunyaan.io/waitlist#join',
+        saasConnectUrl: 'https://bunyaan.io/updates',
       }),
     )
-    expect(customHtml).toContain('href="https://bunyaan.io/waitlist?plan=starter#join"')
+    expect(customHtml).toContain('href="https://bunyaan.io/updates"')
+    expect(customHtml).not.toContain('plan=')
   })
 
   it('enforces missing keys, burst rate limits (429), monthly quotas (429), 80%/100% alerts, and history in managedQuota', async () => {

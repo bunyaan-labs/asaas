@@ -20,13 +20,12 @@ const dirname = path.dirname(filename)
  * =============================================================================
  *
  * WHERE TO CONNECT YOUR LIVEKIT SERVER:
- *   1. Environment variables (dev/livekit-demo/.env):
- *        LIVEKIT_URL=wss://your-project.livekit.cloud   (or ws://localhost:7880 for --dev)
- *        LIVEKIT_API_KEY=...
- *        LIVEKIT_API_SECRET=...
- *        LIVEKIT_WEBHOOK_SECRET=...
- *   2. Payload Admin Panel (overrides `.env` at runtime, encrypted at rest):
- *        http://localhost:3050/admin/globals/livekit-settings
+ *   Configure your LiveKit service directly in Payload Admin (encrypted at rest):
+ *     http://localhost:3050/admin/globals/livekit-settings
+ *
+ *   Choose one of two Service Modes:
+ *     - Self-Hosted / Third-Party LiveKit Server (Docker, VPS, or LiveKit Cloud)
+ *     - Bunyaan Managed Service (Coming Soon — launching soon)
  *
  * USING `@bunyaan/payload-livekit` STANDALONE (NO ASAAS REQUIRED):
  *   The plugin is 100% independent from Asaas. In a plain Payload CMS project,
@@ -35,10 +34,6 @@ const dirname = path.dirname(filename)
  *     import { livekitPlugin } from '@bunyaan/payload-livekit'
  *     plugins: [
  *       livekitPlugin({
- *         serverUrl: process.env.LIVEKIT_URL,
- *         apiKey: process.env.LIVEKIT_API_KEY,
- *         apiSecret: process.env.LIVEKIT_API_SECRET,
- *         webhookSecret: process.env.LIVEKIT_WEBHOOK_SECRET,
  *         enableRestApi: { basePath: '/livekit' },
  *         isAdmin: (u) => u?.role === 'admin',
  *         isEditor: (u) => Boolean(u), // allow signed-in users to create rooms
@@ -131,13 +126,10 @@ export default (async () => {
             cookieConsent: { enabled: true },
           },
           // ── LiveKit WebRTC Plugin Configuration ──────────────────────────────
+          // Server credentials & service mode (Self-Hosted / Third-Party LiveKit Server,
+          // or Bunyaan Managed Service [Coming Soon]) are configured in:
+          //   Admin → Settings → LiveKit Settings (/admin/globals/livekit-settings)
           livekit: {
-            // Fallback connection values (overridden by Admin → Settings → LiveKit Settings)
-            serverUrl: process.env.LIVEKIT_URL,
-            apiKey: process.env.LIVEKIT_API_KEY,
-            apiSecret: process.env.LIVEKIT_API_SECRET,
-            webhookSecret: process.env.LIVEKIT_WEBHOOK_SECRET,
-
             // Sidebar group name inside Payload Admin
             adminGroup: 'LiveKit',
 
@@ -157,15 +149,6 @@ export default (async () => {
             // Opt-in HIPAA/GDPR immutable audit trail (`live-audit-logs`)
             collections: {
               liveAuditLogs: {},
-            },
-
-            // Optional S3 / Cloudflare R2 credentials for cloud recording egress
-            egress: {
-              bucket: process.env.LIVEKIT_EGRESS_S3_BUCKET,
-              accessKey: process.env.LIVEKIT_EGRESS_S3_ACCESS_KEY,
-              secretKey: process.env.LIVEKIT_EGRESS_S3_SECRET_KEY,
-              region: process.env.LIVEKIT_EGRESS_S3_REGION,
-              endpoint: process.env.LIVEKIT_EGRESS_S3_ENDPOINT,
             },
           },
         },

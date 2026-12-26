@@ -137,6 +137,9 @@ export const Theme: GlobalConfig = {
           type: 'select',
           required: true,
           defaultValue: 'preset',
+          admin: {
+            description: themeLocales.descMode,
+          },
           options: [
             {
               label: themeLocales.labelCustom,
@@ -166,185 +169,380 @@ export const Theme: GlobalConfig = {
           type: 'group',
           admin: {
             condition: (_, siblingData) => siblingData?.mode === 'custom',
+            description: themeLocales.descCustom,
           },
           fields: [
             {
-              type: 'row',
-              fields: [
-                colourPickerField(
-                  {
-                    name: 'primary',
-                    label: themeLocales.labelPrimary,
-                    required: true,
-                    admin: {
-                      width: '25%',
+              type: 'tabs',
+              tabs: [
+                {
+                  label: themeLocales.tabLightTheme,
+                  description: themeLocales.descLightThemeTab,
+                  fields: [
+                    {
+                      type: 'collapsible',
+                      label: themeLocales.sectionBrandLight,
+                      admin: {
+                        initCollapsed: false,
+                      },
+                      fields: [
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'primary',
+                              label: themeLocales.labelCustomPrimary,
+                              required: true,
+                              defaultValue: '#000000',
+                              admin: {
+                                width: '50%',
+                                placeholder: '#000000',
+                                description: themeLocales.descCustomPrimary,
+                              },
+                            }),
+                            colourPickerField({
+                              name: 'secondary',
+                              label: themeLocales.labelCustomSecondary,
+                              required: true,
+                              defaultValue: '#52525b',
+                              admin: {
+                                width: '50%',
+                                placeholder: '#52525B',
+                                description: themeLocales.descCustomSecondary,
+                              },
+                            }),
+                          ],
+                        },
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'accent',
+                              label: themeLocales.labelCustomAccent,
+                              required: true,
+                              defaultValue: '#27272a',
+                              admin: {
+                                width: '50%',
+                                placeholder: '#27272A',
+                                description: themeLocales.descCustomAccent,
+                              },
+                            }),
+                          ],
+                        },
+                      ],
                     },
-                  },
-                  {
-                    type: 'hex',
-                    showPreview: true,
-                  },
-                ),
-                colourPickerField(
-                  {
-                    name: 'secondary',
-                    label: themeLocales.labelSecondary,
-                    required: true,
-                    admin: {
-                      width: '25%',
+                    {
+                      type: 'collapsible',
+                      label: themeLocales.sectionSurfacesLight,
+                      admin: {
+                        initCollapsed: false,
+                      },
+                      fields: [
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'background',
+                              label: themeLocales.labelCustomBackground,
+                              required: true,
+                              defaultValue: '#ffffff',
+                              admin: {
+                                width: '50%',
+                                placeholder: '#FFFFFF',
+                                description: themeLocales.descCustomBackground,
+                              },
+                            }),
+                            colourPickerField({
+                              name: 'surface',
+                              label: themeLocales.labelCustomSurface,
+                              required: true,
+                              defaultValue: '#f4f4f5',
+                              admin: {
+                                width: '50%',
+                                placeholder: '#F4F4F5',
+                                description: themeLocales.descCustomSurface,
+                              },
+                            }),
+                          ],
+                        },
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'textPrimary',
+                              label: themeLocales.labelCustomTextPrimary,
+                              required: true,
+                              defaultValue: '#09090b',
+                              admin: {
+                                width: '50%',
+                                placeholder: '#09090B',
+                                description: themeLocales.descCustomTextPrimary,
+                              },
+                            }),
+                            colourPickerField({
+                              name: 'textSecondary',
+                              label: themeLocales.labelCustomTextSecondary,
+                              required: true,
+                              defaultValue: '#71717a',
+                              admin: {
+                                width: '50%',
+                                placeholder: '#71717A',
+                                description: themeLocales.descCustomTextSecondary,
+                              },
+                            }),
+                          ],
+                        },
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'border',
+                              label: themeLocales.labelCustomBorder,
+                              required: true,
+                              defaultValue: '#e4e4e7',
+                              admin: {
+                                width: '50%',
+                                placeholder: '#E4E4E7',
+                                description: themeLocales.descCustomBorder,
+                              },
+                            }),
+                          ],
+                        },
+                      ],
                     },
-                  },
-                  {
-                    type: 'hex',
-                    showPreview: true,
-                  },
-                ),
-                colourPickerField(
-                  {
-                    name: 'accent',
-                    label: themeLocales.labelAccent,
-                    required: true,
-                    admin: {
-                      width: '25%',
+                    {
+                      type: 'collapsible',
+                      label: themeLocales.sectionHeaderFooterLight,
+                      admin: {
+                        initCollapsed: true,
+                      },
+                      fields: [
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'headerBg',
+                              label: themeLocales.labelCustomHeaderBg,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#000000',
+                                description: themeLocales.descCustomHeaderBg,
+                              },
+                            }),
+                            colourPickerField({
+                              name: 'headerText',
+                              label: themeLocales.labelCustomHeaderText,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#FFFFFF',
+                                description: themeLocales.descCustomHeaderText,
+                              },
+                            }),
+                          ],
+                        },
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'footerBg',
+                              label: themeLocales.labelCustomFooterBg,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#000000',
+                                description: themeLocales.descCustomFooterBg,
+                              },
+                            }),
+                            colourPickerField({
+                              name: 'footerText',
+                              label: themeLocales.labelCustomFooterText,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#FFFFFF',
+                                description: themeLocales.descCustomFooterText,
+                              },
+                            }),
+                          ],
+                        },
+                      ],
                     },
-                  },
-                  {
-                    type: 'hex',
-                    showPreview: true,
-                  },
-                ),
-                colourPickerField(
-                  {
-                    name: 'background',
-                    label: themeLocales.labelBackground,
-                    required: true,
-                    admin: {
-                      width: '25%',
+                  ],
+                },
+                {
+                  label: themeLocales.tabDarkTheme,
+                  description: themeLocales.descDarkThemeTab,
+                  fields: [
+                    {
+                      type: 'collapsible',
+                      label: themeLocales.sectionBrandDark,
+                      admin: {
+                        initCollapsed: false,
+                      },
+                      fields: [
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'darkPrimary',
+                              label: themeLocales.labelDarkPrimary,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#60A5FA',
+                                description: themeLocales.descDarkPrimary,
+                              },
+                            }),
+                            colourPickerField({
+                              name: 'darkSecondary',
+                              label: themeLocales.labelDarkSecondary,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#3F3F46',
+                                description: themeLocales.descDarkSecondary,
+                              },
+                            }),
+                          ],
+                        },
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'darkAccent',
+                              label: themeLocales.labelDarkAccent,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#38BDF8',
+                                description: themeLocales.descDarkAccent,
+                              },
+                            }),
+                          ],
+                        },
+                      ],
                     },
-                  },
-                  {
-                    type: 'hex',
-                    showPreview: true,
-                  },
-                ),
-              ],
-            },
-            {
-              type: 'row',
-              fields: [
-                colourPickerField(
-                  {
-                    name: 'surface',
-                    label: themeLocales.labelSurface,
-                    required: true,
-                    admin: {
-                      width: '25%',
+                    {
+                      type: 'collapsible',
+                      label: themeLocales.sectionSurfacesDark,
+                      admin: {
+                        initCollapsed: false,
+                      },
+                      fields: [
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'darkBackground',
+                              label: themeLocales.labelDarkBackground,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#09090B',
+                                description: themeLocales.descDarkBackground,
+                              },
+                            }),
+                            colourPickerField({
+                              name: 'darkSurface',
+                              label: themeLocales.labelDarkSurface,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#18181B',
+                                description: themeLocales.descDarkSurface,
+                              },
+                            }),
+                          ],
+                        },
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'darkTextPrimary',
+                              label: themeLocales.labelDarkTextPrimary,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#FAFAFA',
+                                description: themeLocales.descDarkTextPrimary,
+                              },
+                            }),
+                            colourPickerField({
+                              name: 'darkTextSecondary',
+                              label: themeLocales.labelDarkTextSecondary,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#A1A1AA',
+                                description: themeLocales.descDarkTextSecondary,
+                              },
+                            }),
+                          ],
+                        },
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'darkBorder',
+                              label: themeLocales.labelDarkBorder,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#27272A',
+                                description: themeLocales.descDarkBorder,
+                              },
+                            }),
+                          ],
+                        },
+                      ],
                     },
-                  },
-                  {
-                    type: 'hex',
-                    showPreview: true,
-                  },
-                ),
-                colourPickerField(
-                  {
-                    name: 'textPrimary',
-                    label: themeLocales.labelTextPrimary,
-                    required: true,
-                    admin: {
-                      width: '25%',
+                    {
+                      type: 'collapsible',
+                      label: themeLocales.sectionHeaderFooterDark,
+                      admin: {
+                        initCollapsed: true,
+                      },
+                      fields: [
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'darkHeaderBg',
+                              label: themeLocales.labelDarkHeaderBg,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#09090B',
+                                description: themeLocales.descDarkHeaderBg,
+                              },
+                            }),
+                            colourPickerField({
+                              name: 'darkHeaderText',
+                              label: themeLocales.labelDarkHeaderText,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#FAFAFA',
+                                description: themeLocales.descDarkHeaderText,
+                              },
+                            }),
+                          ],
+                        },
+                        {
+                          type: 'row',
+                          fields: [
+                            colourPickerField({
+                              name: 'darkFooterBg',
+                              label: themeLocales.labelDarkFooterBg,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#09090B',
+                                description: themeLocales.descDarkFooterBg,
+                              },
+                            }),
+                            colourPickerField({
+                              name: 'darkFooterText',
+                              label: themeLocales.labelDarkFooterText,
+                              admin: {
+                                width: '50%',
+                                placeholder: '#FAFAFA',
+                                description: themeLocales.descDarkFooterText,
+                              },
+                            }),
+                          ],
+                        },
+                      ],
                     },
-                  },
-                  {
-                    type: 'hex',
-                    showPreview: true,
-                  },
-                ),
-                colourPickerField(
-                  {
-                    name: 'textSecondary',
-                    label: themeLocales.labelTextSecondary,
-                    required: true,
-                    admin: {
-                      width: '25%',
-                    },
-                  },
-                  {
-                    type: 'hex',
-                    showPreview: true,
-                  },
-                ),
-                colourPickerField(
-                  {
-                    name: 'border',
-                    label: themeLocales.labelBorder,
-                    required: true,
-                    admin: {
-                      width: '25%',
-                    },
-                  },
-                  {
-                    type: 'hex',
-                    showPreview: true,
-                  },
-                ),
-              ],
-            },
-            {
-              type: 'row',
-              fields: [
-                colourPickerField(
-                  {
-                    name: 'headerBg',
-                    label: themeLocales.labelHeaderBg,
-                    admin: {
-                      width: '25%',
-                    },
-                  },
-                  {
-                    type: 'hex',
-                    showPreview: true,
-                  },
-                ),
-                colourPickerField(
-                  {
-                    name: 'headerText',
-                    label: themeLocales.labelHeaderText,
-                    admin: {
-                      width: '25%',
-                    },
-                  },
-                  {
-                    type: 'hex',
-                    showPreview: true,
-                  },
-                ),
-                colourPickerField(
-                  {
-                    name: 'footerBg',
-                    label: themeLocales.labelFooterBg,
-                    admin: {
-                      width: '25%',
-                    },
-                  },
-                  {
-                    type: 'hex',
-                    showPreview: true,
-                  },
-                ),
-                colourPickerField(
-                  {
-                    name: 'footerText',
-                    label: themeLocales.labelFooterText,
-                    admin: {
-                      width: '25%',
-                    },
-                  },
-                  {
-                    type: 'hex',
-                    showPreview: true,
-                  },
-                ),
+                  ],
+                },
               ],
             },
           ],

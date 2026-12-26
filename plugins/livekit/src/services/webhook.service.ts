@@ -1,7 +1,7 @@
 import 'only-server'
 import { WebhookReceiver } from 'livekit-server-sdk'
 import type { BasePayload } from 'payload'
-import { resolveRuntimeLiveKitConfig } from '../config'
+import { getLiveKitNotConfiguredMessage, resolveRuntimeLiveKitConfig } from '../config'
 
 export async function verifyAndParseWebhook(
   body: string,
@@ -11,9 +11,7 @@ export async function verifyAndParseWebhook(
   const config = await resolveRuntimeLiveKitConfig(payload)
   const signingSecret = config.webhookSecret || config.apiSecret
   if (!config.apiKey || !signingSecret) {
-    throw new Error(
-      '[@bunyaan/payload-livekit] Webhook signing credentials not configured — cannot verify webhook.',
-    )
+    throw new Error(getLiveKitNotConfiguredMessage(config))
   }
 
   const receiver = new WebhookReceiver(config.apiKey, signingSecret)

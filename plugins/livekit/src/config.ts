@@ -4,6 +4,7 @@ import type {
   LiveKitPluginOptions,
   LiveKitRoleCheck,
   LiveKitRoleUser,
+  LiveKitServiceMode,
   LiveKitSuperChatVerifier,
   LiveKitTicketVerifier,
   LiveKitUserResolver,
@@ -14,6 +15,7 @@ export const LIVEKIT_CUSTOM_CONFIG_KEY = 'livekitPlugin'
 
 export interface ResolvedLiveKitConfig {
   enabled: boolean
+  mode: LiveKitServiceMode
   serverUrl: string
   apiKey: string
   apiSecret: string
@@ -75,24 +77,10 @@ export function defaultIsEditor(user: LiveKitRoleUser | null | undefined): boole
 }
 
 export function resolveConfig(options: LiveKitPluginOptions): ResolvedLiveKitConfig {
-  const serverUrl = options.serverUrl || process.env.LIVEKIT_URL || ''
-  const apiKey = options.apiKey || process.env.LIVEKIT_API_KEY || ''
-  const apiSecret = options.apiSecret || process.env.LIVEKIT_API_SECRET || ''
-  const webhookSecret = options.webhookSecret || process.env.LIVEKIT_WEBHOOK_SECRET || ''
-
-  if (!serverUrl && process.env.NODE_ENV !== 'test') {
-    console.warn(
-      '[@bunyaan/payload-livekit] No server URL configured. ' +
-        'Set LIVEKIT_URL env var or pass serverUrl option.',
-    )
-  }
-
-  if ((!apiKey || !apiSecret) && process.env.NODE_ENV !== 'test') {
-    console.warn(
-      '[@bunyaan/payload-livekit] No API credentials configured. ' +
-        'Set LIVEKIT_API_KEY and LIVEKIT_API_SECRET env vars.',
-    )
-  }
+  const serverUrl = options.serverUrl ?? ''
+  const apiKey = options.apiKey ?? ''
+  const apiSecret = options.apiSecret ?? ''
+  const webhookSecret = options.webhookSecret ?? ''
 
   const enableRestApi = options.enableRestApi !== false
   const rawRestApiBasePath =
@@ -109,6 +97,7 @@ export function resolveConfig(options: LiveKitPluginOptions): ResolvedLiveKitCon
 
   return {
     enabled: true,
+    mode: options.defaultMode ?? 'self-hosted',
     serverUrl,
     apiKey,
     apiSecret,
@@ -144,12 +133,12 @@ export function resolveConfig(options: LiveKitPluginOptions): ResolvedLiveKitCon
       },
     },
     egress: {
-      bucket: options.egress?.bucket || process.env.LIVEKIT_EGRESS_S3_BUCKET || '',
-      accessKey: options.egress?.accessKey || process.env.LIVEKIT_EGRESS_S3_ACCESS_KEY || '',
-      secretKey: options.egress?.secretKey || process.env.LIVEKIT_EGRESS_S3_SECRET_KEY || '',
-      region: options.egress?.region || process.env.LIVEKIT_EGRESS_S3_REGION || 'us-east-1',
-      endpoint: options.egress?.endpoint || process.env.LIVEKIT_EGRESS_S3_ENDPOINT || '',
-      pathPrefix: options.egress?.pathPrefix || 'recordings/',
+      bucket: options.egress?.bucket ?? '',
+      accessKey: options.egress?.accessKey ?? '',
+      secretKey: options.egress?.secretKey ?? '',
+      region: options.egress?.region ?? 'us-east-1',
+      endpoint: options.egress?.endpoint ?? '',
+      pathPrefix: options.egress?.pathPrefix ?? 'recordings/',
     },
     hooks: options.hooks,
   }
@@ -179,6 +168,29 @@ function nonEmptyString(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined
   const trimmed = value.trim()
   return trimmed.length > 0 ? trimmed : undefined
+}
+
+export function getLiveKitNotConfiguredMessage(config: ResolvedLiveKitConfig): string {
+  if (config.mode === 'managed') {
+    return (
+      '[@bunyaan/payload-livekit] Bunyaan Managed LiveKit service is coming soon. ' +
+      'Switch Service Mode in Admin → Settings → LiveKit Settings to Self-Hosted / Third-Party LiveKit Server to connect your own server today.'
+    )
+  }
+  return (
+    '[@bunyaan/payload-livekit] LiveKit server credentials are not configured. ' +
+    'Open Admin → Settings → LiveKit Settings to enter your server URL, API key, and API secret.'
+  )
+}
+
+export function assertLiveKitCredentials(
+  config: ResolvedLiveKitConfig,
+  options?: { requireServerUrl?: boolean },
+): void {
+  const requireServerUrl = options?.requireServerUrl ?? true
+  if ((requireServerUrl && !config.serverUrl) || !config.apiKey || !config.apiSecret) {
+    throw new Error(getLiveKitNotConfiguredMessage(config))
+  }
 }
 
 /**
@@ -225,6 +237,37 @@ export async function resolveRuntimeLiveKitConfig(
     return base
   }
 
+  const rawMode = settings.mode
+  const effectiveMode: LiveKitServiceMode =
+    rawMode === 'self-hosted' || rawMode === 'managed' ? rawMode : base.mode
+
+  if (effectiveMode === 'managed') {
+    const managedSecretKey = nonEmptyString(settings.managedSecretKey)
+      ? tryDecryptLiveKitSecret(settings.managedSecretKey as string)
+      : ''
+    const managedWebhookSecret = nonEmptyString(settings.managedWebhookSecret)
+      ? tryDecryptLiveKitSecret(settings.managedWebhookSecret as string)
+      : ''
+
+    return {
+      ...base,
+      enabled: typeof settings.enabled === 'boolean' ? settings.enabled : base.enabled,
+      mode: 'managed',
+      serverUrl: nonEmptyString(settings.managedServerUrl) ?? '',
+      apiKey: nonEmptyString(settings.managedApiKey) ?? '',
+      apiSecret: managedSecretKey,
+      webhookSecret: managedWebhookSecret,
+      egress: {
+        bucket: '',
+        accessKey: '',
+        secretKey: '',
+        region: base.egress.region,
+        endpoint: '',
+        pathPrefix: base.egress.pathPrefix,
+      },
+    }
+  }
+
   const decryptedApiSecret = nonEmptyString(settings.apiSecret)
     ? tryDecryptLiveKitSecret(settings.apiSecret as string)
     : ''
@@ -238,6 +281,7 @@ export async function resolveRuntimeLiveKitConfig(
   return {
     ...base,
     enabled: typeof settings.enabled === 'boolean' ? settings.enabled : base.enabled,
+    mode: effectiveMode,
     serverUrl: nonEmptyString(settings.serverUrl) ?? base.serverUrl,
     apiKey: nonEmptyString(settings.apiKey) ?? base.apiKey,
     apiSecret: decryptedApiSecret || base.apiSecret,

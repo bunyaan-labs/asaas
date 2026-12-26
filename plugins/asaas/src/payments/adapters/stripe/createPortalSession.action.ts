@@ -3,7 +3,7 @@ import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 
 import { headers as getHeaders } from 'next/headers'
 import { getMerchantStripeContext } from './getStripeClient'
-import { callExpressBroker } from '../../utils/expressGateway'
+import { callExpressBroker, readRuntimeServerUrl } from '../../utils/expressGateway'
 import { resolveSameIntervalPortalConfiguration } from './stripePortalCatalog'
 import { getRoleChecks } from '@/auth/roleChecks'
 import { enforceActionTwoFactorSetup } from '@/auth/endpoints/resolveRequestUser'
@@ -89,10 +89,7 @@ export async function createStripePortalSession(
       return { success: false, error: 'Payment gateway configuration is missing.' }
     }
 
-    const baseUrl =
-      process.env.NEXT_PUBLIC_SERVER_URL ||
-      process.env.PAYLOAD_PUBLIC_SERVER_URL ||
-      'http://localhost:3000'
+    const baseUrl = readRuntimeServerUrl() || 'http://localhost:3000'
     const fullReturnUrl = resolvedReturnPath.startsWith('http')
       ? resolvedReturnPath
       : `${baseUrl}${resolvedReturnPath}`

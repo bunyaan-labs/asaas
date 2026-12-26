@@ -137,4 +137,43 @@ describe('Admin sidebar and Summary Widget collection/global icons', () => {
       expect(decodedSvg).toContain('</svg>')
     }
   })
+
+  it('defines and compiles sidebar and Summary Widget icons for all LiveKit collections and global', () => {
+    const globals = ['livekit-settings']
+    const collections = ['live-rooms', 'live-recordings', 'live-sessions', 'live-audit-logs']
+
+    for (const slug of globals) {
+      expect(scssSource).toContain(`#nav-global-${slug}`)
+      expect(scssSource).toContain(`#nav-${slug}`)
+      expect(scssSource).toContain(`#card-${slug} h3.card__title`)
+      expect(scssSource).toContain(`#card-${slug} .card__title`)
+      expect(scssSource).toContain(`.nav__link[href*='/globals/${slug}']`)
+    }
+
+    for (const slug of collections) {
+      expect(scssSource).toContain(`#nav-${slug}`)
+      expect(scssSource).toContain(`#card-${slug} h3.card__title`)
+      expect(scssSource).toContain(`#card-${slug} .card__title`)
+      expect(scssSource).toContain(`.nav__link[href*='/collections/${slug}']`)
+    }
+
+    const sass = loadSassCompiler()
+    expect(sass).not.toBeNull()
+
+    const { css } = sass!.compileString(scssSource)
+
+    for (const slug of [...globals, ...collections]) {
+      expect(css).toContain(`#nav-${slug} .nav__link-label::before`)
+      expect(css).toContain(`#card-${slug} h3.card__title::before`)
+
+      const match = css.match(
+        new RegExp(`#nav-${slug}[\\s\\S]*?mask-image:\\s*url\\("(data:image\\/svg\\+xml,[^"]+)"\\)`),
+      )
+      expect(match?.[1]).toBeDefined()
+      const decodedSvg = decodeURIComponent(match![1].replace('data:image/svg+xml,', ''))
+      expect(decodedSvg).toContain('<svg ')
+      expect(decodedSvg).toContain('viewBox="0 0 24 24"')
+      expect(decodedSvg).toContain('</svg>')
+    }
+  })
 })

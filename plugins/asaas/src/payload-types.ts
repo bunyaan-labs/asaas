@@ -10955,6 +10955,18 @@ export interface Theme {
       headerText?: string | null;
       footerBg?: string | null;
       footerText?: string | null;
+      darkPrimary?: string | null;
+      darkSecondary?: string | null;
+      darkAccent?: string | null;
+      darkBackground?: string | null;
+      darkSurface?: string | null;
+      darkTextPrimary?: string | null;
+      darkTextSecondary?: string | null;
+      darkBorder?: string | null;
+      darkHeaderBg?: string | null;
+      darkHeaderText?: string | null;
+      darkFooterBg?: string | null;
+      darkFooterText?: string | null;
     };
   };
   typography: {
@@ -12236,6 +12248,18 @@ export interface ThemeSelect<T extends boolean = true> {
               headerText?: T;
               footerBg?: T;
               footerText?: T;
+              darkPrimary?: T;
+              darkSecondary?: T;
+              darkAccent?: T;
+              darkBackground?: T;
+              darkSurface?: T;
+              darkTextPrimary?: T;
+              darkTextSecondary?: T;
+              darkBorder?: T;
+              darkHeaderBg?: T;
+              darkHeaderText?: T;
+              darkFooterBg?: T;
+              darkFooterText?: T;
             };
       };
   typography?:

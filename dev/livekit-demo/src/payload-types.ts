@@ -12463,21 +12463,111 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Theme {
   id: string;
   colors: {
+    /**
+     * Pick a ready-made palette or switch to Custom to define your own Light & Dark theme colors.
+     */
     mode: 'custom' | 'preset';
     preset?: string | null;
+    /**
+     * Customize colors separately for Light Theme and Dark Theme. Pick a swatch or type a hex code (e.g. #2563EB). Dark Theme fields are optional — leaving them empty auto-adapts from your Light Theme colors.
+     */
     custom?: {
+      /**
+       * Light Mode — Used for main buttons, active navigation states, focus rings, key highlights, and default Header/Footer brand chrome.
+       */
       primary: string;
+      /**
+       * Light Mode — Used for secondary buttons, supporting UI controls, badges, and subtle interactive elements.
+       */
       secondary: string;
+      /**
+       * Light Mode — Used for text links, hover highlights, active sidebar items, and special callout accents.
+       */
       accent: string;
+      /**
+       * Light Mode — Main canvas background behind all pages and layout sections.
+       */
       background: string;
+      /**
+       * Light Mode — Background for cards, modals, popovers, dropdown menus, sidebars, and muted panels.
+       */
       surface: string;
+      /**
+       * Light Mode — Main headings, body paragraphs, card titles, and primary readable copy.
+       */
       textPrimary: string;
+      /**
+       * Light Mode — Subtitles, captions, helper text, metadata, timestamps, and placeholders.
+       */
       textSecondary: string;
+      /**
+       * Light Mode — Hairline outlines on cards, tables, section dividers, and form input fields.
+       */
       border: string;
+      /**
+       * Light Mode — Optional override for the top navigation bar background. Leave empty to auto-derive from Primary Color.
+       */
       headerBg?: string | null;
+      /**
+       * Light Mode — Optional override for navigation links and icons in the header. Leave empty for automatic high-contrast ink.
+       */
       headerText?: string | null;
+      /**
+       * Light Mode — Optional override for the page footer background. Leave empty to match the derived Header chrome.
+       */
       footerBg?: string | null;
+      /**
+       * Light Mode — Optional override for links, labels, and icons in the footer. Leave empty for automatic high-contrast ink.
+       */
       footerText?: string | null;
+      /**
+       * Dark Mode — Main buttons, active states, and highlights on dark backgrounds. Use a lighter/brighter shade for strong contrast. Auto-adapts if empty.
+       */
+      darkPrimary?: string | null;
+      /**
+       * Dark Mode — Secondary buttons, supporting UI controls, and badges. Defaults to dark slate (#27272A) if empty.
+       */
+      darkSecondary?: string | null;
+      /**
+       * Dark Mode — Links, focus rings, hover highlights, and active sidebar accents. Reuses Light Accent if empty.
+       */
+      darkAccent?: string | null;
+      /**
+       * Dark Mode — Main canvas background behind all pages. Defaults to deep charcoal (#121214) if empty.
+       */
+      darkBackground?: string | null;
+      /**
+       * Dark Mode — Background for cards, modals, popovers, dropdowns, and sidebars. Defaults to elevated dark surface (#18181B) if empty.
+       */
+      darkSurface?: string | null;
+      /**
+       * Dark Mode — Main headings, body paragraphs, and primary readable copy. Defaults to crisp off-white (#F8FAFC) if empty.
+       */
+      darkTextPrimary?: string | null;
+      /**
+       * Dark Mode — Subtitles, captions, helper text, metadata, and placeholders. Defaults to muted zinc (#A1A1AA) if empty.
+       */
+      darkTextSecondary?: string | null;
+      /**
+       * Dark Mode — Outlines on cards, tables, section dividers, and form inputs. Defaults to subtle dark border (#27272A) if empty.
+       */
+      darkBorder?: string | null;
+      /**
+       * Dark Mode — Optional override for the top navigation bar background. Leave empty for comfortable auto-derived dark chrome.
+       */
+      darkHeaderBg?: string | null;
+      /**
+       * Dark Mode — Optional override for header navigation links and icons. Leave empty for automatic high-contrast ink.
+       */
+      darkHeaderText?: string | null;
+      /**
+       * Dark Mode — Optional override for the page footer background. Leave empty to match the derived dark Header chrome.
+       */
+      darkFooterBg?: string | null;
+      /**
+       * Dark Mode — Optional override for footer links, labels, and icons. Leave empty for automatic high-contrast ink.
+       */
+      darkFooterText?: string | null;
     };
   };
   typography: {
@@ -14779,7 +14869,7 @@ export interface AiSetting {
   createdAt?: string | null;
 }
 /**
- * Configure LiveKit server credentials, egress recording, and webhook.
+ * Choose between your own LiveKit server (self-hosted or third-party such as LiveKit Cloud) or Bunyaan Managed Service (Coming Soon) and configure encrypted server & recording credentials.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "livekit-settings".
@@ -14791,19 +14881,51 @@ export interface LivekitSetting {
    */
   enabled?: boolean | null;
   /**
-   * wss://project.livekit.cloud or your self-hosted instance. Overrides LIVEKIT_URL env var.
+   * Use your own self-hosted LiveKit server or any third-party LiveKit provider (e.g. LiveKit Cloud), or select Bunyaan Managed Service (Coming Soon).
+   */
+  mode?: ('self-hosted' | 'managed') | null;
+  /**
+   * Tenant ID issued by bunyaan.io once Managed LiveKit launches.
+   */
+  managedTenantId?: string | null;
+  /**
+   * Provisioned WebRTC server URL from Bunyaan Managed LiveKit.
+   */
+  managedServerUrl?: string | null;
+  /**
+   * API Key issued by Bunyaan Managed LiveKit.
+   */
+  managedApiKey?: string | null;
+  /**
+   * API Secret issued by Bunyaan Managed LiveKit. Stored encrypted (AES-256-GCM).
+   */
+  managedSecretKey?: string | null;
+  /**
+   * Webhook secret for Bunyaan Managed LiveKit. Stored encrypted (AES-256-GCM).
+   */
+  managedWebhookSecret?: string | null;
+  /**
+   * Synchronized plan tier from bunyaan.io.
+   */
+  managedPlan?: string | null;
+  /**
+   * Synchronized billing status from bunyaan.io.
+   */
+  managedStatus?: ('active' | 'trialing' | 'past_due' | 'canceled' | 'unconnected') | null;
+  /**
+   * WebSocket URL for your self-hosted LiveKit server (e.g. wss://livekit.yourdomain.com or ws://localhost:7880) or third-party provider (e.g. wss://your-project.livekit.cloud).
    */
   serverUrl?: string | null;
   /**
-   * Overrides LIVEKIT_API_KEY env var.
+   * LiveKit API Key issued by your LiveKit server or provider.
    */
   apiKey?: string | null;
   /**
-   * Overrides LIVEKIT_API_SECRET env var. Stored encrypted (AES-256-GCM).
+   * LiveKit API Secret. Stored encrypted at rest (AES-256-GCM).
    */
   apiSecret?: string | null;
   /**
-   * Used to verify HMAC signatures on incoming LiveKit webhook events. Overrides LIVEKIT_WEBHOOK_SECRET env var. Stored encrypted (AES-256-GCM).
+   * Used to verify HMAC signatures on incoming LiveKit webhook events. Stored encrypted at rest (AES-256-GCM).
    */
   webhookSecret?: string | null;
   egressS3Bucket?: string | null;
@@ -14867,6 +14989,18 @@ export interface ThemeSelect<T extends boolean = true> {
               headerText?: T;
               footerBg?: T;
               footerText?: T;
+              darkPrimary?: T;
+              darkSecondary?: T;
+              darkAccent?: T;
+              darkBackground?: T;
+              darkSurface?: T;
+              darkTextPrimary?: T;
+              darkTextSecondary?: T;
+              darkBorder?: T;
+              darkHeaderBg?: T;
+              darkHeaderText?: T;
+              darkFooterBg?: T;
+              darkFooterText?: T;
             };
       };
   typography?:
@@ -15708,6 +15842,14 @@ export interface AiSettingsSelect<T extends boolean = true> {
  */
 export interface LivekitSettingsSelect<T extends boolean = true> {
   enabled?: T;
+  mode?: T;
+  managedTenantId?: T;
+  managedServerUrl?: T;
+  managedApiKey?: T;
+  managedSecretKey?: T;
+  managedWebhookSecret?: T;
+  managedPlan?: T;
+  managedStatus?: T;
   serverUrl?: T;
   apiKey?: T;
   apiSecret?: T;

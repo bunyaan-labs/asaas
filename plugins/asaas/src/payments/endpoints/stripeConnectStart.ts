@@ -1,4 +1,5 @@
 import type { Endpoint, PayloadRequest } from 'payload'
+import { resolveRequestStoreOrigin } from '../utils/expressGateway'
 import {
   resolveStripeGeoCompliance,
   STRIPE_CONNECT_GEO_BLOCKED_MESSAGE,
@@ -36,7 +37,7 @@ export const stripeConnectStartEndpoint: Endpoint = {
       )
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3030'
+    const baseUrl = resolveRequestStoreOrigin(req.headers, req.url)
     const redirectUri = `${baseUrl}/api/stripe/connect/callback`
 
     const statePayload = {

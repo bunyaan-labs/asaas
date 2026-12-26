@@ -3,6 +3,15 @@
   "version": "1.0.10",
   "description": "Real-time WebSocket communication, presence, push, alerts, and omnichannel notification plugin for Payload CMS 3.x",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bunyaan-labs/asaas.git",
+    "directory": "plugins/realtime"
+  },
+  "bugs": {
+    "url": "https://github.com/bunyaan-labs/asaas/issues"
+  },
+  "homepage": "https://github.com/bunyaan-labs/asaas/tree/main/plugins/realtime#readme",
   "publishConfig": {
     "access": "public",
     "main": "./dist/index.js",

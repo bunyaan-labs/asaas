@@ -15,6 +15,15 @@ import {
 } from './templates/defaultContent'
 import { buildNotificationsConfig } from './utils/config'
 import { isRequestAdmin } from './utils/roles'
+import {
+  ADMIN_CHANNEL_RE,
+  USER_CHANNEL_RE,
+  isPresencePusherChannel,
+  isProtectedPusherChannel,
+  isValidPusherChannelName,
+  isValidPusherSocketId,
+  timingSafeEqualString,
+} from './utils/wsSecurity'
 import { generateVapidKeys } from './channels/push'
 import { DEFAULT_SAAS_GATEWAY_URL, MANAGED_CLOUD_CONFIG } from './constants/managedCloud'
 import { ALERTS_MARK_READ_BATCH_SIZE } from './constants/limits'
@@ -462,7 +471,9 @@ export const realtimePlugin =
       pluginOptions.channels?.push !== false
 
     if (injectLogs) {
-      config.collections.push(createRealtimeLogsCollection({ adminGroup }))
+      config.collections.push(
+        createRealtimeLogsCollection({ adminGroup, isAdmin: resolvedConfig.isAdmin }),
+      )
     }
 
     if (injectPrefs) {
@@ -586,8 +597,35 @@ export const realtimePlugin =
 
     // ── Endpoints ─────────────────────────────────────────────────────────
 
+    const resolveAuthenticatedUser = async (req: any) => {
+      let user = req?.user
+      if (!user && req?.headers && typeof req?.payload?.auth === 'function') {
+        try {
+          const authRes = await req.payload.auth({ headers: req.headers })
+          user = authRes?.user
+        } catch {
+          // Treat as unauthenticated
+        }
+      }
+      return user || null
+    }
+
     const handleGetConnections = async (req: any) => {
       try {
+        const user = await resolveAuthenticatedUser(req)
+        if (!user) {
+          return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+        if (!isRequestAdmin({ user, payload: req.payload }, resolvedConfig.isAdmin)) {
+          return Response.json({ error: 'Forbidden' }, { status: 403 })
+        }
+
+        const searchParams = new URL(req.url as string).searchParams
+        const channel = searchParams.get('channel') || 'notifications'
+        if (!isValidPusherChannelName(channel)) {
+          return Response.json({ error: 'Invalid channel name' }, { status: 400 })
+        }
+
         const settings = (await req.payload.findGlobal({
           slug: settingsGlobal as any,
           overrideAccess: true,
@@ -595,9 +633,6 @@ export const realtimePlugin =
         if (!settings || settings.mode !== 'self-hosted' || !settings.wsHost) {
           return Response.json({ count: 1 })
         }
-
-        const searchParams = new URL(req.url as string).searchParams
-        const channel = searchParams.get('channel') || 'notifications'
 
         const host = String(settings.wsHost)
           .replace(/^https?:\/\//, '')
@@ -632,19 +667,6 @@ export const realtimePlugin =
         req.payload.logger.error('Error fetching WebSocket connections: ' + e)
         return Response.json({ count: 0 })
       }
-    }
-
-    const resolveAuthenticatedUser = async (req: any) => {
-      let user = req?.user
-      if (!user && req?.headers && typeof req?.payload?.auth === 'function') {
-        try {
-          const authRes = await req.payload.auth({ headers: req.headers })
-          user = authRes?.user
-        } catch {
-          // Treat as unauthenticated
-        }
-      }
-      return user || null
     }
 
     const handlePostAuth = async (req: any) => {
@@ -706,28 +728,24 @@ export const realtimePlugin =
           return Response.json({ error: 'Missing socket_id or channel_name' }, { status: 400 })
         }
 
+        // Enforce strict Pusher formats so ':' or '\n' can never inject into HMAC signing strings
+        if (!isValidPusherSocketId(socketId) || !isValidPusherChannelName(channelName)) {
+          return Response.json({ error: 'Invalid socket_id or channel_name' }, { status: 400 })
+        }
+
         const user = await resolveAuthenticatedUser(req)
 
-        const isPrivateOrPresence =
-          channelName.startsWith('private-') || channelName.startsWith('presence-')
-
-        if (isPrivateOrPresence && !user) {
+        if (isProtectedPusherChannel(channelName) && !user) {
           return Response.json({ error: 'Authentication required' }, { status: 401 })
         }
 
-        if (
-          channelName === 'private-admin-notifications' ||
-          channelName.startsWith('private-admin-') ||
-          channelName.startsWith('presence-admin-')
-        ) {
+        const userChannelMatch = channelName.match(USER_CHANNEL_RE)
+        if (ADMIN_CHANNEL_RE.test(channelName)) {
           if (!isRequestAdmin({ user, payload: req.payload }, resolvedConfig.isAdmin)) {
             return Response.json({ error: 'Forbidden' }, { status: 403 })
           }
-        } else if (
-          channelName.startsWith('private-user-') ||
-          channelName.startsWith('presence-user-')
-        ) {
-          const targetUserId = channelName.replace(/^(?:private|presence)-user-/, '')
+        } else if (userChannelMatch) {
+          const targetUserId = userChannelMatch[1]
           if (!user || String(user.id) !== targetUserId) {
             return Response.json({ error: 'Forbidden' }, { status: 403 })
           }
@@ -740,7 +758,7 @@ export const realtimePlugin =
         if (settings.wsAppSecret && (settings.mode === 'self-hosted' || settings.wsAppKey)) {
           let stringToSign = `${socketId}:${channelName}`
           let channelDataStr = ''
-          if (channelName.startsWith('presence-')) {
+          if (isPresencePusherChannel(channelName)) {
             const channelData = { user_id: String(userId), user_info: userInfo }
             channelDataStr = JSON.stringify(channelData)
             stringToSign += `:${channelDataStr}`
@@ -807,7 +825,7 @@ export const realtimePlugin =
           if (MANAGED_CLOUD_CONFIG.soketi.appSecret && MANAGED_CLOUD_CONFIG.soketi.appKey) {
             let stringToSign = `${socketId}:${channelName}`
             let channelDataStr = ''
-            if (channelName.startsWith('presence-')) {
+            if (isPresencePusherChannel(channelName)) {
               const channelData = { user_id: String(userId), user_info: userInfo }
               channelDataStr = JSON.stringify(channelData)
               stringToSign += `:${channelDataStr}`
@@ -833,6 +851,20 @@ export const realtimePlugin =
 
     const handleGetChannels = async (req: any) => {
       try {
+        const user = await resolveAuthenticatedUser(req)
+        if (!user) {
+          return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+        if (!isRequestAdmin({ user, payload: req.payload }, resolvedConfig.isAdmin)) {
+          return Response.json({ error: 'Forbidden' }, { status: 403 })
+        }
+
+        const searchParams = new URL(req.url as string).searchParams
+        const prefix = searchParams.get('filter_by_prefix')
+        if (prefix && !isValidPusherChannelName(prefix)) {
+          return Response.json({ error: 'Invalid filter_by_prefix' }, { status: 400 })
+        }
+
         const settings = (await req.payload.findGlobal({
           slug: settingsGlobal as any,
           overrideAccess: true,
@@ -840,9 +872,6 @@ export const realtimePlugin =
         if (!settings || settings.mode !== 'self-hosted' || !settings.wsHost) {
           return Response.json({ channels: {} })
         }
-
-        const searchParams = new URL(req.url as string).searchParams
-        const prefix = searchParams.get('filter_by_prefix')
         const host = String(settings.wsHost)
           .replace(/^https?:\/\//, '')
           .replace(/\/+$/, '')
@@ -883,12 +912,47 @@ export const realtimePlugin =
         method: 'post',
         handler: async (req) => {
           try {
-            const json = ((await req.json?.()) || {}) as {
-              message?: string
-              collection?: string
+            const user = await resolveAuthenticatedUser(req)
+            if (!user) {
+              return Response.json({ error: 'Unauthorized' }, { status: 401 })
             }
-            const message = json.message || 'Alert from client'
-            const collection = json.collection || 'posts'
+            if (!isRequestAdmin({ user, payload: req.payload }, resolvedConfig.isAdmin)) {
+              return Response.json({ error: 'Forbidden' }, { status: 403 })
+            }
+
+            const rawJson = await req.json?.().catch(() => null)
+            if (rawJson !== null && (typeof rawJson !== 'object' || Array.isArray(rawJson))) {
+              return Response.json({ error: 'Invalid JSON body' }, { status: 400 })
+            }
+            const json = (rawJson || {}) as {
+              message?: unknown
+              collection?: unknown
+            }
+
+            if (json.collection !== undefined) {
+              if (
+                !isValidPusherChannelName(json.collection) ||
+                isProtectedPusherChannel(json.collection)
+              ) {
+                return Response.json({ error: 'Invalid collection channel name' }, { status: 400 })
+              }
+            }
+
+            if (json.message !== undefined) {
+              if (typeof json.message !== 'string' || json.message.length > 2000) {
+                return Response.json({ error: 'Invalid alert message' }, { status: 400 })
+              }
+            }
+
+            const message =
+              typeof json.message === 'string' && json.message.length > 0
+                ? json.message
+                : 'Alert from client'
+            const collection =
+              typeof json.collection === 'string' && json.collection.length > 0
+                ? json.collection
+                : 'posts'
+
             const { dispatchEvent } = await import('./dispatcher/dispatchEvent')
             dispatchEvent(req.payload, {
               event: 'admin.alert',
@@ -948,11 +1012,14 @@ export const realtimePlugin =
               .createHmac('sha256', settings.wsAppSecret)
               .update(rawBody)
               .digest('hex')
-            if (signatureHeader !== expectedSignature) {
+            if (!timingSafeEqualString(signatureHeader, expectedSignature)) {
               return new Response('Invalid signature', { status: 401 })
             }
 
             const payload = JSON.parse(rawBody)
+            if (!payload || !Array.isArray(payload.events)) {
+              return new Response('Invalid payload', { status: 400 })
+            }
             for (const event of payload.events) {
               req.payload.logger.info(
                 `[notifications] Webhook Event: ${event.name} on ${event.channel}`,
@@ -960,6 +1027,7 @@ export const realtimePlugin =
               if (injectLogs) {
                 await req.payload.create({
                   collection: 'realtime-logs' as any,
+                  overrideAccess: true,
                   data: {
                     event: event.name,
                     channel: event.channel,
@@ -1245,8 +1313,8 @@ export const realtimePlugin =
                 .update(rawBody)
                 .digest('hex')
               const normalized = sig.replace(/^sha256=/i, '')
-              const validHmac = Boolean(normalized && normalized === expected)
-              const validTgSecret = Boolean(tgSecret && tgSecret === secret)
+              const validHmac = timingSafeEqualString(normalized, expected)
+              const validTgSecret = timingSafeEqualString(tgSecret, secret)
               if (!validHmac && !validTgSecret) {
                 return Response.json({ error: 'Invalid webhook signature' }, { status: 401 })
               }
