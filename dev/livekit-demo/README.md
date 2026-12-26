@@ -12,8 +12,7 @@ Configure your LiveKit SFU connection directly in Payload Admin (**no `LIVEKIT_*
 
 Open `http://localhost:3050/admin/globals/livekit-settings` and select your **LiveKit Service Mode**:
 
-- **Self-Hosted LiveKit Server** — enter your own LiveKit server URL, API Key, API Secret, and Webhook Secret (secrets are encrypted at rest with AES-256-GCM in MongoDB).
-- **Third-Party LiveKit Service** — connect LiveKit Cloud or any LiveKit-compatible provider.
+- **Self-Hosted / Third-Party LiveKit Server** — enter your LiveKit server URL, API Key, API Secret, and Webhook Secret from your own self-hosted LiveKit instance or any third-party provider such as LiveKit Cloud (plus optional S3/R2 egress recording credentials).
 - **Bunyaan Managed Service (Coming Soon)** — preview upcoming managed LiveKit hosting plans and join the Early Access waitlist at `bunyaan.io`.
 
 **No LiveKit Cloud account?** Run a local zero-account LiveKit SFU with Docker:

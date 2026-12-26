@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 // ── Service mode ──────────────────────────────────────────────────────────────
 
-export type LiveKitServiceMode = 'self-hosted' | 'third-party' | 'managed'
+export type LiveKitServiceMode = 'self-hosted' | 'managed'
 
 export type LiveKitManagedSubscriptionStatus =
   | 'active'

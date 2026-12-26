@@ -141,25 +141,19 @@ export default async function LiveKitDemoHomePage() {
           </Link>{' '}
           (encrypted at rest with AES-256-GCM — no <code>LIVEKIT_*</code> env variables needed):
         </p>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
           <div className="min-w-0 rounded-xl border border-black/10 bg-white/80 p-4">
-            <h3 className="font-semibold text-slate-900">1. Self-Hosted LiveKit</h3>
+            <h3 className="font-semibold text-slate-900">1. Self-Hosted / Third-Party LiveKit</h3>
             <p className="mt-1 text-xs text-slate-600">
-              Connect your own LiveKit server or run locally with Docker:
+              Connect your own self-hosted LiveKit server, a third-party provider like LiveKit
+              Cloud, or run locally with Docker:
             </p>
             <pre className="mt-2 max-w-full overflow-x-auto rounded-lg bg-slate-100 p-2 text-[11px] text-slate-800">
               docker run --rm -p 7880:7880 -p 7881:7881 -p 7882:7882/udp livekit/livekit-server --dev
             </pre>
             <p className="mt-2 text-xs text-slate-600">
-              URL: <code>ws://localhost:7880</code>, Key: <code>devkey</code>, Secret:{' '}
+              Local dev URL: <code>ws://localhost:7880</code>, Key: <code>devkey</code>, Secret:{' '}
               <code>secret</code>
-            </p>
-          </div>
-          <div className="min-w-0 rounded-xl border border-black/10 bg-white/80 p-4">
-            <h3 className="font-semibold text-slate-900">2. Third-Party LiveKit</h3>
-            <p className="mt-1 text-xs text-slate-600">
-              Select <strong>Third-Party LiveKit Service</strong> and enter credentials from
-              LiveKit Cloud or any LiveKit-compatible provider.
             </p>
             <Link
               href="/admin/globals/livekit-settings"
@@ -170,7 +164,7 @@ export default async function LiveKitDemoHomePage() {
           </div>
           <div className="min-w-0 rounded-xl border border-blue-200 bg-blue-50/70 p-4">
             <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-slate-900">3. Bunyaan Managed</h3>
+              <h3 className="font-semibold text-slate-900">2. Bunyaan Managed</h3>
               <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
                 Coming Soon
               </span>
@@ -319,7 +313,7 @@ export default async function LiveKitDemoHomePage() {
           <ul className="mt-3 space-y-1.5 break-words text-xs text-slate-700">
             <li><code className="break-all">src/payload.config.ts</code> — Plugin setup, credentials, role hooks &amp; standalone snippet</li>
             <li><code className="break-all">src/lib/livekitClient.ts</code> — Zero-dependency SDK (<code className="break-all">@bunyaan/payload-livekit/sdk</code>)</li>
-            <li><code className="break-all">src/lib/getLiveKitConnectionStatus.ts</code> — Runtime DB + <code>.env</code> config check</li>
+            <li><code className="break-all">src/lib/getLiveKitConnectionStatus.ts</code> — Runtime LiveKit Settings config check</li>
             <li><code className="break-all">src/app/(frontend)/CreateRoomForm.tsx</code> — Creating conference rooms from the frontend</li>
             <li><code className="break-all">src/app/(frontend)/rooms/[slug]/RoomClientView.tsx</code> — Pre-join token flow + <code>&lt;LiveConference /&gt;</code></li>
             <li><code className="break-all">src/app/(frontend)/calls/CallsClientView.tsx</code> — 1:1 calling + <code>&lt;IncomingCallListener /&gt;</code></li>

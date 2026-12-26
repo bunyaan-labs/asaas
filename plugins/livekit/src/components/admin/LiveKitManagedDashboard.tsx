@@ -130,7 +130,7 @@ export function LiveKitManagedDashboard({
             >
               bunyaan.io
             </a>{' '}
-            — Self-Hosted and Third-Party LiveKit modes are ready to use today.
+            — Self-Hosted / Third-Party LiveKit mode is ready to use today.
           </span>
         </div>
 
@@ -358,7 +358,7 @@ export function LiveKitManagedDashboard({
         }}
       >
         Want to start right now? Switch <strong>LiveKit Service Mode</strong> above to{' '}
-        <strong>Self-Hosted LiveKit Server</strong> or <strong>Third-Party LiveKit Service</strong>{' '}
+        <strong>Self-Hosted / Third-Party LiveKit Server</strong>{' '}
         to enter your own LiveKit credentials.
       </p>
     </div>

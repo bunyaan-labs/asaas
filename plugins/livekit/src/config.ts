@@ -174,7 +174,7 @@ export function getLiveKitNotConfiguredMessage(config: ResolvedLiveKitConfig): s
   if (config.mode === 'managed') {
     return (
       '[@bunyaan/payload-livekit] Bunyaan Managed LiveKit service is coming soon. ' +
-      'Switch Service Mode in Admin → Settings → LiveKit Settings to Self-Hosted or Third-Party LiveKit Service to connect your own server today.'
+      'Switch Service Mode in Admin → Settings → LiveKit Settings to Self-Hosted / Third-Party LiveKit Server to connect your own server today.'
     )
   }
   return (
@@ -239,9 +239,7 @@ export async function resolveRuntimeLiveKitConfig(
 
   const rawMode = settings.mode
   const effectiveMode: LiveKitServiceMode =
-    rawMode === 'self-hosted' || rawMode === 'third-party' || rawMode === 'managed'
-      ? rawMode
-      : base.mode
+    rawMode === 'self-hosted' || rawMode === 'managed' ? rawMode : base.mode
 
   if (effectiveMode === 'managed') {
     const managedSecretKey = nonEmptyString(settings.managedSecretKey)

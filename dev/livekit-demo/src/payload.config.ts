@@ -23,9 +23,8 @@ const dirname = path.dirname(filename)
  *   Configure your LiveKit service directly in Payload Admin (encrypted at rest):
  *     http://localhost:3050/admin/globals/livekit-settings
  *
- *   Choose one of three Service Modes:
- *     - Self-Hosted LiveKit Server (e.g. your own server or local Docker `--dev`)
- *     - Third-Party LiveKit Service (e.g. LiveKit Cloud)
+ *   Choose one of two Service Modes:
+ *     - Self-Hosted / Third-Party LiveKit Server (Docker, VPS, or LiveKit Cloud)
  *     - Bunyaan Managed Service (Coming Soon — Early Access waitlist)
  *
  * USING `@bunyaan/payload-livekit` STANDALONE (NO ASAAS REQUIRED):
@@ -127,7 +126,7 @@ export default (async () => {
             cookieConsent: { enabled: true },
           },
           // ── LiveKit WebRTC Plugin Configuration ──────────────────────────────
-          // Server credentials & service mode (Self-Hosted, Third-Party LiveKit,
+          // Server credentials & service mode (Self-Hosted / Third-Party LiveKit Server,
           // or Bunyaan Managed Service [Coming Soon]) are configured in:
           //   Admin → Settings → LiveKit Settings (/admin/globals/livekit-settings)
           livekit: {

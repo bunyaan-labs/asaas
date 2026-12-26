@@ -20,20 +20,13 @@ const DEFAULT_SERVICE_MODE: LiveKitServiceMode = 'self-hosted'
 
 const getSelectedMode = (data: any, siblingData: any): LiveKitServiceMode => {
   const raw = siblingData?.mode ?? data?.mode ?? DEFAULT_SERVICE_MODE
-  return raw === 'self-hosted' || raw === 'third-party' || raw === 'managed'
-    ? raw
-    : DEFAULT_SERVICE_MODE
+  return raw === 'self-hosted' || raw === 'managed' ? raw : DEFAULT_SERVICE_MODE
 }
 
 const isMode =
   (target: LiveKitServiceMode) =>
   (data: any, siblingData: any): boolean =>
     getSelectedMode(data, siblingData) === target
-
-const isCustomServerMode = (data: any, siblingData: any): boolean => {
-  const m = getSelectedMode(data, siblingData)
-  return m === 'self-hosted' || m === 'third-party'
-}
 
 function safeMask(value: unknown): string {
   if (typeof value !== 'string' || !value) return ''
@@ -59,7 +52,7 @@ export function createLiveKitSettingsGlobal(
     admin: {
       group: 'Settings',
       description:
-        'Choose your LiveKit service provider (Self-Hosted, Third-Party LiveKit, or Bunyaan Managed Service) and configure encrypted server & recording credentials.',
+        'Choose between your own LiveKit server (self-hosted or third-party such as LiveKit Cloud) or Bunyaan Managed Service (Coming Soon) and configure encrypted server & recording credentials.',
     },
     access: {
       read: ({ req: { user } }) => isAdmin(user),
@@ -110,13 +103,12 @@ export function createLiveKitSettingsGlobal(
         label: 'LiveKit Service Mode',
         defaultValue: DEFAULT_SERVICE_MODE,
         options: [
-          { label: 'Self-Hosted LiveKit Server', value: 'self-hosted' },
-          { label: 'Third-Party LiveKit Service (e.g. LiveKit Cloud)', value: 'third-party' },
+          { label: 'Self-Hosted / Third-Party LiveKit Server', value: 'self-hosted' },
           { label: 'Bunyaan Managed Service (Coming Soon)', value: 'managed' },
         ],
         admin: {
           description:
-            'Choose between your own self-hosted LiveKit server, a third-party LiveKit provider (such as LiveKit Cloud), or Bunyaan Managed LiveKit Service (Coming Soon).',
+            'Use your own self-hosted LiveKit server or any third-party LiveKit provider (e.g. LiveKit Cloud), or select Bunyaan Managed Service (Coming Soon).',
         },
       },
       {
@@ -217,20 +209,9 @@ export function createLiveKitSettingsGlobal(
         label: 'Server Connection',
         admin: {
           initCollapsed: false,
-          condition: isCustomServerMode,
+          condition: isMode('self-hosted'),
         },
         fields: [
-          {
-            name: 'providerName',
-            type: 'text',
-            label: 'Provider Name (Optional)',
-            admin: {
-              condition: isMode('third-party'),
-              placeholder: 'LiveKit Cloud',
-              description:
-                'Optional label for your third-party LiveKit provider (e.g. LiveKit Cloud).',
-            },
-          },
           {
             name: 'serverUrl',
             type: 'text',
@@ -273,7 +254,7 @@ export function createLiveKitSettingsGlobal(
         label: 'Egress / Cloud Recording',
         admin: {
           initCollapsed: true,
-          condition: isCustomServerMode,
+          condition: isMode('self-hosted'),
         },
         fields: [
           {

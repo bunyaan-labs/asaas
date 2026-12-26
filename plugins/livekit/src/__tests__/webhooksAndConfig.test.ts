@@ -91,12 +91,11 @@ describe('Runtime LiveKit settings resolution', () => {
     expect(resolved.egress.endpoint).toBe('')
   })
 
-  it('overlays decrypted credentials from livekit-settings global for self-hosted and third-party modes', async () => {
+  it('overlays decrypted credentials from livekit-settings global for self-hosted mode and falls back for legacy mode values', async () => {
     const payload = {
       findGlobal: vi.fn(async () => ({
         enabled: false,
-        mode: 'third-party',
-        providerName: 'LiveKit Cloud',
+        mode: 'self-hosted',
         serverUrl: 'wss://db.example.com',
         apiKey: 'db_key',
         apiSecret: encryptLiveKitSecret('db_api_secret'),
@@ -108,13 +107,29 @@ describe('Runtime LiveKit settings resolution', () => {
 
     const resolved = await resolveRuntimeLiveKitConfig(payload)
     expect(resolved.enabled).toBe(false)
-    expect(resolved.mode).toBe('third-party')
+    expect(resolved.mode).toBe('self-hosted')
     expect(resolved.serverUrl).toBe('wss://db.example.com')
     expect(resolved.apiKey).toBe('db_key')
     expect(resolved.apiSecret).toBe('db_api_secret')
     expect(resolved.webhookSecret).toBe('db_wh_secret')
     expect(resolved.egress.bucket).toBe('db-bucket')
     expect(resolved.egress.secretKey).toBe('db_s3_secret')
+
+    const legacyPayload = {
+      findGlobal: vi.fn(async () => ({
+        enabled: true,
+        mode: 'third-party',
+        serverUrl: 'wss://legacy.livekit.cloud',
+        apiKey: 'legacy_key',
+        apiSecret: encryptLiveKitSecret('legacy_secret'),
+      })),
+    } as any
+
+    const legacyResolved = await resolveRuntimeLiveKitConfig(legacyPayload)
+    expect(legacyResolved.mode).toBe('self-hosted')
+    expect(legacyResolved.serverUrl).toBe('wss://legacy.livekit.cloud')
+    expect(legacyResolved.apiKey).toBe('legacy_key')
+    expect(legacyResolved.apiSecret).toBe('legacy_secret')
   })
 
   it('isolates Bunyaan Managed mode, reports managedComingSoon in /health, and throws clear Coming Soon error', async () => {
@@ -158,23 +173,19 @@ describe('Runtime LiveKit settings resolution', () => {
   })
 })
 
-describe('LiveKitSettings 3-mode schema & Managed Coming Soon dashboard', () => {
+describe('LiveKitSettings 2-mode schema & Managed Coming Soon dashboard', () => {
   beforeEach(() => {
     process.env.PAYLOAD_SECRET = 'test-master-secret-32-chars-minimum!'
   })
 
-  it('defines self-hosted, third-party, and managed modes with conditional fields and encrypted managed secrets', () => {
+  it('defines self-hosted and managed modes with conditional fields and encrypted managed secrets', () => {
     const settings = createLiveKitSettingsGlobal()
     const fields = settings.fields as any[]
 
     const modeField = fields.find((f) => f.name === 'mode')
     expect(modeField).toBeDefined()
     expect(modeField.defaultValue).toBe('self-hosted')
-    expect(modeField.options.map((o: any) => o.value)).toEqual([
-      'self-hosted',
-      'third-party',
-      'managed',
-    ])
+    expect(modeField.options.map((o: any) => o.value)).toEqual(['self-hosted', 'managed'])
 
     const uiField = fields.find((f) => f.name === 'managedServiceUI')
     expect(uiField?.type).toBe('ui')
@@ -183,7 +194,6 @@ describe('LiveKitSettings 3-mode schema & Managed Coming Soon dashboard', () => 
     )
     expect(uiField.admin.condition({ mode: 'managed' }, {})).toBe(true)
     expect(uiField.admin.condition({ mode: 'self-hosted' }, {})).toBe(false)
-    expect(uiField.admin.condition({ mode: 'third-party' }, {})).toBe(false)
 
     const serverCollapsible = fields.find(
       (f) => f.type === 'collapsible' && f.label === 'Server Connection',
@@ -193,14 +203,11 @@ describe('LiveKitSettings 3-mode schema & Managed Coming Soon dashboard', () => 
     )
     expect(serverCollapsible.admin.condition({}, {})).toBe(true) // legacy doc without mode
     expect(serverCollapsible.admin.condition({ mode: 'self-hosted' }, {})).toBe(true)
-    expect(serverCollapsible.admin.condition({ mode: 'third-party' }, {})).toBe(true)
     expect(serverCollapsible.admin.condition({ mode: 'managed' }, {})).toBe(false)
+    expect(egressCollapsible.admin.condition({ mode: 'self-hosted' }, {})).toBe(true)
     expect(egressCollapsible.admin.condition({ mode: 'managed' }, {})).toBe(false)
 
-    const providerNameField = serverCollapsible.fields.find((f: any) => f.name === 'providerName')
-    expect(providerNameField.admin.condition({ mode: 'third-party' }, {})).toBe(true)
-    expect(providerNameField.admin.condition({ mode: 'self-hosted' }, {})).toBe(false)
-    expect(providerNameField.admin.condition({ mode: 'managed' }, {})).toBe(false)
+    expect(serverCollapsible.fields.find((f: any) => f.name === 'providerName')).toBeUndefined()
 
     const beforeChange = settings.hooks!.beforeChange![0] as any
     const stored = beforeChange({
