@@ -106,13 +106,13 @@ import { TaxRateRowLabel as TaxRateRowLabel_7f75a10cb4426011b6de02a30f40080a } f
 import { TaxClassRowLabel as TaxClassRowLabel_2786a22d912f8a574b57ca7910da7ba7 } from '@bunyaan/asaas/tax/admin/TaxClassRowLabel'
 import { TaxItemRowLabel as TaxItemRowLabel_50587ef411f513ee922f905d29d0f031 } from '@bunyaan/asaas/tax/admin/TaxItemRowLabel'
 import { StripeConnectFieldServer as StripeConnectFieldServer_118efdb9ac0a11c39d162ac6e0b9d099 } from '@bunyaan/asaas/admin/StripeConnectFieldServer'
-import { StripeTestModeBannerServer as StripeTestModeBannerServer_2f357e4d314304ee52db81018294c5c4 } from '@bunyaan/asaas/admin/StripeTestModeBannerServer'
 import { MollieConnectFieldServer as MollieConnectFieldServer_e97f1e27acee4ece7f6400f12ffd6784 } from '@bunyaan/asaas/admin/MollieConnectFieldServer'
 import { NotificationDashboard as NotificationDashboard_c26f4bafd97f7d356d602fda29b94e59 } from '@bunyaan/payload-realtime/client'
 import { UsageAnalyticsPageView as UsageAnalyticsPageView_c425476a862342a7ee5eb14f0e60cc40 } from '@bunyaan/payload-realtime/admin/UsageAnalyticsPageView'
 import { ProviderTestButton as ProviderTestButton_10a0c441f006f28f7f0085f2b513512d } from '@bunyaan/payload-ai/admin/components/ProviderTestButton'
 import { AgentPairingPanel as AgentPairingPanel_d55eead1c0fba74ccd93132324595586 } from '@bunyaan/payload-multisites/admin/components/AgentPairingPanel'
 import { PasteTextField as PasteTextField_937acb90120c0a2d94cc5c663d20d2d0 } from '@bunyaan/payload-multisites/admin/components/ClipboardTextField'
+import { StripeTestModeBannerServer as StripeTestModeBannerServer_2f357e4d314304ee52db81018294c5c4 } from '@bunyaan/asaas/admin/StripeTestModeBannerServer'
 import { AdminIcon as AdminIcon_a184d1b568d5f32ff97a327d63632d51 } from '@bunyaan/asaas/admin/AdminLogo'
 import { AdminLogo as AdminLogo_a184d1b568d5f32ff97a327d63632d51 } from '@bunyaan/asaas/admin/AdminLogo'
 import { default as default_58db9d17fd9711c423ddd75d201750fa } from '@bunyaan/asaas/admin/HomeAction'
@@ -254,13 +254,13 @@ export const importMap = {
   "@bunyaan/asaas/tax/admin/TaxClassRowLabel#TaxClassRowLabel": TaxClassRowLabel_2786a22d912f8a574b57ca7910da7ba7,
   "@bunyaan/asaas/tax/admin/TaxItemRowLabel#TaxItemRowLabel": TaxItemRowLabel_50587ef411f513ee922f905d29d0f031,
   "@bunyaan/asaas/admin/StripeConnectFieldServer#StripeConnectFieldServer": StripeConnectFieldServer_118efdb9ac0a11c39d162ac6e0b9d099,
-  "@bunyaan/asaas/admin/StripeTestModeBannerServer#StripeTestModeBannerServer": StripeTestModeBannerServer_2f357e4d314304ee52db81018294c5c4,
   "@bunyaan/asaas/admin/MollieConnectFieldServer#MollieConnectFieldServer": MollieConnectFieldServer_e97f1e27acee4ece7f6400f12ffd6784,
   "@bunyaan/payload-realtime/client#NotificationDashboard": NotificationDashboard_c26f4bafd97f7d356d602fda29b94e59,
   "@bunyaan/payload-realtime/admin/UsageAnalyticsPageView#UsageAnalyticsPageView": UsageAnalyticsPageView_c425476a862342a7ee5eb14f0e60cc40,
   "@bunyaan/payload-ai/admin/components/ProviderTestButton#ProviderTestButton": ProviderTestButton_10a0c441f006f28f7f0085f2b513512d,
   "@bunyaan/payload-multisites/admin/components/AgentPairingPanel#AgentPairingPanel": AgentPairingPanel_d55eead1c0fba74ccd93132324595586,
   "@bunyaan/payload-multisites/admin/components/ClipboardTextField#PasteTextField": PasteTextField_937acb90120c0a2d94cc5c663d20d2d0,
+  "@bunyaan/asaas/admin/StripeTestModeBannerServer#StripeTestModeBannerServer": StripeTestModeBannerServer_2f357e4d314304ee52db81018294c5c4,
   "@bunyaan/asaas/admin/AdminLogo#AdminIcon": AdminIcon_a184d1b568d5f32ff97a327d63632d51,
   "@bunyaan/asaas/admin/AdminLogo#AdminLogo": AdminLogo_a184d1b568d5f32ff97a327d63632d51,
   "@bunyaan/asaas/admin/HomeAction#default": default_58db9d17fd9711c423ddd75d201750fa,
