@@ -747,12 +747,13 @@ await sendAlertForAdmins(
 )
 ```
 
-Or from the frontend / external webhook endpoint:
+Or from an authenticated admin client / service (requires an admin session cookie or admin Payload API key; `private-*` and `presence-*` channel names are rejected):
 
 ```typescript
-// From client or external service:
+// From authenticated admin client or service:
 await fetch('/api/admin-alert', {
   method: 'POST',
+  credentials: 'include',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
     message: 'Storage threshold exceeded 90%!',
@@ -1942,11 +1943,11 @@ Endpoints mount under `/api{prefix}` (default prefix: `/ws`):
 
 | Method   | Path                               | Description                                                                                                                        |
 | :------- | :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/ws/connections`              | Retrieve subscription count and occupied status for a channel                                                                      |
-| `POST`   | `/api/ws/auth`                     | Authenticate private/presence WebSocket channels (local HMAC in Self-Hosted or SaaS Gateway proxy in SaaS mode)                    |
-| `GET`    | `/api/ws/channels`                 | List active occupied channels                                                                                                      |
-| `POST`   | `/api/ws/webhooks`                 | Receive and verify Pusher/Soketi lifecycle webhooks (HMAC verified)                                                                |
-| `POST`   | `/api/admin-alert`                 | Client-to-admin broadcast gateway                                                                                                  |
+| `GET`    | `/api/ws/connections`              | Admin-only: retrieve subscription count and occupied status for a validated channel                                                 |
+| `POST`   | `/api/ws/auth`                     | Authenticate private/presence WebSocket channels with strict Pusher `socket_id`/`channel_name` validation (local HMAC or SaaS proxy)|
+| `GET`    | `/api/ws/channels`                 | Admin-only: list active occupied channels (validates `filter_by_prefix`)                                                            |
+| `POST`   | `/api/ws/webhooks`                 | Receive and verify Pusher/Soketi lifecycle webhooks (constant-time HMAC verified)                                                   |
+| `POST`   | `/api/admin-alert`                 | Admin-only broadcast gateway (rejects `private-*` / `presence-*` channel names and invalid payloads)                                |
 | `GET`    | `/api/ws/alerts/unread-count`      | Return `{ unreadCount, criticalCount }` for the current user                                                                       |
 | `PATCH`  | `/api/ws/alerts/mark-all-read`     | Bulk-mark unread user alerts as read                                                                                               |
 | `GET`    | `/api/ws/push/vapid-public-key`    | Return public VAPID key (auto-generated on `onInit` if absent) for browser push subscription                                       |

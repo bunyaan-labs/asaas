@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { createDefaultIsAdmin, isRequestAdmin, type IsAdminCheck } from '../utils/roles'
 
 /**
  * Options for creating the RealtimeLogs collection.
@@ -9,6 +10,10 @@ export interface RealtimeLogsOptions {
    * @default { en: 'Notifications', ar: 'الإشعارات' }
    */
   adminGroup?: { en: string; ar: string } | string
+  /**
+   * Custom admin predicate used for restricting read access to the audit trail.
+   */
+  isAdmin?: IsAdminCheck
 }
 
 /**
@@ -21,6 +26,7 @@ export interface RealtimeLogsOptions {
  */
 export function createRealtimeLogsCollection(options: RealtimeLogsOptions = {}): CollectionConfig {
   const { adminGroup = { en: 'Notifications', ar: 'الإشعارات' } } = options
+  const fallbackAdminCheck = options.isAdmin ?? createDefaultIsAdmin()
 
   return {
     slug: 'realtime-logs',
@@ -31,7 +37,7 @@ export function createRealtimeLogsCollection(options: RealtimeLogsOptions = {}):
       group: adminGroup,
     },
     access: {
-      read: () => true,
+      read: ({ req }) => isRequestAdmin(req, fallbackAdminCheck),
       // Webhooks are inserted by the server, not users
       create: () => false,
       update: () => false,
