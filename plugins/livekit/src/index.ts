@@ -136,11 +136,18 @@ export {
   resolveConfig,
   resolveRuntimeLiveKitConfig,
   getResolvedConfig,
+  getLiveKitNotConfiguredMessage,
+  assertLiveKitCredentials,
   isConfigured,
   defaultIsAdmin,
   defaultIsEditor,
 } from './config'
 export type { ResolvedLiveKitConfig } from './config'
+
+export {
+  LIVEKIT_MANAGED_PORTAL_URL,
+  LIVEKIT_MANAGED_EARLY_ACCESS_URL,
+} from './constants/managedPublic'
 
 // Collections & Globals
 export { LiveRooms, createLiveRoomsCollection } from './collections/LiveRooms'

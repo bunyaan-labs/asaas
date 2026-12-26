@@ -1,16 +1,18 @@
 import 'only-server'
 import { EgressClient, EncodedFileOutput, EncodedFileType, S3Upload, StreamOutput } from 'livekit-server-sdk'
 import type { BasePayload } from 'payload'
-import { resolveRuntimeLiveKitConfig, type ResolvedLiveKitConfig } from '../config'
+import {
+  assertLiveKitCredentials,
+  resolveRuntimeLiveKitConfig,
+  type ResolvedLiveKitConfig,
+} from '../config'
 import type { StartRecordingRequest, StartMultistreamRequest, EgressResponse } from '../types'
 
 async function getEgressClient(
   payload?: BasePayload,
 ): Promise<{ client: EgressClient; config: ResolvedLiveKitConfig }> {
   const config = await resolveRuntimeLiveKitConfig(payload)
-  if (!config.serverUrl || !config.apiKey || !config.apiSecret) {
-    throw new Error('[@bunyaan/payload-livekit] Credentials not configured.')
-  }
+  assertLiveKitCredentials(config)
   const apiUrl = config.serverUrl.replace('wss://', 'https://').replace('ws://', 'http://')
   return { client: new EgressClient(apiUrl, config.apiKey, config.apiSecret), config }
 }

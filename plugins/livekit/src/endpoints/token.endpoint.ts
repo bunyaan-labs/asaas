@@ -31,6 +31,8 @@ export function createTokenEndpoints(basePath: string): Endpoint[] {
             ok: true,
             enabled: config.enabled,
             configured,
+            mode: config.mode,
+            managedComingSoon: config.mode === 'managed' && !configured,
             serverUrl: config.serverUrl,
             capabilities: {
               recording: configured && hasEgressCreds,
@@ -47,6 +49,8 @@ export function createTokenEndpoints(basePath: string): Endpoint[] {
               ok: false,
               enabled: false,
               configured: false,
+              mode: 'self-hosted',
+              managedComingSoon: false,
               serverUrl: '',
               capabilities: {
                 recording: false,

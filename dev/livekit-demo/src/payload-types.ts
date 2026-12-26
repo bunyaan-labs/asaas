@@ -14869,7 +14869,7 @@ export interface AiSetting {
   createdAt?: string | null;
 }
 /**
- * Configure LiveKit server credentials, egress recording, and webhook.
+ * Choose between your own LiveKit server (self-hosted or third-party such as LiveKit Cloud) or Bunyaan Managed Service (Coming Soon) and configure encrypted server & recording credentials.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "livekit-settings".
@@ -14881,19 +14881,51 @@ export interface LivekitSetting {
    */
   enabled?: boolean | null;
   /**
-   * wss://project.livekit.cloud or your self-hosted instance. Overrides LIVEKIT_URL env var.
+   * Use your own self-hosted LiveKit server or any third-party LiveKit provider (e.g. LiveKit Cloud), or select Bunyaan Managed Service (Coming Soon).
+   */
+  mode?: ('self-hosted' | 'managed') | null;
+  /**
+   * Tenant ID issued by bunyaan.io once Managed LiveKit launches.
+   */
+  managedTenantId?: string | null;
+  /**
+   * Provisioned WebRTC server URL from Bunyaan Managed LiveKit.
+   */
+  managedServerUrl?: string | null;
+  /**
+   * API Key issued by Bunyaan Managed LiveKit.
+   */
+  managedApiKey?: string | null;
+  /**
+   * API Secret issued by Bunyaan Managed LiveKit. Stored encrypted (AES-256-GCM).
+   */
+  managedSecretKey?: string | null;
+  /**
+   * Webhook secret for Bunyaan Managed LiveKit. Stored encrypted (AES-256-GCM).
+   */
+  managedWebhookSecret?: string | null;
+  /**
+   * Synchronized plan tier from bunyaan.io.
+   */
+  managedPlan?: string | null;
+  /**
+   * Synchronized billing status from bunyaan.io.
+   */
+  managedStatus?: ('active' | 'trialing' | 'past_due' | 'canceled' | 'unconnected') | null;
+  /**
+   * WebSocket URL for your self-hosted LiveKit server (e.g. wss://livekit.yourdomain.com or ws://localhost:7880) or third-party provider (e.g. wss://your-project.livekit.cloud).
    */
   serverUrl?: string | null;
   /**
-   * Overrides LIVEKIT_API_KEY env var.
+   * LiveKit API Key issued by your LiveKit server or provider.
    */
   apiKey?: string | null;
   /**
-   * Overrides LIVEKIT_API_SECRET env var. Stored encrypted (AES-256-GCM).
+   * LiveKit API Secret. Stored encrypted at rest (AES-256-GCM).
    */
   apiSecret?: string | null;
   /**
-   * Used to verify HMAC signatures on incoming LiveKit webhook events. Overrides LIVEKIT_WEBHOOK_SECRET env var. Stored encrypted (AES-256-GCM).
+   * Used to verify HMAC signatures on incoming LiveKit webhook events. Stored encrypted at rest (AES-256-GCM).
    */
   webhookSecret?: string | null;
   egressS3Bucket?: string | null;
@@ -15810,6 +15842,14 @@ export interface AiSettingsSelect<T extends boolean = true> {
  */
 export interface LivekitSettingsSelect<T extends boolean = true> {
   enabled?: T;
+  mode?: T;
+  managedTenantId?: T;
+  managedServerUrl?: T;
+  managedApiKey?: T;
+  managedSecretKey?: T;
+  managedWebhookSecret?: T;
+  managedPlan?: T;
+  managedStatus?: T;
   serverUrl?: T;
   apiKey?: T;
   apiSecret?: T;

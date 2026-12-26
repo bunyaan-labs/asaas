@@ -1,17 +1,16 @@
 import type { Payload } from 'payload'
-import { resolveRuntimeLiveKitConfig } from '@bunyaan/payload-livekit'
+import { resolveRuntimeLiveKitConfig, type LiveKitServiceMode } from '@bunyaan/payload-livekit'
 
 export interface LiveKitConnectionStatus {
   configured: boolean
   serverUrl: string
-  source: 'env-or-db' | 'missing'
+  mode: LiveKitServiceMode
+  source: 'settings' | 'missing'
 }
 
 /**
- * Server-side helper that checks whether LiveKit server credentials are present
- * in EITHER:
- *   1. Payload Admin → Settings → LiveKit Settings (`livekit-settings` global), OR
- *   2. Environment variables (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`).
+ * Server-side helper that checks whether LiveKit server credentials are
+ * configured in Payload Admin → Settings → LiveKit Settings (`livekit-settings`).
  *
  * Never exposes API keys or secrets to the browser.
  */
@@ -24,16 +23,15 @@ export async function getLiveKitConnectionStatus(
     return {
       configured,
       serverUrl: config.serverUrl || '',
-      source: configured ? 'env-or-db' : 'missing',
+      mode: config.mode,
+      source: configured ? 'settings' : 'missing',
     }
   } catch {
-    const configured = Boolean(
-      process.env.LIVEKIT_URL && process.env.LIVEKIT_API_KEY && process.env.LIVEKIT_API_SECRET,
-    )
     return {
-      configured,
-      serverUrl: process.env.LIVEKIT_URL || '',
-      source: configured ? 'env-or-db' : 'missing',
+      configured: false,
+      serverUrl: '',
+      mode: 'self-hosted',
+      source: 'missing',
     }
   }
 }

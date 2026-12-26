@@ -30,6 +30,13 @@ export { FloatingCallWindow } from '../components/composite/FloatingCallWindow'
 // Block view
 export { LiveRoomBlockView } from '../blocks/LiveRoomBlockView'
 export type { LiveRoomBlockViewProps } from '../blocks/LiveRoomBlockView'
+// Admin Managed Service placeholder dashboard & constants
+export { LiveKitManagedDashboard } from '../components/admin/LiveKitManagedDashboard'
+export type { LiveKitManagedDashboardProps } from '../components/admin/LiveKitManagedDashboard'
+export {
+  LIVEKIT_MANAGED_PORTAL_URL,
+  LIVEKIT_MANAGED_EARLY_ACCESS_URL,
+} from '../constants/managedPublic'
 // Browser E2EE helpers
 export {
   createE2EEOptions,

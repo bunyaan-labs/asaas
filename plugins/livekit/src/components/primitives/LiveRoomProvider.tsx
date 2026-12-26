@@ -238,7 +238,7 @@ export function LiveRoomProvider({
       .then((d) => {
         if (!d.token || !d.serverUrl) {
           throw new Error(
-            'LiveKit server URL or token missing. Configure LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET.',
+            'LiveKit server URL or token missing. Configure your server in Admin → Settings → LiveKit Settings.',
           )
         }
         if (mountedRef.current) setInWaitingRoom(Boolean(d.inWaitingRoom))
