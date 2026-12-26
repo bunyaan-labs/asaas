@@ -15,6 +15,74 @@ const onlyAdminFieldAccess: FieldAccess = ({ req }) => {
 
 const serverOnlySecretFieldAccess: FieldAccess = () => false
 
+function buildStripeExpressSlotGroup(name: 'expressTest' | 'expressLive'): Field {
+  return {
+    name,
+    type: 'group',
+    admin: { hidden: true },
+    fields: [
+      {
+        name: 'siteId',
+        type: 'text',
+        admin: { hidden: true, readOnly: true },
+      },
+      {
+        name: 'gatewaySecret',
+        type: 'text',
+        access: {
+          read: serverOnlySecretFieldAccess,
+          update: serverOnlySecretFieldAccess,
+        },
+        admin: { hidden: true, readOnly: true },
+      },
+      {
+        name: 'accountId',
+        type: 'text',
+        admin: { hidden: true, readOnly: true },
+      },
+      {
+        name: 'accountName',
+        type: 'text',
+        admin: { hidden: true, readOnly: true },
+      },
+      {
+        name: 'accountEmail',
+        type: 'email',
+        admin: { hidden: true, readOnly: true },
+      },
+      {
+        name: 'publishableKey',
+        type: 'text',
+        admin: { hidden: true, readOnly: true },
+      },
+      {
+        name: 'chargesEnabled',
+        type: 'checkbox',
+        defaultValue: false,
+        admin: { hidden: true, readOnly: true },
+      },
+      {
+        name: 'payoutsEnabled',
+        type: 'checkbox',
+        defaultValue: false,
+        admin: { hidden: true, readOnly: true },
+      },
+      {
+        name: 'status',
+        type: 'select',
+        defaultValue: 'unconnected',
+        options: [
+          { label: 'Unconnected', value: 'unconnected' },
+          { label: 'Connected', value: 'connected' },
+          { label: 'Restricted', value: 'restricted' },
+          { label: 'Disconnected', value: 'disconnected' },
+        ],
+        admin: { hidden: true, readOnly: true },
+      },
+    ],
+  }
+}
+
 function buildHiddenExpressFields(provider: 'stripe' | 'mollie'): Field[] {
   const isStripe = provider === 'stripe'
   return [
@@ -66,6 +134,19 @@ function buildHiddenExpressFields(provider: 'stripe' | 'mollie'): Field[] {
             defaultValue: false,
             admin: { hidden: true, readOnly: true },
           },
+          {
+            // Intentionally no defaultValue so existing pre-dual-mode production stores
+            // are inferred from expressPublishableKey (pk_live_ -> 'live') instead of coerced to 'test'.
+            name: 'expressEnvironment',
+            type: 'select',
+            options: [
+              { label: 'Test Mode', value: 'test' },
+              { label: 'Live Mode', value: 'live' },
+            ],
+            admin: { hidden: true, readOnly: true },
+          },
+          buildStripeExpressSlotGroup('expressTest'),
+          buildStripeExpressSlotGroup('expressLive'),
         ] as Field[])
       : ([
           {
@@ -106,8 +187,12 @@ export const PaymentSettings: GlobalConfig = {
         const enablingStripe =
           Boolean(data?.stripe?.enabled) && !Boolean(originalDoc?.stripe?.enabled)
         const connectingExpress =
-          Boolean(data?.stripe?.expressAccountId) &&
-          data?.stripe?.expressAccountId !== originalDoc?.stripe?.expressAccountId
+          (Boolean(data?.stripe?.expressAccountId) &&
+            data?.stripe?.expressAccountId !== originalDoc?.stripe?.expressAccountId) ||
+          (Boolean(data?.stripe?.expressTest?.accountId) &&
+            data?.stripe?.expressTest?.accountId !== originalDoc?.stripe?.expressTest?.accountId) ||
+          (Boolean(data?.stripe?.expressLive?.accountId) &&
+            data?.stripe?.expressLive?.accountId !== originalDoc?.stripe?.expressLive?.accountId)
 
         if ((enablingStripe || connectingExpress) && req?.headers) {
           const geo = await resolveStripeGeoCompliance(req.headers)

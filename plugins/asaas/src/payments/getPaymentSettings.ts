@@ -5,7 +5,10 @@ import { headers as getHeaders } from 'next/headers'
 import { getPayload } from 'payload'
 import type { PublicPaymentSettings } from './PaymentSettings.provider'
 import {
+  inferStripeEnvironmentFromPublishableKey,
+  resolveActiveStripeExpressEnvironment,
   resolveMollieOperatingMode,
+  resolveStripeExpressSlot,
   resolveStripeOperatingMode,
 } from './utils/expressGateway'
 import { resolveStripeGeoCompliance } from './utils/stripeGeoCompliance'
@@ -39,14 +42,31 @@ export async function getPaymentSettings(
   const stripeMode = resolveStripeOperatingMode()
   const mollieMode = resolveMollieOperatingMode()
 
+  const stripeExpressEnv =
+    stripeMode === 'express' ? resolveActiveStripeExpressEnvironment(raw?.stripe) : undefined
+  const stripeExpressSlot =
+    stripeMode === 'express' && stripeExpressEnv
+      ? resolveStripeExpressSlot(raw?.stripe, stripeExpressEnv)
+      : null
+
   const stripeExpressConnected =
-    Boolean(raw?.stripe?.expressAccountId) &&
-    Boolean(raw?.stripe?.expressPublishableKey) &&
-    (raw?.stripe?.expressStatus === 'connected' || raw?.stripe?.expressStatus === 'restricted')
+    Boolean(stripeExpressSlot?.accountId) &&
+    Boolean(stripeExpressSlot?.publishableKey) &&
+    (stripeExpressSlot?.status === 'connected' || stripeExpressSlot?.status === 'restricted')
 
   const mollieExpressConnected =
     Boolean(raw?.mollie?.expressAccountId) &&
     (raw?.mollie?.expressStatus === 'connected' || raw?.mollie?.expressStatus === 'restricted')
+
+  const resolvedStripePublicKey =
+    stripeMode === 'express'
+      ? (stripeExpressSlot?.publishableKey ?? null)
+      : (process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? null)
+
+  const resolvedStripeEnvironment =
+    stripeMode === 'express'
+      ? stripeExpressEnv
+      : (inferStripeEnvironmentFromPublishableKey(resolvedStripePublicKey) ?? undefined)
 
   const settings: PublicPaymentSettings = {
     stripe: {
@@ -55,8 +75,10 @@ export async function getPaymentSettings(
           ? Boolean(raw?.stripe?.enabled && stripeExpressConnected)
           : (raw?.stripe?.enabled ?? false),
       mode: stripeMode === 'platform' ? 'connect' : stripeMode,
+      ...(resolvedStripeEnvironment ? { environment: resolvedStripeEnvironment } : {}),
+      isTestMode: resolvedStripeEnvironment === 'test',
       connectedAccountId:
-        stripeMode === 'express' ? (raw?.stripe?.expressAccountId ?? null) : null,
+        stripeMode === 'express' ? (stripeExpressSlot?.accountId ?? null) : null,
       merchantUserId:
         stripeMode === 'platform' &&
         raw?.stripe?.merchantUserId &&
@@ -67,10 +89,7 @@ export async function getPaymentSettings(
             : null,
       platformFeePercent:
         stripeMode === 'platform' ? (raw?.stripe?.platformFeePercent ?? 0) : 0,
-      platformPublicKey:
-        stripeMode === 'express'
-          ? (raw?.stripe?.expressPublishableKey ?? null)
-          : (process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? null),
+      platformPublicKey: resolvedStripePublicKey,
       geoBlocked: !stripeGeo.allowed,
       geoCountry: stripeGeo.countryCode,
       geoReason: stripeGeo.reason,
