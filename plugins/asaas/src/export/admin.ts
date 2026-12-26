@@ -18,6 +18,8 @@ export {
 
 export { FaviconUploader } from '../essentials/admin/FaviconUploader'
 export { GenerateSitemapButton } from '../essentials/admin/GenerateSitemapButton.client'
+export { SeedPagesButton } from '../essentials/admin/SeedPagesButton.client'
+export { SeedContentButtons } from '../essentials/admin/SeedContentButtons.client'
 export { uploadFaviconEndpoint } from '../admin/endpoints/uploadFaviconEndpoint'
 
 // Dashboard Widgets Customization Registry

@@ -642,7 +642,7 @@ export function getAsaasRobots(options: AsaasRobotsOptions = {}) {
       {
         userAgent: options.userAgent || '*',
         allow: options.allow || '/',
-        disallow: options.disallow || ['/admin/', '/api/', '/account/', '/profile'],
+        disallow: options.disallow || ['/admin/', '/api/', '/my-account/', '/my-profile', '/account/', '/profile'],
       },
     ],
     sitemap: options.sitemaps || [`${baseUrl}/pages-sitemap.xml`, `${baseUrl}/posts-sitemap.xml`],

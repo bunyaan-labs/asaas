@@ -96,6 +96,8 @@ import { RowLabel as RowLabel_9b0dbdddbc94adc43437bbaa472644eb } from '@bunyaan/
 import { RowLabel as RowLabel_6a310cadfe5b0e87be03db2ce5f2444a } from '@bunyaan/asaas/admin/FooterRowLabel'
 import { FaviconUploader as FaviconUploader_4c24718c038d0d3171f80487cf87ebb6 } from '@bunyaan/asaas/admin/FaviconUploader'
 import { GenerateSitemapButton as GenerateSitemapButton_d3b66ef58ff40c62c4cc074a98491528 } from '@bunyaan/asaas/admin/GenerateSitemapButton.client'
+import { SeedContentButtons as SeedContentButtons_69ca8c59db7100a00735b0ea81c8c562 } from '@bunyaan/asaas/admin/SeedContentButtons.client'
+import { SeedPagesButton as SeedPagesButton_180a81669fd95f3a33ed470abca7c00b } from '@bunyaan/asaas/admin/SeedPagesButton.client'
 import { PageSlugStatus as PageSlugStatus_7ee6872e2033c70a55a62e4a4e03f151 } from '@bunyaan/asaas/admin/PageSlugStatus'
 import { PasteTextField as PasteTextField_a0223a0b49f156556bae5cf676c1f951 } from '@bunyaan/asaas/admin/PasteTextField'
 import { MediaHubView as MediaHubView_b24704e3b0ed5e87b3d33abdbcedcc03 } from '@bunyaan/asaas/admin/MediaHubView'
@@ -103,6 +105,7 @@ import { TaxRateRowLabel as TaxRateRowLabel_7f75a10cb4426011b6de02a30f40080a } f
 import { TaxClassRowLabel as TaxClassRowLabel_2786a22d912f8a574b57ca7910da7ba7 } from '@bunyaan/asaas/tax/admin/TaxClassRowLabel'
 import { TaxItemRowLabel as TaxItemRowLabel_50587ef411f513ee922f905d29d0f031 } from '@bunyaan/asaas/tax/admin/TaxItemRowLabel'
 import { StripeConnectFieldServer as StripeConnectFieldServer_118efdb9ac0a11c39d162ac6e0b9d099 } from '@bunyaan/asaas/admin/StripeConnectFieldServer'
+import { StripeTestModeBannerServer as StripeTestModeBannerServer_2f357e4d314304ee52db81018294c5c4 } from '@bunyaan/asaas/admin/StripeTestModeBannerServer'
 import { MollieConnectFieldServer as MollieConnectFieldServer_e97f1e27acee4ece7f6400f12ffd6784 } from '@bunyaan/asaas/admin/MollieConnectFieldServer'
 import { NotificationDashboard as NotificationDashboard_c26f4bafd97f7d356d602fda29b94e59 } from '@bunyaan/payload-realtime/client'
 import { UsageAnalyticsPageView as UsageAnalyticsPageView_c425476a862342a7ee5eb14f0e60cc40 } from '@bunyaan/payload-realtime/admin/UsageAnalyticsPageView'
@@ -238,6 +241,8 @@ export const importMap = {
   "@bunyaan/asaas/admin/FooterRowLabel#RowLabel": RowLabel_6a310cadfe5b0e87be03db2ce5f2444a,
   "@bunyaan/asaas/admin/FaviconUploader#FaviconUploader": FaviconUploader_4c24718c038d0d3171f80487cf87ebb6,
   "@bunyaan/asaas/admin/GenerateSitemapButton.client#GenerateSitemapButton": GenerateSitemapButton_d3b66ef58ff40c62c4cc074a98491528,
+  "@bunyaan/asaas/admin/SeedContentButtons.client#SeedContentButtons": SeedContentButtons_69ca8c59db7100a00735b0ea81c8c562,
+  "@bunyaan/asaas/admin/SeedPagesButton.client#SeedPagesButton": SeedPagesButton_180a81669fd95f3a33ed470abca7c00b,
   "@bunyaan/asaas/admin/PageSlugStatus#PageSlugStatus": PageSlugStatus_7ee6872e2033c70a55a62e4a4e03f151,
   "@bunyaan/asaas/admin/PasteTextField#PasteTextField": PasteTextField_a0223a0b49f156556bae5cf676c1f951,
   "@bunyaan/asaas/admin/MediaHubView#MediaHubView": MediaHubView_b24704e3b0ed5e87b3d33abdbcedcc03,
@@ -245,6 +250,7 @@ export const importMap = {
   "@bunyaan/asaas/tax/admin/TaxClassRowLabel#TaxClassRowLabel": TaxClassRowLabel_2786a22d912f8a574b57ca7910da7ba7,
   "@bunyaan/asaas/tax/admin/TaxItemRowLabel#TaxItemRowLabel": TaxItemRowLabel_50587ef411f513ee922f905d29d0f031,
   "@bunyaan/asaas/admin/StripeConnectFieldServer#StripeConnectFieldServer": StripeConnectFieldServer_118efdb9ac0a11c39d162ac6e0b9d099,
+  "@bunyaan/asaas/admin/StripeTestModeBannerServer#StripeTestModeBannerServer": StripeTestModeBannerServer_2f357e4d314304ee52db81018294c5c4,
   "@bunyaan/asaas/admin/MollieConnectFieldServer#MollieConnectFieldServer": MollieConnectFieldServer_e97f1e27acee4ece7f6400f12ffd6784,
   "@bunyaan/payload-realtime/client#NotificationDashboard": NotificationDashboard_c26f4bafd97f7d356d602fda29b94e59,
   "@bunyaan/payload-realtime/admin/UsageAnalyticsPageView#UsageAnalyticsPageView": UsageAnalyticsPageView_c425476a862342a7ee5eb14f0e60cc40,

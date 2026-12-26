@@ -1,9 +1,11 @@
 import type { Payload } from 'payload'
+import type { SeedResult } from './seedPages'
 import { createRichLexical } from './website/helpers'
 
 export interface SeedClinicOptions {
   silent?: boolean
   override?: boolean
+  includeBookings?: boolean
 }
 
 const clinicResourcesData = [
@@ -61,8 +63,15 @@ const clinicRecurringSlots = [
 /**
  * Seed Clinic, Specialists, Operating Schedules & Healthcare Appointments
  */
-export async function seedClinic(payload: Payload, options: SeedClinicOptions = {}): Promise<void> {
+export async function seedClinic(
+  payload: Payload,
+  options: SeedClinicOptions = {},
+): Promise<SeedResult> {
   const log = options.silent ? () => {} : console.log
+  const created: string[] = []
+  const skipped: string[] = []
+  const errors: string[] = []
+  const includeBookings = options.includeBookings !== false
 
   log('\n🏥 Seeding Clinic Specialists, Services & Appointments...')
 
@@ -70,8 +79,15 @@ export async function seedClinic(payload: Payload, options: SeedClinicOptions = 
   const hasServices = payload.config.collections.some((c) => c.slug === 'services')
 
   if (!hasResources || !hasServices) {
-    log('  ℹ️ Reservations module is disabled or collections not found. Skipping clinic seed.')
-    return
+    const message = 'Reservations module is disabled or collections not found. Skipping services seed.'
+    log(`  ℹ️ ${message}`)
+    return {
+      success: true,
+      created,
+      skipped,
+      errors,
+      message,
+    }
   }
 
   // A. Create Specialists & Medical Resources
@@ -79,34 +95,41 @@ export async function seedClinic(payload: Payload, options: SeedClinicOptions = 
   const createdResources: Record<string, any> = {}
 
   for (const res of clinicResourcesData) {
-    const existing = await payload.find({
-      collection: 'resources' as any,
-      where: { name: { equals: res.name } },
-      limit: 1,
-      overrideAccess: true,
-    })
+    try {
+      const existing = await payload.find({
+        collection: 'resources' as any,
+        where: { name: { equals: res.name } },
+        limit: 1,
+        overrideAccess: true,
+      })
 
-    if (existing.docs.length > 0) {
-      if (options.override) {
-        createdResources[res.name] = await payload.update({
+      if (existing.docs.length > 0) {
+        if (options.override) {
+          createdResources[res.name] = await payload.update({
+            collection: 'resources' as any,
+            id: existing.docs[0].id,
+            data: res,
+            overrideAccess: true,
+          })
+          created.push(`Resource (updated): ${res.name}`)
+          log(`  ✓ Updated resource: ${res.name}`)
+        } else {
+          createdResources[res.name] = existing.docs[0]
+          skipped.push(`Resource: ${res.name}`)
+          log(`  - Skipped existing resource: ${res.name}`)
+        }
+      } else {
+        const doc = await payload.create({
           collection: 'resources' as any,
-          id: existing.docs[0].id,
           data: res,
           overrideAccess: true,
         })
-        log(`  ✓ Updated resource: ${res.name}`)
-      } else {
-        createdResources[res.name] = existing.docs[0]
-        log(`  - Skipped existing resource: ${res.name}`)
+        createdResources[res.name] = doc
+        created.push(`Resource: ${res.name}`)
+        log(`  + Created resource: ${res.name} (ID: ${doc.id})`)
       }
-    } else {
-      const doc = await payload.create({
-        collection: 'resources' as any,
-        data: res,
-        overrideAccess: true,
-      })
-      createdResources[res.name] = doc
-      log(`  + Created resource: ${res.name} (ID: ${doc.id})`)
+    } catch (err: any) {
+      errors.push(`Resource "${res.name}": ${err?.message || String(err)}`)
     }
   }
 
@@ -115,26 +138,33 @@ export async function seedClinic(payload: Payload, options: SeedClinicOptions = 
   if (hasSchedules) {
     log('  📅 Setting up Weekly Operating Schedules...')
     for (const [name, resource] of Object.entries(createdResources)) {
-      const existingSchedule = await payload.find({
-        collection: 'schedules' as any,
-        where: { resource: { equals: resource.id } },
-        limit: 1,
-        overrideAccess: true,
-      })
-
-      if (existingSchedule.docs.length === 0) {
-        await payload.create({
+      try {
+        const existingSchedule = await payload.find({
           collection: 'schedules' as any,
-          data: {
-            name: `${name} — Standard Clinic Schedule`,
-            resource: resource.id,
-            scheduleType: 'recurring',
-            recurringSlots: clinicRecurringSlots,
-            active: true,
-          },
+          where: { resource: { equals: resource.id } },
+          limit: 1,
           overrideAccess: true,
         })
-        log(`  + Created weekly schedule for ${name}`)
+
+        if (existingSchedule.docs.length === 0) {
+          await payload.create({
+            collection: 'schedules' as any,
+            data: {
+              name: `${name} — Standard Clinic Schedule`,
+              resource: resource.id,
+              scheduleType: 'recurring',
+              recurringSlots: clinicRecurringSlots,
+              active: true,
+            },
+            overrideAccess: true,
+          })
+          created.push(`Schedule: ${name}`)
+          log(`  + Created weekly schedule for ${name}`)
+        } else {
+          skipped.push(`Schedule: ${name}`)
+        }
+      } catch (err: any) {
+        errors.push(`Schedule "${name}": ${err?.message || String(err)}`)
       }
     }
   }
@@ -326,44 +356,51 @@ export async function seedClinic(payload: Payload, options: SeedClinicOptions = 
   const createdServices: Record<string, any> = {}
 
   for (const s of clinicServicesData) {
-    const serviceData = {
-      ...s,
-      description: createRichLexical([s.description]),
-    }
-    const existing = await payload.find({
-      collection: 'services' as any,
-      where: { name: { equals: s.name } },
-      limit: 1,
-      overrideAccess: true,
-    })
+    try {
+      const serviceData = {
+        ...s,
+        description: createRichLexical([s.description]),
+      }
+      const existing = await payload.find({
+        collection: 'services' as any,
+        where: { name: { equals: s.name } },
+        limit: 1,
+        overrideAccess: true,
+      })
 
-    if (existing.docs.length > 0) {
-      if (options.override) {
-        createdServices[s.name] = await payload.update({
+      if (existing.docs.length > 0) {
+        if (options.override) {
+          createdServices[s.name] = await payload.update({
+            collection: 'services' as any,
+            id: existing.docs[0].id,
+            data: serviceData,
+            overrideAccess: true,
+          })
+          created.push(`Service (updated): ${s.name}`)
+          log(`  ✓ Updated service: ${s.name}`)
+        } else {
+          createdServices[s.name] = existing.docs[0]
+          skipped.push(`Service: ${s.name}`)
+          log(`  - Skipped existing service: ${s.name}`)
+        }
+      } else {
+        const doc = await payload.create({
           collection: 'services' as any,
-          id: existing.docs[0].id,
           data: serviceData,
           overrideAccess: true,
         })
-        log(`  ✓ Updated service: ${s.name}`)
-      } else {
-        createdServices[s.name] = existing.docs[0]
-        log(`  - Skipped existing service: ${s.name}`)
+        createdServices[s.name] = doc
+        created.push(`Service: ${s.name}`)
+        log(`  + Created service: ${s.name} (ID: ${doc.id})`)
       }
-    } else {
-      const doc = await payload.create({
-        collection: 'services' as any,
-        data: serviceData,
-        overrideAccess: true,
-      })
-      createdServices[s.name] = doc
-      log(`  + Created service: ${s.name} (ID: ${doc.id})`)
+    } catch (err: any) {
+      errors.push(`Service "${s.name}": ${err?.message || String(err)}`)
     }
   }
 
   // D. Sample Confirmed Patient Appointments (if reservations collection exists)
   const hasReservations = payload.config.collections.some((c) => c.slug === 'reservations')
-  if (hasReservations) {
+  if (includeBookings && hasReservations) {
     log('  🗓️ Creating Sample Confirmed Appointments...')
     const tomorrow = new Date()
     tomorrow.setDate(tomorrow.getDate() + 1)
@@ -460,5 +497,14 @@ export async function seedClinic(payload: Payload, options: SeedClinicOptions = 
     }
   }
 
-  log('✅ Clinic Data Seeding completed!')
+  const message = `Services seeding complete: ${created.length} created/updated, ${skipped.length} existing skipped, ${errors.length} errors.`
+  log(`✅ ${message}`)
+
+  return {
+    success: errors.length === 0,
+    created,
+    skipped,
+    errors,
+    message,
+  }
 }

@@ -6,10 +6,6 @@ import os from 'node:os'
 import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import {
-  buildSeedPromptQuestions,
-  getSeedCommand,
-  normalizeSeedMode,
-  resolveSeedModeFromAnswers,
   scaffoldProject,
   updateDocsFiles,
 } from '../dist/index.js'
@@ -401,121 +397,47 @@ test('scaffoldProject enables Stripe Express by default, sets 64M upload, remove
   }
 })
 
-test('seed prompt helpers and command formatting enforce conditional mock-data prompt', () => {
-  const questions = buildSeedPromptQuestions()
-  assert.equal(questions.length, 2)
-  assert.equal(questions[0].name, 'seedPages')
-  assert.equal(questions[0].message, 'Would you like to seed pages?')
-  assert.equal(questions[1].name, 'seedMockData')
-  assert.equal(typeof questions[1].type, 'function')
-  assert.equal(questions[1].type(false), null, 'Must skip mock data prompt when seedPages is false')
-  assert.equal(
-    questions[1].type(true),
-    'confirm',
-    'Must ask mock data prompt when seedPages is true',
-  )
-
-  assert.equal(resolveSeedModeFromAnswers({ seedPages: false }), 'none')
-  assert.equal(resolveSeedModeFromAnswers({ seedPages: false, seedMockData: true }), 'none')
-  assert.equal(resolveSeedModeFromAnswers({ seedPages: true, seedMockData: false }), 'pages')
-  assert.equal(resolveSeedModeFromAnswers({ seedPages: true, seedMockData: true }), 'all')
-
-  assert.equal(normalizeSeedMode('none'), 'none')
-  assert.equal(normalizeSeedMode('pages'), 'pages')
-  assert.equal(normalizeSeedMode('all'), 'all')
-  assert.equal(normalizeSeedMode('invalid-value'), null)
-
-  assert.equal(getSeedCommand('pnpm'), 'pnpm seed')
-  assert.equal(getSeedCommand('pnpm', '--pages'), 'pnpm seed --pages')
-  assert.equal(getSeedCommand('pnpm', '--all'), 'pnpm seed --all')
-  assert.equal(getSeedCommand('npm'), 'npm run seed')
-  assert.equal(getSeedCommand('npm', '--pages'), 'npm run seed -- --pages')
-  assert.equal(getSeedCommand('npm', '--all'), 'npm run seed -- --all')
-  assert.equal(getSeedCommand('yarn', '--all'), 'yarn seed --all')
-  assert.equal(getSeedCommand('bun', '--pages'), 'bun run seed --pages')
-})
-
-test('CLI: interactive seed prompts and terminal seed hint behave correctly across choices', async () => {
+test('CLI: skips interactive seed prompts and prints terminal seed hint after scaffolding', async () => {
   const cliPath = path.resolve(__dirname, '../dist/index.js')
+  const parentDir = fs.mkdtempSync(path.join(os.tmpdir(), 'create-asaas-app-cli-no-seed-'))
+  const targetDir = path.join(parentDir, 'app-no-seed')
 
-  const runCliWithAnswers = async (name, answers) => {
-    const parentDir = fs.mkdtempSync(path.join(os.tmpdir(), `create-asaas-app-cli-seed-${name}-`))
-    const targetDir = path.join(parentDir, `app-${name}`)
-    try {
-      return await new Promise((resolve, reject) => {
-        const child = spawn(
-          process.execPath,
-          [cliPath, targetDir, '--no-install', '--no-git', '--db', 'mongodb', '--pm', 'pnpm'],
-          { stdio: ['pipe', 'pipe', 'pipe'] },
-        )
-        let stdout = ''
-        let stderr = ''
-        let answeredPages = false
-        let answeredMock = false
+  try {
+    const res = await new Promise((resolve, reject) => {
+      const child = spawn(
+        process.execPath,
+        [cliPath, targetDir, '--no-install', '--no-git', '--db', 'mongodb', '--pm', 'pnpm'],
+        { stdio: ['pipe', 'pipe', 'pipe'] },
+      )
+      let stdout = ''
+      let stderr = ''
 
-        child.stdout.on('data', (chunk) => {
-          stdout += String(chunk)
-          if (!answeredPages && stdout.includes('Would you like to seed pages?')) {
-            answeredPages = true
-            child.stdin.write(`${answers.seedPages ? 'y' : 'n'}\n`)
-            if (!answers.seedPages) {
-              child.stdin.end()
-            }
-          }
-          if (
-            answers.seedPages &&
-            !answeredMock &&
-            stdout.includes('Would you like to seed initial mock data')
-          ) {
-            answeredMock = true
-            child.stdin.write(`${answers.seedMockData ? 'y' : 'n'}\n`)
-            child.stdin.end()
-          }
-        })
-
-        child.stderr.on('data', (chunk) => {
-          stderr += String(chunk)
-        })
-
-        child.on('error', reject)
-        child.on('exit', (status) => {
-          resolve({ status, stdout, stderr })
-        })
+      child.stdout.on('data', (chunk) => {
+        stdout += String(chunk)
       })
-    } finally {
-      fs.rmSync(parentDir, { recursive: true, force: true })
-    }
+      child.stderr.on('data', (chunk) => {
+        stderr += String(chunk)
+      })
+      child.on('error', reject)
+      child.on('exit', (status) => {
+        resolve({ status, stdout, stderr })
+      })
+      child.stdin.end()
+    })
+
+    assert.equal(res.status, 0, res.stderr)
+    assert.ok(res.stdout.includes('Your Asaas Foundation application is ready!'))
+    assert.ok(!res.stdout.includes('Would you like to seed pages?'))
+    assert.ok(!res.stdout.includes('Would you like to seed initial mock data'))
+    assert.ok(res.stdout.includes('Database Seeding:'))
+    assert.ok(res.stdout.includes('DATABASE_URL'))
+    assert.ok(res.stdout.includes('pnpm seed'))
+    assert.ok(res.stdout.includes('npm run seed'))
+    assert.ok(!res.stdout.includes('pnpm seed --pages'))
+    assert.ok(!res.stdout.includes('pnpm seed --all'))
+  } finally {
+    fs.rmSync(parentDir, { recursive: true, force: true })
   }
-
-  // 1. Declining pages skips the mock-data question and shows terminal seed hint
-  const declineRes = await runCliWithAnswers('none', { seedPages: false })
-  assert.equal(declineRes.status, 0, declineRes.stderr)
-  assert.ok(declineRes.stdout.includes('Your Asaas Foundation application is ready!'))
-  assert.ok(declineRes.stdout.includes('Would you like to seed pages?'))
-  assert.ok(!declineRes.stdout.includes('Would you like to seed initial mock data'))
-  assert.ok(declineRes.stdout.includes('pnpm seed'))
-  assert.ok(declineRes.stdout.includes('npm run seed'))
-  assert.ok(!declineRes.stdout.includes('pnpm seed --pages'))
-  assert.ok(!declineRes.stdout.includes('pnpm seed --all'))
-
-  // 2. Accepting pages and declining mock data prints `pnpm seed --pages`
-  const pagesRes = await runCliWithAnswers('pages', { seedPages: true, seedMockData: false })
-  assert.equal(pagesRes.status, 0, pagesRes.stderr)
-  assert.ok(pagesRes.stdout.includes('Your Asaas Foundation application is ready!'))
-  assert.ok(pagesRes.stdout.includes('Would you like to seed pages?'))
-  assert.ok(pagesRes.stdout.includes('Would you like to seed initial mock data'))
-  assert.ok(pagesRes.stdout.includes('pnpm seed --pages'))
-  assert.ok(!pagesRes.stdout.includes('pnpm seed --all'))
-  assert.ok(pagesRes.stdout.includes('npm run seed'))
-
-  // 3. Accepting pages and accepting mock data prints `pnpm seed --all`
-  const allRes = await runCliWithAnswers('all', { seedPages: true, seedMockData: true })
-  assert.equal(allRes.status, 0, allRes.stderr)
-  assert.ok(allRes.stdout.includes('Your Asaas Foundation application is ready!'))
-  assert.ok(allRes.stdout.includes('Would you like to seed pages?'))
-  assert.ok(allRes.stdout.includes('Would you like to seed initial mock data'))
-  assert.ok(allRes.stdout.includes('pnpm seed --all'))
-  assert.ok(allRes.stdout.includes('npm run seed'))
 })
 
 test('scaffoldProject includes standalone Docker deployment files with no monorepo references', () => {

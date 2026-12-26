@@ -29,6 +29,8 @@ export {
   type SeedCliIO,
 } from '../seed/seedAll'
 export { seedInitialDataEndpoint } from '../seed/seedEndpoint'
+export { seedPagesEndpoint } from '../seed/seedPagesEndpoint'
+export { seedContentEndpoint, type SeedContentTarget } from '../seed/seedContentEndpoint'
 export { seedWebsite, type SeedWebsiteOptions, type WebsiteSeedResult } from '../seed/seedWebsite'
 export {
   migrateDescriptions,

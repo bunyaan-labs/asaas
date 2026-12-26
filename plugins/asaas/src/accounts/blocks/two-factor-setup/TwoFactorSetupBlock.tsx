@@ -95,9 +95,9 @@ export const TwoFactorSetupBlock: React.FC<TwoFactorSetupBlockProps> = (props) =
 
   const queryRedirect = redirectTo ?? searchParams?.get('redirect') ?? null
   const defaultDest = status?.canAccessAdminPanel ? '/admin' : pageUrls?.account || defaultAccountRedirect
-  const safeRedirect = isSafeInternalRedirectPath(queryRedirect, defaultDest || '/account')
+  const safeRedirect = isSafeInternalRedirectPath(queryRedirect, defaultDest || '/my-account')
   const loginHref = status?.canAccessAdminPanel ? '/admin/login' : pageUrls?.signIn || '/login'
-  const securityHref = pageUrls?.accountSecurity || '/account/security'
+  const securityHref = pageUrls?.accountSecurity || '/my-account/security'
 
   const startEnrollment = useCallback(
     async (pwd?: string) => {
@@ -138,7 +138,7 @@ export const TwoFactorSetupBlock: React.FC<TwoFactorSetupBlockProps> = (props) =
           queryRedirect,
           initialStatus.canAccessAdminPanel
             ? '/admin'
-            : pageUrls?.account || defaultAccountRedirect || '/account',
+            : pageUrls?.account || defaultAccountRedirect || '/my-account',
         )
         router.replace(dest)
         return
@@ -172,7 +172,7 @@ export const TwoFactorSetupBlock: React.FC<TwoFactorSetupBlockProps> = (props) =
               queryRedirect,
               data.canAccessAdminPanel
                 ? '/admin'
-                : pageUrls?.account || defaultAccountRedirect || '/account',
+                : pageUrls?.account || defaultAccountRedirect || '/my-account',
             )
             router.replace(dest)
             return

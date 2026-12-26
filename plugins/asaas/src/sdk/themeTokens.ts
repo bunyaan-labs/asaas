@@ -77,7 +77,7 @@ export function buildExtendedPageUrls(
   pageUrls: Partial<PageUrls> | null | undefined,
   settings: PublicAppSettings | null | undefined,
 ): ExtendedPageUrls {
-  const accountBase = pageUrls?.account || normalizeRouteSlug(settings?.accountSlug, 'account')
+  const accountBase = pageUrls?.account || normalizeRouteSlug(settings?.accountSlug, 'my-account')
   const cleanAccount = accountBase.replace(/^\/+/, '')
 
   return {
@@ -136,8 +136,8 @@ export function buildExtendedPageUrls(
     terms: normalizeRouteSlug(settings?.termsSlug, 'terms'),
     privacy: normalizeRouteSlug(settings?.privacySlug, 'privacy'),
     submitTestimonial: normalizeRouteSlug(settings?.submitTestimonialSlug, 'submit-testimonial'),
-    orderDetail: normalizeRouteSlug(settings?.orderDetailSlug, 'order-details'),
-    bookingDetail: normalizeRouteSlug(settings?.bookingDetailSlug, 'booking-details'),
-    profile: normalizeRouteSlug(settings?.profileSlug, 'profile'),
+    orderDetail: normalizeRouteSlug(settings?.orderDetailSlug, 'my-order-detail'),
+    bookingDetail: normalizeRouteSlug(settings?.bookingDetailSlug, 'my-booking-detail'),
+    profile: normalizeRouteSlug(settings?.profileSlug, 'my-profile'),
   }
 }

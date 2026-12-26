@@ -141,7 +141,7 @@ export async function seedPages(
               description:
                 'Self-service customer portal for orders, bookings, saved addresses, notification preferences, reviews, and TOTP two-factor security.',
               badge: 'Accounts',
-              link: { type: 'custom', url: '/account', label: 'Open Account' },
+              link: { type: 'custom', url: '/my-account', label: 'Open Account' },
             },
             {
               title: 'Multilingual RTL, Search, Blog, SEO & PWA',
@@ -303,7 +303,7 @@ export async function seedPages(
               description:
                 'لوحة حساب متكاملة للعميل لإدارة الطلبات والحجوزات والعناوين وتفضيلات الإشعارات وتفعيل المصادقة الثنائية.',
               badge: 'الحسابات والأمان',
-              link: { type: 'custom', url: '/account', label: 'افتح الحساب' },
+              link: { type: 'custom', url: '/my-account', label: 'افتح الحساب' },
             },
             {
               title: 'دعم العربية RTL والبحث والمدونة و PWA',
@@ -506,7 +506,7 @@ export async function seedPages(
               description:
                 'Dedicated /account workspace for orders, bookings, saved addresses, notification settings, profile management, and TOTP 2FA setup.',
               badge: 'User Portal',
-              link: { type: 'custom', url: '/account', label: 'Customer Account' },
+              link: { type: 'custom', url: '/my-account', label: 'Customer Account' },
             },
             {
               title: 'Verified Reviews, Replies, Likes & Favourites',
@@ -638,7 +638,7 @@ export async function seedPages(
               description:
                 'صفحة /account لإدارة الطلبات والحجوزات والعناوين المحفوظة وتفضيلات التنبيه وإعداد المصادقة الثنائية.',
               badge: 'بوابة العميل',
-              link: { type: 'custom', url: '/account', label: 'حساب العميل' },
+              link: { type: 'custom', url: '/my-account', label: 'حساب العميل' },
             },
             {
               title: 'تقييمات موثقة وردود ومفضلة ومشاركة',
@@ -1070,17 +1070,17 @@ export async function seedPages(
     },
     // 4. Account Dashboard
     {
-      title: { en: 'Account', ar: 'حسابي' },
-      slug: 'account',
+      title: { en: 'My Account', ar: 'حسابي' },
+      slug: 'my-account',
       layout: [
         {
           blockType: 'account',
           showOrders: true,
-          ordersLink: { type: 'custom', url: '/orders' },
+          ordersLink: { type: 'custom', url: '/my-orders' },
           showBookings: true,
-          bookingsLink: { type: 'custom', url: '/bookings' },
+          bookingsLink: { type: 'custom', url: '/my-bookings' },
           showFavourites: true,
-          favouritesLink: { type: 'custom', url: '/favourites' },
+          favouritesLink: { type: 'custom', url: '/my-favourites' },
           showSecurity: true,
         },
       ],
@@ -1088,19 +1088,19 @@ export async function seedPages(
         {
           blockType: 'account',
           showOrders: true,
-          ordersLink: { type: 'custom', url: '/orders' },
+          ordersLink: { type: 'custom', url: '/my-orders' },
           showBookings: true,
-          bookingsLink: { type: 'custom', url: '/bookings' },
+          bookingsLink: { type: 'custom', url: '/my-bookings' },
           showFavourites: true,
-          favouritesLink: { type: 'custom', url: '/favourites' },
+          favouritesLink: { type: 'custom', url: '/my-favourites' },
           showSecurity: true,
         },
       ],
     },
-    // 5. User Profile
+    // 5. User Profile (Private)
     {
-      title: { en: 'Profile', ar: 'الملف الشخصي' },
-      slug: 'profile',
+      title: { en: 'My Profile', ar: 'ملفي الشخصي' },
+      slug: 'my-profile',
       layout: [
         {
           blockType: 'profile',
@@ -1423,8 +1423,8 @@ export async function seedPages(
           failMessage: 'There was a problem processing your request. Please try again.',
           servicesSlug: 'services',
           homeSlug: '/',
-          bookingsSlug: 'bookings',
-          ordersSlug: 'orders',
+          bookingsSlug: 'my-bookings',
+          ordersSlug: 'my-orders',
         },
       ],
       layoutAr: [
@@ -1436,15 +1436,15 @@ export async function seedPages(
           failMessage: 'حدثت مشكلة أثناء المعالجة. يرجى إعادة المحاولة أو التواصل مع الدعم الفني.',
           servicesSlug: 'services',
           homeSlug: '/',
-          bookingsSlug: 'bookings',
-          ordersSlug: 'orders',
+          bookingsSlug: 'my-bookings',
+          ordersSlug: 'my-orders',
         },
       ],
     },
     // 19. Orders History
     {
       title: { en: 'Order History', ar: 'سجل الطلبات' },
-      slug: 'orders',
+      slug: 'my-orders',
       layout: [
         {
           blockType: 'orderHistory',
@@ -1469,13 +1469,13 @@ export async function seedPages(
     // 20. Order Detail
     {
       title: { en: 'Order Details', ar: 'تفاصيل الطلب' },
-      slug: 'order-detail',
+      slug: 'my-order-detail',
       layout: [
         {
           blockType: 'orderDetail',
           title: 'Order Details',
           subtitle: 'View complete item breakdown, delivery tracking, and invoice.',
-          ordersSlug: 'orders',
+          ordersSlug: 'my-orders',
           supportSlug: 'contact',
         },
       ],
@@ -1484,7 +1484,7 @@ export async function seedPages(
           blockType: 'orderDetail',
           title: 'تفاصيل الطلب',
           subtitle: 'عرض تفاصيل المنتجات المشتراة، تتبع الشحنة، والفاتورة.',
-          ordersSlug: 'orders',
+          ordersSlug: 'my-orders',
           supportSlug: 'contact',
         },
       ],
@@ -1492,7 +1492,7 @@ export async function seedPages(
     // 21. Favourites / Wishlist
     {
       title: { en: 'My Favourites', ar: 'المفضلة' },
-      slug: 'favourites',
+      slug: 'my-favourites',
       layout: [
         {
           blockType: 'favouriteProducts',
@@ -1513,7 +1513,7 @@ export async function seedPages(
     // 22. Bookings History
     {
       title: { en: 'My Bookings', ar: 'سجل الحجوزات' },
-      slug: 'bookings',
+      slug: 'my-bookings',
       layout: [
         {
           blockType: 'bookingHistory',
@@ -1536,13 +1536,13 @@ export async function seedPages(
     // 23. Booking Detail
     {
       title: { en: 'Booking Details', ar: 'تفاصيل الحجز' },
-      slug: 'booking-detail',
+      slug: 'my-booking-detail',
       layout: [
         {
           blockType: 'bookingDetail',
           title: 'Booking Details',
           subtitle: 'Review your appointment schedule, specialist, and venue information.',
-          bookingsSlug: 'bookings',
+          bookingsSlug: 'my-bookings',
           bookingSlug: 'booking',
         },
       ],
@@ -1551,7 +1551,7 @@ export async function seedPages(
           blockType: 'bookingDetail',
           title: 'تفاصيل الموعد',
           subtitle: 'مراجعة موعد الحجز، الأخصائي، ومعلومات الموقع.',
-          bookingsSlug: 'bookings',
+          bookingsSlug: 'my-bookings',
           bookingSlug: 'booking',
         },
       ],
@@ -1640,7 +1640,7 @@ export async function seedPages(
     // 28. Account - Orders Sub-page
     {
       title: { en: 'Order & Booking History', ar: 'سجل الطلبات والحجوزات' },
-      slug: 'account/orders',
+      slug: 'my-account/orders',
       layout: [
         {
           blockType: 'orderList',
@@ -1659,7 +1659,7 @@ export async function seedPages(
     // 29. Account - Addresses Sub-page
     {
       title: { en: 'Saved Addresses', ar: 'العناوين المحفوظة' },
-      slug: 'account/addresses',
+      slug: 'my-account/addresses',
       layout: [
         {
           blockType: 'addressList',
@@ -1674,7 +1674,7 @@ export async function seedPages(
     // 30. Account - Notifications Sub-page
     {
       title: { en: 'Notifications & Alerts', ar: 'الإشعارات والتنبيهات' },
-      slug: 'account/notifications',
+      slug: 'my-account/notifications',
       layout: [
         {
           blockType: 'notificationsList',
@@ -1689,7 +1689,7 @@ export async function seedPages(
     // 30b. Account - Security & Two-Factor Auth Sub-page
     {
       title: { en: 'Security & Two-Factor Auth', ar: 'الأمان والمصادقة الثنائية' },
-      slug: 'account/security',
+      slug: 'my-account/security',
       layout: [
         {
           blockType: 'accountSecurity',
@@ -1714,7 +1714,7 @@ export async function seedPages(
     // 30c. Account - My Reviews Sub-page
     {
       title: { en: 'My Reviews', ar: 'تقييماتي' },
-      slug: 'account/reviews',
+      slug: 'my-account/reviews',
       layout: [
         {
           blockType: 'reviewsList',
@@ -1739,7 +1739,7 @@ export async function seedPages(
     // 31. Account - Bookings Sub-page
     {
       title: { en: 'My Bookings', ar: 'حجوزاتي' },
-      slug: 'account/bookings',
+      slug: 'my-account/bookings',
       layout: [
         {
           blockType: 'bookingsList',
@@ -1754,7 +1754,7 @@ export async function seedPages(
     // 32. Account - Favourites Sub-page
     {
       title: { en: 'My Favourites', ar: 'المفضلة' },
-      slug: 'account/favourites',
+      slug: 'my-account/favourites',
       layout: [
         {
           blockType: 'favouritesList',
@@ -1931,14 +1931,14 @@ export async function seedPages(
       checkoutSlug: 'checkout',
       loginSlug: 'login',
       registerSlug: 'register',
-      accountSlug: 'account',
-      profileSlug: 'profile',
+      accountSlug: 'my-account',
+      profileSlug: 'my-profile',
       ordersSlug: 'orders',
-      orderDetailSlug: 'order-detail',
+      orderDetailSlug: 'my-order-detail',
       favouritesSlug: 'favourites',
       bookingSlug: 'booking',
       bookingsSlug: 'bookings',
-      bookingDetailSlug: 'booking-detail',
+      bookingDetailSlug: 'my-booking-detail',
       searchSlug: 'search',
       postsSlug: 'posts',
       productsSlug: 'products',

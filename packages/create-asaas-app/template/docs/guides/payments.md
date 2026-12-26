@@ -26,7 +26,7 @@ Asaas handles payments with smart defaults and multiple options:
 |---------|-------------|---------------|
 | **Zero-Config Payments** | Works immediately with Stripe Express | No setup needed |
 | **Auto Test Mode** | Localhost/development auto-enables test mode | Automatic |
-| **Stripe Express** | Quick setup via Bunyaan Broker (0.5% fee) | Admin → Connect with Stripe |
+| **Stripe Express** | Quick setup via Bunyaan Broker (1% fee) | Admin → Connect with Stripe |
 | **Stripe Direct** | Your own Stripe account, 0% platform fee | `STRIPE_SECRET_KEY` env var |
 | **Platform Connect** | Multi-seller marketplace | Add `STRIPE_CONNECT_CLIENT_ID` |
 | **Subscriptions** | Recurring billing with Stripe Billing | Mark products as subscription |
@@ -104,11 +104,11 @@ Express mode uses the Bunyaan Connect Broker to handle all Stripe integration co
 
 ### How It Works
 
-1. Admin clicks "Connect with Stripe" in Payment Settings
-2. Redirected to Bunyaan Connect (`billing.bunyaan.io/connect`)
-3. Complete Stripe Express onboarding
-4. Return to your site with Stripe connected
-5. Accept payments immediately
+1. Admin clicks **"Connect Stripe Express Account"** in **Admin → Payment Settings**
+2. Redirected to Bunyaan Connect (`billing.bunyaan.io/connect`) in **Test Mode** by default (both locally and on production)
+3. Complete the quick Stripe Test onboarding to verify checkout end-to-end safely with Stripe test cards (`4242 4242 4242 4242`)
+4. On a live HTTPS domain, toggle **Test Mode → Live Mode** whenever you are ready (a one-time Live Stripe onboarding wizard runs the first time you go live)
+5. Switch freely between Test Mode and Live Mode at any time — both connections stay saved, and a warning banner alerts admins whenever Test Mode is active on a production site
 
 ### Setup
 
@@ -134,32 +134,30 @@ Then connect from the admin panel.
 - ✅ Automatic refund handling
 - ✅ Customer portal for subscriptions
 - ✅ Works in any country Stripe supports
-- ✅ **Test mode works automatically in development**
+- ✅ **Test Mode by default + one-click Test ↔ Live toggle on production**
 
-### Development & Test Mode
+### Test Mode & Going Live
 
-**Stripe Express automatically works in test mode during local development.**
+**Stripe Express always starts in Test Mode on first connection — on both `localhost` and production servers.**
 
-When running on `localhost` or with `NODE_ENV=development`, Stripe Express connects in test mode — no Stripe test API keys required. This means:
-
-- Start accepting test payments immediately after connecting
-- Use Stripe's test card numbers (`4242 4242 4242 4242`)
-- No need to create a Stripe account for testing
-- No environment variables needed for development
-- Seamless switch to live mode when you deploy
+- **Local development (`localhost`)**: Locked to Test Mode automatically — no Stripe API keys required.
+- **Production (HTTPS domain)**:
+  - Connects in **Test Mode** first so admins can safely verify checkout, webhooks, and emails before accepting real money.
+  - Displays a prominent amber **Test Mode in Production** warning in both **Payment Settings** and the top Admin Panel header while Test Mode is active.
+  - Clicking **Switch to Live / Go Live** runs a one-time Live Stripe Express onboarding wizard, preserves your Test connection, and lets you toggle back and forth between Test and Live with a single click afterward.
 
 ### Platform Fee
 
 > **Supporting Asaas Development**
 >
-> When using Express mode, Bunyaan collects a **0.5% platform fee** on top of Stripe's standard processing fees. This fee directly supports the ongoing development and maintenance of Asaas as an open-source project.
+> When using Express mode, Bunyaan collects a **1% platform fee** on top of Stripe's standard processing fees. This fee directly supports the ongoing development and maintenance of Asaas as an open-source project.
 >
-> If you prefer to avoid this fee, you can use [Direct Mode](#direct-mode-your-own-stripe-account) with your own Stripe API keys.
+> If you prefer to avoid this fee, you can use [Direct Mode](#direct-mode-your-own-stripe-account) with your own Stripe API keys in `.env`.
 
 **Example fee breakdown** for a $100 payment:
 - Stripe processing: ~$2.90 + $0.30 (2.9% + 30¢)
-- Bunyaan platform: $0.50 (0.5%)
-- **You receive:** ~$96.30
+- Bunyaan platform: $1.00 (1%)
+- **You receive:** ~$95.80
 
 ---
 
@@ -645,7 +643,7 @@ function CheckoutButton() {
 | API keys required | No | Yes |
 | Test mode in dev | Automatic (zero config) | Requires test keys |
 | Webhook config | Automatic | Manual |
-| Platform fee | 0.5% to Bunyaan | 0% |
+| Platform fee | 1% to Bunyaan | 0% |
 | Best for | Quick launch, testing | Full control |
 
 ---
@@ -682,6 +680,6 @@ function CheckoutButton() {
 
 ## 💚 Support Asaas Development
 
-If you find Asaas valuable, consider using **Stripe Express mode**. The 0.5% platform fee helps fund ongoing development, new features, and documentation.
+If you find Asaas valuable, consider using **Stripe Express mode**. The 1% platform fee helps fund ongoing development, new features, and documentation.
 
 Alternatively, [sponsor Asaas on GitHub](https://github.com/sponsors/bunyaan) or contribute to the codebase.

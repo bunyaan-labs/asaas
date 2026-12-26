@@ -103,6 +103,16 @@
         "import": "./dist/essentials/admin/GenerateSitemapButton.client.js",
         "default": "./dist/essentials/admin/GenerateSitemapButton.client.js"
       },
+      "./admin/SeedPagesButton.client": {
+        "types": "./dist/essentials/admin/SeedPagesButton.client.d.ts",
+        "import": "./dist/essentials/admin/SeedPagesButton.client.js",
+        "default": "./dist/essentials/admin/SeedPagesButton.client.js"
+      },
+      "./admin/SeedContentButtons.client": {
+        "types": "./dist/essentials/admin/SeedContentButtons.client.d.ts",
+        "import": "./dist/essentials/admin/SeedContentButtons.client.js",
+        "default": "./dist/essentials/admin/SeedContentButtons.client.js"
+      },
       "./admin/MediaHubView": {
         "types": "./dist/core/media/MediaHubView.d.ts",
         "import": "./dist/core/media/MediaHubView.js",
@@ -557,6 +567,11 @@
         "import": "./dist/payments/admin/StripeConnectFieldServer.js",
         "default": "./dist/payments/admin/StripeConnectFieldServer.js"
       },
+      "./admin/StripeTestModeBannerServer": {
+        "types": "./dist/payments/admin/StripeTestModeBannerServer.d.ts",
+        "import": "./dist/payments/admin/StripeTestModeBannerServer.js",
+        "default": "./dist/payments/admin/StripeTestModeBannerServer.js"
+      },
       "./admin/MollieConnectFieldServer": {
         "types": "./dist/payments/admin/MollieConnectFieldServer.d.ts",
         "import": "./dist/payments/admin/MollieConnectFieldServer.js",
@@ -742,6 +757,16 @@
       "types": "./src/essentials/admin/GenerateSitemapButton.client.tsx",
       "import": "./src/essentials/admin/GenerateSitemapButton.client.tsx",
       "default": "./src/essentials/admin/GenerateSitemapButton.client.tsx"
+    },
+    "./admin/SeedPagesButton.client": {
+      "types": "./src/essentials/admin/SeedPagesButton.client.tsx",
+      "import": "./src/essentials/admin/SeedPagesButton.client.tsx",
+      "default": "./src/essentials/admin/SeedPagesButton.client.tsx"
+    },
+    "./admin/SeedContentButtons.client": {
+      "types": "./src/essentials/admin/SeedContentButtons.client.tsx",
+      "import": "./src/essentials/admin/SeedContentButtons.client.tsx",
+      "default": "./src/essentials/admin/SeedContentButtons.client.tsx"
     },
     "./admin/MediaHubView": {
       "types": "./src/core/media/MediaHubView.tsx",
@@ -1196,6 +1221,11 @@
       "types": "./src/payments/admin/StripeConnectFieldServer.tsx",
       "import": "./src/payments/admin/StripeConnectFieldServer.tsx",
       "default": "./src/payments/admin/StripeConnectFieldServer.tsx"
+    },
+    "./admin/StripeTestModeBannerServer": {
+      "types": "./src/payments/admin/StripeTestModeBannerServer.tsx",
+      "import": "./src/payments/admin/StripeTestModeBannerServer.tsx",
+      "default": "./src/payments/admin/StripeTestModeBannerServer.tsx"
     },
     "./admin/MollieConnectFieldServer": {
       "types": "./src/payments/admin/MollieConnectFieldServer.tsx",

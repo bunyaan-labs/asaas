@@ -157,7 +157,10 @@ export function createDefaultBetterAuthPluginOptions(
 
       return betterAuth({
         ...betterAuthOptions,
-        database: payloadAdapter({ payloadClient: payload, adapterConfig: { idType: 'text' } }),
+        database: payloadAdapter({
+          payloadClient: payload,
+          adapterConfig: { idType: 'text', transaction: false },
+        }),
         baseURL: baseURLConfig,
         ...(trustedOrigins.length > 0 ? { trustedOrigins } : {}),
         advanced: {
@@ -305,8 +308,7 @@ export const getOtherPlugins = (
 
   // 1. Better Auth Collections
   if (overrides.betterAuth !== false && overrides.betterAuthCollections !== false) {
-    const dynamicDefaultRole =
-      context?.defaultRegistrationRole || getDefaultRegistrationRole()
+    const dynamicDefaultRole = context?.defaultRegistrationRole || getDefaultRegistrationRole()
     const contextualCollectionsOptions = {
       ...betterAuthCollectionsOptions,
       firstUserAdmin: {

@@ -464,7 +464,7 @@ const TEMPLATE_ENTRIES = {
       body: (d) =>
         `Thank you for your order${d?.orderNumber || d?.orderId ? ` #${d.orderNumber || d.orderId}` : ''}.`,
       sms: (d) => `Your order #${d?.orderNumber || d?.orderId || ''} has been received.`,
-      url: (d) => `/account/orders?tab=ecommerce${d?.orderId ? `&orderId=${d.orderId}` : ''}`,
+      url: (d) => `/my-account/orders?tab=ecommerce${d?.orderId ? `&orderId=${d.orderId}` : ''}`,
       ctaLabel: 'View Your Order',
     },
     {
@@ -472,7 +472,7 @@ const TEMPLATE_ENTRIES = {
       body: (d) =>
         `شكراً لطلبك${d?.orderNumber || d?.orderId ? ` #${d.orderNumber || d.orderId}` : ''}.`,
       sms: (d) => `تم استلام طلبك رقم #${d?.orderNumber || d?.orderId || ''} بنجاح.`,
-      url: (d) => `/account/orders?tab=ecommerce${d?.orderId ? `&orderId=${d.orderId}` : ''}`,
+      url: (d) => `/my-account/orders?tab=ecommerce${d?.orderId ? `&orderId=${d.orderId}` : ''}`,
       ctaLabel: 'عرض الطلب',
     },
   ),
@@ -514,7 +514,7 @@ const TEMPLATE_ENTRIES = {
         `Your booking${d?.resourceTitle ? ` for ${d.resourceTitle}` : ''} has been confirmed${d?.dateLabel ? ` (${d.dateLabel})` : ''}.`,
       sms: (d) =>
         `Booking confirmed${d?.resourceTitle ? ` for ${d.resourceTitle}` : ''}${d?.dateLabel ? ` on ${d.dateLabel}` : ''}.`,
-      url: '/account/bookings',
+      url: '/my-account/bookings',
       ctaLabel: 'View Booking',
     },
     {
@@ -523,7 +523,7 @@ const TEMPLATE_ENTRIES = {
         `تم تأكيد حجزك${d?.resourceTitle ? ` لـ ${d.resourceTitle}` : ''}${d?.dateLabel ? ` (${d.dateLabel})` : ''}.`,
       sms: (d) =>
         `تم تأكيد حجزك${d?.resourceTitle ? ` لـ ${d.resourceTitle}` : ''}${d?.dateLabel ? ` بتاريخ ${d.dateLabel}` : ''}.`,
-      url: '/account/bookings',
+      url: '/my-account/bookings',
       ctaLabel: 'عرض الحجز',
     },
   ),
@@ -535,14 +535,14 @@ const TEMPLATE_ENTRIES = {
         `Your booking${d?.resourceTitle ? ` for ${d.resourceTitle}` : ''} has been rescheduled.`,
       sms: (d) =>
         `Your booking${d?.resourceTitle ? ` (${d.resourceTitle})` : ''} has been rescheduled.`,
-      url: '/account/bookings',
+      url: '/my-account/bookings',
       ctaLabel: 'View Schedule',
     },
     {
       subject: 'تم تعديل موعد الحجز',
       body: (d) => `تم إعادة جدولة حجزك${d?.resourceTitle ? ` لـ ${d.resourceTitle}` : ''}.`,
       sms: (d) => `تم تعديل موعد حجزك${d?.resourceTitle ? ` (${d.resourceTitle})` : ''}.`,
-      url: '/account/bookings',
+      url: '/my-account/bookings',
       ctaLabel: 'عرض الجدول',
     },
   ),
@@ -553,14 +553,14 @@ const TEMPLATE_ENTRIES = {
       body: (d) =>
         `Your booking${d?.resourceTitle ? ` for ${d.resourceTitle}` : ''} has been cancelled.`,
       sms: (d) => `Your booking${d?.resourceTitle ? ` (${d.resourceTitle})` : ''} was cancelled.`,
-      url: '/account/bookings',
+      url: '/my-account/bookings',
       ctaLabel: 'View Bookings',
     },
     {
       subject: 'تم إلغاء الحجز',
       body: (d) => `تم إلغاء حجزك${d?.resourceTitle ? ` لـ ${d.resourceTitle}` : ''}.`,
       sms: (d) => `تم إلغاء حجزك${d?.resourceTitle ? ` (${d.resourceTitle})` : ''}.`,
-      url: '/account/bookings',
+      url: '/my-account/bookings',
       ctaLabel: 'عرض الحجوزات',
     },
   ),
@@ -572,7 +572,7 @@ const TEMPLATE_ENTRIES = {
         `Reminder: You have an upcoming booking${d?.resourceTitle ? ` for ${d.resourceTitle}` : ''}${d?.dateLabel ? ` at ${d.dateLabel}` : ''}.`,
       sms: (d) =>
         `Reminder: Upcoming booking${d?.resourceTitle ? ` (${d.resourceTitle})` : ''}${d?.dateLabel ? ` at ${d.dateLabel}` : ''}.`,
-      url: '/account/bookings',
+      url: '/my-account/bookings',
       ctaLabel: 'View Booking',
     },
     {
@@ -581,7 +581,7 @@ const TEMPLATE_ENTRIES = {
         `تذكير: لديك حجز قادم${d?.resourceTitle ? ` لـ ${d.resourceTitle}` : ''}${d?.dateLabel ? ` في ${d.dateLabel}` : ''}.`,
       sms: (d) =>
         `تذكير بحجزك القادم${d?.resourceTitle ? ` (${d.resourceTitle})` : ''}${d?.dateLabel ? ` في ${d.dateLabel}` : ''}.`,
-      url: '/account/bookings',
+      url: '/my-account/bookings',
       ctaLabel: 'عرض الحجز',
     },
   ),
@@ -607,14 +607,14 @@ const TEMPLATE_ENTRIES = {
       subject: 'Refund Issued',
       body: (d) =>
         `Your refund${d?.referenceNumber ? ` (${d.referenceNumber})` : ''} has been processed.`,
-      url: '/account/orders',
+      url: '/my-account/orders',
       ctaLabel: 'View Details',
     },
     {
       subject: 'تمت معالجة الاسترجاع المالي',
       body: (d) =>
         `تمت معالجة طلب الاسترداد${d?.referenceNumber ? ` (${d.referenceNumber})` : ''} بنجاح.`,
-      url: '/account/orders',
+      url: '/my-account/orders',
       ctaLabel: 'عرض التفاصيل',
     },
   ),
@@ -687,13 +687,13 @@ const TEMPLATE_ENTRIES = {
     {
       subject: 'Welcome to Our Community',
       body: 'Welcome! Your account has been successfully created. Explore your profile to get started.',
-      url: '/account',
+      url: '/my-account',
       ctaLabel: 'My Account',
     },
     {
       subject: 'أهلاً بك معنا',
       body: 'مرحباً بك! تم إنشاء حسابك بنجاح. استكشف ملفك الشخصي للبدء.',
-      url: '/account',
+      url: '/my-account',
       ctaLabel: 'حسابي',
     },
   ),
@@ -717,13 +717,13 @@ const TEMPLATE_ENTRIES = {
     {
       subject: 'Password Changed Successfully',
       body: 'Your account password was recently changed. If you did not perform this change, please contact support immediately.',
-      url: '/account?section=security&updated=password',
+      url: '/my-account?section=security&updated=password',
       ctaLabel: 'Go to Security Settings',
     },
     {
       subject: 'تم تغيير كلمة المرور بنجاح',
       body: 'تم تحديث كلمة المرور الخاصة بحسابك بنجاح.',
-      url: '/account?section=security&updated=password',
+      url: '/my-account?section=security&updated=password',
       ctaLabel: 'إعدادات الأمان',
     },
   ),

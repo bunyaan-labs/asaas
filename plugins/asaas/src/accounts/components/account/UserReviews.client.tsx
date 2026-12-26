@@ -77,7 +77,7 @@ export const UserReviewsClient: React.FC<UserReviewsClientProps> = ({
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
-  const accountHref = pageUrls?.account || '/account'
+  const accountHref = pageUrls?.account || '/my-account'
   const productsHref = pageUrls?.products || '/products'
   const servicesHref = pageUrls?.services || '/services'
 

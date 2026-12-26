@@ -40,6 +40,11 @@ export const StripeConnectFieldServer: React.FC = async () => {
       directConfigStatus={props.directConfigStatus}
       brokerUrl={props.brokerUrl}
       geoStatus={props.geoStatus}
+      activeEnvironment={props.activeEnvironment}
+      stripeEnabled={props.stripeEnabled}
+      isProduction={props.isProduction}
+      isLocalhost={props.isLocalhost}
+      environments={props.environments}
     />
   )
 }

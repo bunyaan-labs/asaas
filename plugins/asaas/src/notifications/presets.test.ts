@@ -54,7 +54,7 @@ describe('Notification Presets Deep-Linking & Active Server URL', () => {
     expect(mockSendEmail).toHaveBeenCalledTimes(1)
     const emailArgs = mockSendEmail.mock.calls[0][0]
     expect(emailArgs.to).toBe('sarah@example.com')
-    expect(emailArgs.html).toContain('https://mystore.com/account/orders?tab=ecommerce&amp;orderId=ord_12345&amp;ref=REF-789')
+    expect(emailArgs.html).toContain('https://mystore.com/my-account/orders?tab=ecommerce&amp;orderId=ord_12345&amp;ref=REF-789')
     expect(emailArgs.html).toContain('View Your Order')
   })
 
@@ -78,7 +78,7 @@ describe('Notification Presets Deep-Linking & Active Server URL', () => {
     expect(mockSendEmail).toHaveBeenCalledTimes(1)
     const emailArgs = mockSendEmail.mock.calls[0][0]
     expect(emailArgs.to).toBe('john@example.com')
-    expect(emailArgs.html).toContain('https://clinic.medical.org/account/orders?tab=bookings&amp;bookingId=book_999')
+    expect(emailArgs.html).toContain('https://clinic.medical.org/my-account/orders?tab=bookings&amp;bookingId=book_999')
     expect(emailArgs.html).toContain('Manage Your Appointment')
   })
 
@@ -104,7 +104,7 @@ describe('Notification Presets Deep-Linking & Active Server URL', () => {
     const emailArgs = mockSendEmail.mock.calls[0][0]
     expect(emailArgs.to).toBe('guest@example.com')
     expect(emailArgs.html).not.toContain('Manage Your Appointment')
-    expect(emailArgs.html).not.toContain('/account/orders')
+    expect(emailArgs.html).not.toContain('/my-account/orders')
     expect(emailArgs.html).not.toContain('إذا كنت ترغب في تعديل أو إلغاء موعدك')
     expect(emailArgs.html).not.toMatch(/[\u0600-\u06FF]/)
     expect(emailArgs.html).toContain('If you need to reschedule or cancel your appointment')
@@ -226,7 +226,7 @@ describe('Notification Presets Deep-Linking & Active Server URL', () => {
     expect(mockSendEmail).toHaveBeenCalledTimes(1)
     const emailArgs = mockSendEmail.mock.calls[0][0]
     expect(emailArgs.to).toBe('alice@example.com')
-    expect(emailArgs.html).toContain('https://store.com/account/orders?tab=ecommerce&amp;refundId=ref_abc&amp;ref=ORD-555')
+    expect(emailArgs.html).toContain('https://store.com/my-account/orders?tab=ecommerce&amp;refundId=ref_abc&amp;ref=ORD-555')
     expect(emailArgs.html).toContain('Track Return &amp; Refund')
   })
 
@@ -251,7 +251,7 @@ describe('Notification Presets Deep-Linking & Active Server URL', () => {
     expect(mockSendEmail).toHaveBeenCalledTimes(1)
     const emailArgs = mockSendEmail.mock.calls[0][0]
     expect(emailArgs.to).toBe('bob@example.com')
-    expect(emailArgs.html).toContain('https://store.com/account/orders?tab=ecommerce&amp;refundId=ref_done_99&amp;ref=ORD-888')
+    expect(emailArgs.html).toContain('https://store.com/my-account/orders?tab=ecommerce&amp;refundId=ref_done_99&amp;ref=ORD-888')
     expect(emailArgs.html).toContain('View Refund in Account')
   })
 
@@ -275,7 +275,7 @@ describe('Notification Presets Deep-Linking & Active Server URL', () => {
     expect(mockSendEmail).toHaveBeenCalledTimes(1)
     const emailArgs = mockSendEmail.mock.calls[0][0]
     expect(emailArgs.to).toBe('charlie@example.com')
-    expect(emailArgs.html).toContain('https://spa.wellness.com/account/orders?tab=bookings&amp;bookingId=book_444&amp;rescheduled=true')
+    expect(emailArgs.html).toContain('https://spa.wellness.com/my-account/orders?tab=bookings&amp;bookingId=book_444&amp;rescheduled=true')
     expect(emailArgs.html).toContain('View Updated Appointment')
   })
 
@@ -302,7 +302,7 @@ describe('Notification Presets Deep-Linking & Active Server URL', () => {
     expect(emailArgs.html).toContain('Book New Appointment')
   })
 
-  it('notifyPasswordChanged generates customer CTA with /account?section=security&updated=password', async () => {
+  it('notifyPasswordChanged generates customer CTA with /my-account?section=security&updated=password', async () => {
     const mockReq = {
       headers: {
         host: 'auth.platform.io',
@@ -320,7 +320,7 @@ describe('Notification Presets Deep-Linking & Active Server URL', () => {
     expect(mockSendEmail).toHaveBeenCalledTimes(1)
     const emailArgs = mockSendEmail.mock.calls[0][0]
     expect(emailArgs.to).toBe('user@platform.io')
-    expect(emailArgs.html).toContain('https://auth.platform.io/account?section=security&amp;updated=password')
+    expect(emailArgs.html).toContain('https://auth.platform.io/my-account?section=security&amp;updated=password')
     expect(emailArgs.html).toContain('Go to Security Settings')
   })
 

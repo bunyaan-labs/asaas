@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import type { SeedResult } from './seedPages'
 
 export interface SeedPostsOptions {
   count?: number
@@ -9,9 +10,15 @@ export interface SeedPostsOptions {
 /**
  * Seed Sample Posts for testing pagination, infinite scroll, and content feeds.
  */
-export async function seedPosts(payload: Payload, options: SeedPostsOptions = {}): Promise<void> {
+export async function seedPosts(
+  payload: Payload,
+  options: SeedPostsOptions = {},
+): Promise<SeedResult> {
   const count = options.count ?? 30
   const log = options.silent ? () => {} : console.log
+  const created: string[] = []
+  const skipped: string[] = []
+  const errors: string[] = []
 
   log(`\n📰 Seeding ${count} Sample Posts for pagination and feeds...`)
 
@@ -20,7 +27,9 @@ export async function seedPosts(payload: Payload, options: SeedPostsOptions = {}
   try {
     const postsRootRes = await payload.find({
       collection: 'categories' as any,
-      where: { slug: { equals: 'posts' } },
+      where: {
+        or: [{ title: { equals: 'Posts' } }, { slug: { equals: 'posts' } }],
+      },
       limit: 1,
       overrideAccess: true,
     })
@@ -28,7 +37,7 @@ export async function seedPosts(payload: Payload, options: SeedPostsOptions = {}
     if (postsRootRes.docs.length > 0) {
       postsRootId = postsRootRes.docs[0].id
     } else {
-      const created = await payload.create({
+      const createdRoot = await payload.create({
         collection: 'categories' as any,
         data: {
           title: 'Posts',
@@ -37,7 +46,7 @@ export async function seedPosts(payload: Payload, options: SeedPostsOptions = {}
         },
         overrideAccess: true,
       })
-      postsRootId = created.id
+      postsRootId = createdRoot.id
     }
   } catch {}
 
@@ -47,14 +56,19 @@ export async function seedPosts(payload: Payload, options: SeedPostsOptions = {}
     try {
       const childRes = await payload.find({
         collection: 'categories' as any,
-        where: { slug: { equals: 'platform-updates' } },
+        where: {
+          or: [
+            { title: { equals: 'Platform Updates' } },
+            { slug: { equals: 'platform-updates' } },
+          ],
+        },
         limit: 1,
         overrideAccess: true,
       })
       if (childRes.docs.length > 0) {
         childCategoryId = childRes.docs[0].id
       } else {
-        const created = await payload.create({
+        const createdChild = await payload.create({
           collection: 'categories' as any,
           data: {
             title: 'Platform Updates',
@@ -63,7 +77,7 @@ export async function seedPosts(payload: Payload, options: SeedPostsOptions = {}
           },
           overrideAccess: true,
         })
-        childCategoryId = created.id
+        childCategoryId = createdChild.id
       }
     } catch {}
   }
@@ -75,7 +89,9 @@ export async function seedPosts(payload: Payload, options: SeedPostsOptions = {}
     try {
       const existing = await payload.find({
         collection: 'posts' as any,
-        where: { slug: { equals: postSlug } },
+        where: {
+          or: [{ title: { equals: postTitle } }, { slug: { equals: postSlug } }],
+        },
         limit: 1,
         overrideAccess: true,
       })
@@ -125,6 +141,7 @@ export async function seedPosts(payload: Payload, options: SeedPostsOptions = {}
 
       if (existing.docs.length > 0) {
         if (!options.override) {
+          skipped.push(`Post: ${postTitle}`)
           continue
         }
         await payload.update({
@@ -133,23 +150,35 @@ export async function seedPosts(payload: Payload, options: SeedPostsOptions = {}
           data: postData,
           overrideAccess: true,
         })
+        created.push(`Post (updated): ${postTitle}`)
       } else {
         await payload.create({
           collection: 'posts' as any,
           data: postData,
           overrideAccess: true,
         })
+        created.push(`Post: ${postTitle}`)
       }
 
       if (i % 10 === 0 || i === count) {
         log(`  ✓ Processed posts: ${i}/${count}`)
       }
     } catch (e: any) {
+      errors.push(`Post "${postTitle}": ${e?.message || String(e)}`)
       if (!options.silent) {
         console.warn(`  ! Could not seed post ${i}:`, e?.message)
       }
     }
   }
 
-  log('✅ Posts seeding completed!')
+  const message = `Posts seeding complete: ${created.length} created/updated, ${skipped.length} existing skipped, ${errors.length} errors.`
+  log(`✅ ${message}`)
+
+  return {
+    success: errors.length === 0,
+    created,
+    skipped,
+    errors,
+    message,
+  }
 }

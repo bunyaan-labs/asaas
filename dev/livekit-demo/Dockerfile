@@ -31,7 +31,8 @@ COPY dev/livekit-demo/package.json ./dev/livekit-demo/
 COPY dev/multisites-hub/package.json ./dev/multisites-hub/
 
 ENV MONGOMS_DISABLE_POSTINSTALL=1
-RUN pnpm install --frozen-lockfile
+# Install only @asaas/livekit-demo and its workspace dependencies using frozen lockfile
+RUN pnpm install --frozen-lockfile --filter @asaas/livekit-demo...
 
 # ── Stage 3: Builder ─────────────────────────────────────────────────────────
 FROM base AS builder
@@ -40,7 +41,8 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.json ./
 COPY scripts ./scripts
 COPY plugins ./plugins
-COPY packages ./packages
+COPY packages/locale-utils ./packages/locale-utils
+COPY packages/ui ./packages/ui
 COPY dev/livekit-demo ./dev/livekit-demo
 
 COPY --from=deps /app/node_modules ./node_modules
@@ -96,7 +98,8 @@ COPY --from=builder /app/turbo.json ./turbo.json
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/plugins ./plugins
-COPY --from=builder /app/packages ./packages
+COPY --from=builder /app/packages/locale-utils ./packages/locale-utils
+COPY --from=builder /app/packages/ui ./packages/ui
 COPY --from=builder /app/dev/livekit-demo ./dev/livekit-demo
 
 RUN chown -R nextjs:nodejs /app

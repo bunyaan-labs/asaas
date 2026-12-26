@@ -23,7 +23,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   textClassName,
   size = 'default',
 }) => {
-  const profileUrl = `/profile?userId=${userId}`
+  const profileUrl = `/my-profile?userId=${userId}`
 
   // Extract initials for the fallback if no image is provided
   const initials = displayName

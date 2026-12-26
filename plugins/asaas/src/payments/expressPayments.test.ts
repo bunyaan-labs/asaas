@@ -47,11 +47,14 @@ import { getMerchantStripeContext, getStripeContext } from './adapters/stripe/ge
 import { getMollieContext } from './adapters/mollie/getMollieClient'
 import { SharedExpressConnectField } from './admin/ExpressConnectPanel'
 import { MollieConnectField } from './admin/MollieConnectField'
+import { StripeTestModeBanner } from './admin/StripeTestModeBanner.client'
+import { asaasPaymentsPlugin } from '../export/payments'
 import {
   EXPRESS_OAUTH_STATE_COOKIE,
   expressConnectCallbackEndpoint,
   expressConnectDisconnectEndpoint,
   expressConnectStartEndpoint,
+  expressConnectSwitchModeEndpoint,
 } from './endpoints/expressConnect'
 import { mollieWebhookEndpoint } from './endpoints/mollieWebhook'
 import { stripeWebhookEndpoint } from './endpoints/stripeWebhook'
@@ -60,7 +63,11 @@ import {
   DEFAULT_BUNYAAN_CONNECT_PAGE_URL,
   getExpressBrokerBaseUrl,
   getExpressConnectPageUrl,
+  isLocalhostUrl,
+  isProductionRuntime,
+  resolveActiveStripeExpressEnvironment,
   resolveMollieOperatingMode,
+  resolveStripeExpressSlot,
   resolveStripeOperatingMode,
   signExpressBrokerRequest,
   verifyExpressBrokerSignature,
@@ -101,7 +108,11 @@ function createMockPayload(initialGlobal: any = {}) {
       const clone = structuredClone(stored)
       // Simulate field-level read: () => false on expressGatewaySecret unless overrideAccess is true
       if (!args?.overrideAccess) {
-        if (clone?.stripe) delete clone.stripe.expressGatewaySecret
+        if (clone?.stripe) {
+          delete clone.stripe.expressGatewaySecret
+          if (clone.stripe.expressTest) delete clone.stripe.expressTest.gatewaySecret
+          if (clone.stripe.expressLive) delete clone.stripe.expressLive.gatewaySecret
+        }
         if (clone?.mollie) delete clone.mollie.expressGatewaySecret
       }
       return clone
@@ -220,7 +231,7 @@ describe('Bunyaan Express Payments (Stripe Express & Mollie Express)', () => {
       return tab.fields
     }
 
-    it('locks expressGatewaySecret read & update access on both stripe and mollie tabs', () => {
+    it('locks expressGatewaySecret and dual-slot gatewaySecret read & update access on stripe and mollie tabs', () => {
       for (const tabName of ['stripe', 'mollie'] as const) {
         const fields = getTabFields(tabName)
         const secretField = fields.find((f) => f.name === 'expressGatewaySecret')
@@ -228,6 +239,17 @@ describe('Bunyaan Express Payments (Stripe Express & Mollie Express)', () => {
         expect(secretField.admin?.hidden).toBe(true)
         expect(secretField.access.read({ req: {} as any })).toBe(false)
         expect(secretField.access.update({ req: {} as any })).toBe(false)
+      }
+
+      const stripeFields = getTabFields('stripe')
+      for (const slotName of ['expressTest', 'expressLive'] as const) {
+        const groupField = stripeFields.find((f) => f.name === slotName)
+        expect(groupField).toBeDefined()
+        expect(groupField.admin?.hidden).toBe(true)
+        const slotSecret = groupField.fields.find((f: any) => f.name === 'gatewaySecret')
+        expect(slotSecret).toBeDefined()
+        expect(slotSecret.access.read({ req: {} as any })).toBe(false)
+        expect(slotSecret.access.update({ req: {} as any })).toBe(false)
       }
     })
 
@@ -300,6 +322,7 @@ describe('Bunyaan Express Payments (Stripe Express & Mollie Express)', () => {
       expect(location.startsWith('https://billing.bunyaan.io/connect?')).toBe(true)
       const brokerUrl = new URL(location)
       expect(brokerUrl.searchParams.get('provider')).toBe('stripe')
+      expect(brokerUrl.searchParams.get('mode')).toBe('test')
       const state = brokerUrl.searchParams.get('state')!
       expect(state).toHaveLength(48)
       expect(brokerUrl.searchParams.get('callbackUrl')).toBe(
@@ -325,20 +348,21 @@ describe('Bunyaan Express Payments (Stripe Express & Mollie Express)', () => {
       expect(badCbRes.status).toBe(302)
       expect(badCbRes.headers.get('Location')).toContain('expressError=')
 
-      // 3. Valid callback exchanges one-time code server-to-server for gatewaySecret
+      // 3. Valid callback exchanges one-time code server-to-server for gatewaySecret (Test Mode first)
       const fetchMock = vi.fn().mockResolvedValueOnce(
         new Response(
           JSON.stringify({
             data: {
-              siteId: 'site_store_1',
-              gatewaySecret: 'gsec_live_secret_xyz',
-              accountId: 'acct_express_999',
+              siteId: 'site_store_test_1',
+              gatewaySecret: 'gsec_test_secret_xyz',
+              accountId: 'acct_express_test_999',
               accountName: 'Acme Store LLC',
               accountEmail: 'owner@acme.test',
-              publishableKey: 'pk_live_bunyaan_platform',
+              publishableKey: 'pk_test_bunyaan_platform',
               chargesEnabled: true,
               payoutsEnabled: true,
               status: 'connected',
+              mode: 'test',
             },
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } },
@@ -356,7 +380,7 @@ describe('Bunyaan Express Payments (Stripe Express & Mollie Express)', () => {
 
       expect(cbRes.status).toBe(302)
       expect(cbRes.headers.get('Location')).toBe(
-        'https://shop.example.com/admin/globals/payment-settings?expressSuccess=stripe',
+        'https://shop.example.com/admin/globals/payment-settings?expressSuccess=stripe&expressMode=test',
       )
       expect(fetchMock).toHaveBeenCalledWith(
         'https://billing.bunyaan.io/api/v1/express/stripe/exchange',
@@ -366,11 +390,13 @@ describe('Bunyaan Express Payments (Stripe Express & Mollie Express)', () => {
       const stored = mockPayload.getStored()
       expect(stored.stripe.enabled).toBe(true)
       expect(stored.stripe.applePayEnabled).toBe(true) // preserves sibling fields
-      expect(stored.stripe.expressSiteId).toBe('site_store_1')
-      expect(stored.stripe.expressGatewaySecret).toBe('gsec_live_secret_xyz')
-      expect(stored.stripe.expressAccountId).toBe('acct_express_999')
-      expect(stored.stripe.expressPublishableKey).toBe('pk_live_bunyaan_platform')
+      expect(stored.stripe.expressEnvironment).toBe('test')
+      expect(stored.stripe.expressSiteId).toBe('site_store_test_1')
+      expect(stored.stripe.expressGatewaySecret).toBe('gsec_test_secret_xyz')
+      expect(stored.stripe.expressAccountId).toBe('acct_express_test_999')
+      expect(stored.stripe.expressPublishableKey).toBe('pk_test_bunyaan_platform')
       expect(stored.stripe.expressStatus).toBe('connected')
+      expect(stored.stripe.expressTest.accountId).toBe('acct_express_test_999')
 
       // 4. Disconnect notifies broker with HMAC headers and clears credentials locally
       fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), { status: 200 }))
@@ -383,10 +409,209 @@ describe('Bunyaan Express Payments (Stripe Express & Mollie Express)', () => {
       } as any)
       expect(discRes.status).toBe(200)
       const discJson = await discRes.json()
-      expect(discJson).toEqual({ ok: true, provider: 'stripe', status: 'disconnected' })
+      expect(discJson).toEqual({
+        ok: true,
+        provider: 'stripe',
+        mode: 'test',
+        status: 'disconnected',
+      })
       expect(mockPayload.getStored().stripe.expressGatewaySecret).toBe('')
       expect(mockPayload.getStored().stripe.expressStatus).toBe('disconnected')
       expect(mockPayload.getStored().stripe.enabled).toBe(false)
+    })
+
+    it('supports seamless Test -> Live onboarding, instant toggling, localhost guardrails, and scoped disconnect', async () => {
+      const mockPayload = createMockPayload({
+        stripe: {
+          enabled: true,
+          expressEnvironment: 'test',
+          expressTest: {
+            siteId: 'site_test_1',
+            gatewaySecret: 'gsec_test_1',
+            accountId: 'acct_test_1',
+            accountName: 'Acme Test',
+            publishableKey: 'pk_test_1',
+            chargesEnabled: true,
+            payoutsEnabled: true,
+            status: 'connected',
+          },
+          expressSiteId: 'site_test_1',
+          expressGatewaySecret: 'gsec_test_1',
+          expressAccountId: 'acct_test_1',
+          expressPublishableKey: 'pk_test_1',
+          expressStatus: 'connected',
+        },
+      })
+      process.env.NEXT_PUBLIC_SERVER_URL = 'https://shop.example.com'
+
+      // 1. Attempting to toggle to Live before Live is onboarded returns 409 requiresOnboarding
+      const preLiveSwitch = await expressConnectSwitchModeEndpoint.handler({
+        url: 'https://shop.example.com/api/payments/express/stripe/mode',
+        routeParams: { provider: 'stripe' },
+        headers: new Headers(),
+        user: { id: 'admin_1', role: 'admin' },
+        json: async () => ({ mode: 'live' }),
+        payload: mockPayload,
+      } as any)
+      expect(preLiveSwitch.status).toBe(409)
+      const preLiveJson = await preLiveSwitch.json()
+      expect(preLiveJson.requiresOnboarding).toBe(true)
+      expect(preLiveJson.startUrl).toBe('/api/payments/express/stripe/start?mode=live')
+
+      // 2. Localhost blocks Live onboarding and Live mode switch
+      process.env.NEXT_PUBLIC_SERVER_URL = 'http://localhost:3030'
+      const localLiveStart = await expressConnectStartEndpoint.handler({
+        url: 'http://localhost:3030/api/payments/express/stripe/start?mode=live',
+        routeParams: { provider: 'stripe' },
+        headers: new Headers(),
+        user: { id: 'admin_1', role: 'admin' },
+        payload: mockPayload,
+      } as any)
+      expect(localLiveStart.status).toBe(302)
+      expect(localLiveStart.headers.get('Location')).toContain('expressError=')
+
+      const localLiveSwitch = await expressConnectSwitchModeEndpoint.handler({
+        url: 'http://localhost:3030/api/payments/express/stripe/mode',
+        routeParams: { provider: 'stripe' },
+        headers: new Headers(),
+        user: { id: 'admin_1', role: 'admin' },
+        json: async () => ({ mode: 'live' }),
+        payload: mockPayload,
+      } as any)
+      expect(localLiveSwitch.status).toBe(400)
+
+      // 3. On production HTTPS, start Live onboarding (must NOT reuse Test siteId)
+      process.env.NEXT_PUBLIC_SERVER_URL = 'https://shop.example.com'
+      const liveStart = await expressConnectStartEndpoint.handler({
+        url: 'https://shop.example.com/api/payments/express/stripe/start?mode=live',
+        routeParams: { provider: 'stripe' },
+        headers: new Headers(),
+        user: { id: 'admin_1', role: 'admin' },
+        payload: mockPayload,
+      } as any)
+      const liveStartUrl = new URL(liveStart.headers.get('Location')!)
+      expect(liveStartUrl.searchParams.get('mode')).toBe('live')
+      expect(liveStartUrl.searchParams.get('siteId')).toBeNull()
+      const liveState = liveStartUrl.searchParams.get('state')!
+      const liveCookie = liveStart.headers.get('Set-Cookie')!.split(';')[0]
+
+      // 4. Reject mismatched pk_test_ when connecting Live Mode
+      const fetchMock = vi.fn().mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: {
+              siteId: 'site_bad',
+              gatewaySecret: 'gsec_bad',
+              accountId: 'acct_bad',
+              publishableKey: 'pk_test_wrong_key',
+              status: 'connected',
+              mode: 'test',
+            },
+          }),
+          { status: 200 },
+        ),
+      )
+      vi.stubGlobal('fetch', fetchMock)
+
+      const mismatchCb = await expressConnectCallbackEndpoint.handler({
+        url: `https://shop.example.com/api/payments/express/stripe/callback?code=bad&state=${liveState}`,
+        routeParams: { provider: 'stripe' },
+        headers: new Headers({ cookie: liveCookie }),
+        user: { id: 'admin_1', role: 'admin' },
+        payload: mockPayload,
+      } as any)
+      expect(mismatchCb.headers.get('Location')).toContain('expressError=')
+
+      // 5. Complete valid Live callback -> preserves Test slot and activates Live
+      fetchMock.mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: {
+              siteId: 'site_live_1',
+              gatewaySecret: 'gsec_live_1',
+              accountId: 'acct_live_1',
+              accountName: 'Acme Live LLC',
+              publishableKey: 'pk_live_1',
+              chargesEnabled: true,
+              payoutsEnabled: true,
+              status: 'connected',
+              mode: 'live',
+            },
+          }),
+          { status: 200 },
+        ),
+      )
+
+      const liveCb = await expressConnectCallbackEndpoint.handler({
+        url: `https://shop.example.com/api/payments/express/stripe/callback?code=good_live&state=${liveState}`,
+        routeParams: { provider: 'stripe' },
+        headers: new Headers({ cookie: liveCookie }),
+        user: { id: 'admin_1', role: 'admin' },
+        payload: mockPayload,
+      } as any)
+      expect(liveCb.headers.get('Location')).toBe(
+        'https://shop.example.com/admin/globals/payment-settings?expressSuccess=stripe&expressMode=live',
+      )
+
+      const afterLive = mockPayload.getStored()
+      expect(afterLive.stripe.expressEnvironment).toBe('live')
+      expect(afterLive.stripe.expressAccountId).toBe('acct_live_1')
+      expect(afterLive.stripe.expressPublishableKey).toBe('pk_live_1')
+      expect(afterLive.stripe.expressLive.accountId).toBe('acct_live_1')
+      expect(afterLive.stripe.expressTest.accountId).toBe('acct_test_1') // Test preserved!
+
+      // 6. Instant switch Live -> Test and Test -> Live without re-onboarding
+      const toTest = await expressConnectSwitchModeEndpoint.handler({
+        url: 'https://shop.example.com/api/payments/express/stripe/mode',
+        routeParams: { provider: 'stripe' },
+        headers: new Headers(),
+        user: { id: 'admin_1', role: 'admin' },
+        json: async () => ({ mode: 'test' }),
+        payload: mockPayload,
+      } as any)
+      expect(toTest.status).toBe(200)
+      expect(mockPayload.getStored().stripe.expressEnvironment).toBe('test')
+      expect(mockPayload.getStored().stripe.expressAccountId).toBe('acct_test_1')
+      expect(mockPayload.getStored().stripe.expressPublishableKey).toBe('pk_test_1')
+
+      const pubTest = await getPaymentSettings(mockPayload)
+      expect(pubTest.stripe.environment).toBe('test')
+      expect(pubTest.stripe.isTestMode).toBe(true)
+      expect(pubTest.stripe.platformPublicKey).toBe('pk_test_1')
+
+      const backToLive = await expressConnectSwitchModeEndpoint.handler({
+        url: 'https://shop.example.com/api/payments/express/stripe/mode',
+        routeParams: { provider: 'stripe' },
+        headers: new Headers(),
+        user: { id: 'admin_1', role: 'admin' },
+        json: async () => ({ mode: 'live' }),
+        payload: mockPayload,
+      } as any)
+      expect(backToLive.status).toBe(200)
+      expect(mockPayload.getStored().stripe.expressEnvironment).toBe('live')
+      expect(mockPayload.getStored().stripe.expressPublishableKey).toBe('pk_live_1')
+
+      const pubLive = await getPaymentSettings(mockPayload)
+      expect(pubLive.stripe.environment).toBe('live')
+      expect(pubLive.stripe.isTestMode).toBe(false)
+      expect(pubLive.stripe.platformPublicKey).toBe('pk_live_1')
+
+      // 7. Disconnecting Test while Live is active keeps Live connected & enabled
+      fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), { status: 200 }))
+      const discTest = await expressConnectDisconnectEndpoint.handler({
+        url: 'https://shop.example.com/api/payments/express/stripe/disconnect',
+        routeParams: { provider: 'stripe' },
+        headers: new Headers(),
+        user: { id: 'admin_1', role: 'admin' },
+        json: async () => ({ mode: 'test' }),
+        payload: mockPayload,
+      } as any)
+      expect(discTest.status).toBe(200)
+      const afterDiscTest = mockPayload.getStored()
+      expect(afterDiscTest.stripe.enabled).toBe(true)
+      expect(afterDiscTest.stripe.expressEnvironment).toBe('live')
+      expect(afterDiscTest.stripe.expressLive.accountId).toBe('acct_live_1')
+      expect(afterDiscTest.stripe.expressTest.status).toBe('disconnected')
     })
 
     it('completes Mollie Express OAuth callback storage cleanly', async () => {
@@ -548,6 +773,73 @@ describe('Bunyaan Express Payments (Stripe Express & Mollie Express)', () => {
       expect(mockPayload.getStored().stripe.expressChargesEnabled).toBe(false)
     })
 
+    it('routes live account.updated webhooks to the live slot even when admin temporarily switched to test mode', async () => {
+      const testSecret = 'gsec_test_wh_secret'
+      const liveSecret = 'gsec_live_wh_secret'
+      const mockPayload = createMockPayload({
+        stripe: {
+          enabled: true,
+          expressEnvironment: 'test',
+          expressTest: {
+            siteId: 'site_test',
+            gatewaySecret: testSecret,
+            accountId: 'acct_test_1',
+            publishableKey: 'pk_test_1',
+            chargesEnabled: true,
+            payoutsEnabled: true,
+            status: 'connected',
+          },
+          expressLive: {
+            siteId: 'site_live',
+            gatewaySecret: liveSecret,
+            accountId: 'acct_live_1',
+            publishableKey: 'pk_live_1',
+            chargesEnabled: true,
+            payoutsEnabled: true,
+            status: 'connected',
+          },
+          expressSiteId: 'site_test',
+          expressGatewaySecret: testSecret,
+          expressAccountId: 'acct_test_1',
+          expressPublishableKey: 'pk_test_1',
+          expressStatus: 'connected',
+        },
+      })
+
+      const liveEventBody = JSON.stringify({
+        id: 'evt_live_acct',
+        livemode: true,
+        type: 'account.updated',
+        data: {
+          object: {
+            id: 'acct_live_1',
+            charges_enabled: false,
+            payouts_enabled: true,
+          },
+        },
+      })
+
+      const signed = signExpressBrokerRequest(liveEventBody, liveSecret)
+      const res = await stripeWebhookEndpoint.handler({
+        payload: mockPayload,
+        text: async () => liveEventBody,
+        headers: new Headers({
+          'x-bunyaan-signature': signed.signature,
+          'x-bunyaan-timestamp': signed.timestamp,
+          'x-bunyaan-environment': 'live',
+        }),
+      } as any)
+
+      expect(res.status).toBe(200)
+      const stored = mockPayload.getStored()
+      // Live slot updated to restricted, while active Test slot remains connected & untouched
+      expect(stored.stripe.expressEnvironment).toBe('test')
+      expect(stored.stripe.expressLive.status).toBe('restricted')
+      expect(stored.stripe.expressLive.chargesEnabled).toBe(false)
+      expect(stored.stripe.expressTest.status).toBe('connected')
+      expect(stored.stripe.expressStatus).toBe('connected')
+    })
+
     it('verifies Express HMAC signature on mollie-webhook and fulfills paid transactions without MOLLIE_API_KEY', async () => {
       const gatewaySecret = 'gsec_mollie_wh_secret'
       const expressGlobal = {
@@ -686,6 +978,7 @@ describe('Bunyaan Express Payments (Stripe Express & Mollie Express)', () => {
       expect(unconnectedHtml).toContain('Stripe Express')
       expect(unconnectedHtml).toContain('Default')
       expect(unconnectedHtml).toContain('Connect Stripe Express Account')
+      expect(unconnectedHtml).toContain('1% Bunyaan platform fee')
       expect(unconnectedHtml).toContain('STRIPE_SECRET_KEY')
 
       const connectedHtml = renderPanel(
@@ -736,6 +1029,152 @@ describe('Bunyaan Express Payments (Stripe Express & Mollie Express)', () => {
       )
       expect(platformHtml).toContain('Mollie Connect — Self-Hosted Marketplace')
       expect(platformHtml).toContain('View Connected Accounts')
+    })
+
+    it('renders production Test Mode warning and Test/Live toggle for Stripe Express on live domains, and hides warning on localhost or Live mode', () => {
+      const testConn = {
+        connected: true,
+        status: 'connected' as const,
+        environment: 'test' as const,
+        accountId: 'acct_test_99',
+        accountName: 'Test Biz',
+        accountEmail: 'test@biz.io',
+        chargesEnabled: true,
+        payoutsEnabled: true,
+        paymentsEnabled: false,
+      }
+      const liveConn = {
+        connected: true,
+        status: 'connected' as const,
+        environment: 'live' as const,
+        accountId: 'acct_live_99',
+        accountName: 'Live Biz',
+        accountEmail: 'live@biz.io',
+        chargesEnabled: true,
+        payoutsEnabled: true,
+        paymentsEnabled: false,
+      }
+
+      // Production + Test Mode -> shows amber warning + Go Live CTA
+      const prodTestHtml = renderPanel(
+        React.createElement(SharedExpressConnectField, {
+          provider: 'stripe',
+          mode: 'express',
+          connection: testConn,
+          directConfigStatus: { hasPublishableKey: false, hasWebhookSecret: false },
+          brokerUrl: 'https://billing.bunyaan.io',
+          activeEnvironment: 'test',
+          isProduction: true,
+          isLocalhost: false,
+          environments: { test: testConn, live: null },
+        }),
+      )
+      expect(prodTestHtml).toContain('Stripe is running in Test Mode on a production site')
+      expect(prodTestHtml).toContain('Go Live (Connect Live Account)')
+      expect(prodTestHtml).toContain('Test Mode')
+      expect(prodTestHtml).toContain('Live Mode (Setup)')
+      expect(prodTestHtml).toContain('https://dashboard.stripe.com/test/acct_test_99')
+
+      // Localhost + Test Mode -> NO production warning, Live Mode button disabled
+      const localTestHtml = renderPanel(
+        React.createElement(SharedExpressConnectField, {
+          provider: 'stripe',
+          mode: 'express',
+          connection: testConn,
+          directConfigStatus: { hasPublishableKey: false, hasWebhookSecret: false },
+          brokerUrl: 'https://billing.bunyaan.io',
+          activeEnvironment: 'test',
+          isProduction: false,
+          isLocalhost: true,
+          environments: { test: testConn, live: null },
+        }),
+      )
+      expect(localTestHtml).not.toContain('Stripe is running in Test Mode on a production site')
+      expect(localTestHtml).toContain('Localhost always uses Test Mode')
+
+      // Production + Live Mode -> NO production warning, shows saved Test account note
+      const prodLiveHtml = renderPanel(
+        React.createElement(SharedExpressConnectField, {
+          provider: 'stripe',
+          mode: 'express',
+          connection: liveConn,
+          directConfigStatus: { hasPublishableKey: false, hasWebhookSecret: false },
+          brokerUrl: 'https://billing.bunyaan.io',
+          activeEnvironment: 'live',
+          isProduction: true,
+          isLocalhost: false,
+          environments: { test: testConn, live: liveConn },
+        }),
+      )
+      expect(prodLiveHtml).not.toContain('Stripe is running in Test Mode on a production site')
+      expect(prodLiveHtml).toContain('Live Mode')
+      expect(prodLiveHtml).toContain('Test account also saved')
+      expect(prodLiveHtml).toContain('https://dashboard.stripe.com/acct_live_99')
+    })
+
+    it('renders global StripeTestModeBanner when visible and hides when inactive', () => {
+      const visibleHtml = renderPanel(
+        React.createElement(StripeTestModeBanner, {
+          initialVisible: true,
+          hasLiveConnected: false,
+        }),
+      )
+      expect(visibleHtml).toContain('Stripe Express is in Test Mode on this production site')
+      expect(visibleHtml).toContain('/admin/globals/payment-settings')
+      expect(visibleHtml).toContain('Go Live in Payment Settings')
+
+      const hiddenHtml = renderPanel(
+        React.createElement(StripeTestModeBanner, {
+          initialVisible: false,
+          hasLiveConnected: true,
+        }),
+      )
+      expect(hiddenHtml).toBe('')
+    })
+  })
+
+  describe('Legacy compatibility, localhost detection, and plugin wiring', () => {
+    it('preserves existing pre-dual-mode production stores as Live and classifies localhost vs production URLs', () => {
+      expect(isLocalhostUrl('http://localhost:3030')).toBe(true)
+      expect(isLocalhostUrl('http://127.0.0.1:3000')).toBe(true)
+      expect(isLocalhostUrl('https://mystore.com')).toBe(false)
+      expect(isProductionRuntime(new Headers({ host: 'mystore.com' }))).toBe(true)
+      expect(isProductionRuntime(new Headers({ host: 'localhost:3030' }))).toBe(false)
+
+      const legacyLiveSection = {
+        enabled: true,
+        expressSiteId: 'site_legacy_1',
+        expressGatewaySecret: 'gsec_legacy_1',
+        expressAccountId: 'acct_legacy_live',
+        expressPublishableKey: 'pk_live_legacy',
+        expressStatus: 'connected',
+      }
+      expect(resolveActiveStripeExpressEnvironment(legacyLiveSection)).toBe('live')
+      expect(resolveStripeExpressSlot(legacyLiveSection, 'live')?.accountId).toBe(
+        'acct_legacy_live',
+      )
+      expect(resolveStripeExpressSlot(legacyLiveSection, 'test')).toBeNull()
+
+      const emptySection = { enabled: false }
+      expect(resolveActiveStripeExpressEnvironment(emptySection)).toBe('test')
+    })
+
+    it('registers expressConnectSwitchModeEndpoint and global StripeTestModeBannerServer in asaasPaymentsPlugin', () => {
+      const result = asaasPaymentsPlugin()({
+        collections: [],
+        globals: [],
+        endpoints: [],
+        admin: {},
+      } as any)
+
+      expect(
+        result.endpoints?.some(
+          (e) => e.path === '/payments/express/:provider/mode' && e.method === 'post',
+        ),
+      ).toBe(true)
+      expect(result.admin?.components?.header).toContain(
+        '@bunyaan/asaas/admin/StripeTestModeBannerServer#StripeTestModeBannerServer',
+      )
     })
   })
 })

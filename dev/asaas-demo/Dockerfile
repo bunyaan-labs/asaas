@@ -38,8 +38,8 @@ COPY dev/multisites-hub/package.json ./dev/multisites-hub/
 # Skip mongodb-memory-server binary download on Alpine (not needed in production Docker builds)
 ENV MONGOMS_DISABLE_POSTINSTALL=1
 
-# Install workspace dependencies using frozen lockfile
-RUN pnpm install --frozen-lockfile
+# Install only @asaas/asaas-demo and its workspace dependencies using frozen lockfile
+RUN pnpm install --frozen-lockfile --filter @asaas/asaas-demo...
 
 # ── Stage 3: Builder ─────────────────────────────────────────────────────────
 FROM base AS builder
@@ -48,10 +48,11 @@ WORKDIR /app
 # Copy monorepo configuration files
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.json ./
 
-# Copy shared build scripts and source code of all plugins and demo app
+# Copy shared build scripts and source code of required plugins, packages, and demo app only
 COPY scripts ./scripts
 COPY plugins ./plugins
-COPY packages ./packages
+COPY packages/locale-utils ./packages/locale-utils
+COPY packages/ui ./packages/ui
 COPY dev/asaas-demo ./dev/asaas-demo
 
 # Copy resolved node_modules from deps
@@ -125,8 +126,9 @@ COPY --from=builder /app/node_modules ./node_modules
 # Copy plugins source and dist
 COPY --from=builder /app/plugins ./plugins
 
-# Copy packages source (locale-utils, ui)
-COPY --from=builder /app/packages ./packages
+# Copy required workspace packages source (locale-utils, ui)
+COPY --from=builder /app/packages/locale-utils ./packages/locale-utils
+COPY --from=builder /app/packages/ui ./packages/ui
 
 # Copy dev/asaas-demo built bundle, node_modules, and runtime assets
 COPY --from=builder /app/dev/asaas-demo ./dev/asaas-demo

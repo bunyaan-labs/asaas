@@ -5761,7 +5761,9 @@ export interface Badge {
     | 'order_placed'
     | 'product_purchased'
     | 'total_purchases'
-    | 'service_booked';
+    | 'service_booked'
+    | 'live_session_attended'
+    | 'live_super_chat';
   /**
    * How to aggregate activity values:
    * • Count → total number of times the activity happened
@@ -5820,6 +5822,8 @@ export interface UserBadgeProgress {
         | 'product_purchased'
         | 'total_purchases'
         | 'service_booked'
+        | 'live_session_attended'
+        | 'live_super_chat'
       )
     | null;
   currentValue: number;
@@ -5848,7 +5852,9 @@ export interface UserActivityLog {
     | 'order_placed'
     | 'product_purchased'
     | 'total_purchases'
-    | 'service_booked';
+    | 'service_booked'
+    | 'live_session_attended'
+    | 'live_super_chat';
   value: number;
   metadata?:
     | {
@@ -13693,8 +13699,6 @@ export interface Setting {
   homeSlug?: string | null;
   postsSlug?: string | null;
   searchSlug?: string | null;
-  productsSlug?: string | null;
-  servicesSlug?: string | null;
   contactSlug?: string | null;
   faqSlug?: string | null;
   termsSlug?: string | null;
@@ -13717,34 +13721,60 @@ export interface Setting {
    * The CMS page slug for mandatory or guided authenticator app setup
    */
   twoFactorSetupSlug?: string | null;
+  /**
+   * Single CMS page (in Pages) for the signed-in user's account hub, and base prefix for nested account sub-pages (e.g. /my-account, /my-account/addresses).
+   */
   accountSlug?: string | null;
+  /**
+   * Single CMS page (in Pages using the Profile block) where the signed-in user views and edits their own profile (e.g. /my-profile). Checked against the Pages collection.
+   */
   profileSlug?: string | null;
+  /**
+   * Dynamic URL prefix for viewing any user's public read-only profile at /<prefix>/<userId> (e.g. /u/123). Not a standalone page — checked against Page Templates (Users template with the Public Profile block).
+   */
   publicProfileSlug?: string | null;
   /**
-   * Sub-path for addresses page under account (e.g. account/addresses)
+   * Sub-path for addresses page under Account Dashboard Slug (e.g. /my-account/addresses).
    */
   addressesSlug?: string | null;
   /**
-   * Sub-path for notifications page under account
+   * Sub-path for notifications page under Account Dashboard Slug (e.g. /my-account/notifications).
    */
   notificationsSlug?: string | null;
   /**
-   * Sub-path for security & 2FA page under account
+   * Sub-path for security & 2FA page under Account Dashboard Slug (e.g. /my-account/security).
    */
   securitySlug?: string | null;
+  /**
+   * Sub-path for reviews page under Account Dashboard Slug (e.g. /my-account/reviews).
+   */
+  reviewsSlug?: string | null;
+  productsSlug?: string | null;
   cartSlug?: string | null;
   checkoutSlug?: string | null;
   orderConfirmationSlug?: string | null;
-  ordersSlug?: string | null;
-  orderDetailSlug?: string | null;
-  favouritesSlug?: string | null;
-  bookingSlug?: string | null;
-  bookingsSlug?: string | null;
-  bookingDetailSlug?: string | null;
   /**
-   * Sub-path for reviews page under account
+   * Sub-path under Account Dashboard Slug (e.g. /my-account/orders) or matching standalone page (e.g. /my-orders).
    */
-  reviewsSlug?: string | null;
+  ordersSlug?: string | null;
+  /**
+   * Single CMS page (in Pages using the Order Detail block) showing a specific order breakdown and invoice (e.g. /my-order-detail).
+   */
+  orderDetailSlug?: string | null;
+  /**
+   * Sub-path under Account Dashboard Slug (e.g. /my-account/favourites) or matching standalone page (e.g. /my-favourites).
+   */
+  favouritesSlug?: string | null;
+  servicesSlug?: string | null;
+  bookingSlug?: string | null;
+  /**
+   * Sub-path under Account Dashboard Slug (e.g. /my-account/bookings) or matching standalone page (e.g. /my-bookings).
+   */
+  bookingsSlug?: string | null;
+  /**
+   * Single CMS page (in Pages using the Booking Detail block) showing a specific appointment's details (e.g. /my-booking-detail).
+   */
+  bookingDetailSlug?: string | null;
   /**
    * The slug used for the customer testimonial submission page
    */
@@ -15057,6 +15087,29 @@ export interface PaymentSetting {
     expressPublishableKey?: string | null;
     expressChargesEnabled?: boolean | null;
     expressPayoutsEnabled?: boolean | null;
+    expressEnvironment?: ('test' | 'live') | null;
+    expressTest?: {
+      siteId?: string | null;
+      gatewaySecret?: string | null;
+      accountId?: string | null;
+      accountName?: string | null;
+      accountEmail?: string | null;
+      publishableKey?: string | null;
+      chargesEnabled?: boolean | null;
+      payoutsEnabled?: boolean | null;
+      status?: ('unconnected' | 'connected' | 'restricted' | 'disconnected') | null;
+    };
+    expressLive?: {
+      siteId?: string | null;
+      gatewaySecret?: string | null;
+      accountId?: string | null;
+      accountName?: string | null;
+      accountEmail?: string | null;
+      publishableKey?: string | null;
+      chargesEnabled?: boolean | null;
+      payoutsEnabled?: boolean | null;
+      status?: ('unconnected' | 'connected' | 'restricted' | 'disconnected') | null;
+    };
     expressStatus?: ('unconnected' | 'connected' | 'restricted' | 'disconnected') | null;
   };
   bankTransfer?: {
@@ -15928,8 +15981,6 @@ export interface SettingsSelect<T extends boolean = true> {
   homeSlug?: T;
   postsSlug?: T;
   searchSlug?: T;
-  productsSlug?: T;
-  servicesSlug?: T;
   contactSlug?: T;
   faqSlug?: T;
   termsSlug?: T;
@@ -15946,16 +15997,18 @@ export interface SettingsSelect<T extends boolean = true> {
   addressesSlug?: T;
   notificationsSlug?: T;
   securitySlug?: T;
+  reviewsSlug?: T;
+  productsSlug?: T;
   cartSlug?: T;
   checkoutSlug?: T;
   orderConfirmationSlug?: T;
   ordersSlug?: T;
   orderDetailSlug?: T;
   favouritesSlug?: T;
+  servicesSlug?: T;
   bookingSlug?: T;
   bookingsSlug?: T;
   bookingDetailSlug?: T;
-  reviewsSlug?: T;
   submitTestimonialSlug?: T;
   newsletterUnsubscribeSlug?: T;
   notFoundSlug?: T;
@@ -16266,6 +16319,33 @@ export interface PaymentSettingsSelect<T extends boolean = true> {
         expressPublishableKey?: T;
         expressChargesEnabled?: T;
         expressPayoutsEnabled?: T;
+        expressEnvironment?: T;
+        expressTest?:
+          | T
+          | {
+              siteId?: T;
+              gatewaySecret?: T;
+              accountId?: T;
+              accountName?: T;
+              accountEmail?: T;
+              publishableKey?: T;
+              chargesEnabled?: T;
+              payoutsEnabled?: T;
+              status?: T;
+            };
+        expressLive?:
+          | T
+          | {
+              siteId?: T;
+              gatewaySecret?: T;
+              accountId?: T;
+              accountName?: T;
+              accountEmail?: T;
+              publishableKey?: T;
+              chargesEnabled?: T;
+              payoutsEnabled?: T;
+              status?: T;
+            };
         expressStatus?: T;
       };
   bankTransfer?:

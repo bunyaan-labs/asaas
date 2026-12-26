@@ -388,8 +388,8 @@ export const settingsLocales = {
   },
   labelPageSlugs: { en: 'Page Slugs', ar: 'روابط الصفحات' },
   descriptionPageSlugs: {
-    en: 'Asaas uses these pages across different features and workflows, so it needs to know where to find them. Because page slugs can be customized for your application, configure them here and ensure each page contains the required UI blocks to work as expected. You can run the seed script `seed --pages` at any time to create all of these pages with Asaas default blocks and replace them with your own whenever you wish.',
-    ar: 'يستخدم نظام أساس هذه الصفحات لمختلف الميزات والوظائف، ولذلك يحتاج إلى معرفة روابطها. ونظراً لإمكانية تخصيص روابط الصفحات في تطبيقك، يرجى تحديدها هنا والتأكد من احتواء كل صفحة على المكوّنات (Blocks) المناسبة لتعمل بشكل صحيح. يمكنك دائماً تشغيل سكربت التهيئة `seed --pages` لإنشاء جميع هذه الصفحات بمكوّنات أساس الافتراضية واستبدالها بمكوّناتك الخاصة متى شئت.',
+    en: 'Asaas uses these pages across different features and workflows, so it needs to know where to find them. Because page slugs can be customized for your application, configure them here and ensure each page contains the required UI blocks to work as expected. Use the Seed Pages button below to safely create any missing pages with Asaas default blocks (existing pages are always skipped), or run `seed --pages` from the terminal if you need developer override flags.',
+    ar: 'يستخدم نظام أساس هذه الصفحات لمختلف الميزات والوظائف، ولذلك يحتاج إلى معرفة روابطها. ونظراً لإمكانية تخصيص روابط الصفحات في تطبيقك، يرجى تحديدها هنا والتأكد من احتواء كل صفحة على المكوّنات (Blocks) المناسبة لتعمل بشكل صحيح. استخدم زر تهيئة الصفحات أدناه لإنشاء جميع الصفحات المفقودة بأمان بمكوّنات أساس الافتراضية (يتم تخطي الصفحات الموجودة دائماً)، أو شغّل `seed --pages` من الطرفية عند الحاجة إلى خيارات الاستبدال للمطورين.',
   },
   labelHomeSlug: { en: 'Home Page Slug', ar: 'رابط الصفحة الرئيسية' },
   descriptionHomeSlug: {
@@ -400,8 +400,22 @@ export const settingsLocales = {
   labelCheckoutSlug: { en: 'Checkout Page Slug', ar: 'رابط الدفع' },
   labelLoginSlug: { en: 'Login Page Slug', ar: 'رابط تسجيل الدخول' },
   labelRegisterSlug: { en: 'Register Page Slug', ar: 'رابط إنشاء حساب' },
-  labelAccountSlug: { en: 'Account Page Slug', ar: 'رابط الحساب' },
-  labelProfileSlug: { en: 'Profile Page Slug', ar: 'رابط الملف الشخصي' },
+  labelAccountSlug: {
+    en: 'Account Dashboard Slug',
+    ar: 'رابط لوحة الحساب',
+  },
+  descriptionAccountSlug: {
+    en: 'Single CMS page (in Pages) for the signed-in user\'s account hub, and base prefix for nested account sub-pages (e.g. /my-account, /my-account/addresses).',
+    ar: 'صفحة واحدة في نظام إدارة المحتوى (ضمن Pages) للوحة تحكم حساب المستخدم المسجّل، والبادئة الأساسية للصفحات الفرعية للحساب (مثل: /my-account و/my-account/addresses).',
+  },
+  labelProfileSlug: {
+    en: 'My Profile Page Slug (Private)',
+    ar: 'رابط صفحة ملفي الشخصي (خاص)',
+  },
+  descriptionProfileSlug: {
+    en: 'Single CMS page (in Pages using the Profile block) where the signed-in user views and edits their own profile (e.g. /my-profile). Checked against the Pages collection.',
+    ar: 'صفحة واحدة في نظام إدارة المحتوى (ضمن Pages بمكوّن Profile) يطّلع فيها المستخدم المسجّل على ملفه الشخصي ويعدّله (مثل: /my-profile). يتم التحقق منها في مجموعة Pages.',
+  },
   labelBookingSlug: { en: 'Booking Page Slug', ar: 'رابط الحجز' },
   labelSearchSlug: { en: 'Search Page Slug', ar: 'رابط البحث' },
   labelPostsSlug: { en: 'Blog Page Slug', ar: 'رابط المدونة' },
@@ -438,24 +452,44 @@ export const settingsLocales = {
     ar: 'رابط صفحة تأكيد الطلب والحجز',
   },
   labelOrdersSlug: {
-    en: 'Orders History Page Slug',
-    ar: 'رابط صفحة سجل الطلبات',
+    en: 'Orders History Sub-path / Slug',
+    ar: 'رابط سجل الطلبات',
+  },
+  descriptionOrdersSlug: {
+    en: 'Sub-path under Account Dashboard Slug (e.g. /my-account/orders) or matching standalone page (e.g. /my-orders).',
+    ar: 'مسار فرعي تحت رابط لوحة الحساب (مثل: /my-account/orders) أو صفحة مستقلة مطابقة (مثل: /my-orders).',
   },
   labelOrderDetailSlug: {
     en: 'Order Detail Page Slug',
     ar: 'رابط صفحة تفاصيل الطلب',
   },
+  descriptionOrderDetailSlug: {
+    en: 'Single CMS page (in Pages using the Order Detail block) showing a specific order breakdown and invoice (e.g. /my-order-detail).',
+    ar: 'صفحة واحدة في نظام إدارة المحتوى (ضمن Pages بمكوّن Order Detail) تعرض تفاصيل طلب محدد والفاتورة (مثل: /my-order-detail).',
+  },
   labelFavouritesSlug: {
-    en: 'Favourites Page Slug',
-    ar: 'رابط صفحة المفضلة',
+    en: 'Favourites Sub-path / Slug',
+    ar: 'رابط المفضلة',
+  },
+  descriptionFavouritesSlug: {
+    en: 'Sub-path under Account Dashboard Slug (e.g. /my-account/favourites) or matching standalone page (e.g. /my-favourites).',
+    ar: 'مسار فرعي تحت رابط لوحة الحساب (مثل: /my-account/favourites) أو صفحة مستقلة مطابقة (مثل: /my-favourites).',
   },
   labelBookingsSlug: {
-    en: 'Bookings History Page Slug',
-    ar: 'رابط صفحة سجل الحجوزات',
+    en: 'Bookings History Sub-path / Slug',
+    ar: 'رابط سجل الحجوزات',
+  },
+  descriptionBookingsSlug: {
+    en: 'Sub-path under Account Dashboard Slug (e.g. /my-account/bookings) or matching standalone page (e.g. /my-bookings).',
+    ar: 'مسار فرعي تحت رابط لوحة الحساب (مثل: /my-account/bookings) أو صفحة مستقلة مطابقة (مثل: /my-bookings).',
   },
   labelBookingDetailSlug: {
     en: 'Booking Detail Page Slug',
     ar: 'رابط صفحة تفاصيل الحجز',
+  },
+  descriptionBookingDetailSlug: {
+    en: 'Single CMS page (in Pages using the Booking Detail block) showing a specific appointment\'s details (e.g. /my-booking-detail).',
+    ar: 'صفحة واحدة في نظام إدارة المحتوى (ضمن Pages بمكوّن Booking Detail) تعرض تفاصيل موعد محدد (مثل: /my-booking-detail).',
   },
   labelContactSlug: {
     en: 'Contact Page Slug',
@@ -486,32 +520,32 @@ export const settingsLocales = {
     ar: 'رابط صفحة العناوين',
   },
   descriptionAddressesSlug: {
-    en: 'Sub-path for addresses page under account (e.g. account/addresses)',
-    ar: 'المسار الفرعي لصفحة العناوين تحت الحساب (مثل: account/addresses)',
+    en: 'Sub-path for addresses page under Account Dashboard Slug (e.g. /my-account/addresses).',
+    ar: 'المسار الفرعي لصفحة العناوين تحت رابط لوحة الحساب (مثل: /my-account/addresses).',
   },
   labelNotificationsSlug: {
     en: 'Notifications Page Slug',
     ar: 'رابط صفحة الإشعارات',
   },
   descriptionNotificationsSlug: {
-    en: 'Sub-path for notifications page under account',
-    ar: 'المسار الفرعي لصفحة الإشعارات تحت الحساب',
+    en: 'Sub-path for notifications page under Account Dashboard Slug (e.g. /my-account/notifications).',
+    ar: 'المسار الفرعي لصفحة الإشعارات تحت رابط لوحة الحساب (مثل: /my-account/notifications).',
   },
   labelSecuritySlug: {
     en: 'Security & 2FA Page Slug',
     ar: 'رابط صفحة الأمان والمصادقة الثنائية',
   },
   descriptionSecuritySlug: {
-    en: 'Sub-path for security & 2FA page under account',
-    ar: 'المسار الفرعي لصفحة الأمان والمصادقة الثنائية تحت الحساب',
+    en: 'Sub-path for security & 2FA page under Account Dashboard Slug (e.g. /my-account/security).',
+    ar: 'المسار الفرعي لصفحة الأمان والمصادقة الثنائية تحت رابط لوحة الحساب (مثل: /my-account/security).',
   },
   labelReviewsSlug: {
     en: 'Reviews Page Slug',
     ar: 'رابط صفحة التقييمات',
   },
   descriptionReviewsSlug: {
-    en: 'Sub-path for reviews page under account',
-    ar: 'المسار الفرعي لصفحة التقييمات تحت الحساب',
+    en: 'Sub-path for reviews page under Account Dashboard Slug (e.g. /my-account/reviews).',
+    ar: 'المسار الفرعي لصفحة التقييمات تحت رابط لوحة الحساب (مثل: /my-account/reviews).',
   },
   labelNewsletterUnsubscribeSlug: {
     en: 'Newsletter Unsubscribe Page Slug',
@@ -521,7 +555,70 @@ export const settingsLocales = {
     en: 'Path for newsletter unsubscribe page',
     ar: 'المسار لصفحة إلغاء الاشتراك في النشرة البريدية',
   },
-  labelPublicProfileSlug: { en: 'Public Profile Prefix', ar: 'بادئة الملف الشخصي العام' },
+  labelPublicProfileSlug: {
+    en: 'Public Profile URL Prefix',
+    ar: 'بادئة رابط الملف الشخصي العام',
+  },
+  descriptionPublicProfileSlug: {
+    en: 'Dynamic URL prefix for viewing any user\'s public read-only profile at /<prefix>/<userId> (e.g. /u/123). Not a standalone page — checked against Page Templates (Users template with the Public Profile block).',
+    ar: 'بادئة رابط ديناميكية لعرض الملف الشخصي العام (للقراءة فقط) لأي مستخدم عبر /<prefix>/<userId> (مثل: /u/123). ليست صفحة مستقلة — يتم التحقق منها في قوالب الصفحات Page Templates (قالب users مع مكوّن Public Profile).',
+  },
+  groupSlugCoreContent: {
+    en: 'Core Website, Content & Legal',
+    ar: 'الصفحات الأساسية والمحتوى والقانونية',
+  },
+  descriptionSlugCoreContent: {
+    en: 'Home page, blog, search, contact, FAQ, and legal policy pages.',
+    ar: 'الصفحة الرئيسية، المدونة، البحث، اتصل بنا، الأسئلة الشائعة، والصفحات القانونية.',
+  },
+  groupSlugAuth: {
+    en: 'Authentication & Two-Factor Security',
+    ar: 'المصادقة والأمان والتحقق بخطوتين',
+  },
+  descriptionSlugAuth: {
+    en: 'Sign-in, registration, password recovery, and 2FA challenge/setup flows.',
+    ar: 'صفحات تسجيل الدخول، إنشاء الحساب، استعادة كلمة المرور، وإعداد/التحقق بخطوتين.',
+  },
+  groupSlugAccounts: {
+    en: 'Accounts & User Area',
+    ar: 'الحسابات ومنطقة المستخدم',
+  },
+  descriptionSlugAccounts: {
+    en: 'Signed-in account hub, private profile, dynamic public profile prefix (/u/<id>), and nested account sub-pages (/my-account/*).',
+    ar: 'لوحة حساب المستخدم المسجّل، الملف الشخصي الخاص، بادئة الملف الشخصي العام (/u/<id>)، والصفحات الفرعية للحساب (/my-account/*).',
+  },
+  groupSlugEcommerce: {
+    en: 'eCommerce & Orders',
+    ar: 'المتجر الإلكتروني والطلبات',
+  },
+  descriptionSlugEcommerce: {
+    en: 'Store catalog, cart, checkout, confirmation, order history/details, and favourites.',
+    ar: 'كتالوج المتجر، السلة، الدفع، تأكيد الطلب، سجل/تفاصيل الطلبات، والمفضلة.',
+  },
+  groupSlugBookings: {
+    en: 'Bookings & Services',
+    ar: 'الحجوزات والخدمات',
+  },
+  descriptionSlugBookings: {
+    en: 'Services catalog, appointment booking wizard, and customer booking history/details.',
+    ar: 'كتالوج الخدمات، معالج حجز المواعيد، وسجل/تفاصيل حجوزات العميل.',
+  },
+  groupSlugEngagement: {
+    en: 'Engagement & Marketing',
+    ar: 'التفاعل والتسويق',
+  },
+  descriptionSlugEngagement: {
+    en: 'Customer testimonial submission and newsletter unsubscribe pages.',
+    ar: 'صفحات إرسال توصيات العملاء وإلغاء الاشتراك في النشرة البريدية.',
+  },
+  groupSlugSystem: {
+    en: 'System & Error Pages',
+    ar: 'صفحات النظام والأخطاء',
+  },
+  descriptionSlugSystem: {
+    en: 'Fallback pages for missing routes (404) and offline PWA state.',
+    ar: 'صفحات بديلة للمسارات غير الموجودة (404) وحالة عدم الاتصال بالإنترنت.',
+  },
   labelNotFoundSlug: { en: '404 Not Found Page', ar: 'صفحة 404 غير موجودة' },
   labelOfflineSlug: { en: 'Offline Page', ar: 'صفحة عدم الاتصال' },
 }

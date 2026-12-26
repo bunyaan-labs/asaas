@@ -20,11 +20,18 @@ import type { Endpoint, PayloadRequest } from 'payload'
 import { getRoleChecks } from '@/auth/roleChecks'
 import { ASAAS_SLUGS } from '../adapters/asaas/constants'
 import {
+  buildStripeExpressSectionUpdate,
   callExpressBroker,
+  type ExpressConnectionRecord,
   type ExpressPaymentProvider,
+  type ExpressStripeEnvironment,
   getExpressBrokerBaseUrl,
   getExpressConnectPageUrl,
+  inferStripeEnvironmentFromPublishableKey,
+  isExpressSlotConnected,
+  isLocalhostUrl,
   readExpressConnection,
+  readStripeExpressConnections,
   resolveMollieOperatingMode,
   resolveStripeOperatingMode,
 } from '../utils/expressGateway'
@@ -39,8 +46,36 @@ const OAUTH_STATE_TTL_MS = 10 * 60 * 1000 // 10 minutes
 interface OAuthStateCookiePayload {
   nonce: string
   provider: ExpressPaymentProvider
+  mode?: ExpressStripeEnvironment
   userId: string
   issuedAt: number
+}
+
+function parseStripeModeParam(value?: string | null): ExpressStripeEnvironment | null {
+  if (!value) return null
+  const normalized = value.trim().toLowerCase()
+  if (normalized === 'test' || normalized === 'live') return normalized
+  return null
+}
+
+async function readOptionalJsonBody(req: PayloadRequest): Promise<Record<string, any>> {
+  try {
+    if (typeof (req as any).json === 'function') {
+      const parsed = await (req as any).json().catch(() => null)
+      if (parsed && typeof parsed === 'object') return parsed
+    } else if (typeof req.text === 'function') {
+      const text = await req.text().catch(() => '')
+      if (text?.trim()) {
+        const parsed = JSON.parse(text)
+        if (parsed && typeof parsed === 'object') return parsed
+      }
+    } else if ((req as any).data && typeof (req as any).data === 'object') {
+      return (req as any).data
+    }
+  } catch {
+    // Ignore empty or malformed optional bodies
+  }
+  return {}
 }
 
 function getHeader(req: PayloadRequest, name: string): string | null {
@@ -65,7 +100,7 @@ function extractProvider(req: PayloadRequest): ExpressPaymentProvider | null {
   }
 
   const urlStr = req.url || ''
-  const match = urlStr.match(/\/payments\/express\/(stripe|mollie)\/(?:start|callback|disconnect)\b/)
+  const match = urlStr.match(/\/payments\/express\/(stripe|mollie)\/(?:start|callback|disconnect|mode)\b/)
   if (match && (match[1] === 'stripe' || match[1] === 'mollie')) {
     return match[1]
   }
@@ -221,11 +256,27 @@ export const expressConnectStartEndpoint: Endpoint = {
       })
     }
 
-    const existing = await readExpressConnection(req.payload, provider)
+    const searchParams = getSearchParams(req, origin)
+    // Stripe Express always defaults to Test Mode on first connect (even on production)
+    // unless the admin explicitly initiates Live Mode onboarding (`?mode=live`).
+    const requestedMode: ExpressStripeEnvironment | undefined =
+      provider === 'stripe'
+        ? (parseStripeModeParam(searchParams.get('mode') || searchParams.get('env')) ?? 'test')
+        : undefined
+
+    if (provider === 'stripe' && requestedMode === 'live' && isLocalhostUrl(origin)) {
+      return paymentSettingsRedirect(origin, {
+        expressError:
+          'Live Stripe Express requires a deployed HTTPS site URL. Localhost connections always run in Test Mode.',
+      })
+    }
+
+    const existing = await readExpressConnection(req.payload, provider, requestedMode)
     const nonce = crypto.randomBytes(24).toString('hex')
     const statePayload: OAuthStateCookiePayload = {
       nonce,
       provider,
+      ...(requestedMode ? { mode: requestedMode } : {}),
       userId: auth.userId,
       issuedAt: Date.now(),
     }
@@ -245,6 +296,9 @@ export const expressConnectStartEndpoint: Endpoint = {
       siteUrl: origin,
       state: nonce,
     })
+    if (requestedMode) {
+      params.set('mode', requestedMode)
+    }
     if (existing?.siteId) {
       params.set('siteId', existing.siteId)
     }
@@ -272,6 +326,7 @@ interface BrokerExchangePayload {
   payoutsEnabled?: boolean
   paymentsEnabled?: boolean
   status?: 'connected' | 'restricted' | 'unconnected' | 'disconnected'
+  mode?: 'test' | 'live'
 }
 
 /**
@@ -362,7 +417,10 @@ export const expressConnectCallbackEndpoint: Endpoint = {
       )
     }
 
-    const existing = await readExpressConnection(req.payload, provider)
+    const requestedMode: ExpressStripeEnvironment | undefined =
+      provider === 'stripe' ? (cookieData!.mode ?? 'test') : undefined
+
+    const existing = await readExpressConnection(req.payload, provider, requestedMode)
     const brokerBase = getExpressBrokerBaseUrl()
 
     let exchanged: BrokerExchangePayload | null = null
@@ -375,6 +433,7 @@ export const expressConnectCallbackEndpoint: Endpoint = {
           siteUrl: origin,
           callbackUrl: `${origin}/api/payments/express/${provider}/callback`,
           existingSiteId: existing?.siteId || undefined,
+          ...(requestedMode ? { mode: requestedMode } : {}),
         }),
         signal: AbortSignal.timeout(15000),
       })
@@ -415,37 +474,91 @@ export const expressConnectCallbackEndpoint: Endpoint = {
           ? 'disconnected'
           : 'connected'
 
-    const updatedSection =
-      provider === 'stripe'
-        ? {
-            ...(currentSettings?.stripe || {}),
-            enabled: true,
-            expressSiteId: exchanged.siteId,
-            expressGatewaySecret: exchanged.gatewaySecret,
-            expressAccountId: exchanged.accountId,
-            expressAccountName: exchanged.accountName ?? '',
-            expressAccountEmail: exchanged.accountEmail ?? '',
-            expressPublishableKey: exchanged.publishableKey ?? '',
-            expressChargesEnabled: Boolean(exchanged.chargesEnabled ?? true),
-            expressPayoutsEnabled: Boolean(exchanged.payoutsEnabled ?? true),
-            expressStatus: nextStatus,
-          }
-        : {
-            ...(currentSettings?.mollie || {}),
-            enabled: true,
-            expressSiteId: exchanged.siteId,
-            expressGatewaySecret: exchanged.gatewaySecret,
-            expressAccountId: exchanged.accountId,
-            expressAccountName: exchanged.accountName ?? '',
-            expressAccountEmail: exchanged.accountEmail ?? '',
-            expressPaymentsEnabled: Boolean(exchanged.paymentsEnabled ?? true),
-            expressStatus: nextStatus,
-          }
+    if (provider === 'stripe') {
+      const brokerMode = parseStripeModeParam(exchanged.mode)
+      const keyMode = inferStripeEnvironmentFromPublishableKey(exchanged.publishableKey)
+
+      if (brokerMode && keyMode && brokerMode !== keyMode) {
+        return paymentSettingsRedirect(
+          origin,
+          {
+            expressError:
+              'Stripe Broker returned a publishable key that does not match the requested mode. Please try again.',
+          },
+          clearCookieHeader,
+        )
+      }
+
+      if (requestedMode === 'live' && (brokerMode === 'test' || keyMode === 'test')) {
+        return paymentSettingsRedirect(
+          origin,
+          {
+            expressError:
+              'Received a Stripe Test account while connecting Live Mode. Please complete Live onboarding from a production HTTPS URL.',
+          },
+          clearCookieHeader,
+        )
+      }
+
+      // Guardrail: never silently store a pk_live_ key inside the test slot.
+      // If a legacy broker ignored `mode=test` and returned a live key without `mode`,
+      // classify it accurately as `'live'` so rolling upgrades never corrupt slot identity.
+      const resolvedMode: ExpressStripeEnvironment =
+        brokerMode ?? keyMode ?? requestedMode ?? 'test'
+
+      const nextSlot: ExpressConnectionRecord = {
+        provider: 'stripe',
+        enabled: true,
+        environment: resolvedMode,
+        siteId: exchanged.siteId,
+        gatewaySecret: exchanged.gatewaySecret,
+        accountId: exchanged.accountId,
+        accountName: exchanged.accountName ?? '',
+        accountEmail: exchanged.accountEmail ?? '',
+        publishableKey: exchanged.publishableKey ?? '',
+        chargesEnabled: Boolean(exchanged.chargesEnabled ?? true),
+        payoutsEnabled: Boolean(exchanged.payoutsEnabled ?? true),
+        paymentsEnabled: false,
+        status: nextStatus,
+      }
+
+      const updatedSection = buildStripeExpressSectionUpdate(currentSettings?.stripe, {
+        activeEnvironment: resolvedMode,
+        ...(resolvedMode === 'live' ? { liveSlot: nextSlot } : { testSlot: nextSlot }),
+        enabled: true,
+      })
+
+      await req.payload.updateGlobal({
+        slug: ASAAS_SLUGS.paymentSettings as any,
+        data: {
+          stripe: updatedSection,
+        } as any,
+        overrideAccess: true,
+      })
+
+      return paymentSettingsRedirect(
+        origin,
+        { expressSuccess: provider, expressMode: resolvedMode },
+        clearCookieHeader,
+      )
+    }
+
+    const updatedSection = {
+      ...(currentSettings?.mollie || {}),
+      enabled: true,
+      expressSiteId: exchanged.siteId,
+      expressGatewaySecret: exchanged.gatewaySecret,
+      expressAccountId: exchanged.accountId,
+      expressAccountName: exchanged.accountName ?? '',
+      expressAccountEmail: exchanged.accountEmail ?? '',
+      expressPaymentsEnabled: Boolean(exchanged.paymentsEnabled ?? true),
+      expressStatus: nextStatus,
+    }
 
     await req.payload.updateGlobal({
       slug: ASAAS_SLUGS.paymentSettings as any,
       data: {
-        [provider]: updatedSection,
+        mollie: updatedSection,
       } as any,
       overrideAccess: true,
     })
@@ -455,10 +568,132 @@ export const expressConnectCallbackEndpoint: Endpoint = {
 }
 
 /**
+ * POST /api/payments/express/:provider/mode
+ *
+ * Switches the active Stripe Express environment (`'test'` <-> `'live'`) instantly
+ * when both environments have already been connected. If the target environment has
+ * not been onboarded yet, responds with HTTP 409 and `requiresOnboarding: true` plus
+ * `startUrl` so the Admin Panel can launch the one-time Stripe onboarding wizard.
+ */
+export const expressConnectSwitchModeEndpoint: Endpoint = {
+  path: '/payments/express/:provider/mode',
+  method: 'post',
+  handler: async (req: PayloadRequest): Promise<Response> => {
+    const provider = extractProvider(req)
+    if (!provider) {
+      return Response.json({ error: 'Unsupported payment provider' }, { status: 404 })
+    }
+
+    const auth = requireAdminUser(req)
+    if (!auth.ok) return auth.response
+
+    if (provider !== 'stripe') {
+      return Response.json(
+        { error: 'Test/Live mode switching is currently supported for Stripe Express only.' },
+        { status: 400 },
+      )
+    }
+
+    if (!isExpressModeActive('stripe')) {
+      return Response.json(
+        { error: 'Stripe is configured via .env keys; remove them to switch Stripe Express mode.' },
+        { status: 400 },
+      )
+    }
+
+    const body = await readOptionalJsonBody(req)
+    const targetMode = parseStripeModeParam(body.mode ?? body.environment)
+    if (!targetMode) {
+      return Response.json(
+        { error: 'Invalid mode. Expected "test" or "live".' },
+        { status: 400 },
+      )
+    }
+
+    const origin = resolveStoreOrigin(req)
+    if (targetMode === 'live' && isLocalhostUrl(origin)) {
+      return Response.json(
+        {
+          error:
+            'Live Stripe Express requires a deployed HTTPS site URL and cannot be activated on localhost.',
+        },
+        { status: 400 },
+      )
+    }
+
+    if (targetMode === 'live') {
+      const geo = await resolveStripeGeoCompliance(req.headers)
+      if (!geo.allowed) {
+        return Response.json({ error: STRIPE_CONNECT_GEO_BLOCKED_MESSAGE }, { status: 403 })
+      }
+    }
+
+    const dual = await readStripeExpressConnections(req.payload)
+    const targetSlot = targetMode === 'live' ? dual.live : dual.test
+
+    if (!isExpressSlotConnected(targetSlot) || !targetSlot?.siteId || !targetSlot?.gatewaySecret) {
+      return Response.json(
+        {
+          ok: false,
+          requiresOnboarding: true,
+          mode: targetMode,
+          startUrl: `/api/payments/express/stripe/start?mode=${targetMode}`,
+          error:
+            targetMode === 'live'
+              ? 'No Live Stripe Express account is connected yet. Complete Live onboarding to switch to Live Mode.'
+              : 'No Test Stripe Express account is connected yet. Complete Test onboarding to switch to Test Mode.',
+        },
+        { status: 409 },
+      )
+    }
+
+    const currentSettings: any = await req.payload.findGlobal({
+      slug: ASAAS_SLUGS.paymentSettings as any,
+      depth: 0,
+      overrideAccess: true,
+    })
+
+    const updatedSection = buildStripeExpressSectionUpdate(currentSettings?.stripe, {
+      activeEnvironment: targetMode,
+      enabled: currentSettings?.stripe?.enabled !== false,
+    })
+
+    await req.payload.updateGlobal({
+      slug: ASAAS_SLUGS.paymentSettings as any,
+      data: {
+        stripe: updatedSection,
+      } as any,
+      overrideAccess: true,
+    })
+
+    return Response.json({
+      ok: true,
+      provider: 'stripe',
+      mode: targetMode,
+      connection: {
+        connected: targetSlot.status === 'connected',
+        status: targetSlot.status,
+        environment: targetMode,
+        accountId: targetSlot.accountId || null,
+        accountName: targetSlot.accountName,
+        accountEmail: targetSlot.accountEmail,
+        chargesEnabled: targetSlot.chargesEnabled,
+        payoutsEnabled: targetSlot.payoutsEnabled,
+        paymentsEnabled: false,
+      },
+    })
+  },
+}
+
+/**
  * POST /api/payments/express/:provider/disconnect
  *
  * Revokes the local Express gateway credentials for Stripe or Mollie and notifies
  * Bunyaan Connect Broker when possible.
+ *
+ * For Stripe Express, accepts an optional JSON body `{ mode?: 'test' | 'live' | 'all' }`
+ * (defaults to the currently active mode) so disconnecting Test does not wipe Live
+ * and vice versa.
  */
 export const expressConnectDisconnectEndpoint: Endpoint = {
   path: '/payments/express/:provider/disconnect',
@@ -471,6 +706,87 @@ export const expressConnectDisconnectEndpoint: Endpoint = {
 
     const auth = requireAdminUser(req)
     if (!auth.ok) return auth.response
+
+    if (provider === 'stripe') {
+      const body = await readOptionalJsonBody(req)
+      const dual = await readStripeExpressConnections(req.payload)
+      const rawMode = typeof body.mode === 'string' ? body.mode.trim().toLowerCase() : ''
+      const targetMode: 'test' | 'live' | 'all' =
+        rawMode === 'test' || rawMode === 'live' || rawMode === 'all'
+          ? rawMode
+          : dual.activeEnvironment
+
+      const slotsToDisconnect: ExpressConnectionRecord[] = []
+      if ((targetMode === 'test' || targetMode === 'all') && dual.test) {
+        slotsToDisconnect.push(dual.test)
+      }
+      if ((targetMode === 'live' || targetMode === 'all') && dual.live) {
+        slotsToDisconnect.push(dual.live)
+      }
+
+      for (const slot of slotsToDisconnect) {
+        if (slot.siteId && slot.gatewaySecret && slot.accountId) {
+          await callExpressBroker({
+            provider: 'stripe',
+            action: 'disconnect',
+            body: { reason: 'admin_disconnected' },
+            connection: slot,
+            timeoutMs: 8000,
+          }).catch(() => null)
+        }
+      }
+
+      const currentSettings: any = await req.payload.findGlobal({
+        slug: ASAAS_SLUGS.paymentSettings as any,
+        depth: 0,
+        overrideAccess: true,
+      })
+
+      const disconnectedSlot = (env: ExpressStripeEnvironment): ExpressConnectionRecord => ({
+        provider: 'stripe',
+        enabled: false,
+        environment: env,
+        siteId: '',
+        gatewaySecret: '',
+        accountId: '',
+        accountName: '',
+        accountEmail: '',
+        publishableKey: '',
+        chargesEnabled: false,
+        payoutsEnabled: false,
+        paymentsEnabled: false,
+        status: 'disconnected',
+      })
+
+      const disconnectingActive =
+        targetMode === 'all' || targetMode === dual.activeEnvironment
+
+      const updatedSection = buildStripeExpressSectionUpdate(currentSettings?.stripe, {
+        activeEnvironment: dual.activeEnvironment,
+        ...(targetMode === 'test' || targetMode === 'all'
+          ? { testSlot: disconnectedSlot('test') }
+          : {}),
+        ...(targetMode === 'live' || targetMode === 'all'
+          ? { liveSlot: disconnectedSlot('live') }
+          : {}),
+        enabled: disconnectingActive ? false : Boolean(currentSettings?.stripe?.enabled),
+      })
+
+      await req.payload.updateGlobal({
+        slug: ASAAS_SLUGS.paymentSettings as any,
+        data: {
+          stripe: updatedSection,
+        } as any,
+        overrideAccess: true,
+      })
+
+      return Response.json({
+        ok: true,
+        provider: 'stripe',
+        mode: targetMode,
+        status: 'disconnected',
+      })
+    }
 
     const existing = await readExpressConnection(req.payload, provider)
     if (existing?.siteId && existing?.gatewaySecret && existing?.accountId) {
@@ -490,37 +806,22 @@ export const expressConnectDisconnectEndpoint: Endpoint = {
       overrideAccess: true,
     })
 
-    const clearedSection =
-      provider === 'stripe'
-        ? {
-            ...(currentSettings?.stripe || {}),
-            enabled: false,
-            expressSiteId: '',
-            expressGatewaySecret: '',
-            expressAccountId: '',
-            expressAccountName: '',
-            expressAccountEmail: '',
-            expressPublishableKey: '',
-            expressChargesEnabled: false,
-            expressPayoutsEnabled: false,
-            expressStatus: 'disconnected',
-          }
-        : {
-            ...(currentSettings?.mollie || {}),
-            enabled: false,
-            expressSiteId: '',
-            expressGatewaySecret: '',
-            expressAccountId: '',
-            expressAccountName: '',
-            expressAccountEmail: '',
-            expressPaymentsEnabled: false,
-            expressStatus: 'disconnected',
-          }
+    const clearedSection = {
+      ...(currentSettings?.mollie || {}),
+      enabled: false,
+      expressSiteId: '',
+      expressGatewaySecret: '',
+      expressAccountId: '',
+      expressAccountName: '',
+      expressAccountEmail: '',
+      expressPaymentsEnabled: false,
+      expressStatus: 'disconnected',
+    }
 
     await req.payload.updateGlobal({
       slug: ASAAS_SLUGS.paymentSettings as any,
       data: {
-        [provider]: clearedSection,
+        mollie: clearedSection,
       } as any,
       overrideAccess: true,
     })

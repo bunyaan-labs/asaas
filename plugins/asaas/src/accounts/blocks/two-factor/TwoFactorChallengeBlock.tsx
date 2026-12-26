@@ -72,7 +72,7 @@ export const TwoFactorChallengeBlock: React.FC<TwoFactorChallengeBlockProps> = (
   const queryRedirect = redirectTo ?? searchParams?.get('redirect') ?? null
   const safeRedirect = isSafeInternalRedirectPath(
     queryRedirect,
-    pageUrls?.account || defaultRedirect || '/account',
+    pageUrls?.account || defaultRedirect || '/my-account',
   )
   const loginHref = safeRedirect.startsWith('/admin')
     ? '/admin/login'
