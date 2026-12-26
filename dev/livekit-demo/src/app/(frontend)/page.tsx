@@ -170,8 +170,8 @@ export default async function LiveKitDemoHomePage() {
               </span>
             </div>
             <p className="mt-1 text-xs text-slate-700">
-              Zero-setup hosted LiveKit WebRTC infrastructure managed by Bunyaan. Preview upcoming
-              plans and join the Early Access waitlist inside LiveKit Settings.
+              Zero-setup hosted LiveKit WebRTC infrastructure managed by Bunyaan. This service will
+              be launching soon.
             </p>
           </div>
         </div>

@@ -230,16 +230,21 @@ describe('LiveKitSettings 2-mode schema & Managed Coming Soon dashboard', () => 
     expect(masked.managedWebhookSecret).toContain('…')
   })
 
-  it('renders LiveKitManagedDashboard with Coming Soon badge, 4 pricing tiers, and Early Access waitlist link', () => {
+  it('renders LiveKitManagedDashboard with a Coming Soon notice and no packages or prices', () => {
     const html = renderToStaticMarkup(React.createElement(LiveKitManagedDashboard))
     expect(html).toContain('Coming Soon')
     expect(html).toContain('Bunyaan Managed LiveKit Service')
-    expect(html).toContain('Free')
-    expect(html).toContain('Starter')
-    expect(html).toContain('Growth')
-    expect(html).toContain('Pro')
-    expect(html).toContain('https://bunyaan.io/early-access?product=livekit&amp;plan=starter')
-    expect(html).toContain('no payment is collected today')
+    expect(html).toContain('launching soon')
+    expect(html).toContain('https://bunyaan.io')
+    expect(html).toContain('Self-Hosted / Third-Party LiveKit Server')
+    expect(html).not.toContain('$0/mo')
+    expect(html).not.toContain('$19/mo')
+    expect(html).not.toContain('$59/mo')
+    expect(html).not.toContain('$149/mo')
+    expect(html).not.toContain('Starter')
+    expect(html).not.toContain('Growth')
+    expect(html).not.toContain('Recommended')
+    expect(html).not.toContain('early-access')
   })
 })
 

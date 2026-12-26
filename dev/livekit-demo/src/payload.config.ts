@@ -25,7 +25,7 @@ const dirname = path.dirname(filename)
  *
  *   Choose one of two Service Modes:
  *     - Self-Hosted / Third-Party LiveKit Server (Docker, VPS, or LiveKit Cloud)
- *     - Bunyaan Managed Service (Coming Soon — Early Access waitlist)
+ *     - Bunyaan Managed Service (Coming Soon — launching soon)
  *
  * USING `@bunyaan/payload-livekit` STANDALONE (NO ASAAS REQUIRED):
  *   The plugin is 100% independent from Asaas. In a plain Payload CMS project,

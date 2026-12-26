@@ -36,9 +36,7 @@ export type { LiveKitManagedDashboardProps } from '../components/admin/LiveKitMa
 export {
   LIVEKIT_MANAGED_PORTAL_URL,
   LIVEKIT_MANAGED_EARLY_ACCESS_URL,
-  LIVEKIT_MANAGED_TIERS,
 } from '../constants/managedPublic'
-export type { LiveKitManagedPricingTier } from '../constants/managedPublic'
 // Browser E2EE helpers
 export {
   createE2EEOptions,

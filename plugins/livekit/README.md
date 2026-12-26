@@ -138,7 +138,7 @@ export default buildConfig({
 Open **Admin → Settings → LiveKit Settings** (`/admin/globals/livekit-settings`) and choose your **LiveKit Service Mode**:
 
 - **Self-Hosted / Third-Party LiveKit Server** — enter your LiveKit server URL, API Key, API Secret, and Webhook Secret from your own self-hosted LiveKit instance or any third-party provider such as LiveKit Cloud (plus optional S3/R2 egress recording credentials).
-- **Bunyaan Managed Service (Coming Soon)** — preview upcoming managed LiveKit hosting plans and join the Early Access waitlist at `bunyaan.io`.
+- **Bunyaan Managed Service (Coming Soon)** — managed LiveKit hosting by `bunyaan.io` will be launching soon.
 
 All secrets saved in **LiveKit Settings** are encrypted at rest with **AES-256-GCM** using `FIELD_ENCRYPTION_KEY` (or `PAYLOAD_SECRET`). No `LIVEKIT_*` environment variables are needed.
 

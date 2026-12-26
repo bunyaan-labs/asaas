@@ -50,7 +50,7 @@ export function createLiveKitSettingsGlobal(
     slug: 'livekit-settings',
     label: 'LiveKit Settings',
     admin: {
-      group: 'Settings',
+      group: 'LiveKit',
       description:
         'Choose between your own LiveKit server (self-hosted or third-party such as LiveKit Cloud) or Bunyaan Managed Service (Coming Soon) and configure encrypted server & recording credentials.',
     },
@@ -160,7 +160,8 @@ export function createLiveKitSettingsGlobal(
         admin: {
           hidden: true,
           condition: isMode('managed'),
-          description: 'API Secret issued by Bunyaan Managed LiveKit. Stored encrypted (AES-256-GCM).',
+          description:
+            'API Secret issued by Bunyaan Managed LiveKit. Stored encrypted (AES-256-GCM).',
         },
       },
       {
@@ -170,7 +171,8 @@ export function createLiveKitSettingsGlobal(
         admin: {
           hidden: true,
           condition: isMode('managed'),
-          description: 'Webhook secret for Bunyaan Managed LiveKit. Stored encrypted (AES-256-GCM).',
+          description:
+            'Webhook secret for Bunyaan Managed LiveKit. Stored encrypted (AES-256-GCM).',
         },
       },
       {
