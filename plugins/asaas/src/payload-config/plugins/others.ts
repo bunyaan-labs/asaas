@@ -159,7 +159,7 @@ export function createDefaultBetterAuthPluginOptions(
         ...betterAuthOptions,
         database: payloadAdapter({
           payloadClient: payload,
-          adapterConfig: { idType: 'text', transaction: false },
+          adapterConfig: { idType: 'text' },
         }),
         baseURL: baseURLConfig,
         ...(trustedOrigins.length > 0 ? { trustedOrigins } : {}),
