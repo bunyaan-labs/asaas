@@ -1,11 +1,22 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EgressStatus } from 'livekit-server-sdk'
-import { resolveConfig, resolveRuntimeLiveKitConfig, setResolvedConfig } from '../config'
-import { encryptLiveKitSecret } from '../security/secrets'
+import {
+  getLiveKitNotConfiguredMessage,
+  resolveConfig,
+  resolveRuntimeLiveKitConfig,
+  setResolvedConfig,
+} from '../config'
+import { encryptLiveKitSecret, isEncryptedSecret } from '../security/secrets'
 import { createWebhookEndpoint } from '../endpoints/webhook.endpoint'
+import { createTokenEndpoints } from '../endpoints/token.endpoint'
+import { createLiveKitSettingsGlobal } from '../globals/LiveKitSettings'
+import { generateToken } from '../services/token.service'
+import { LiveKitManagedDashboard } from '../components/admin/LiveKitManagedDashboard'
 
 const mockWebhookReceive = vi.fn()
 
@@ -18,22 +29,74 @@ vi.mock('../services/webhook.service', async (importOriginal) => {
 })
 
 describe('Runtime LiveKit settings resolution', () => {
+  const savedLiveKitEnv: Record<string, string | undefined> = {}
+  const liveKitEnvKeys = [
+    'LIVEKIT_URL',
+    'LIVEKIT_API_KEY',
+    'LIVEKIT_API_SECRET',
+    'LIVEKIT_WEBHOOK_SECRET',
+    'LIVEKIT_EGRESS_S3_BUCKET',
+    'LIVEKIT_EGRESS_S3_ACCESS_KEY',
+    'LIVEKIT_EGRESS_S3_SECRET_KEY',
+    'LIVEKIT_EGRESS_S3_REGION',
+    'LIVEKIT_EGRESS_S3_ENDPOINT',
+  ]
+
   beforeEach(() => {
     process.env.PAYLOAD_SECRET = 'test-master-secret-32-chars-minimum!'
+    for (const key of liveKitEnvKeys) {
+      savedLiveKitEnv[key] = process.env[key]
+    }
     setResolvedConfig(
       resolveConfig({
-        serverUrl: 'wss://env.example.com',
-        apiKey: 'env_key',
-        apiSecret: 'env_secret',
-        webhookSecret: 'env_wh',
+        serverUrl: 'wss://base.example.com',
+        apiKey: 'base_key',
+        apiSecret: 'base_secret',
+        webhookSecret: 'base_wh',
       }),
     )
   })
 
-  it('overlays decrypted credentials from livekit-settings global', async () => {
+  afterEach(() => {
+    for (const key of liveKitEnvKeys) {
+      if (savedLiveKitEnv[key] === undefined) {
+        delete process.env[key]
+      } else {
+        process.env[key] = savedLiveKitEnv[key]
+      }
+    }
+  })
+
+  it('does not read LIVEKIT_* environment variables in resolveConfig', () => {
+    process.env.LIVEKIT_URL = 'wss://env-should-be-ignored.livekit.cloud'
+    process.env.LIVEKIT_API_KEY = 'env_key'
+    process.env.LIVEKIT_API_SECRET = 'env_secret'
+    process.env.LIVEKIT_WEBHOOK_SECRET = 'env_wh'
+    process.env.LIVEKIT_EGRESS_S3_BUCKET = 'env-bucket'
+    process.env.LIVEKIT_EGRESS_S3_ACCESS_KEY = 'env-ak'
+    process.env.LIVEKIT_EGRESS_S3_SECRET_KEY = 'env-sk'
+    process.env.LIVEKIT_EGRESS_S3_REGION = 'eu-central-1'
+    process.env.LIVEKIT_EGRESS_S3_ENDPOINT = 'https://r2.example.com'
+
+    const resolved = resolveConfig({})
+    expect(resolved.mode).toBe('self-hosted')
+    expect(resolved.serverUrl).toBe('')
+    expect(resolved.apiKey).toBe('')
+    expect(resolved.apiSecret).toBe('')
+    expect(resolved.webhookSecret).toBe('')
+    expect(resolved.egress.bucket).toBe('')
+    expect(resolved.egress.accessKey).toBe('')
+    expect(resolved.egress.secretKey).toBe('')
+    expect(resolved.egress.region).toBe('us-east-1')
+    expect(resolved.egress.endpoint).toBe('')
+  })
+
+  it('overlays decrypted credentials from livekit-settings global for self-hosted and third-party modes', async () => {
     const payload = {
       findGlobal: vi.fn(async () => ({
         enabled: false,
+        mode: 'third-party',
+        providerName: 'LiveKit Cloud',
         serverUrl: 'wss://db.example.com',
         apiKey: 'db_key',
         apiSecret: encryptLiveKitSecret('db_api_secret'),
@@ -45,12 +108,131 @@ describe('Runtime LiveKit settings resolution', () => {
 
     const resolved = await resolveRuntimeLiveKitConfig(payload)
     expect(resolved.enabled).toBe(false)
+    expect(resolved.mode).toBe('third-party')
     expect(resolved.serverUrl).toBe('wss://db.example.com')
     expect(resolved.apiKey).toBe('db_key')
     expect(resolved.apiSecret).toBe('db_api_secret')
     expect(resolved.webhookSecret).toBe('db_wh_secret')
     expect(resolved.egress.bucket).toBe('db-bucket')
     expect(resolved.egress.secretKey).toBe('db_s3_secret')
+  })
+
+  it('isolates Bunyaan Managed mode, reports managedComingSoon in /health, and throws clear Coming Soon error', async () => {
+    const payload = {
+      config: { globals: [{ slug: 'livekit-settings' }], collections: [] },
+      findGlobal: vi.fn(async () => ({
+        enabled: true,
+        mode: 'managed',
+        serverUrl: 'wss://self-hosted-must-not-leak.example.com',
+        apiKey: 'self_key_must_not_leak',
+        apiSecret: encryptLiveKitSecret('self_secret_must_not_leak'),
+        webhookSecret: encryptLiveKitSecret('self_wh_must_not_leak'),
+      })),
+    } as any
+
+    const resolved = await resolveRuntimeLiveKitConfig(payload)
+    expect(resolved.mode).toBe('managed')
+    expect(resolved.serverUrl).toBe('')
+    expect(resolved.apiKey).toBe('')
+    expect(resolved.apiSecret).toBe('')
+    expect(resolved.webhookSecret).toBe('')
+    expect(getLiveKitNotConfiguredMessage(resolved)).toContain('coming soon')
+
+    const healthEndpoint = createTokenEndpoints('/livekit').find(
+      (ep) => ep.path === '/livekit/health',
+    )!
+    const healthRes = await healthEndpoint.handler({ payload } as any)
+    expect(healthRes.status).toBe(200)
+    const healthJson = await healthRes.json()
+    expect(healthJson.mode).toBe('managed')
+    expect(healthJson.configured).toBe(false)
+    expect(healthJson.managedComingSoon).toBe(true)
+
+    await expect(
+      generateToken({
+        roomSlug: 'demo',
+        participantName: 'Alice',
+        payload,
+      }),
+    ).rejects.toThrow(/coming soon/i)
+  })
+})
+
+describe('LiveKitSettings 3-mode schema & Managed Coming Soon dashboard', () => {
+  beforeEach(() => {
+    process.env.PAYLOAD_SECRET = 'test-master-secret-32-chars-minimum!'
+  })
+
+  it('defines self-hosted, third-party, and managed modes with conditional fields and encrypted managed secrets', () => {
+    const settings = createLiveKitSettingsGlobal()
+    const fields = settings.fields as any[]
+
+    const modeField = fields.find((f) => f.name === 'mode')
+    expect(modeField).toBeDefined()
+    expect(modeField.defaultValue).toBe('self-hosted')
+    expect(modeField.options.map((o: any) => o.value)).toEqual([
+      'self-hosted',
+      'third-party',
+      'managed',
+    ])
+
+    const uiField = fields.find((f) => f.name === 'managedServiceUI')
+    expect(uiField?.type).toBe('ui')
+    expect(uiField?.admin?.components?.Field).toBe(
+      '@bunyaan/payload-livekit/client#LiveKitManagedDashboard',
+    )
+    expect(uiField.admin.condition({ mode: 'managed' }, {})).toBe(true)
+    expect(uiField.admin.condition({ mode: 'self-hosted' }, {})).toBe(false)
+    expect(uiField.admin.condition({ mode: 'third-party' }, {})).toBe(false)
+
+    const serverCollapsible = fields.find(
+      (f) => f.type === 'collapsible' && f.label === 'Server Connection',
+    )
+    const egressCollapsible = fields.find(
+      (f) => f.type === 'collapsible' && f.label === 'Egress / Cloud Recording',
+    )
+    expect(serverCollapsible.admin.condition({}, {})).toBe(true) // legacy doc without mode
+    expect(serverCollapsible.admin.condition({ mode: 'self-hosted' }, {})).toBe(true)
+    expect(serverCollapsible.admin.condition({ mode: 'third-party' }, {})).toBe(true)
+    expect(serverCollapsible.admin.condition({ mode: 'managed' }, {})).toBe(false)
+    expect(egressCollapsible.admin.condition({ mode: 'managed' }, {})).toBe(false)
+
+    const providerNameField = serverCollapsible.fields.find((f: any) => f.name === 'providerName')
+    expect(providerNameField.admin.condition({ mode: 'third-party' }, {})).toBe(true)
+    expect(providerNameField.admin.condition({ mode: 'self-hosted' }, {})).toBe(false)
+    expect(providerNameField.admin.condition({ mode: 'managed' }, {})).toBe(false)
+
+    const beforeChange = settings.hooks!.beforeChange![0] as any
+    const stored = beforeChange({
+      data: {
+        mode: 'managed',
+        managedSecretKey: 'bn_lk_secret_123456',
+        managedWebhookSecret: 'bn_lk_wh_123456',
+      },
+      originalDoc: {},
+    })
+    expect(isEncryptedSecret(stored.managedSecretKey)).toBe(true)
+    expect(isEncryptedSecret(stored.managedWebhookSecret)).toBe(true)
+
+    const afterRead = settings.hooks!.afterRead![0] as any
+    const masked = afterRead({
+      doc: { ...stored },
+      req: { context: {} },
+    })
+    expect(masked.managedSecretKey).toContain('…')
+    expect(masked.managedWebhookSecret).toContain('…')
+  })
+
+  it('renders LiveKitManagedDashboard with Coming Soon badge, 4 pricing tiers, and Early Access waitlist link', () => {
+    const html = renderToStaticMarkup(React.createElement(LiveKitManagedDashboard))
+    expect(html).toContain('Coming Soon')
+    expect(html).toContain('Bunyaan Managed LiveKit Service')
+    expect(html).toContain('Free')
+    expect(html).toContain('Starter')
+    expect(html).toContain('Growth')
+    expect(html).toContain('Pro')
+    expect(html).toContain('https://bunyaan.io/early-access?product=livekit&amp;plan=starter')
+    expect(html).toContain('no payment is collected today')
   })
 })
 
@@ -127,14 +309,18 @@ describe('Webhook endpoint overrideAccess, egress upsert, and audit logging', ()
 })
 
 describe('Server/Client module boundaries', () => {
-  it('does not re-export client-only e2ee.service.ts from exports/server.ts', () => {
+  it('does not re-export client-only e2ee.service.ts or LiveKitManagedDashboard from server exports', () => {
     const dir = path.dirname(fileURLToPath(import.meta.url))
     const serverExport = readFileSync(path.resolve(dir, '../exports/server.ts'), 'utf8')
+    const rootExport = readFileSync(path.resolve(dir, '../index.ts'), 'utf8')
     const clientExport = readFileSync(path.resolve(dir, '../exports/client.ts'), 'utf8')
     const uiExport = readFileSync(path.resolve(dir, '../exports/ui.ts'), 'utf8')
 
     expect(serverExport).not.toContain('e2ee.service')
+    expect(serverExport).not.toContain('LiveKitManagedDashboard')
+    expect(rootExport).not.toContain('LiveKitManagedDashboard')
     expect(clientExport).toContain('e2ee.service')
+    expect(clientExport).toContain('LiveKitManagedDashboard')
     expect(uiExport).toContain('e2ee.service')
   })
 })

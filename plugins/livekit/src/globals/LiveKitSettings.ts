@@ -6,9 +6,34 @@ import {
   maskLiveKitSecret,
   tryDecryptLiveKitSecret,
 } from '../security/secrets'
-import type { LiveKitRoleCheck } from '../types'
+import type { LiveKitRoleCheck, LiveKitServiceMode } from '../types'
 
-const SECRET_FIELDS = ['apiSecret', 'webhookSecret', 'egressS3SecretKey'] as const
+const SECRET_FIELDS = [
+  'apiSecret',
+  'webhookSecret',
+  'egressS3SecretKey',
+  'managedSecretKey',
+  'managedWebhookSecret',
+] as const
+
+const DEFAULT_SERVICE_MODE: LiveKitServiceMode = 'self-hosted'
+
+const getSelectedMode = (data: any, siblingData: any): LiveKitServiceMode => {
+  const raw = siblingData?.mode ?? data?.mode ?? DEFAULT_SERVICE_MODE
+  return raw === 'self-hosted' || raw === 'third-party' || raw === 'managed'
+    ? raw
+    : DEFAULT_SERVICE_MODE
+}
+
+const isMode =
+  (target: LiveKitServiceMode) =>
+  (data: any, siblingData: any): boolean =>
+    getSelectedMode(data, siblingData) === target
+
+const isCustomServerMode = (data: any, siblingData: any): boolean => {
+  const m = getSelectedMode(data, siblingData)
+  return m === 'self-hosted' || m === 'third-party'
+}
 
 function safeMask(value: unknown): string {
   if (typeof value !== 'string' || !value) return ''
@@ -33,7 +58,8 @@ export function createLiveKitSettingsGlobal(
     label: 'LiveKit Settings',
     admin: {
       group: 'Settings',
-      description: 'Configure LiveKit server credentials, egress recording, and webhook.',
+      description:
+        'Choose your LiveKit service provider (Self-Hosted, Third-Party LiveKit, or Bunyaan Managed Service) and configure encrypted server & recording credentials.',
     },
     access: {
       read: ({ req: { user } }) => isAdmin(user),
@@ -79,17 +105,139 @@ export function createLiveKitSettingsGlobal(
         },
       },
       {
+        name: 'mode',
+        type: 'select',
+        label: 'LiveKit Service Mode',
+        defaultValue: DEFAULT_SERVICE_MODE,
+        options: [
+          { label: 'Self-Hosted LiveKit Server', value: 'self-hosted' },
+          { label: 'Third-Party LiveKit Service (e.g. LiveKit Cloud)', value: 'third-party' },
+          { label: 'Bunyaan Managed Service (Coming Soon)', value: 'managed' },
+        ],
+        admin: {
+          description:
+            'Choose between your own self-hosted LiveKit server, a third-party LiveKit provider (such as LiveKit Cloud), or Bunyaan Managed LiveKit Service (Coming Soon).',
+        },
+      },
+      {
+        name: 'managedServiceUI',
+        type: 'ui',
+        admin: {
+          components: {
+            Field: '@bunyaan/payload-livekit/client#LiveKitManagedDashboard',
+          },
+          condition: isMode('managed'),
+        },
+      },
+      // ---- Hidden future-ready Bunyaan Managed fields ----
+      {
+        name: 'managedTenantId',
+        type: 'text',
+        label: 'Managed Tenant ID',
+        admin: {
+          hidden: true,
+          condition: isMode('managed'),
+          description: 'Tenant ID issued by bunyaan.io once Managed LiveKit launches.',
+        },
+      },
+      {
+        name: 'managedServerUrl',
+        type: 'text',
+        label: 'Managed LiveKit Server URL',
+        admin: {
+          hidden: true,
+          readOnly: true,
+          condition: isMode('managed'),
+          description: 'Provisioned WebRTC server URL from Bunyaan Managed LiveKit.',
+        },
+      },
+      {
+        name: 'managedApiKey',
+        type: 'text',
+        label: 'Managed API Key',
+        admin: {
+          hidden: true,
+          condition: isMode('managed'),
+          description: 'API Key issued by Bunyaan Managed LiveKit.',
+        },
+      },
+      {
+        name: 'managedSecretKey',
+        type: 'text',
+        label: 'Managed Secret Key',
+        admin: {
+          hidden: true,
+          condition: isMode('managed'),
+          description: 'API Secret issued by Bunyaan Managed LiveKit. Stored encrypted (AES-256-GCM).',
+        },
+      },
+      {
+        name: 'managedWebhookSecret',
+        type: 'text',
+        label: 'Managed Webhook Secret',
+        admin: {
+          hidden: true,
+          condition: isMode('managed'),
+          description: 'Webhook secret for Bunyaan Managed LiveKit. Stored encrypted (AES-256-GCM).',
+        },
+      },
+      {
+        name: 'managedPlan',
+        type: 'text',
+        label: 'Managed Subscription Tier',
+        defaultValue: 'Free',
+        admin: {
+          hidden: true,
+          readOnly: true,
+          condition: isMode('managed'),
+          description: 'Synchronized plan tier from bunyaan.io.',
+        },
+      },
+      {
+        name: 'managedStatus',
+        type: 'select',
+        label: 'Managed Subscription Status',
+        defaultValue: 'unconnected',
+        options: [
+          { label: 'Active', value: 'active' },
+          { label: 'Trialing', value: 'trialing' },
+          { label: 'Past Due', value: 'past_due' },
+          { label: 'Canceled', value: 'canceled' },
+          { label: 'Unconnected', value: 'unconnected' },
+        ],
+        admin: {
+          hidden: true,
+          readOnly: true,
+          condition: isMode('managed'),
+          description: 'Synchronized billing status from bunyaan.io.',
+        },
+      },
+      {
         type: 'collapsible',
         label: 'Server Connection',
-        admin: { initCollapsed: false },
+        admin: {
+          initCollapsed: false,
+          condition: isCustomServerMode,
+        },
         fields: [
+          {
+            name: 'providerName',
+            type: 'text',
+            label: 'Provider Name (Optional)',
+            admin: {
+              condition: isMode('third-party'),
+              placeholder: 'LiveKit Cloud',
+              description:
+                'Optional label for your third-party LiveKit provider (e.g. LiveKit Cloud).',
+            },
+          },
           {
             name: 'serverUrl',
             type: 'text',
             label: 'LiveKit Server URL',
             admin: {
               description:
-                'wss://project.livekit.cloud or your self-hosted instance. Overrides LIVEKIT_URL env var.',
+                'WebSocket URL for your self-hosted LiveKit server (e.g. wss://livekit.yourdomain.com or ws://localhost:7880) or third-party provider (e.g. wss://your-project.livekit.cloud).',
               placeholder: 'wss://your-app.livekit.cloud',
             },
           },
@@ -98,7 +246,7 @@ export function createLiveKitSettingsGlobal(
             type: 'text',
             label: 'API Key',
             admin: {
-              description: 'Overrides LIVEKIT_API_KEY env var.',
+              description: 'LiveKit API Key issued by your LiveKit server or provider.',
             },
           },
           {
@@ -106,7 +254,7 @@ export function createLiveKitSettingsGlobal(
             type: 'text',
             label: 'API Secret',
             admin: {
-              description: 'Overrides LIVEKIT_API_SECRET env var. Stored encrypted (AES-256-GCM).',
+              description: 'LiveKit API Secret. Stored encrypted at rest (AES-256-GCM).',
             },
           },
           {
@@ -115,7 +263,7 @@ export function createLiveKitSettingsGlobal(
             label: 'Webhook Secret',
             admin: {
               description:
-                'Used to verify HMAC signatures on incoming LiveKit webhook events. Overrides LIVEKIT_WEBHOOK_SECRET env var. Stored encrypted (AES-256-GCM).',
+                'Used to verify HMAC signatures on incoming LiveKit webhook events. Stored encrypted at rest (AES-256-GCM).',
             },
           },
         ],
@@ -123,7 +271,10 @@ export function createLiveKitSettingsGlobal(
       {
         type: 'collapsible',
         label: 'Egress / Cloud Recording',
-        admin: { initCollapsed: true },
+        admin: {
+          initCollapsed: true,
+          condition: isCustomServerMode,
+        },
         fields: [
           {
             name: 'egressS3Bucket',

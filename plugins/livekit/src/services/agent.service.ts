@@ -1,7 +1,7 @@
 import 'only-server'
 import type { BasePayload } from 'payload'
 import { AgentDispatchClient } from 'livekit-server-sdk'
-import { resolveRuntimeLiveKitConfig } from '../config'
+import { assertLiveKitCredentials, resolveRuntimeLiveKitConfig } from '../config'
 
 /**
  * LiveKit Agents integration.
@@ -31,9 +31,7 @@ export interface DispatchAgentOptions {
  */
 export async function dispatchAgent(options: DispatchAgentOptions): Promise<void> {
   const config = await resolveRuntimeLiveKitConfig(options.payload)
-  if (!config.serverUrl || !config.apiKey || !config.apiSecret) {
-    throw new Error('[@bunyaan/payload-livekit] LiveKit credentials not configured.')
-  }
+  assertLiveKitCredentials(config)
 
   const apiUrl = config.serverUrl.replace('wss://', 'https://').replace('ws://', 'http://')
   const metadata = JSON.stringify({

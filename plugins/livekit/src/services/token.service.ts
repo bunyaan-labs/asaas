@@ -1,7 +1,11 @@
 import 'only-server'
 import { AccessToken } from 'livekit-server-sdk'
 import type { BasePayload } from 'payload'
-import { resolveRuntimeLiveKitConfig, type ResolvedLiveKitConfig } from '../config'
+import {
+  assertLiveKitCredentials,
+  resolveRuntimeLiveKitConfig,
+  type ResolvedLiveKitConfig,
+} from '../config'
 import type { TokenRequest, TokenResponse, ParticipantRole } from '../types'
 
 function buildGrants(role: ParticipantRole, roomName: string) {
@@ -54,9 +58,7 @@ export async function generateToken(
 ): Promise<TokenResponse> {
   const config =
     request.configOverride ?? (await resolveRuntimeLiveKitConfig(request.payload))
-  if (!config.apiKey || !config.apiSecret) {
-    throw new Error('[@bunyaan/payload-livekit] API credentials not configured.')
-  }
+  assertLiveKitCredentials(config, { requireServerUrl: false })
 
   const {
     roomSlug,

@@ -2,7 +2,10 @@ import Link from 'next/link'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
-import { getLiveKitConnectionStatus } from '@/lib/getLiveKitConnectionStatus'
+import {
+  getLiveKitConnectionStatus,
+  type LiveKitConnectionStatus,
+} from '@/lib/getLiveKitConnectionStatus'
 import { CreateRoomForm } from './CreateRoomForm'
 import { CopyInviteButton } from './CopyInviteButton'
 
@@ -31,7 +34,12 @@ export default async function LiveKitDemoHomePage() {
   let rooms: LiveRoomSummary[] = []
   let dbError = false
   let isSignedIn = false
-  let connection = { configured: false, serverUrl: '', source: 'missing' as 'env-or-db' | 'missing' }
+  let connection: LiveKitConnectionStatus = {
+    configured: false,
+    serverUrl: '',
+    mode: 'self-hosted',
+    source: 'missing',
+  }
 
   try {
     const payload = await getPayload({ config: configPromise })
@@ -73,8 +81,10 @@ export default async function LiveKitDemoHomePage() {
             }`}
           >
             {connection.configured
-              ? `Connected: ${connection.serverUrl}`
-              : 'LiveKit server not configured'}
+              ? `Connected (${connection.mode}): ${connection.serverUrl}`
+              : connection.mode === 'managed'
+                ? 'Bunyaan Managed LiveKit (Coming Soon)'
+                : 'LiveKit server not configured'}
           </span>
         </div>
 
@@ -125,51 +135,65 @@ export default async function LiveKitDemoHomePage() {
       >
         <h2 className="text-base font-bold">LiveKit Server Connection</h2>
         <p className="mt-1">
-          Configure your LiveKit SFU connection in <strong>either</strong> place below (Admin
-          Settings overrides <code>.env</code> at runtime without restarting):
+          Configure your LiveKit SFU connection directly in{' '}
+          <Link className="font-semibold underline" href="/admin/globals/livekit-settings">
+            Admin → Settings → LiveKit Settings
+          </Link>{' '}
+          (encrypted at rest with AES-256-GCM — no <code>LIVEKIT_*</code> env variables needed):
         </p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
           <div className="min-w-0 rounded-xl border border-black/10 bg-white/80 p-4">
-            <h3 className="font-semibold text-slate-900">Option A — Environment Variables</h3>
+            <h3 className="font-semibold text-slate-900">1. Self-Hosted LiveKit</h3>
             <p className="mt-1 text-xs text-slate-600">
-              Edit <code className="break-all">dev/livekit-demo/.env</code> (copy from{' '}
-              <code>.env.example</code>):
+              Connect your own LiveKit server or run locally with Docker:
             </p>
-            <pre className="mt-2 max-w-full overflow-x-auto rounded-lg bg-slate-950 p-3 text-xs text-slate-100">{`LIVEKIT_URL=wss://your-project.livekit.cloud
-LIVEKIT_API_KEY=your-api-key
-LIVEKIT_API_SECRET=your-api-secret
-LIVEKIT_WEBHOOK_SECRET=your-webhook-secret`}</pre>
-            <p className="mt-2 text-xs text-slate-600">
-              No cloud account? Run locally with Docker:
-            </p>
-            <pre className="mt-1 max-w-full overflow-x-auto rounded-lg bg-slate-100 p-2 text-[11px] text-slate-800">
+            <pre className="mt-2 max-w-full overflow-x-auto rounded-lg bg-slate-100 p-2 text-[11px] text-slate-800">
               docker run --rm -p 7880:7880 -p 7881:7881 -p 7882:7882/udp livekit/livekit-server --dev
             </pre>
+            <p className="mt-2 text-xs text-slate-600">
+              URL: <code>ws://localhost:7880</code>, Key: <code>devkey</code>, Secret:{' '}
+              <code>secret</code>
+            </p>
           </div>
           <div className="min-w-0 rounded-xl border border-black/10 bg-white/80 p-4">
-            <h3 className="font-semibold text-slate-900">Option B — Payload Admin UI</h3>
+            <h3 className="font-semibold text-slate-900">2. Third-Party LiveKit</h3>
             <p className="mt-1 text-xs text-slate-600">
-              Save credentials encrypted at rest (AES-256-GCM) in Payload Admin:
+              Select <strong>Third-Party LiveKit Service</strong> and enter credentials from
+              LiveKit Cloud or any LiveKit-compatible provider.
             </p>
             <Link
               href="/admin/globals/livekit-settings"
               className="mt-3 inline-block max-w-full break-all rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
             >
-              Open /admin/globals/livekit-settings
+              Open LiveKit Settings
             </Link>
-            <p className="mt-3 text-xs text-slate-600">
-              <strong>Webhooks:</strong> Point LiveKit Server webhooks to{' '}
-              <code className="break-all">/api/livekit/webhooks</code> to auto-update room status,
-              sessions, and audit logs.
-            </p>
-            <p className="mt-2 text-xs text-slate-600">
-              <strong>Health check:</strong>{' '}
-              <a className="break-all font-medium underline" href="/api/livekit/health" target="_blank" rel="noreferrer">
-                GET /api/livekit/health
-              </a>
+          </div>
+          <div className="min-w-0 rounded-xl border border-blue-200 bg-blue-50/70 p-4">
+            <div className="flex items-center gap-2">
+              <h3 className="font-semibold text-slate-900">3. Bunyaan Managed</h3>
+              <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                Coming Soon
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-slate-700">
+              Zero-setup hosted LiveKit WebRTC infrastructure managed by Bunyaan. Preview upcoming
+              plans and join the Early Access waitlist inside LiveKit Settings.
             </p>
           </div>
         </div>
+        <p className="mt-3 text-xs text-slate-600">
+          <strong>Webhooks:</strong> Point LiveKit Server webhooks to{' '}
+          <code className="break-all">/api/livekit/webhooks</code>.{' '}
+          <strong>Health check:</strong>{' '}
+          <a
+            className="break-all font-medium underline"
+            href="/api/livekit/health"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GET /api/livekit/health
+          </a>
+        </p>
       </section>
 
       {/* ── Create Your Own Conference Room ─────────────────────────────────── */}
