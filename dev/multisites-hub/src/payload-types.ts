@@ -14189,6 +14189,29 @@ export interface PaymentSetting {
     expressPublishableKey?: string | null;
     expressChargesEnabled?: boolean | null;
     expressPayoutsEnabled?: boolean | null;
+    expressEnvironment?: ('test' | 'live') | null;
+    expressTest?: {
+      siteId?: string | null;
+      gatewaySecret?: string | null;
+      accountId?: string | null;
+      accountName?: string | null;
+      accountEmail?: string | null;
+      publishableKey?: string | null;
+      chargesEnabled?: boolean | null;
+      payoutsEnabled?: boolean | null;
+      status?: ('unconnected' | 'connected' | 'restricted' | 'disconnected') | null;
+    };
+    expressLive?: {
+      siteId?: string | null;
+      gatewaySecret?: string | null;
+      accountId?: string | null;
+      accountName?: string | null;
+      accountEmail?: string | null;
+      publishableKey?: string | null;
+      chargesEnabled?: boolean | null;
+      payoutsEnabled?: boolean | null;
+      status?: ('unconnected' | 'connected' | 'restricted' | 'disconnected') | null;
+    };
     expressStatus?: ('unconnected' | 'connected' | 'restricted' | 'disconnected') | null;
   };
   bankTransfer?: {
@@ -15408,6 +15431,33 @@ export interface PaymentSettingsSelect<T extends boolean = true> {
         expressPublishableKey?: T;
         expressChargesEnabled?: T;
         expressPayoutsEnabled?: T;
+        expressEnvironment?: T;
+        expressTest?:
+          | T
+          | {
+              siteId?: T;
+              gatewaySecret?: T;
+              accountId?: T;
+              accountName?: T;
+              accountEmail?: T;
+              publishableKey?: T;
+              chargesEnabled?: T;
+              payoutsEnabled?: T;
+              status?: T;
+            };
+        expressLive?:
+          | T
+          | {
+              siteId?: T;
+              gatewaySecret?: T;
+              accountId?: T;
+              accountName?: T;
+              accountEmail?: T;
+              publishableKey?: T;
+              chargesEnabled?: T;
+              payoutsEnabled?: T;
+              status?: T;
+            };
         expressStatus?: T;
       };
   bankTransfer?:
