@@ -29,7 +29,7 @@ export const stripeCustomerPortalEndpoint: Endpoint = {
     const token = url.searchParams.get('token')
     const subId = url.searchParams.get('subId')
     const requestedFlow = url.searchParams.get('flow')
-    const defaultReturnPath = token || !req.user ? `${baseUrl}/` : `${baseUrl}/account/orders`
+    const defaultReturnPath = token || !req.user ? `${baseUrl}/` : `${baseUrl}/my-account/orders`
     const returnPath = url.searchParams.get('returnUrl') || defaultReturnPath
 
     let targetSubId: string | null = null

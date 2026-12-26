@@ -400,8 +400,22 @@ export const settingsLocales = {
   labelCheckoutSlug: { en: 'Checkout Page Slug', ar: 'رابط الدفع' },
   labelLoginSlug: { en: 'Login Page Slug', ar: 'رابط تسجيل الدخول' },
   labelRegisterSlug: { en: 'Register Page Slug', ar: 'رابط إنشاء حساب' },
-  labelAccountSlug: { en: 'Account Page Slug', ar: 'رابط الحساب' },
-  labelProfileSlug: { en: 'Profile Page Slug', ar: 'رابط الملف الشخصي' },
+  labelAccountSlug: {
+    en: 'Account Dashboard Slug',
+    ar: 'رابط لوحة الحساب',
+  },
+  descriptionAccountSlug: {
+    en: 'Single CMS page (in Pages) for the signed-in user\'s account hub, and base prefix for nested account sub-pages (e.g. /my-account, /my-account/addresses).',
+    ar: 'صفحة واحدة في نظام إدارة المحتوى (ضمن Pages) للوحة تحكم حساب المستخدم المسجّل، والبادئة الأساسية للصفحات الفرعية للحساب (مثل: /my-account و/my-account/addresses).',
+  },
+  labelProfileSlug: {
+    en: 'My Profile Page Slug (Private)',
+    ar: 'رابط صفحة ملفي الشخصي (خاص)',
+  },
+  descriptionProfileSlug: {
+    en: 'Single CMS page (in Pages using the Profile block) where the signed-in user views and edits their own profile (e.g. /my-profile). Checked against the Pages collection.',
+    ar: 'صفحة واحدة في نظام إدارة المحتوى (ضمن Pages بمكوّن Profile) يطّلع فيها المستخدم المسجّل على ملفه الشخصي ويعدّله (مثل: /my-profile). يتم التحقق منها في مجموعة Pages.',
+  },
   labelBookingSlug: { en: 'Booking Page Slug', ar: 'رابط الحجز' },
   labelSearchSlug: { en: 'Search Page Slug', ar: 'رابط البحث' },
   labelPostsSlug: { en: 'Blog Page Slug', ar: 'رابط المدونة' },
@@ -438,24 +452,44 @@ export const settingsLocales = {
     ar: 'رابط صفحة تأكيد الطلب والحجز',
   },
   labelOrdersSlug: {
-    en: 'Orders History Page Slug',
-    ar: 'رابط صفحة سجل الطلبات',
+    en: 'Orders History Sub-path / Slug',
+    ar: 'رابط سجل الطلبات',
+  },
+  descriptionOrdersSlug: {
+    en: 'Sub-path under Account Dashboard Slug (e.g. /my-account/orders) or matching standalone page (e.g. /my-orders).',
+    ar: 'مسار فرعي تحت رابط لوحة الحساب (مثل: /my-account/orders) أو صفحة مستقلة مطابقة (مثل: /my-orders).',
   },
   labelOrderDetailSlug: {
     en: 'Order Detail Page Slug',
     ar: 'رابط صفحة تفاصيل الطلب',
   },
+  descriptionOrderDetailSlug: {
+    en: 'Single CMS page (in Pages using the Order Detail block) showing a specific order breakdown and invoice (e.g. /my-order-detail).',
+    ar: 'صفحة واحدة في نظام إدارة المحتوى (ضمن Pages بمكوّن Order Detail) تعرض تفاصيل طلب محدد والفاتورة (مثل: /my-order-detail).',
+  },
   labelFavouritesSlug: {
-    en: 'Favourites Page Slug',
-    ar: 'رابط صفحة المفضلة',
+    en: 'Favourites Sub-path / Slug',
+    ar: 'رابط المفضلة',
+  },
+  descriptionFavouritesSlug: {
+    en: 'Sub-path under Account Dashboard Slug (e.g. /my-account/favourites) or matching standalone page (e.g. /my-favourites).',
+    ar: 'مسار فرعي تحت رابط لوحة الحساب (مثل: /my-account/favourites) أو صفحة مستقلة مطابقة (مثل: /my-favourites).',
   },
   labelBookingsSlug: {
-    en: 'Bookings History Page Slug',
-    ar: 'رابط صفحة سجل الحجوزات',
+    en: 'Bookings History Sub-path / Slug',
+    ar: 'رابط سجل الحجوزات',
+  },
+  descriptionBookingsSlug: {
+    en: 'Sub-path under Account Dashboard Slug (e.g. /my-account/bookings) or matching standalone page (e.g. /my-bookings).',
+    ar: 'مسار فرعي تحت رابط لوحة الحساب (مثل: /my-account/bookings) أو صفحة مستقلة مطابقة (مثل: /my-bookings).',
   },
   labelBookingDetailSlug: {
     en: 'Booking Detail Page Slug',
     ar: 'رابط صفحة تفاصيل الحجز',
+  },
+  descriptionBookingDetailSlug: {
+    en: 'Single CMS page (in Pages using the Booking Detail block) showing a specific appointment\'s details (e.g. /my-booking-detail).',
+    ar: 'صفحة واحدة في نظام إدارة المحتوى (ضمن Pages بمكوّن Booking Detail) تعرض تفاصيل موعد محدد (مثل: /my-booking-detail).',
   },
   labelContactSlug: {
     en: 'Contact Page Slug',
@@ -486,32 +520,32 @@ export const settingsLocales = {
     ar: 'رابط صفحة العناوين',
   },
   descriptionAddressesSlug: {
-    en: 'Sub-path for addresses page under account (e.g. account/addresses)',
-    ar: 'المسار الفرعي لصفحة العناوين تحت الحساب (مثل: account/addresses)',
+    en: 'Sub-path for addresses page under Account Dashboard Slug (e.g. /my-account/addresses).',
+    ar: 'المسار الفرعي لصفحة العناوين تحت رابط لوحة الحساب (مثل: /my-account/addresses).',
   },
   labelNotificationsSlug: {
     en: 'Notifications Page Slug',
     ar: 'رابط صفحة الإشعارات',
   },
   descriptionNotificationsSlug: {
-    en: 'Sub-path for notifications page under account',
-    ar: 'المسار الفرعي لصفحة الإشعارات تحت الحساب',
+    en: 'Sub-path for notifications page under Account Dashboard Slug (e.g. /my-account/notifications).',
+    ar: 'المسار الفرعي لصفحة الإشعارات تحت رابط لوحة الحساب (مثل: /my-account/notifications).',
   },
   labelSecuritySlug: {
     en: 'Security & 2FA Page Slug',
     ar: 'رابط صفحة الأمان والمصادقة الثنائية',
   },
   descriptionSecuritySlug: {
-    en: 'Sub-path for security & 2FA page under account',
-    ar: 'المسار الفرعي لصفحة الأمان والمصادقة الثنائية تحت الحساب',
+    en: 'Sub-path for security & 2FA page under Account Dashboard Slug (e.g. /my-account/security).',
+    ar: 'المسار الفرعي لصفحة الأمان والمصادقة الثنائية تحت رابط لوحة الحساب (مثل: /my-account/security).',
   },
   labelReviewsSlug: {
     en: 'Reviews Page Slug',
     ar: 'رابط صفحة التقييمات',
   },
   descriptionReviewsSlug: {
-    en: 'Sub-path for reviews page under account',
-    ar: 'المسار الفرعي لصفحة التقييمات تحت الحساب',
+    en: 'Sub-path for reviews page under Account Dashboard Slug (e.g. /my-account/reviews).',
+    ar: 'المسار الفرعي لصفحة التقييمات تحت رابط لوحة الحساب (مثل: /my-account/reviews).',
   },
   labelNewsletterUnsubscribeSlug: {
     en: 'Newsletter Unsubscribe Page Slug',
@@ -521,7 +555,14 @@ export const settingsLocales = {
     en: 'Path for newsletter unsubscribe page',
     ar: 'المسار لصفحة إلغاء الاشتراك في النشرة البريدية',
   },
-  labelPublicProfileSlug: { en: 'Public Profile Prefix', ar: 'بادئة الملف الشخصي العام' },
+  labelPublicProfileSlug: {
+    en: 'Public Profile URL Prefix',
+    ar: 'بادئة رابط الملف الشخصي العام',
+  },
+  descriptionPublicProfileSlug: {
+    en: 'Dynamic URL prefix for viewing any user\'s public read-only profile at /<prefix>/<userId> (e.g. /u/123). Not a standalone page — checked against Page Templates (Users template with the Public Profile block).',
+    ar: 'بادئة رابط ديناميكية لعرض الملف الشخصي العام (للقراءة فقط) لأي مستخدم عبر /<prefix>/<userId> (مثل: /u/123). ليست صفحة مستقلة — يتم التحقق منها في قوالب الصفحات Page Templates (قالب users مع مكوّن Public Profile).',
+  },
   labelNotFoundSlug: { en: '404 Not Found Page', ar: 'صفحة 404 غير موجودة' },
   labelOfflineSlug: { en: 'Offline Page', ar: 'صفحة عدم الاتصال' },
 }

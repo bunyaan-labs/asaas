@@ -465,10 +465,10 @@ describe('Non-destructive Seeding vs --override Behavior', () => {
 describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => {
   it('resolveCandidatePageSlugs & matchPageForSlug resolve account sub-paths against ${accountSlug}/${subpath}', () => {
     const seededPages = [
-      { id: '1', slug: 'account/addresses', title: 'Saved Addresses' },
-      { id: '2', slug: 'account/notifications', title: 'Notifications & Alerts' },
-      { id: '3', slug: 'account/security', title: 'Security & Two-Factor Auth' },
-      { id: '4', slug: 'account/reviews', title: 'My Reviews' },
+      { id: '1', slug: 'my-account/addresses', title: 'Saved Addresses' },
+      { id: '2', slug: 'my-account/notifications', title: 'Notifications & Alerts' },
+      { id: '3', slug: 'my-account/security', title: 'Security & Two-Factor Auth' },
+      { id: '4', slug: 'my-account/reviews', title: 'My Reviews' },
       { id: '5', slug: 'newsletter/unsubscribe', title: 'Newsletter Unsubscribe' },
       { id: '6', slug: 'dashboard/addresses', title: 'Custom Dashboard Addresses' },
     ]
@@ -489,15 +489,15 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
       resolveCandidatePageSlugs({
         fieldPath: 'addressesSlug',
         value: 'addresses',
-        accountSlug: 'account',
+        accountSlug: 'my-account',
       }),
-    ).toEqual(['account/addresses', 'addresses'])
+    ).toEqual(['my-account/addresses', 'addresses'])
 
     expect(
       matchPageForSlug(seededPages, {
         fieldPath: 'addressesSlug',
         value: 'addresses',
-        accountSlug: 'account',
+        accountSlug: 'my-account',
       })?.id,
     ).toBe('1')
 
@@ -505,7 +505,7 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
       matchPageForSlug(seededPages, {
         fieldPath: 'notificationsSlug',
         value: 'notifications',
-        accountSlug: 'account',
+        accountSlug: 'my-account',
       })?.id,
     ).toBe('2')
 
@@ -513,7 +513,7 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
       matchPageForSlug(seededPages, {
         fieldPath: 'securitySlug',
         value: 'security',
-        accountSlug: 'account',
+        accountSlug: 'my-account',
       })?.id,
     ).toBe('3')
 
@@ -521,7 +521,7 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
       matchPageForSlug(seededPages, {
         fieldPath: 'reviewsSlug',
         value: 'reviews',
-        accountSlug: 'account',
+        accountSlug: 'my-account',
       })?.id,
     ).toBe('4')
 
@@ -529,7 +529,7 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
       matchPageForSlug(seededPages, {
         fieldPath: 'newsletterUnsubscribeSlug',
         value: 'newsletter/unsubscribe',
-        accountSlug: 'account',
+        accountSlug: 'my-account',
       })?.id,
     ).toBe('5')
 
@@ -545,13 +545,13 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
     expect(
       resolveCandidatePageSlugs({
         fieldPath: 'addressesSlug',
-        value: 'account/addresses',
-        accountSlug: 'account',
+        value: 'my-account/addresses',
+        accountSlug: 'my-account',
       }),
-    ).toEqual(['account/addresses'])
+    ).toEqual(['my-account/addresses'])
   })
 
-  it('seedPages seeds account/reviews, newsletter/unsubscribe, and all required page-slug entries with blocks', async () => {
+  it('seedPages seeds my-account/reviews, newsletter/unsubscribe, and all required page-slug entries with blocks', async () => {
     const mock = createStatefulMockPayload()
 
     const result = await seedPages(mock.payload, { silent: true })
@@ -562,10 +562,10 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
 
     // All 5 previously unreported/unmatched settings pages exist with proper UI blocks & initial content
     const expectedSubPages: Array<[string, string]> = [
-      ['account/addresses', 'addressList'],
-      ['account/notifications', 'notificationsList'],
-      ['account/security', 'accountSecurity'],
-      ['account/reviews', 'reviewsList'],
+      ['my-account/addresses', 'addressList'],
+      ['my-account/notifications', 'notificationsList'],
+      ['my-account/security', 'accountSecurity'],
+      ['my-account/reviews', 'reviewsList'],
       ['newsletter/unsubscribe', 'newsletterUnsubscribe'],
     ]
 
@@ -576,7 +576,7 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
       expect((doc?.layout as any[])[0]?.blockType).toBe(expectedBlockType)
     }
 
-    const reviewsDoc = pageBySlug.get('account/reviews')
+    const reviewsDoc = pageBySlug.get('my-account/reviews')
     expect((reviewsDoc?.layout as any[])[0]?.title).toBeTruthy()
     expect((reviewsDoc?.layout as any[])[0]?.subtitle).toBeTruthy()
 
@@ -586,6 +586,10 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
 
     // Settings global receives newsletterUnsubscribeSlug alongside every other default page slug
     const settings = mock.globals.settings
+    expect(settings.accountSlug).toBe('my-account')
+    expect(settings.profileSlug).toBe('my-profile')
+    expect(settings.orderDetailSlug).toBe('my-order-detail')
+    expect(settings.bookingDetailSlug).toBe('my-booking-detail')
     expect(settings.newsletterUnsubscribeSlug).toBe('newsletter/unsubscribe')
     expect(settings.addressesSlug).toBe('addresses')
     expect(settings.notificationsSlug).toBe('notifications')
@@ -652,7 +656,7 @@ describe('Page Slugs Seeding, Sub-path Detection & Missing System Pages', () => 
     expect(result.errors).toEqual([])
 
     const slugs = new Set((mock.store.pages ?? []).map((p) => String(p.slug)))
-    expect(slugs.has('account/reviews')).toBe(true)
+    expect(slugs.has('my-account/reviews')).toBe(true)
     expect(slugs.has('newsletter/unsubscribe')).toBe(true)
     expect(mock.globals.settings?.newsletterUnsubscribeSlug).toBe('newsletter/unsubscribe')
   })

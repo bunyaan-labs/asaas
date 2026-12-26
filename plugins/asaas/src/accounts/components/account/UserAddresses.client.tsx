@@ -239,7 +239,7 @@ export const UserAddressesClient: React.FC = () => {
       <div className="container mx-auto max-w-5xl px-4 sm:px-6">
         {/* Back Link */}
         <Link
-          href="/account"
+          href="/my-account"
           className="inline-flex items-center gap-2 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors mb-6"
         >
           {isRtl ? <ArrowRight className="size-4" /> : <ArrowLeft className="size-4" />}

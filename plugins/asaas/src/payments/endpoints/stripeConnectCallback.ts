@@ -24,7 +24,7 @@ export const stripeConnectCallbackEndpoint: Endpoint = {
     const errorParam = searchParams.get('error')
     const errorDescription = searchParams.get('error_description')
 
-    const fallbackUrl = `${await getPageUrl('account').catch(() => '/account')}/stripe-connect`
+    const fallbackUrl = `${await getPageUrl('account').catch(() => '/my-account')}/stripe-connect`
 
     const redirectWithError = (msg: string, destination = fallbackUrl) => {
       const destUrl = new URL(

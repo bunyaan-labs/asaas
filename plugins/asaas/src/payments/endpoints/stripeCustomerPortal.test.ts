@@ -178,7 +178,7 @@ describe('stripeCustomerPortalEndpoint (/api/stripe/portal)', () => {
     } as any)
 
     expect(sessionsCreateMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({ return_url: 'http://localhost:3000/account/orders' }),
+      expect.objectContaining({ return_url: 'http://localhost:3000/my-account/orders' }),
       undefined,
     )
   })

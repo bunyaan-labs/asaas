@@ -663,7 +663,7 @@ export const OrdersHistoryClient: React.FC<OrdersHistoryProps> = ({
         {/* ── Breadcrumbs & Back ───────────────────────────────────── */}
         <div className="mb-6">
           <Link
-            href="/account"
+            href="/my-account"
             className="inline-flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors"
           >
             {isRtl ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}

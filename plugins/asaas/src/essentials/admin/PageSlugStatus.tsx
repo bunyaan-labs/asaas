@@ -60,7 +60,7 @@ export function resolveCandidatePageSlugs({
 
   const fieldName = (fieldPath || '').split('.').pop() || ''
   if (ACCOUNT_SUBPATH_FIELDS.has(fieldName)) {
-    const accountBase = normalizePageSlugValue(accountSlug) || 'account'
+    const accountBase = normalizePageSlugValue(accountSlug) || 'my-account'
     const prefixedPrefix = `${accountBase.toLowerCase()}/`
     if (normalizedSlug.toLowerCase().startsWith(prefixedPrefix)) {
       return [normalizedSlug]
