@@ -1,6 +1,7 @@
 'use server'
 import { getResolvedPayload } from '../../../core/utils/getResolvedPayload'
 
+import { readRuntimeServerUrl } from '../../utils/expressGateway'
 import { signPortalToken } from '../../utils/portalToken'
 import { ASAAS_SLUGS } from '../asaas/constants'
 
@@ -64,10 +65,7 @@ export async function requestGuestPortalLink(email: string): Promise<RequestGues
       expiresInHours: 24,
     })
 
-    const baseUrl =
-      process.env.NEXT_PUBLIC_SERVER_URL ||
-      process.env.PAYLOAD_PUBLIC_SERVER_URL ||
-      'http://localhost:3000'
+    const baseUrl = readRuntimeServerUrl() || 'http://localhost:3000'
     const portalUrl = `${baseUrl}/api/stripe/portal?token=${token}`
 
     const productName =

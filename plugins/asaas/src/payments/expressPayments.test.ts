@@ -65,8 +65,10 @@ import {
   getExpressConnectPageUrl,
   isLocalhostUrl,
   isProductionRuntime,
+  readRuntimeServerUrl,
   resolveActiveStripeExpressEnvironment,
   resolveMollieOperatingMode,
+  resolveRequestStoreOrigin,
   resolveStripeExpressSlot,
   resolveStripeOperatingMode,
   signExpressBrokerRequest,
@@ -1175,6 +1177,136 @@ describe('Bunyaan Express Payments (Stripe Express & Mollie Express)', () => {
       expect(result.admin?.components?.header).toContain(
         '@bunyaan/asaas/admin/StripeTestModeBannerServer#StripeTestModeBannerServer',
       )
+    })
+
+    it('resolves deployed subdomain origins over build-time localhost:3030 and enforces Test-only on localhost', async () => {
+      const originalNodeEnv = process.env.NODE_ENV
+      const originalNextPublicUrl = process.env.NEXT_PUBLIC_SERVER_URL
+      const originalPayloadPublicUrl = process.env.PAYLOAD_PUBLIC_SERVER_URL
+
+      try {
+        // 1. Subdomain in X-Forwarded-Host beats stale localhost:3030 env var
+        process.env.NEXT_PUBLIC_SERVER_URL = 'http://localhost:3030'
+        expect(readRuntimeServerUrl()).toBe('http://localhost:3030')
+        expect(
+          resolveRequestStoreOrigin(
+            new Headers({
+              'x-forwarded-host': 'test.asaas.foundation',
+              'x-forwarded-proto': 'https',
+              host: 'localhost:3030',
+            }),
+            'http://localhost:3030/api/payments/express/stripe/start',
+          ),
+        ).toBe('https://test.asaas.foundation')
+
+        // 2. Internal proxy bind host in production falls back to runtime non-localhost URL
+        ;(process.env as any).NODE_ENV = 'production'
+        process.env.NEXT_PUBLIC_SERVER_URL = 'https://test.asaas.foundation'
+        expect(
+          resolveRequestStoreOrigin(
+            new Headers({ host: '0.0.0.0:3030' }),
+            'http://0.0.0.0:3030/api/payments/express/stripe/start',
+          ),
+        ).toBe('https://test.asaas.foundation')
+        expect(isProductionRuntime(new Headers({ host: '0.0.0.0:3030' }))).toBe(true)
+
+        // 3. Local dev preserves exact localhost port even when env points elsewhere or is unset
+        ;(process.env as any).NODE_ENV = 'development'
+        delete process.env.NEXT_PUBLIC_SERVER_URL
+        delete process.env.PAYLOAD_PUBLIC_SERVER_URL
+        expect(
+          resolveRequestStoreOrigin(
+            new Headers({ host: 'localhost:3030' }),
+            'http://localhost:3030/api/payments/express/stripe/start',
+          ),
+        ).toBe('http://localhost:3030')
+
+        // 4. End-to-end start endpoint on deployed subdomain with stale localhost env
+        const mockPayload = createMockPayload({ stripe: { enabled: false } })
+        process.env.NEXT_PUBLIC_SERVER_URL = 'http://localhost:3030'
+        const subdomainStart = await expressConnectStartEndpoint.handler({
+          url: 'http://localhost:3030/api/payments/express/stripe/start',
+          routeParams: { provider: 'stripe' },
+          headers: new Headers({
+            'x-forwarded-host': 'test.asaas.foundation',
+            'x-forwarded-proto': 'https',
+          }),
+          user: { id: 'admin_sub', role: 'admin' },
+          payload: mockPayload,
+        } as any)
+        expect(subdomainStart.status).toBe(302)
+        const subUrl = new URL(subdomainStart.headers.get('Location')!)
+        expect(subUrl.searchParams.get('siteUrl')).toBe('https://test.asaas.foundation')
+        expect(subUrl.searchParams.get('callbackUrl')).toBe(
+          'https://test.asaas.foundation/api/payments/express/stripe/callback',
+        )
+        expect(subUrl.searchParams.get('mode')).toBe('test')
+        expect(subdomainStart.headers.get('Set-Cookie')).toContain('Secure')
+
+        // 5. Localhost developer connects seamlessly in Test Mode (non-Secure cookie)
+        delete process.env.NEXT_PUBLIC_SERVER_URL
+        const localStart = await expressConnectStartEndpoint.handler({
+          url: 'http://localhost:3030/api/payments/express/stripe/start',
+          routeParams: { provider: 'stripe' },
+          headers: new Headers({ host: 'localhost:3030' }),
+          user: { id: 'admin_dev', role: 'admin' },
+          payload: mockPayload,
+        } as any)
+        expect(localStart.status).toBe(302)
+        const localUrl = new URL(localStart.headers.get('Location')!)
+        expect(localUrl.searchParams.get('siteUrl')).toBe('http://localhost:3030')
+        expect(localUrl.searchParams.get('callbackUrl')).toBe(
+          'http://localhost:3030/api/payments/express/stripe/callback',
+        )
+        expect(localUrl.searchParams.get('mode')).toBe('test')
+        const localCookieHeader = localStart.headers.get('Set-Cookie')!
+        expect(localCookieHeader).not.toContain('Secure')
+        const localCookie = localCookieHeader.split(';')[0]
+        const localState = localUrl.searchParams.get('state')!
+
+        // 6. Localhost callback rejects a Live account even if a broker ever returns one
+        const fetchMock = vi.fn().mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              data: {
+                siteId: 'site_live_bad',
+                gatewaySecret: 'gsec_live_bad',
+                accountId: 'acct_live_bad',
+                publishableKey: 'pk_live_not_allowed_on_localhost',
+                status: 'connected',
+                mode: 'live',
+              },
+            }),
+            { status: 200 },
+          ),
+        )
+        vi.stubGlobal('fetch', fetchMock)
+
+        const rejectedLiveCb = await expressConnectCallbackEndpoint.handler({
+          url: `http://localhost:3030/api/payments/express/stripe/callback?code=c1&state=${localState}`,
+          routeParams: { provider: 'stripe' },
+          headers: new Headers({ host: 'localhost:3030', cookie: localCookie }),
+          user: { id: 'admin_dev', role: 'admin' },
+          payload: mockPayload,
+        } as any)
+        expect(rejectedLiveCb.status).toBe(302)
+        expect(rejectedLiveCb.headers.get('Location')).toContain(
+          'http://localhost:3030/admin/globals/payment-settings?expressError=',
+        )
+        expect(mockPayload.getStored().stripe.expressLive).toBeUndefined()
+      } finally {
+        ;(process.env as any).NODE_ENV = originalNodeEnv
+        if (originalNextPublicUrl === undefined) {
+          delete process.env.NEXT_PUBLIC_SERVER_URL
+        } else {
+          process.env.NEXT_PUBLIC_SERVER_URL = originalNextPublicUrl
+        }
+        if (originalPayloadPublicUrl === undefined) {
+          delete process.env.PAYLOAD_PUBLIC_SERVER_URL
+        } else {
+          process.env.PAYLOAD_PUBLIC_SERVER_URL = originalPayloadPublicUrl
+        }
+      }
     })
   })
 })
