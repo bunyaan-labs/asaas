@@ -1,5 +1,30 @@
 # @bunyaan/payload-multisites
 
+## 1.0.11
+
+### Patch Changes
+
+- fix issue admin cannot set custom theme colors
+
+  make it clearly what semantic colors the admin is setting
+
+  fixed redirect to correct website when connecting to Stripe Express
+
+  addressed a reported security issue in realtime plugin
+
+  set transactions to off in payload better auth database adapter
+
+  Moved LiveKit server credentials out of .env into LiveKit Settings and added the 2-mode Modes with a Bunyaan Managed Service
+
+  do not display any tiers for managed services, show only coming soon
+
+  added icons for livekit collections
+
+  group Livkit plugin Global settings with the other collections
+
+- Updated dependencies
+  - @bunyaan/payload-realtime@1.0.11
+
 ## 1.0.10
 
 ### Patch Changes
