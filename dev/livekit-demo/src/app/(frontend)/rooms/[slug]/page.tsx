@@ -66,6 +66,7 @@ export default async function RoomPage({ params, searchParams }: RoomPageProps) 
       hasCredentials={connection.configured}
       serverUrl={connection.serverUrl}
       canEndRoom={canEndRoom}
+      hostId={hostId ?? undefined}
       defaultDisplayName={user?.name || user?.email || ''}
     />
   )

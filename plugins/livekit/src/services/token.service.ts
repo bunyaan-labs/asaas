@@ -27,7 +27,7 @@ function buildGrants(role: ParticipantRole, roomName: string) {
         canPublish: true,
         canSubscribe: true,
         canPublishData: true,
-        canUpdateOwnMetadata: true,
+        canUpdateOwnMetadata: false,
       }
     case 'viewer':
       return {
@@ -44,7 +44,7 @@ function buildGrants(role: ParticipantRole, roomName: string) {
         canPublish: true,
         canSubscribe: true,
         canPublishData: true,
-        canUpdateOwnMetadata: true,
+        canUpdateOwnMetadata: false,
       }
   }
 }

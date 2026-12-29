@@ -65,6 +65,12 @@ export const LIVEKIT_STRINGS = {
     httpsRequired: 'Camera and microphone require HTTPS on mobile browsers.',
     mediaPermissionDenied: 'Permission denied. Allow camera/microphone access in browser settings.',
     roomNotConnected: 'Still connecting to the room — please wait a moment and try again.',
+    joinRequestDeclined: 'Entry Declined',
+    joinRequestDeclinedMsg: 'The host declined your request to join this room.',
+    host: 'Host',
+    muted: 'Muted',
+    muteParticipant: 'Mute participant',
+    remove: 'Remove',
   },
   ar: {
     send: 'إرسال',
@@ -127,6 +133,12 @@ export const LIVEKIT_STRINGS = {
     httpsRequired: 'يتطلب تشغيل الكاميرا والميكروفون اتصال HTTPS في متصفحات الجوال.',
     mediaPermissionDenied: 'تم رفض الإذن. اسمح بالوصول إلى الكاميرا/الميكروفون من إعدادات المتصفح.',
     roomNotConnected: 'جارٍ الاتصال بالغرفة — يرجى الانتظار لحظة ثم المحاولة مجدداً.',
+    joinRequestDeclined: 'تم رفض طلب الدخول',
+    joinRequestDeclinedMsg: 'رفض المضيف طلبك للانضمام إلى هذه الغرفة.',
+    host: 'المضيف',
+    muted: 'مكتوم',
+    muteParticipant: 'كتم المشارك',
+    remove: 'إزالة',
   },
 } as const
 

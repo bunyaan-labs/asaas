@@ -26,6 +26,7 @@ export interface RoomClientViewProps {
   hasCredentials: boolean
   serverUrl?: string
   canEndRoom?: boolean
+  hostId?: string
   defaultDisplayName?: string
 }
 
@@ -56,6 +57,7 @@ export function RoomClientView({
   hasPassword = false,
   hasCredentials,
   canEndRoom = false,
+  hostId,
   defaultDisplayName = '',
 }: RoomClientViewProps) {
   const router = useRouter()
@@ -188,14 +190,6 @@ export function RoomClientView({
         </div>
       )}
 
-      {joined?.inWaitingRoom && (
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-950">
-          You joined in <strong>Waiting Room mode</strong> with restricted SFU permissions
-          (<code>canPublish: false</code>, <code>canSubscribe: false</code>). Audio/video will stay
-          blocked until the host admits you via <code>POST /api/livekit/rooms/{slug}/lobby/admit</code>.
-        </div>
-      )}
-
       {status === 'ended' && !joined ? (
         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-10 text-center text-sm text-slate-700">
           <p className="text-base font-semibold text-slate-900">This room has ended</p>
@@ -298,6 +292,9 @@ export function RoomClientView({
               slug={slug}
               token={joined.token}
               serverUrl={joined.serverUrl}
+              inWaitingRoom={Boolean(joined.inWaitingRoom)}
+              isHost={joined.role === 'host' || canEndRoom}
+              hostId={hostId}
               enableChat={enableChat}
               enableScreenShare={enableScreenShare}
               enableParticipantList

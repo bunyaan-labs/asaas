@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { defaultIsAdmin } from '@bunyaan/asaas/auth'
 import {
   getLiveKitConnectionStatus,
   type LiveKitConnectionStatus,
@@ -34,6 +35,7 @@ export default async function LiveKitDemoHomePage() {
   let rooms: LiveRoomSummary[] = []
   let dbError = false
   let isSignedIn = false
+  let isAdmin = false
   let connection: LiveKitConnectionStatus = {
     configured: false,
     serverUrl: '',
@@ -59,6 +61,7 @@ export default async function LiveKitDemoHomePage() {
     ])
 
     isSignedIn = Boolean(authResult.user)
+    isAdmin = Boolean(authResult.user && defaultIsAdmin(authResult.user as any))
     rooms = (roomRes.docs ?? []) as unknown as LiveRoomSummary[]
     connection = connStatus
   } catch {
@@ -93,8 +96,8 @@ export default async function LiveKitDemoHomePage() {
           A minimal developer reference app for <strong>conference rooms</strong> and{' '}
           <strong>1:1 audio/video calls</strong> powered by{' '}
           <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs">@bunyaan/payload-livekit</code>{' '}
-          and its zero-dependency headless SDK. Create your own room below, copy the invite link,
-          and test live media across two browser tabs.
+          and its zero-dependency headless SDK. Admins can create rooms below, while members and
+          the public can join and test live media across browser tabs.
         </p>
 
         <div className="flex flex-wrap gap-2 pt-2 sm:gap-3">
@@ -195,11 +198,16 @@ export default async function LiveKitDemoHomePage() {
         <div>
           <h2 className="text-xl font-bold">Create a Conference Room</h2>
           <p className="text-sm text-slate-600">
-            Users can create their own conference room right from the frontend using{' '}
-            <code className="rounded bg-slate-100 px-1">livekitClient.createRoom()</code>.
+            Room creation is restricted to administrators via{' '}
+            <code className="rounded bg-slate-100 px-1">livekitClient.createRoom()</code>. Members
+            and public visitors can join existing rooms below.
           </p>
         </div>
-        <CreateRoomForm isSignedIn={isSignedIn} hasCredentials={connection.configured} />
+        <CreateRoomForm
+          isSignedIn={isSignedIn}
+          isAdmin={isAdmin}
+          hasCredentials={connection.configured}
+        />
       </section>
 
       {/* ── Existing Conference Rooms ───────────────────────────────────────── */}
@@ -229,7 +237,7 @@ export default async function LiveKitDemoHomePage() {
           <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
             <p className="font-semibold text-slate-900">No conference rooms yet</p>
             <p className="mt-1 text-sm text-slate-600">
-              Sign in and create your first room above, or run{' '}
+              Sign in as an admin to create your first room above, or run{' '}
               <code className="rounded bg-slate-200 px-1.5 py-0.5">
                 pnpm --filter @asaas/livekit-demo seed --pages
               </code>{' '}
