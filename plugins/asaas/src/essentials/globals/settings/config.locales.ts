@@ -44,14 +44,6 @@ export const settingsLocales = {
     en: 'The maintenance page displayed to all visitors.',
     ar: 'صفحة الصيانة المعروضة لجميع الزوار.',
   },
-  labelAnnouncementInterval: {
-    en: 'Interval between announcements (seconds)',
-    ar: 'الفترة بين الإعلانات (بالثواني)',
-  },
-  descriptionTimeToWaitBefore: {
-    en: 'Time to wait before showing the next announcement.',
-    ar: 'الوقت المستغرق قبل عرض الإعلان التالي.',
-  },
   labelEnableAnalyticsDashboard: { en: 'Enable Analytics Dashboard', ar: 'تفعيل لوحة التحليلات' },
   descriptionIfDisabled_TheAna: {
     en: 'If disabled, the analytics widgets will be hidden from the dashboard.',

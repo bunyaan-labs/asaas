@@ -1,5 +1,6 @@
 import type { CollectionConfig, Field, PayloadRequest } from 'payload'
 import { adminOrEditor } from '../auth/roleChecks'
+import { getRoleChecksFromPayload } from '../utils/config'
 import { vouchersLocales } from './vouchers.locales'
 import {
   voucherCurrenciesArrayField,
@@ -653,9 +654,8 @@ export function createVouchersCollection(options: VouchersOptions = {}): Collect
 
             // Security: User can only fetch their own vouchers, admins can fetch any
             const currentUserId = req.user?.id ? String(req.user.id) : null
-            const isAdmin =
-              (req.user && (req.user as any).role === 'admin') ||
-              ((req.user as any).roles && (req.user as any).roles.includes('admin'))
+            const { isAdmin: checkIsAdmin } = getRoleChecksFromPayload(req.payload)
+            const isAdmin = checkIsAdmin(req.user as any)
 
             if (!isAdmin && currentUserId !== userIdParam) {
               return Response.json(

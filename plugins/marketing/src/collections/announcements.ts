@@ -14,6 +14,13 @@ export interface AnnouncementsOptions {
    * @default true
    */
   enableCategories?: boolean
+  /**
+   * Collections that announcement links can reference internally.
+   * Defaults to `['pages', 'posts']` when called directly; the plugin factory
+   * filters defaults to collections actually registered in Payload config so
+   * standalone apps without `pages`/`posts` only expose custom URL links.
+   */
+  linkRelationTo?: string[]
 }
 
 /**
@@ -50,7 +57,6 @@ export const announcementsBaseFields: Field[] = [
       width: '50%',
     },
   },
-  link({ disableLabel: true, required: false }),
   {
     type: 'row',
     fields: [
@@ -100,8 +106,22 @@ export const announcementsBaseFields: Field[] = [
  * Creates the fields array for Announcements, optionally including categories.
  */
 export function createAnnouncementsFields(options: AnnouncementsOptions = {}): Field[] {
-  const { enableCategories = true } = options
-  const fields = [...announcementsBaseFields]
+  const { enableCategories = true, linkRelationTo } = options
+  const linkField = link({
+    disableLabel: true,
+    required: false,
+    ...(linkRelationTo !== undefined ? { relationTo: linkRelationTo } : {}),
+  })
+  // Place link field directly after `title` to preserve field ordering
+  const titleIndex = announcementsBaseFields.findIndex((f) => 'name' in f && f.name === 'title')
+  const fields =
+    titleIndex >= 0
+      ? [
+          ...announcementsBaseFields.slice(0, titleIndex + 1),
+          linkField,
+          ...announcementsBaseFields.slice(titleIndex + 1),
+        ]
+      : [linkField, ...announcementsBaseFields]
 
   if (enableCategories) {
     fields.push(

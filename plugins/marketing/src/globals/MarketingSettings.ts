@@ -9,6 +9,11 @@ export const MARKETING_SETTINGS_SLUG = 'marketing-settings'
 export const DEFAULT_VOUCHER_CODE_LENGTH = 8
 
 /**
+ * Default delay (in seconds) between rotating announcements.
+ */
+export const DEFAULT_ANNOUNCEMENT_INTERVAL = 8
+
+/**
  * Localized labels for the Marketing Settings global.
  */
 const marketingSettingsLocales = {
@@ -47,11 +52,22 @@ const marketingSettingsLocales = {
     ar: 'اسم مجموعة الطلبات',
   },
   descriptionDefaultOrdersCollectionSlug: {
-    en: 'The slug of your orders collection (e.g., "orders", "subscriptions"). Used to link voucher redemptions to orders.',
-    ar: 'اسم مجموعة الطلبات في قاعدة البيانات (مثل "orders" أو "subscriptions"). يُستخدم لربط استخدامات القسائم بالطلبات.',
+    en: 'The slug of your orders collection from @payloadcms/plugin-ecommerce (e.g., "orders", "subscriptions"). Used to link voucher redemptions to orders.',
+    ar: 'اسم مجموعة الطلبات من إضافة @payloadcms/plugin-ecommerce (مثل "orders" أو "subscriptions"). يُستخدم لربط استخدامات القسائم بالطلبات.',
+  },
+
+  // Announcement Interval
+  labelAnnouncementInterval: {
+    en: 'Interval between announcements (seconds)',
+    ar: 'الفترة بين الإعلانات (بالثواني)',
+  },
+  descriptionAnnouncementInterval: {
+    en: 'Time to wait before showing the next announcement.',
+    ar: 'الوقت المستغرق قبل عرض الإعلان التالي.',
   },
 
   // Tabs
+  labelTabAnnouncements: { en: 'Announcements', ar: 'الإعلانات' },
   labelTabDiscounts: { en: 'Discounts', ar: 'الخصومات' },
   labelTabVouchers: { en: 'Gift Cards', ar: 'قسائم الهدايا' },
   labelTabGeneral: { en: 'General', ar: 'عام' },
@@ -66,6 +82,7 @@ export type DiscountRedemptionMode = 'exclusive' | 'voucher_first' | 'coupon_fir
  * Marketing Settings data structure.
  */
 export interface MarketingSettingsData {
+  announcementInterval: number
   discountRedemptionMode: DiscountRedemptionMode
   voucherCodeLength: number
   defaultOrdersCollectionSlug: string
@@ -75,7 +92,9 @@ export interface MarketingSettingsData {
  * Marketing Settings Global Configuration.
  *
  * Provides site-wide configuration for marketing features including:
+ * - Announcement bar rotation interval
  * - Discount redemption mode (coupon/voucher combination rules)
+ * - Gift card voucher settings
  */
 export const MarketingSettings: GlobalConfig = {
   slug: MARKETING_SETTINGS_SLUG,
@@ -87,10 +106,34 @@ export const MarketingSettings: GlobalConfig = {
     read: () => true,
     update: adminOrEditor,
   },
+  hooks: {
+    afterChange: [
+      ({ doc }) => {
+        clearMarketingSettingsCache()
+        return doc
+      },
+    ],
+  },
   fields: [
     {
       type: 'tabs',
       tabs: [
+        {
+          label: marketingSettingsLocales.labelTabAnnouncements,
+          fields: [
+            {
+              name: 'announcementInterval',
+              type: 'number',
+              label: marketingSettingsLocales.labelAnnouncementInterval,
+              defaultValue: DEFAULT_ANNOUNCEMENT_INTERVAL,
+              min: 1,
+              admin: {
+                description: marketingSettingsLocales.descriptionAnnouncementInterval,
+                step: 1,
+              },
+            },
+          ],
+        },
         {
           label: marketingSettingsLocales.labelTabDiscounts,
           fields: [
@@ -181,7 +224,14 @@ export async function getMarketingSettings(
       depth: 0,
     })
 
+    const rawInterval = (settings as any)?.announcementInterval
+    const announcementInterval =
+      typeof rawInterval === 'number' && Number.isFinite(rawInterval) && rawInterval > 0
+        ? rawInterval
+        : DEFAULT_ANNOUNCEMENT_INTERVAL
+
     const data: MarketingSettingsData = {
+      announcementInterval,
       discountRedemptionMode: (settings as any)?.discountRedemptionMode || 'exclusive',
       voucherCodeLength: (settings as any)?.voucherCodeLength || DEFAULT_VOUCHER_CODE_LENGTH,
       defaultOrdersCollectionSlug: (settings as any)?.defaultOrdersCollectionSlug || 'orders',
@@ -196,6 +246,7 @@ export async function getMarketingSettings(
 
     // Return defaults on error
     return {
+      announcementInterval: DEFAULT_ANNOUNCEMENT_INTERVAL,
       discountRedemptionMode: 'exclusive',
       voucherCodeLength: DEFAULT_VOUCHER_CODE_LENGTH,
       defaultOrdersCollectionSlug: 'orders',

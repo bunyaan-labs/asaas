@@ -247,6 +247,12 @@ export interface MarketingPluginOptions {
 export interface MarketingAnnouncementOptions {
   enabled?: boolean
   interval?: number
+  /**
+   * Collections that announcement internal links can reference.
+   * When omitted, the plugin includes whichever of `pages` and `posts` exist in
+   * the Payload config (falling back to custom URLs only in standalone apps).
+   */
+  linkRelationTo?: string[]
   component?: React.ComponentType<any>
   counterComponent?: React.ComponentType<any>
 }

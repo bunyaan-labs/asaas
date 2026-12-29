@@ -186,6 +186,7 @@
   },
   "peerDependencies": {
     "@bunyaan/payload-categorization": "^1.0.11",
+    "@payloadcms/plugin-ecommerce": "^3.97.0",
     "@payloadcms/richtext-lexical": "^3.97.0",
     "@payloadcms/ui": "^3.97.0",
     "next": "^16.5.3",
