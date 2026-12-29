@@ -12,8 +12,11 @@ import { LeaveButton } from '../primitives/LeaveButton'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ParticipantListSheet } from '../primitives/ParticipantListSheet'
 import { DeviceSettingsModal } from '../primitives/DeviceSettingsModal'
+import { WaitingRoomView } from '../primitives/WaitingRoomView'
+import { LobbyHostQueue } from '../primitives/LobbyHostQueue'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveChat } from '../../hooks/useLiveChat'
+import { useLiveLobby } from '../../hooks/useLiveLobby'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
@@ -22,6 +25,10 @@ export interface LiveConferenceProps {
   slug: string
   token?: string
   serverUrl?: string
+  /** Set true when the token was issued with restricted waiting-room grants. */
+  inWaitingRoom?: boolean
+  /** Set true for room hosts/admins to display and manage the lobby queue. */
+  isHost?: boolean
   enableScreenShare?: boolean
   enableChat?: boolean
   enableParticipantList?: boolean
@@ -32,15 +39,18 @@ export interface LiveConferenceProps {
 }
 
 function ConferenceInner({
+  isHost = false,
   enableScreenShare,
   enableChat,
   enableParticipantList,
   layout,
   onLeaveUrl,
   locale: explicitLocale,
-}: Omit<LiveConferenceProps, 'slug' | 'token' | 'serverUrl' | 'className'>) {
+}: Omit<LiveConferenceProps, 'slug' | 'token' | 'serverUrl' | 'inWaitingRoom' | 'className'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
-  const { connectionState, error, mediaError, setMediaError } = useLiveRoomContext()
+  const { connectionState, error, mediaError, setMediaError, inWaitingRoom: ctxInWaitingRoom } =
+    useLiveRoomContext()
+  const lobby = useLiveLobby({ isHost })
   const [showChat, setShowChat] = useState(false)
   const [showPeople, setShowPeople] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
@@ -48,6 +58,87 @@ function ConferenceInner({
   const { unreadCount } = useLiveChat()
   const showUnreadBadge = !showChat && unreadCount > 0
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
+
+  const handleLeave = () => {
+    if (onLeaveUrl) window.location.href = onLeaveUrl
+  }
+
+  // Declined lobby state — never reveal participants or controls
+  if (lobby.lobbyStatus === 'declined') {
+    return (
+      <div
+        dir={dir}
+        data-testid="lk-lobby-declined"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100%',
+          width: '100%',
+          padding: 24,
+          boxSizing: 'border-box',
+          backgroundColor: lkTheme.bg,
+          color: lkTheme.text,
+          textAlign: 'center',
+          gap: 16,
+        }}
+      >
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.joinRequestDeclined}</h2>
+        <p style={{ margin: 0, color: lkTheme.textMuted, fontSize: 15, maxWidth: 340 }}>
+          {t.joinRequestDeclinedMsg}
+        </p>
+        <LeaveButton locale={locale} confirmLeave={false} onLeave={handleLeave} />
+      </div>
+    )
+  }
+
+  // Waiting room gate — hide all conference participants, chat, and media controls until admitted
+  if (lobby.inWaitingRoom || ctxInWaitingRoom) {
+    return (
+      <div
+        dir={dir}
+        data-testid="lk-waiting-room-gate"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100%',
+          width: '100%',
+          padding: '24px 16px max(24px, env(safe-area-inset-bottom, 0px))',
+          boxSizing: 'border-box',
+          backgroundColor: lkTheme.bg,
+          color: lkTheme.text,
+          gap: 20,
+        }}
+      >
+        {error && (
+          <div
+            data-testid="lk-status-banner"
+            role="alert"
+            style={{
+              maxWidth: 420,
+              width: '100%',
+              padding: '8px 12px',
+              borderRadius: 8,
+              backgroundColor: lkTheme.danger,
+              color: lkTheme.text,
+              fontSize: 12,
+              textAlign: 'center',
+            }}
+          >
+            {error.message}
+          </div>
+        )}
+        <WaitingRoomView
+          locale={locale}
+          style={{ width: '100%', maxWidth: 420, minHeight: 260 }}
+        />
+        <LeaveButton locale={locale} confirmLeave={false} onLeave={handleLeave} />
+      </div>
+    )
+  }
 
   const statusText = error
     ? error.message
@@ -154,6 +245,25 @@ function ConferenceInner({
                 ✕
               </button>
             )}
+          </div>
+        )}
+        {isHost && lobby.waitingParticipants.length > 0 && (
+          <div
+            style={{
+              padding: '8px 12px 0',
+              flexShrink: 0,
+              position: 'relative',
+              zIndex: 35,
+            }}
+          >
+            <LobbyHostQueue
+              waitingParticipants={lobby.waitingParticipants}
+              onAdmit={lobby.admitParticipant}
+              onAdmitAll={lobby.admitAll}
+              onDecline={lobby.declineParticipant}
+              error={lobby.error}
+              locale={locale}
+            />
           </div>
         )}
         <div
@@ -454,9 +564,20 @@ function ConferenceInner({
   )
 }
 
-export function LiveConference({ slug, token, serverUrl, ...rest }: LiveConferenceProps) {
+export function LiveConference({
+  slug,
+  token,
+  serverUrl,
+  inWaitingRoom,
+  ...rest
+}: LiveConferenceProps) {
   return (
-    <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl}>
+    <LiveRoomProvider
+      slug={slug}
+      token={token}
+      serverUrl={serverUrl}
+      inWaitingRoom={inWaitingRoom}
+    >
       <ConferenceInner {...rest} />
     </LiveRoomProvider>
   )

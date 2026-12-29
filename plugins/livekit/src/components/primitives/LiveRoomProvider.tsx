@@ -14,6 +14,7 @@ export interface LiveRoomContextValue {
   room: Room | null
   roomSlug: string
   inWaitingRoom: boolean
+  setInWaitingRoom?: (val: boolean) => void
   connectionState: ConnectionState
   localParticipant: LocalParticipant | null
   remoteParticipants: RemoteParticipant[]
@@ -48,6 +49,7 @@ export interface LiveRoomProviderProps {
   slug: string
   token?: string
   serverUrl?: string
+  inWaitingRoom?: boolean
   client?: LiveKitApiClient
   autoConnect?: boolean
   renderAudio?: boolean
@@ -65,6 +67,7 @@ export function LiveRoomProvider({
   slug,
   token: initialToken,
   serverUrl: initialServerUrl,
+  inWaitingRoom: initialInWaitingRoom = false,
   client: clientOverride,
   autoConnect = true,
   renderAudio = true,
@@ -88,7 +91,7 @@ export function LiveRoomProvider({
   const [connectionState, setConnectionState] = useState<ConnectionState>(ConnectionState.Disconnected)
   const [remoteParticipants, setRemoteParticipants] = useState<RemoteParticipant[]>([])
   const [activeSpeakers, setActiveSpeakers] = useState<RemoteParticipant[]>([])
-  const [inWaitingRoom, setInWaitingRoom] = useState(false)
+  const [inWaitingRoom, setInWaitingRoom] = useState(Boolean(initialInWaitingRoom))
   const [error, setError] = useState<Error | null>(null)
   const [mediaError, setMediaError] = useState<string | null>(null)
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
@@ -96,6 +99,11 @@ export function LiveRoomProvider({
   const mountedRef = useRef(true)
   const chatSeqRef = useRef(0)
   const connectAttemptRef = useRef(0)
+
+  // Keep inWaitingRoom synchronized when caller passes it from pre-fetched token
+  useEffect(() => {
+    setInWaitingRoom(Boolean(initialInWaitingRoom))
+  }, [initialInWaitingRoom])
 
   // Keep consumer callbacks in refs so inline arrow props never tear down the room
   const onConnectedRef = useRef(onConnected)
@@ -184,11 +192,35 @@ export function LiveRoomProvider({
     const onStateChanged = (s: ConnectionState) => {
       if (mountedRef.current) setConnectionState(s)
     }
+    const syncLocalPermissions = (
+      _prev?: unknown,
+      participant?: { isLocal?: boolean; identity?: string; permissions?: { canPublish?: boolean; canSubscribe?: boolean } },
+    ) => {
+      if (!mountedRef.current) return
+      const target = participant ?? room.localParticipant
+      if (!target) return
+      if (participant && !participant.isLocal && participant.identity !== room.localParticipant?.identity) {
+        return
+      }
+      const perm = target.permissions
+      if (!perm) return
+      if (perm.canPublish === false && perm.canSubscribe === false) {
+        setInWaitingRoom(true)
+      } else if (perm.canPublish === true || perm.canSubscribe === true) {
+        setInWaitingRoom(false)
+      }
+    }
     const onRoomConnected = () => {
       if (!mountedRef.current) return
       setError(null)
+      syncLocalPermissions()
       updateRemote()
       onConnectedRef.current?.(room)
+    }
+    const onRoomReconnected = () => {
+      if (!mountedRef.current) return
+      syncLocalPermissions()
+      updateRemote()
     }
     const onRoomDisconnected = () => {
       if (mountedRef.current) {
@@ -206,10 +238,11 @@ export function LiveRoomProvider({
     room
       .on(RoomEvent.ConnectionStateChanged, onStateChanged)
       .on(RoomEvent.Connected, onRoomConnected)
-      .on(RoomEvent.Reconnected, updateRemote)
+      .on(RoomEvent.Reconnected, onRoomReconnected)
       .on(RoomEvent.Disconnected, onRoomDisconnected)
       .on(RoomEvent.ParticipantConnected, updateRemote)
       .on(RoomEvent.ParticipantDisconnected, updateRemote)
+      .on(RoomEvent.ParticipantPermissionsChanged, syncLocalPermissions as any)
       .on(RoomEvent.TrackSubscribed, updateRemote)
       .on(RoomEvent.TrackUnsubscribed, updateRemote)
       .on(RoomEvent.ActiveSpeakersChanged, onActiveSpeakers)
@@ -223,10 +256,11 @@ export function LiveRoomProvider({
       room
         .off(RoomEvent.ConnectionStateChanged, onStateChanged)
         .off(RoomEvent.Connected, onRoomConnected)
-        .off(RoomEvent.Reconnected, updateRemote)
+        .off(RoomEvent.Reconnected, onRoomReconnected)
         .off(RoomEvent.Disconnected, onRoomDisconnected)
         .off(RoomEvent.ParticipantConnected, updateRemote)
         .off(RoomEvent.ParticipantDisconnected, updateRemote)
+        .off(RoomEvent.ParticipantPermissionsChanged, syncLocalPermissions as any)
         .off(RoomEvent.TrackSubscribed, updateRemote)
         .off(RoomEvent.TrackUnsubscribed, updateRemote)
         .off(RoomEvent.ActiveSpeakersChanged, onActiveSpeakers)
@@ -306,6 +340,7 @@ export function LiveRoomProvider({
     room,
     roomSlug: slug,
     inWaitingRoom,
+    setInWaitingRoom,
     connectionState,
     localParticipant: room.localParticipant,
     remoteParticipants,

@@ -151,8 +151,28 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
         }
         try {
           const participants = await getParticipants(room.livekitRoomName as string, req.payload)
-          return Response.json({ participants })
-        } catch {
+          // Project protobuf ParticipantInfo to plain JSON-safe objects (avoids BigInt JSON errors)
+          const safeParticipants = participants.map((p: any) => ({
+            sid: typeof p?.sid === 'string' ? p.sid : '',
+            identity: typeof p?.identity === 'string' ? p.identity : '',
+            name: typeof p?.name === 'string' ? p.name : '',
+            state: typeof p?.state === 'number' ? p.state : Number(p?.state ?? 0),
+            metadata: typeof p?.metadata === 'string' ? p.metadata : '',
+            joinedAt: p?.joinedAt !== undefined ? Number(p.joinedAt) : undefined,
+            permission: p?.permission
+              ? {
+                  canSubscribe: Boolean(p.permission.canSubscribe),
+                  canPublish: Boolean(p.permission.canPublish),
+                  canPublishData: Boolean(p.permission.canPublishData),
+                  canUpdateMetadata: Boolean(p.permission.canUpdateMetadata),
+                  hidden: Boolean(p.permission.hidden),
+                  recorder: Boolean(p.permission.recorder),
+                }
+              : undefined,
+          }))
+          return Response.json({ participants: safeParticipants })
+        } catch (err) {
+          console.error('[@bunyaan/payload-livekit] GET /rooms/:roomName/participants error:', err)
           return Response.json({ error: 'Failed to get participants' }, { status: 500 })
         }
       },
@@ -273,7 +293,12 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
           await updateParticipantPermissions(
             lkRoom,
             identity,
-            { canSubscribe: true, canPublish: true, canPublishData: true },
+            {
+              canSubscribe: true,
+              canPublish: true,
+              canPublishData: true,
+              canUpdateMetadata: true,
+            },
             req.payload,
           )
           const encoded = new TextEncoder().encode(
