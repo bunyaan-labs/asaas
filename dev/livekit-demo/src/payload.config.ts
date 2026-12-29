@@ -36,7 +36,7 @@ const dirname = path.dirname(filename)
  *       livekitPlugin({
  *         enableRestApi: { basePath: '/livekit' },
  *         isAdmin: (u) => u?.role === 'admin',
- *         isEditor: (u) => Boolean(u), // allow signed-in users to create rooms
+ *         isEditor: () => false, // restrict room creation to admins only
  *       }),
  *     ]
  *
@@ -133,10 +133,10 @@ export default (async () => {
             // Sidebar group name inside Payload Admin
             adminGroup: 'LiveKit',
 
-            // Demo setting: let ANY signed-in user create & host their own conference room.
-            // For production apps where only staff may create rooms, use `defaultIsEditor`.
+            // Restrict room creation & provisioning to admins only (prevents service abuse).
+            // Members and the public can still join existing rooms via POST /api/livekit/token.
             isAdmin: defaultIsAdmin,
-            isEditor: (user) => Boolean(user),
+            isEditor: () => false,
 
             // Automatically creates a private call room when a reservation is confirmed
             autoCreateReservationRooms: true,

@@ -7,13 +7,14 @@ import { livekitClient } from '@/lib/livekitClient'
 
 export interface CreateRoomFormProps {
   isSignedIn: boolean
+  isAdmin: boolean
   hasCredentials: boolean
 }
 
 /**
- * Frontend Conference Room Creator.
+ * Frontend Conference Room Creator (Admin only).
  *
- * Demonstrates how any signed-in user creates and provisions a LiveKit
+ * Demonstrates how an admin creates and provisions a LiveKit
  * conference room via the headless SDK:
  *
  *   const { room } = await livekitClient.createRoom({
@@ -26,11 +27,12 @@ export interface CreateRoomFormProps {
  *   })
  *
  * Under the hood this calls `POST /api/livekit/rooms`, which:
- *   1. Saves the document in Payload's `live-rooms` collection (with hashed password)
- *   2. Provisions the matching LiveKit SFU room
- *   3. Fires `hooks.onRoomCreated`
+ *   1. Enforces admin-only access (`isAdmin` — `isEditor` returns `false` in this demo)
+ *   2. Saves the document in Payload's `live-rooms` collection (with hashed password)
+ *   3. Provisions the matching LiveKit SFU room
+ *   4. Fires `hooks.onRoomCreated`
  */
-export function CreateRoomForm({ isSignedIn, hasCredentials }: CreateRoomFormProps) {
+export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRoomFormProps) {
   const router = useRouter()
   const [title, setTitle] = useState('')
   const [slug, setSlug] = useState('')
@@ -45,17 +47,30 @@ export function CreateRoomForm({ isSignedIn, hasCredentials }: CreateRoomFormPro
   if (!isSignedIn) {
     return (
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-700">
-        <p className="font-semibold text-slate-900">Sign in to create your own conference room</p>
+        <p className="font-semibold text-slate-900">Admin access required to create rooms</p>
         <p className="mt-1">
-          In this demo, <code>isEditor: (user) =&gt; Boolean(user)</code> lets any signed-in user
-          create and host rooms via <code>POST /api/livekit/rooms</code>.
+          To keep the server secure and prevent abuse, only admins can create new conference rooms
+          via <code>POST /api/livekit/rooms</code>. Members and public visitors can join existing
+          rooms below.
         </p>
         <Link
           href="/admin/login"
           className="mt-4 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
         >
-          Sign in via Admin
+          Sign in as Admin
         </Link>
+      </div>
+    )
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950">
+        <p className="font-semibold">Only admins can create new rooms</p>
+        <p className="mt-1">
+          Your account does not have admin privileges. Room creation is restricted to administrators
+          to prevent abuse, while you can still join any public or members-only room below.
+        </p>
       </div>
     )
   }
