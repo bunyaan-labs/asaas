@@ -44,8 +44,9 @@ pnpm add @bunyaan/payload-marketing @bunyaan/payload-categorization lucide-react
 
 > **Peer Dependencies**:
 >
-> - **Required peers**: `payload@^3.97.0`, `@payloadcms/richtext-lexical@^3.97.0`, `@payloadcms/ui@^3.97.0`, `react@^19.3.1`, `react-dom@^19.3.1` (`next@^16.5.3` optional)
-> - **Category Peer Dependency (`@bunyaan/payload-categorization@^1.0.0`)**: Listed as optional in `peerDependenciesMeta`, but **required at runtime whenever `enableCategories !== false`** so newsletters, announcements, and subscribers can attach `categoryField()` taxonomies. Pass `enableCategories: false` to disable categorization completely.
+> - **Required peers**: `payload@^3.97.0`, `@payloadcms/plugin-ecommerce@^3.97.0`, `@payloadcms/richtext-lexical@^3.97.0`, `@payloadcms/ui@^3.97.0`, `react@^19.3.1`, `react-dom@^19.3.1` (`next@^16.5.3` optional)
+> - **Standalone (no Asaas required)**: `@bunyaan/payload-marketing` works 100% independently of Asaas as long as `@payloadcms/plugin-ecommerce` is installed. When `enableCategories` is omitted, it auto-detects whether a `categories` collection exists; announcement internal links auto-filter `['pages', 'posts']` to collections actually present in your Payload config (falling back to custom URL links only).
+> - **Category Peer Dependency (`@bunyaan/payload-categorization@^1.0.11`)**: Listed as optional in `peerDependenciesMeta`, but **required at runtime whenever `enableCategories: true`** so newsletters, announcements, and subscribers can attach `categoryField()` taxonomies.
 
 ---
 
@@ -80,7 +81,7 @@ This injects the following collections into your CMS:
 
 And the following global:
 
-- `marketing-settings` — Configure discount redemption mode and voucher code length.
+- `marketing-settings` — Configure announcement rotation interval, discount redemption mode, voucher code length, and orders collection slug.
 
 ### 2. With Categories (Optional)
 
@@ -190,6 +191,7 @@ export interface MarketingPluginOptions {
   announcement?: {
     enabled?: boolean
     interval?: number
+    linkRelationTo?: string[]
     component?: React.ComponentType<any>
     counterComponent?: React.ComponentType<any>
   }
@@ -447,12 +449,15 @@ import { getMarketingSettings } from '@bunyaan/payload-marketing'
 
 const settings = await getMarketingSettings(payload)
 
+// settings.announcementInterval: seconds between announcements (default: 8, min: 1)
+
 // settings.discountRedemptionMode:
 // - 'exclusive': Only coupon OR voucher allowed (default)
 // - 'voucher_first': Voucher applied first, then coupon on remainder
 // - 'coupon_first': Coupon applied first, then voucher on remainder
 
 // settings.voucherCodeLength: 6-16 (default: 8)
+// settings.defaultOrdersCollectionSlug: default 'orders' (from @payloadcms/plugin-ecommerce)
 ```
 
 ### Multi-Currency Support

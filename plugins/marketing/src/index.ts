@@ -55,12 +55,24 @@ export const asaasMarketingPlugin =
 
     if (!config.collections) config.collections = []
 
-    // Resolve enableCategories option (defaults to true)
-    const enableCategories = options.enableCategories !== false
+    // Auto-detect categories collection when enableCategories is not explicitly set
+    // so standalone Payload installs without @bunyaan/payload-categorization never fail startup.
+    const existingCollectionSlugs = new Set(config.collections.map((c) => c.slug))
+    const enableCategories =
+      options.enableCategories !== undefined
+        ? options.enableCategories
+        : existingCollectionSlugs.has('categories')
 
     // Inject Collections using factory functions for configurable options
     if (options.collections?.announcements !== false) {
-      const announcementsConfig = createAnnouncementsCollection({ enableCategories })
+      const linkRelationTo =
+        options.announcement?.linkRelationTo !== undefined
+          ? options.announcement.linkRelationTo
+          : ['pages', 'posts'].filter((slug) => existingCollectionSlugs.has(slug))
+      const announcementsConfig = createAnnouncementsCollection({
+        enableCategories,
+        linkRelationTo,
+      })
       if (!config.collections.some((c) => c.slug === announcementsConfig.slug)) {
         config.collections.push(announcementsConfig)
       }
@@ -247,6 +259,7 @@ export {
   MarketingSettings,
   MARKETING_SETTINGS_SLUG,
   DEFAULT_VOUCHER_CODE_LENGTH,
+  DEFAULT_ANNOUNCEMENT_INTERVAL,
   getMarketingSettings,
   clearMarketingSettingsCache,
   type DiscountRedemptionMode,

@@ -77,6 +77,8 @@ export const link = (options: LinkOptions = {}): Field => {
     overrides = {},
   } = options
 
+  const hasInternalTargets = Array.isArray(relationTo) && relationTo.length > 0
+
   const linkTypes: Field[] = [
     {
       name: 'type',
@@ -85,9 +87,11 @@ export const link = (options: LinkOptions = {}): Field => {
         layout: 'horizontal',
         width: '50%',
       },
-      defaultValue: 'reference',
+      defaultValue: hasInternalTargets ? 'reference' : 'custom',
       options: [
-        { label: { en: 'Internal link', ar: 'رابط داخلي' }, value: 'reference' },
+        ...(hasInternalTargets
+          ? [{ label: { en: 'Internal link', ar: 'رابط داخلي' }, value: 'reference' }]
+          : []),
         { label: { en: 'Custom URL', ar: 'رابط مخصص' }, value: 'custom' },
       ],
     },
@@ -100,22 +104,26 @@ export const link = (options: LinkOptions = {}): Field => {
       },
       label: { en: 'Open in new tab', ar: 'فتح في علامة تبويب جديدة' },
     },
-    {
-      name: 'reference',
-      type: 'relationship',
-      admin: {
-        condition: (_, siblingData) => siblingData?.type === 'reference',
-        width: '50%',
-      },
-      label: { en: 'Document to link to', ar: 'المستند المرتبط به' },
-      relationTo: relationTo as any,
-      required,
-    },
+    ...(hasInternalTargets
+      ? ([
+          {
+            name: 'reference',
+            type: 'relationship',
+            admin: {
+              condition: (_, siblingData) => siblingData?.type === 'reference',
+              width: '50%',
+            },
+            label: { en: 'Document to link to', ar: 'المستند المرتبط به' },
+            relationTo: relationTo as any,
+            required,
+          },
+        ] as Field[])
+      : []),
     {
       name: 'url',
       type: 'text',
       admin: {
-        condition: (_, siblingData) => siblingData?.type === 'custom',
+        condition: hasInternalTargets ? (_, siblingData) => siblingData?.type === 'custom' : undefined,
         width: '50%',
       },
       label: { en: 'Custom URL', ar: 'رابط مخصص' },

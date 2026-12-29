@@ -32,7 +32,6 @@ export function sanitizeAppSettings(raw: Setting): PublicAppSettings {
 
     // Site Status
     maintenanceMode: raw.maintenanceMode,
-    announcementInterval: raw.announcementInterval,
     maintenancePage: (raw.maintenancePage as Page)?.slug,
     enableAnalyticsDashboard: raw.enableAnalyticsDashboard,
     enableLiveVisitors: rawRecord.enableLiveVisitors,
