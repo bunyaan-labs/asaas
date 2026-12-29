@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import { ConnectionState, Track } from 'livekit-client'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
+import { useLiveKitClient } from '../primitives/LiveKitClientProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
 import { ScreenShareView } from '../primitives/ScreenShareView'
 import { ControlBar } from '../primitives/ControlBar'
@@ -29,6 +30,8 @@ export interface LiveConferenceProps {
   inWaitingRoom?: boolean
   /** Set true for room hosts/admins to display and manage the lobby queue. */
   isHost?: boolean
+  /** Room creator user ID so every participant can identify the host badge. */
+  hostId?: string
   enableScreenShare?: boolean
   enableChat?: boolean
   enableParticipantList?: boolean
@@ -40,6 +43,7 @@ export interface LiveConferenceProps {
 
 function ConferenceInner({
   isHost = false,
+  hostId,
   enableScreenShare,
   enableChat,
   enableParticipantList,
@@ -48,8 +52,15 @@ function ConferenceInner({
   locale: explicitLocale,
 }: Omit<LiveConferenceProps, 'slug' | 'token' | 'serverUrl' | 'inWaitingRoom' | 'className'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
-  const { connectionState, error, mediaError, setMediaError, inWaitingRoom: ctxInWaitingRoom } =
-    useLiveRoomContext()
+  const client = useLiveKitClient()
+  const {
+    roomSlug,
+    connectionState,
+    error,
+    mediaError,
+    setMediaError,
+    inWaitingRoom: ctxInWaitingRoom,
+  } = useLiveRoomContext()
   const lobby = useLiveLobby({ isHost })
   const [showChat, setShowChat] = useState(false)
   const [showPeople, setShowPeople] = useState(false)
@@ -58,6 +69,19 @@ function ConferenceInner({
   const { unreadCount } = useLiveChat()
   const showUnreadBadge = !showChat && unreadCount > 0
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
+
+  const handleMuteParticipant = async (identity: string, explicitTrackSid?: string) => {
+    if (!isHost || !roomSlug) return
+    const target = remoteParticipants.find((p) => p.identity === identity)
+    const trackSid =
+      explicitTrackSid || target?.getTrackPublication(Track.Source.Microphone)?.trackSid || ''
+    if (!trackSid) return
+    try {
+      await client.muteParticipant(roomSlug, { identity, trackSid, muted: true })
+    } catch (err) {
+      setMediaError?.(err instanceof Error ? err.message : 'Failed to mute participant.')
+    }
+  }
 
   const handleLeave = () => {
     if (onLeaveUrl) window.location.href = onLeaveUrl
@@ -281,6 +305,10 @@ function ConferenceInner({
                   <ParticipantTile
                     key={p.identity}
                     participant={p}
+                    hostId={hostId}
+                    isHost={p.isLocal && isHost ? true : undefined}
+                    canMute={isHost}
+                    onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                     locale={locale}
                     style={{ aspectRatio: '4/3' }}
                   />
@@ -292,6 +320,10 @@ function ConferenceInner({
               <ParticipantTile
                 participant={activeSpeakerOrFirst}
                 isActiveSpeaker
+                hostId={hostId}
+                isHost={activeSpeakerOrFirst.isLocal && isHost ? true : undefined}
+                canMute={isHost}
+                onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                 locale={locale}
                 className="lk-conference-split-main"
                 style={{ aspectRatio: undefined, height: '100%' }}
@@ -303,6 +335,10 @@ function ConferenceInner({
                     <ParticipantTile
                       key={p.identity}
                       participant={p}
+                      hostId={hostId}
+                      isHost={p.isLocal && isHost ? true : undefined}
+                      canMute={isHost}
+                      onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                       locale={locale}
                       style={{ aspectRatio: '4/3' }}
                     />
@@ -323,6 +359,10 @@ function ConferenceInner({
                 <ParticipantTile
                   key={p.identity}
                   participant={p}
+                  hostId={hostId}
+                  isHost={p.isLocal && isHost ? true : undefined}
+                  canMute={isHost}
+                  onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                   locale={locale}
                   isActiveSpeaker={activeSpeaker?.identity === p.identity}
                 />
@@ -551,6 +591,9 @@ function ConferenceInner({
             {showPeople && (
               <ParticipantListSheet
                 participants={participants}
+                isHost={isHost}
+                hostId={hostId}
+                onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                 locale={locale}
                 style={{ padding: 12, height: '100%' }}
               />

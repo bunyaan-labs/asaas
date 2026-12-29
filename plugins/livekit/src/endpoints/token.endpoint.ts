@@ -137,12 +137,19 @@ export function createTokenEndpoints(basePath: string): Endpoint[] {
             userRecord?.email ||
             'Guest'
 
+          const tokenMetadata: Record<string, unknown> = {
+            ...(metadata && typeof metadata === 'object' && !Array.isArray(metadata)
+              ? metadata
+              : {}),
+            role: authz.role,
+          }
+
           const tokenResponse = await generateToken({
             roomSlug: room.livekitRoomName as string,
             participantName: resolvedName,
             participantIdentity: authz.participantIdentity,
             role: authz.role,
-            metadata,
+            metadata: tokenMetadata,
             ttl,
             configOverride: config,
             restrictedToWaitingRoom: authz.inWaitingRoom,

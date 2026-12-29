@@ -297,7 +297,7 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
               canSubscribe: true,
               canPublish: true,
               canPublishData: true,
-              canUpdateMetadata: true,
+              canUpdateMetadata: false,
             },
             req.payload,
           )

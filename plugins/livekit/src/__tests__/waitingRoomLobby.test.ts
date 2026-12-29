@@ -112,7 +112,7 @@ describe('LiveKit waiting room / lobby flow', () => {
     )
   })
 
-  it('upgrades all participant permissions including canUpdateMetadata on admit', async () => {
+  it('upgrades participant media permissions on admit while keeping canUpdateMetadata false', async () => {
     const pluginCfg = await livekitPlugin({
       serverUrl: 'wss://lobby.livekit.cloud',
       apiKey: 'lk_key',
@@ -147,7 +147,7 @@ describe('LiveKit waiting room / lobby flow', () => {
         canSubscribe: true,
         canPublish: true,
         canPublishData: true,
-        canUpdateMetadata: true,
+        canUpdateMetadata: false,
       },
     })
     expect(sendDataMock).toHaveBeenCalledTimes(1)

@@ -26,6 +26,7 @@ export interface RoomClientViewProps {
   hasCredentials: boolean
   serverUrl?: string
   canEndRoom?: boolean
+  hostId?: string
   defaultDisplayName?: string
 }
 
@@ -56,6 +57,7 @@ export function RoomClientView({
   hasPassword = false,
   hasCredentials,
   canEndRoom = false,
+  hostId,
   defaultDisplayName = '',
 }: RoomClientViewProps) {
   const router = useRouter()
@@ -292,6 +294,7 @@ export function RoomClientView({
               serverUrl={joined.serverUrl}
               inWaitingRoom={Boolean(joined.inWaitingRoom)}
               isHost={joined.role === 'host' || canEndRoom}
+              hostId={hostId}
               enableChat={enableChat}
               enableScreenShare={enableScreenShare}
               enableParticipantList
