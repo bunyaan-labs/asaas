@@ -12,16 +12,18 @@ export interface MicToggleProps {
 }
 
 export function MicToggle({ variant = 'icon', className, locale }: MicToggleProps) {
-  const { isMicEnabled, toggleMic } = useLiveMedia()
+  const { isMicEnabled, isTogglingMic, error, toggleMic } = useLiveMedia()
   const { t } = useLiveKitLocale(locale)
   const label = isMicEnabled ? t.mute : t.unmute
   return (
     <button
       type="button"
+      disabled={isTogglingMic}
       onClick={() => void toggleMic()}
-      title={label}
+      title={error || label}
       aria-label={label}
       aria-pressed={!isMicEnabled}
+      aria-busy={isTogglingMic}
       className={
         variant === 'icon'
           ? className
@@ -39,8 +41,14 @@ export function MicToggle({ variant = 'icon', className, locale }: MicToggleProp
         border: 'none',
         backgroundColor: isMicEnabled ? lkTheme.surfaceSubtle : lkTheme.danger,
         color: lkTheme.text,
-        cursor: 'pointer',
-        transition: 'background-color 0.15s',
+        cursor: isTogglingMic ? 'wait' : 'pointer',
+        opacity: isTogglingMic ? 0.6 : 1,
+        touchAction: 'manipulation',
+        WebkitTapHighlightColor: 'transparent',
+        userSelect: 'none',
+        position: 'relative',
+        zIndex: 1,
+        transition: 'background-color 0.15s, opacity 0.15s',
       }}
     >
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

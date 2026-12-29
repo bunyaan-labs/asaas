@@ -21,12 +21,14 @@ export function useLiveParticipants(): UseLiveParticipantsReturn {
   const [activeSpeaker, setActiveSpeaker] = useState<RemoteParticipant | null>(null)
   const [dominantSpeaker, setDominantSpeaker] = useState<RemoteParticipant | null>(null)
   const [pinnedIdentity, setPinnedIdentity] = useState<string | null>(null)
+  const [, setTrackRevision] = useState(0)
 
   useEffect(() => {
     if (!room) return
 
     const update = () => {
       setRemoteParticipants(Array.from(room.remoteParticipants.values()))
+      setTrackRevision((n) => n + 1)
     }
 
     const handleActiveSpeakers = (speakers: Array<{ isLocal: boolean }>) => {
@@ -38,18 +40,35 @@ export function useLiveParticipants(): UseLiveParticipantsReturn {
     update()
 
     room
+      .on(RoomEvent.Connected, update)
+      .on(RoomEvent.Reconnected, update)
       .on(RoomEvent.ParticipantConnected, update)
       .on(RoomEvent.ParticipantDisconnected, update)
+      .on(RoomEvent.TrackPublished, update)
+      .on(RoomEvent.TrackUnpublished, update)
       .on(RoomEvent.TrackSubscribed, update)
       .on(RoomEvent.TrackUnsubscribed, update)
+      .on(RoomEvent.TrackMuted, update)
+      .on(RoomEvent.TrackUnmuted, update)
+      .on(RoomEvent.LocalTrackPublished, update)
+      .on(RoomEvent.LocalTrackUnpublished, update)
       .on(RoomEvent.ActiveSpeakersChanged, handleActiveSpeakers)
 
     return () => {
-      room.off(RoomEvent.ParticipantConnected, update)
-      room.off(RoomEvent.ParticipantDisconnected, update)
-      room.off(RoomEvent.TrackSubscribed, update)
-      room.off(RoomEvent.TrackUnsubscribed, update)
-      room.off(RoomEvent.ActiveSpeakersChanged, handleActiveSpeakers)
+      room
+        .off(RoomEvent.Connected, update)
+        .off(RoomEvent.Reconnected, update)
+        .off(RoomEvent.ParticipantConnected, update)
+        .off(RoomEvent.ParticipantDisconnected, update)
+        .off(RoomEvent.TrackPublished, update)
+        .off(RoomEvent.TrackUnpublished, update)
+        .off(RoomEvent.TrackSubscribed, update)
+        .off(RoomEvent.TrackUnsubscribed, update)
+        .off(RoomEvent.TrackMuted, update)
+        .off(RoomEvent.TrackUnmuted, update)
+        .off(RoomEvent.LocalTrackPublished, update)
+        .off(RoomEvent.LocalTrackUnpublished, update)
+        .off(RoomEvent.ActiveSpeakersChanged, handleActiveSpeakers)
     }
   }, [room])
 

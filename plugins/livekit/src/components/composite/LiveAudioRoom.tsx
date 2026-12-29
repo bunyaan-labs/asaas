@@ -1,6 +1,6 @@
 'use client'
 import React, { useState } from 'react'
-import { Track } from 'livekit-client'
+import { ConnectionState, Track } from 'livekit-client'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { AudioVisualizer } from '../primitives/AudioVisualizer'
 import { ControlBar } from '../primitives/ControlBar'
@@ -27,7 +27,20 @@ function AudioRoomInner({
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
   const { participants } = useLiveParticipants()
   const [handRaised, setHandRaised] = useState(false)
-  useLiveRoomContext()
+  const { connectionState, error, mediaError, setMediaError } = useLiveRoomContext()
+
+  const statusText = error
+    ? error.message
+    : mediaError
+      ? mediaError
+      : connectionState === ConnectionState.Connecting
+        ? t.connecting
+        : connectionState === ConnectionState.Reconnecting
+          ? t.reconnecting
+          : connectionState === ConnectionState.Disconnected
+            ? t.disconnected
+            : null
+  const isErrorBanner = Boolean(error || mediaError)
 
   return (
     <div
@@ -46,6 +59,51 @@ function AudioRoomInner({
     >
       <style>{LIVEKIT_RESPONSIVE_CSS}</style>
       <h2 style={{ textAlign: 'center', margin: '0 0 20px', fontSize: 20, flexShrink: 0 }}>{t.audioRoom}</h2>
+      {statusText && (
+        <div
+          data-testid="lk-status-banner"
+          role={isErrorBanner ? 'alert' : 'status'}
+          aria-live="polite"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            padding: '8px 12px',
+            marginBottom: 12,
+            borderRadius: 8,
+            backgroundColor: isErrorBanner ? lkTheme.danger : lkTheme.surfaceSubtle,
+            color: lkTheme.text,
+            fontSize: 12,
+            lineHeight: 1.4,
+            flexShrink: 0,
+            position: 'relative',
+            zIndex: 30,
+            pointerEvents: 'auto',
+          }}
+        >
+          <span style={{ flex: 1, minWidth: 0, wordBreak: 'break-word' }}>{statusText}</span>
+          {mediaError && !error && (
+            <button
+              type="button"
+              aria-label={t.close}
+              onClick={() => setMediaError?.(null)}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                color: 'inherit',
+                cursor: 'pointer',
+                fontSize: 14,
+                padding: '0 4px',
+                flexShrink: 0,
+                touchAction: 'manipulation',
+              }}
+            >
+              ✕
+            </button>
+          )}
+        </div>
+      )}
       <div
         style={{
           flex: 1,
@@ -100,7 +158,7 @@ function AudioRoomInner({
           )
         })}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+      <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0, position: 'relative', zIndex: 20, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         <ControlBar variant="floating">
           <MicToggle locale={locale} />
           <HandRaiseButton isRaised={handRaised} onToggle={() => setHandRaised(!handRaised)} locale={locale} />

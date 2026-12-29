@@ -60,6 +60,13 @@ export function useLiveRoom(slug: string, options: UseLiveRoomOptions = {}): Use
   const [participants, setParticipants] = useState<(LocalParticipant | RemoteParticipant)[]>([])
   const [activeSpeaker, setActiveSpeaker] = useState<RemoteParticipant | null>(null)
   const mountedRef = useRef(true)
+  const connectAttemptRef = useRef(0)
+  const onConnectedRef = useRef(onConnected)
+  const onDisconnectedRef = useRef(onDisconnected)
+  const onErrorRef = useRef(onError)
+  onConnectedRef.current = onConnected
+  onDisconnectedRef.current = onDisconnected
+  onErrorRef.current = onError
 
   const updateParticipants = useCallback(() => {
     if (!mountedRef.current) return
@@ -81,25 +88,33 @@ export function useLiveRoom(slug: string, options: UseLiveRoomOptions = {}): Use
     }
 
     const onRoomConnected = () => {
+      if (!mountedRef.current) return
+      setError(null)
       updateParticipants()
-      onConnected?.(room)
+      onConnectedRef.current?.(room)
     }
 
     const onRoomDisconnected = () => {
-      setParticipants([])
-      onDisconnected?.()
+      if (mountedRef.current) {
+        setParticipants([])
+        setActiveSpeaker(null)
+      }
+      onDisconnectedRef.current?.()
     }
 
     const onActiveSpeakers = (speakers: Array<{ isLocal: boolean }>) => {
       const remote = speakers.find((s) => !s.isLocal)
-      setActiveSpeaker(
-        remote && 'identity' in remote ? (remote as unknown as RemoteParticipant) : null,
-      )
+      if (mountedRef.current) {
+        setActiveSpeaker(
+          remote && 'identity' in remote ? (remote as unknown as RemoteParticipant) : null,
+        )
+      }
     }
 
     room
       .on(RoomEvent.ConnectionStateChanged, onStateChanged)
       .on(RoomEvent.Connected, onRoomConnected)
+      .on(RoomEvent.Reconnected, updateParticipants)
       .on(RoomEvent.Disconnected, onRoomDisconnected)
       .on(RoomEvent.ParticipantConnected, updateParticipants)
       .on(RoomEvent.ParticipantDisconnected, updateParticipants)
@@ -109,30 +124,45 @@ export function useLiveRoom(slug: string, options: UseLiveRoomOptions = {}): Use
 
     return () => {
       mountedRef.current = false
-      room.removeAllListeners()
+      connectAttemptRef.current += 1
+      room
+        .off(RoomEvent.ConnectionStateChanged, onStateChanged)
+        .off(RoomEvent.Connected, onRoomConnected)
+        .off(RoomEvent.Reconnected, updateParticipants)
+        .off(RoomEvent.Disconnected, onRoomDisconnected)
+        .off(RoomEvent.ParticipantConnected, updateParticipants)
+        .off(RoomEvent.ParticipantDisconnected, updateParticipants)
+        .off(RoomEvent.ActiveSpeakersChanged, onActiveSpeakers)
+        .off(RoomEvent.TrackSubscribed, updateParticipants)
+        .off(RoomEvent.TrackUnsubscribed, updateParticipants)
       void room.disconnect()
     }
-  }, [room, updateParticipants, onConnected, onDisconnected])
+  }, [room, updateParticipants])
 
   const connect = useCallback(
     async (token: string, serverUrl: string) => {
+      const attemptId = ++connectAttemptRef.current
       try {
         setError(null)
         setConnectionState('connecting')
         await room.connect(serverUrl, token)
-      } catch (err) {
-        const e = err instanceof Error ? err : new Error('Connection failed')
-        if (mountedRef.current) {
-          setError(e)
-          setConnectionState('error')
+        if (!mountedRef.current || attemptId !== connectAttemptRef.current) return
+        if (typeof room.startAudio === 'function') {
+          void room.startAudio().catch(() => {})
         }
-        onError?.(e)
+      } catch (err) {
+        if (!mountedRef.current || attemptId !== connectAttemptRef.current) return
+        const e = err instanceof Error ? err : new Error('Connection failed')
+        setError(e)
+        setConnectionState('error')
+        onErrorRef.current?.(e)
       }
     },
-    [room, onError],
+    [room],
   )
 
   const disconnect = useCallback(async () => {
+    connectAttemptRef.current += 1
     await room.disconnect()
   }, [room])
 
