@@ -6,6 +6,7 @@ import { VideoTrackView } from './VideoTrackView'
 import { useLiveKitLocale } from '../i18n'
 import type { LiveKitLocale } from '../i18n'
 import { lkTheme } from '../theme'
+import { isHostParticipant } from '../../utils/participantRole'
 
 export interface ParticipantTileProps {
   participant: Participant
@@ -13,6 +14,14 @@ export interface ParticipantTileProps {
   showNameTag?: boolean
   showNetworkQuality?: boolean
   isActiveSpeaker?: boolean
+  /** Explicitly force the Host badge (otherwise derived from hostId / server metadata). */
+  isHost?: boolean
+  /** Room host user ID (`user_${hostId}`) for deterministic Host badge detection. */
+  hostId?: string
+  /** When true, displays a quick mute button on unmuted remote participant tiles. */
+  canMute?: boolean
+  /** Callback invoked when the host taps mute on a remote participant tile. */
+  onMute?: (identity: string, trackSid: string, muted: boolean) => void
   onPin?: (identity: string) => void
   className?: string
   style?: React.CSSProperties
@@ -22,6 +31,7 @@ export interface ParticipantTileProps {
 interface ParticipantTrackSnapshot {
   videoTrack: LocalVideoTrack | RemoteVideoTrack | null
   videoTrackKey: string
+  audioTrackSid: string
   isAudioMuted: boolean
 }
 
@@ -39,6 +49,7 @@ function readTrackSnapshot(participant: Participant): ParticipantTrackSnapshot {
   return {
     videoTrack: rawVideoTrack ?? null,
     videoTrackKey: rawVideoTrack ? videoPub?.trackSid || rawVideoTrack.sid || 'camera' : '',
+    audioTrackSid: audioPub?.trackSid || '',
     isAudioMuted: audioPub ? audioPub.isMuted : true,
   }
 }
@@ -48,6 +59,10 @@ export function ParticipantTile({
   showAudioIndicator = true,
   showNameTag = true,
   isActiveSpeaker = false,
+  isHost,
+  hostId,
+  canMute = false,
+  onMute,
   onPin,
   className,
   style,
@@ -66,6 +81,7 @@ export function ParticipantTile({
       setSnapshot((prev) =>
         prev.videoTrack === next.videoTrack &&
         prev.videoTrackKey === next.videoTrackKey &&
+        prev.audioTrackSid === next.audioTrackSid &&
         prev.isAudioMuted === next.isAudioMuted
           ? prev
           : next,
@@ -95,8 +111,10 @@ export function ParticipantTile({
     }
   }, [participant])
 
-  const { videoTrack, videoTrackKey, isAudioMuted } = snapshot
+  const { videoTrack, videoTrackKey, audioTrackSid, isAudioMuted } = snapshot
   const displayName = participant.name ?? participant.identity
+  const showHostBadge = isHost ?? isHostParticipant(participant, { hostId })
+  const showQuickMute = Boolean(canMute && !participant.isLocal && onMute && audioTrackSid && !isAudioMuted)
 
   return (
     <div
@@ -162,6 +180,68 @@ export function ParticipantTile({
             {displayName?.[0]?.toUpperCase() ?? '?'}
           </div>
         </div>
+      )}
+
+      {showHostBadge && (
+        <div
+          data-testid="lk-host-badge"
+          style={{
+            position: 'absolute',
+            top: 8,
+            insetInlineStart: 8,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
+            backgroundColor: '#f59e0b',
+            color: '#0f172a',
+            borderRadius: 999,
+            padding: '2px 8px',
+            fontSize: 11,
+            fontWeight: 700,
+            letterSpacing: '0.02em',
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.35)',
+            zIndex: 2,
+          }}
+        >
+          <span aria-hidden="true">★</span>
+          <span>{t.host}</span>
+        </div>
+      )}
+
+      {showQuickMute && (
+        <button
+          type="button"
+          data-testid="lk-tile-mute-btn"
+          title={`${t.muteParticipant} (${displayName})`}
+          aria-label={`${t.muteParticipant} (${displayName})`}
+          onClick={(e) => {
+            e.stopPropagation()
+            onMute?.(participant.identity, audioTrackSid, true)
+          }}
+          style={{
+            position: 'absolute',
+            top: 8,
+            insetInlineEnd: 8,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: 32,
+            height: 32,
+            padding: '0 8px',
+            borderRadius: 999,
+            border: `1px solid ${lkTheme.border}`,
+            backgroundColor: 'rgba(15, 23, 42, 0.8)',
+            color: '#fff',
+            fontSize: 12,
+            fontWeight: 600,
+            cursor: 'pointer',
+            touchAction: 'manipulation',
+            WebkitTapHighlightColor: 'transparent',
+            zIndex: 2,
+          }}
+        >
+          <span aria-hidden="true">🔇</span>
+        </button>
       )}
 
       {showNameTag && (

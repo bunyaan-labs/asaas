@@ -10,6 +10,7 @@ export interface LobbyHostQueueProps {
   onAdmit: (identity: string) => void
   onAdmitAll: () => void
   onDecline: (identity: string) => void
+  error?: string | null
   className?: string
   style?: React.CSSProperties
   locale?: LiveKitLocale
@@ -20,6 +21,7 @@ export function LobbyHostQueue({
   onAdmit,
   onAdmitAll,
   onDecline,
+  error,
   className,
   style,
   locale,
@@ -30,13 +32,16 @@ export function LobbyHostQueue({
   return (
     <div
       dir={dir}
-      className={className}
+      data-testid="lk-lobby-queue"
+      role="region"
+      aria-label={t.waitingRoom}
       style={{
         backgroundColor: lkTheme.surfaceElevated,
         borderRadius: 12,
-        padding: 16,
+        padding: 14,
         color: lkTheme.text,
         border: `1px solid ${lkTheme.border}`,
+        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
         ...style,
       }}
     >
@@ -44,9 +49,11 @@ export function LobbyHostQueue({
       <div
         style={{
           display: 'flex',
+          flexWrap: 'wrap',
           justifyContent: 'space-between',
           alignItems: 'center',
-          marginBlockEnd: 12,
+          gap: 8,
+          marginBlockEnd: 10,
         }}
       >
         <span style={{ fontSize: 13, fontWeight: 700, color: lkTheme.text }}>
@@ -57,7 +64,7 @@ export function LobbyHostQueue({
             type="button"
             onClick={onAdmitAll}
             style={{
-              padding: '4px 10px',
+              padding: '6px 12px',
               fontSize: 12,
               fontWeight: 600,
               backgroundColor: lkTheme.primary,
@@ -65,12 +72,30 @@ export function LobbyHostQueue({
               border: 'none',
               borderRadius: 6,
               cursor: 'pointer',
+              touchAction: 'manipulation',
+              WebkitTapHighlightColor: 'transparent',
             }}
           >
             {t.admitAll}
           </button>
         )}
       </div>
+
+      {error && (
+        <div
+          role="alert"
+          style={{
+            marginBlockEnd: 10,
+            padding: '6px 10px',
+            borderRadius: 6,
+            backgroundColor: 'rgba(239,68,68,0.15)',
+            color: lkTheme.danger,
+            fontSize: 12,
+          }}
+        >
+          {error}
+        </div>
+      )}
 
       {/* Queue */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -79,6 +104,7 @@ export function LobbyHostQueue({
             key={p.identity}
             style={{
               display: 'flex',
+              flexWrap: 'wrap',
               alignItems: 'center',
               gap: 10,
               padding: '8px 10px',
@@ -88,9 +114,10 @@ export function LobbyHostQueue({
           >
             {/* Avatar */}
             <div
+              aria-hidden="true"
               style={{
-                width: 36,
-                height: 36,
+                width: 34,
+                height: 34,
                 borderRadius: '50%',
                 backgroundColor: lkTheme.primary,
                 color: lkTheme.primaryText,
@@ -98,28 +125,41 @@ export function LobbyHostQueue({
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontWeight: 700,
-                fontSize: 15,
+                fontSize: 14,
                 flexShrink: 0,
               }}
             >
-              {p.name[0]?.toUpperCase()}
+              {(p.name || p.identity)[0]?.toUpperCase() ?? '?'}
             </div>
 
-            <span style={{ flex: 1, fontSize: 14, color: lkTheme.text }}>{p.name}</span>
+            <span
+              style={{
+                flex: '1 1 120px',
+                minWidth: 0,
+                fontSize: 14,
+                color: lkTheme.text,
+                overflowWrap: 'anywhere',
+              }}
+            >
+              {p.name}
+            </span>
 
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
               <button
                 type="button"
                 aria-label={`${t.decline} ${p.name}`}
                 onClick={() => onDecline(p.identity)}
                 style={{
-                  padding: '4px 10px',
+                  padding: '6px 12px',
+                  minHeight: 34,
                   fontSize: 12,
                   backgroundColor: 'rgba(239,68,68,0.15)',
                   color: lkTheme.danger,
                   border: `1px solid ${lkTheme.danger}`,
                   borderRadius: 6,
                   cursor: 'pointer',
+                  touchAction: 'manipulation',
+                  WebkitTapHighlightColor: 'transparent',
                 }}
               >
                 {t.decline}
@@ -129,7 +169,8 @@ export function LobbyHostQueue({
                 aria-label={`${t.admit} ${p.name}`}
                 onClick={() => onAdmit(p.identity)}
                 style={{
-                  padding: '4px 10px',
+                  padding: '6px 12px',
+                  minHeight: 34,
                   fontSize: 12,
                   backgroundColor: lkTheme.success,
                   color: '#fff',
@@ -137,6 +178,8 @@ export function LobbyHostQueue({
                   borderRadius: 6,
                   cursor: 'pointer',
                   fontWeight: 600,
+                  touchAction: 'manipulation',
+                  WebkitTapHighlightColor: 'transparent',
                 }}
               >
                 {t.admit}
