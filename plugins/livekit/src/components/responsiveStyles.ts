@@ -13,6 +13,8 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   padding: 8px 14px;
   max-width: 100%;
   box-sizing: border-box;
+  position: relative;
+  z-index: 20;
 }
 .lk-control-btn {
   width: 44px;
@@ -21,10 +23,18 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  z-index: 1;
 }
 .lk-leave-btn {
   flex-shrink: 0;
   white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  z-index: 1;
 }
 .lk-conference-stage {
   padding: 12px;
@@ -139,14 +149,14 @@ export const LIVEKIT_RESPONSIVE_CSS = `
     border-radius: 18px !important;
   }
   .lk-control-btn {
-    width: 38px !important;
-    height: 38px !important;
+    width: 42px !important;
+    height: 42px !important;
     font-size: 16px !important;
   }
   .lk-leave-btn {
     padding: 8px 10px !important;
-    min-width: 38px;
-    height: 38px;
+    min-width: 42px;
+    height: 42px;
   }
   .lk-leave-label {
     display: none;

@@ -1,7 +1,7 @@
 'use client'
 import React, { useState, useEffect } from 'react'
-import type { Participant } from 'livekit-client'
-import { Track } from 'livekit-client'
+import type { LocalVideoTrack, Participant, RemoteVideoTrack } from 'livekit-client'
+import { ParticipantEvent, Track } from 'livekit-client'
 import { VideoTrackView } from './VideoTrackView'
 import { useLiveKitLocale } from '../i18n'
 import type { LiveKitLocale } from '../i18n'
@@ -19,6 +19,30 @@ export interface ParticipantTileProps {
   locale?: LiveKitLocale
 }
 
+interface ParticipantTrackSnapshot {
+  videoTrack: LocalVideoTrack | RemoteVideoTrack | null
+  videoTrackKey: string
+  isAudioMuted: boolean
+}
+
+function readTrackSnapshot(participant: Participant): ParticipantTrackSnapshot {
+  const videoPub = participant.getTrackPublication(Track.Source.Camera)
+  const audioPub = participant.getTrackPublication(Track.Source.Microphone)
+  const rawVideoTrack =
+    videoPub && !videoPub.isMuted
+      ? ((videoPub.videoTrack ?? (videoPub.track?.kind === Track.Kind.Video ? videoPub.track : undefined)) as
+          | LocalVideoTrack
+          | RemoteVideoTrack
+          | undefined)
+      : undefined
+
+  return {
+    videoTrack: rawVideoTrack ?? null,
+    videoTrackKey: rawVideoTrack ? videoPub?.trackSid || rawVideoTrack.sid || 'camera' : '',
+    isAudioMuted: audioPub ? audioPub.isMuted : true,
+  }
+}
+
 export function ParticipantTile({
   participant,
   showAudioIndicator = true,
@@ -30,29 +54,48 @@ export function ParticipantTile({
   locale,
 }: ParticipantTileProps) {
   const { t, dir } = useLiveKitLocale(locale)
-  const [videoTrack, setVideoTrack] = useState<ReturnType<Participant['getTrackPublication']>>(undefined)
-  const [isMuted, setIsMuted] = useState(false)
+  const [snapshot, setSnapshot] = useState<ParticipantTrackSnapshot>(() =>
+    readTrackSnapshot(participant),
+  )
 
   useEffect(() => {
     const updateTrack = () => {
-      setVideoTrack(participant.getTrackPublication(Track.Source.Camera))
-      const audioPub = participant.getTrackPublication(Track.Source.Microphone)
-      setIsMuted(audioPub?.isMuted ?? false)
+      // Return primitive/track references (never the mutable TrackPublication wrapper)
+      // so React always re-renders when videoTrack attaches/detaches or mute flips.
+      const next = readTrackSnapshot(participant)
+      setSnapshot((prev) =>
+        prev.videoTrack === next.videoTrack &&
+        prev.videoTrackKey === next.videoTrackKey &&
+        prev.isAudioMuted === next.isAudioMuted
+          ? prev
+          : next,
+      )
     }
+
     updateTrack()
-    participant.on('trackMuted', updateTrack)
-    participant.on('trackUnmuted', updateTrack)
-    participant.on('trackPublished', updateTrack)
-    participant.on('trackUnpublished', updateTrack)
+    const events = [
+      ParticipantEvent.TrackMuted,
+      ParticipantEvent.TrackUnmuted,
+      ParticipantEvent.TrackPublished,
+      ParticipantEvent.TrackUnpublished,
+      ParticipantEvent.TrackSubscribed,
+      ParticipantEvent.TrackUnsubscribed,
+      ParticipantEvent.LocalTrackPublished,
+      ParticipantEvent.LocalTrackUnpublished,
+      ParticipantEvent.LocalTrackSubscribed,
+    ] as const
+
+    for (const ev of events) {
+      participant.on(ev as any, updateTrack)
+    }
     return () => {
-      participant.off('trackMuted', updateTrack)
-      participant.off('trackUnmuted', updateTrack)
-      participant.off('trackPublished', updateTrack)
-      participant.off('trackUnpublished', updateTrack)
+      for (const ev of events) {
+        participant.off(ev as any, updateTrack)
+      }
     }
   }, [participant])
 
-  const videoTrackObj = videoTrack?.videoTrack
+  const { videoTrack, videoTrackKey, isAudioMuted } = snapshot
   const displayName = participant.name ?? participant.identity
 
   return (
@@ -62,7 +105,16 @@ export function ParticipantTile({
       role={onPin ? 'button' : undefined}
       tabIndex={onPin ? 0 : undefined}
       aria-label={displayName}
-      onKeyDown={onPin ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPin(participant.identity) } } : undefined}
+      onKeyDown={
+        onPin
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onPin(participant.identity)
+              }
+            }
+          : undefined
+      }
       style={{
         position: 'relative',
         borderRadius: '12px',
@@ -75,41 +127,71 @@ export function ParticipantTile({
       }}
       onClick={() => onPin?.(participant.identity)}
     >
-      {videoTrackObj ? (
+      {videoTrack ? (
         <VideoTrackView
-          track={videoTrackObj}
+          key={videoTrackKey}
+          track={videoTrack}
           mirror={participant.isLocal}
           fitMode="cover"
           style={{ width: '100%', height: '100%' }}
         />
       ) : (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
-          <div style={{
-            width: 56, height: 56, borderRadius: '50%',
-            backgroundColor: lkTheme.primary,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: lkTheme.primaryText, fontWeight: 700, fontSize: 24,
-          }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '100%',
+            height: '100%',
+          }}
+        >
+          <div
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: '50%',
+              backgroundColor: lkTheme.primary,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: lkTheme.primaryText,
+              fontWeight: 700,
+              fontSize: 24,
+            }}
+          >
             {displayName?.[0]?.toUpperCase() ?? '?'}
           </div>
         </div>
       )}
 
       {showNameTag && (
-        <div style={{
-          position: 'absolute', bottom: 8, insetInlineStart: 8,
-          display: 'flex', alignItems: 'center', gap: 4,
-          backgroundColor: lkTheme.overlay,
-          borderRadius: 6, padding: '2px 8px',
-          color: lkTheme.text, fontSize: 12,
-        }}>
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 8,
+            insetInlineStart: 8,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 4,
+            backgroundColor: lkTheme.overlay,
+            borderRadius: 6,
+            padding: '2px 8px',
+            color: lkTheme.text,
+            fontSize: 12,
+          }}
+        >
           {showAudioIndicator && (
-            <span aria-hidden="true" style={{ color: isMuted ? lkTheme.danger : lkTheme.success }}>
-              {isMuted ? '🔇' : '🎤'}
+            <span
+              aria-hidden="true"
+              style={{ color: isAudioMuted ? lkTheme.danger : lkTheme.success }}
+            >
+              {isAudioMuted ? '🔇' : '🎤'}
             </span>
           )}
           <span>{displayName}</span>
-          {participant.isLocal && <span style={{ color: lkTheme.textMuted, fontSize: 10 }}>({t.you})</span>}
+          {participant.isLocal && (
+            <span style={{ color: lkTheme.textMuted, fontSize: 10 }}>({t.you})</span>
+          )}
         </div>
       )}
     </div>

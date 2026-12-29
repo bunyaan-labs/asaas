@@ -25,12 +25,12 @@ export function LeaveButton({ onLeave, confirmLeave = true, isHost = false, clas
 
   if (confirming) {
     return (
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 6, position: 'relative', zIndex: 1 }}>
         {isHost && (
           <button
             type="button"
             onClick={() => void doLeave()}
-            style={{ padding: '6px 12px', backgroundColor: lkTheme.danger, color: lkTheme.text, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}
+            style={{ padding: '6px 12px', backgroundColor: lkTheme.danger, color: lkTheme.text, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
           >
             {resolvedLocale === 'ar' ? 'إنهاء للجميع' : 'End for All'}
           </button>
@@ -38,14 +38,14 @@ export function LeaveButton({ onLeave, confirmLeave = true, isHost = false, clas
         <button
           type="button"
           onClick={() => void doLeave()}
-          style={{ padding: '6px 12px', backgroundColor: '#f97316', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}
+          style={{ padding: '6px 12px', backgroundColor: '#f97316', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
         >
           {resolvedLocale === 'ar' ? 'مغادرة فقط' : 'Just Me'}
         </button>
         <button
           type="button"
           onClick={() => setConfirming(false)}
-          style={{ padding: '6px 12px', backgroundColor: lkTheme.surfaceSubtle, color: lkTheme.text, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}
+          style={{ padding: '6px 12px', backgroundColor: lkTheme.surfaceSubtle, color: lkTheme.text, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
         >
           {t.cancel}
         </button>
@@ -64,6 +64,11 @@ export function LeaveButton({ onLeave, confirmLeave = true, isHost = false, clas
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
         padding: '8px 14px', backgroundColor: lkTheme.danger, color: lkTheme.text,
         border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 13,
+        touchAction: 'manipulation',
+        WebkitTapHighlightColor: 'transparent',
+        userSelect: 'none',
+        position: 'relative',
+        zIndex: 1,
       }}
     >
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

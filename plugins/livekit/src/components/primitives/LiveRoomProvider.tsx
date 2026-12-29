@@ -26,6 +26,9 @@ export interface LiveRoomContextValue {
   chatUnreadCount?: number
   sendChatMessage?: (text: string) => void
   clearChatUnread?: () => void
+  /** Latest non-fatal media toggle error (e.g. permission denied, HTTP on mobile). */
+  mediaError?: string | null
+  setMediaError?: (err: string | null) => void
 }
 
 export const LiveRoomContext = createContext<LiveRoomContextValue | null>(null)
@@ -87,10 +90,20 @@ export function LiveRoomProvider({
   const [activeSpeakers, setActiveSpeakers] = useState<RemoteParticipant[]>([])
   const [inWaitingRoom, setInWaitingRoom] = useState(false)
   const [error, setError] = useState<Error | null>(null)
+  const [mediaError, setMediaError] = useState<string | null>(null)
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
   const [chatUnreadCount, setChatUnreadCount] = useState(0)
   const mountedRef = useRef(true)
   const chatSeqRef = useRef(0)
+  const connectAttemptRef = useRef(0)
+
+  // Keep consumer callbacks in refs so inline arrow props never tear down the room
+  const onConnectedRef = useRef(onConnected)
+  const onDisconnectedRef = useRef(onDisconnected)
+  const onErrorRef = useRef(onError)
+  onConnectedRef.current = onConnected
+  onDisconnectedRef.current = onDisconnected
+  onErrorRef.current = onError
 
   // Reset in-memory chat history only when switching to a different room slug
   useEffect(() => {
@@ -172,20 +185,28 @@ export function LiveRoomProvider({
       if (mountedRef.current) setConnectionState(s)
     }
     const onRoomConnected = () => {
+      if (!mountedRef.current) return
+      setError(null)
       updateRemote()
-      onConnected?.(room)
+      onConnectedRef.current?.(room)
     }
     const onRoomDisconnected = () => {
-      setRemoteParticipants([])
-      onDisconnected?.()
+      if (mountedRef.current) {
+        setRemoteParticipants([])
+        setActiveSpeakers([])
+      }
+      onDisconnectedRef.current?.()
     }
     const onActiveSpeakers = (speakers: Array<{ isLocal: boolean }>) => {
-      setActiveSpeakers(speakers.filter((s) => !s.isLocal) as RemoteParticipant[])
+      if (mountedRef.current) {
+        setActiveSpeakers(speakers.filter((s) => !s.isLocal) as RemoteParticipant[])
+      }
     }
 
     room
       .on(RoomEvent.ConnectionStateChanged, onStateChanged)
       .on(RoomEvent.Connected, onRoomConnected)
+      .on(RoomEvent.Reconnected, updateRemote)
       .on(RoomEvent.Disconnected, onRoomDisconnected)
       .on(RoomEvent.ParticipantConnected, updateRemote)
       .on(RoomEvent.ParticipantDisconnected, updateRemote)
@@ -195,39 +216,64 @@ export function LiveRoomProvider({
 
     return () => {
       mountedRef.current = false
-      room.removeAllListeners()
+      // Invalidate any in-flight connect attempt so stale rejections are ignored
+      connectAttemptRef.current += 1
+      // Remove ONLY this provider's listeners — never call room.removeAllListeners(),
+      // which would wipe out child listeners (RoomAudioRenderer, useLiveMedia, DataReceived).
+      room
+        .off(RoomEvent.ConnectionStateChanged, onStateChanged)
+        .off(RoomEvent.Connected, onRoomConnected)
+        .off(RoomEvent.Reconnected, updateRemote)
+        .off(RoomEvent.Disconnected, onRoomDisconnected)
+        .off(RoomEvent.ParticipantConnected, updateRemote)
+        .off(RoomEvent.ParticipantDisconnected, updateRemote)
+        .off(RoomEvent.TrackSubscribed, updateRemote)
+        .off(RoomEvent.TrackUnsubscribed, updateRemote)
+        .off(RoomEvent.ActiveSpeakersChanged, onActiveSpeakers)
       void room.disconnect()
     }
-  }, [room, updateRemote, onConnected, onDisconnected])
+  }, [room, updateRemote])
 
   const connect = useCallback(
     async (token: string, serverUrl: string) => {
+      const attemptId = ++connectAttemptRef.current
       try {
         setError(null)
+        setMediaError(null)
         if (e2ee?.passphrase && keyProviderRef.current) {
           await keyProviderRef.current.setKey(e2ee.passphrase)
           await (room as E2EERoom).setE2EEEnabled?.(true)
         }
         await room.connect(serverUrl, token)
+        if (!mountedRef.current || attemptId !== connectAttemptRef.current) return
+        // Best-effort audio playback unlock on connect (auto-prompts UI fallback if blocked)
+        if (typeof room.startAudio === 'function') {
+          void room.startAudio().catch(() => {})
+        }
       } catch (err) {
+        if (!mountedRef.current || attemptId !== connectAttemptRef.current) return
         const e = err instanceof Error ? err : new Error('Connection failed')
-        if (mountedRef.current) setError(e)
-        onError?.(e)
+        setError(e)
+        onErrorRef.current?.(e)
       }
     },
-    [room, e2ee?.passphrase, onError],
+    [room, e2ee?.passphrase],
   )
 
   const disconnect = useCallback(async () => {
+    connectAttemptRef.current += 1
     await room.disconnect()
   }, [room])
 
   // Auto-connect
   useEffect(() => {
     if (!autoConnect) return
+    let cancelled = false
     if (initialToken && initialServerUrl) {
       void connect(initialToken, initialServerUrl)
-      return
+      return () => {
+        cancelled = true
+      }
     }
     void client
       .getToken({
@@ -236,21 +282,25 @@ export function LiveRoomProvider({
         ...(password ? { password } : {}),
       })
       .then((d) => {
+        if (cancelled || !mountedRef.current) return
         if (!d.token || !d.serverUrl) {
           throw new Error(
             'LiveKit server URL or token missing. Configure your server in Admin → Settings → LiveKit Settings.',
           )
         }
-        if (mountedRef.current) setInWaitingRoom(Boolean(d.inWaitingRoom))
+        setInWaitingRoom(Boolean(d.inWaitingRoom))
         return connect(d.token, d.serverUrl)
       })
       .catch((err) => {
+        if (cancelled || !mountedRef.current) return
         const e = err instanceof Error ? err : new Error('Token fetch failed')
-        if (mountedRef.current) setError(e)
-        onError?.(e)
+        setError(e)
+        onErrorRef.current?.(e)
       })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug, autoConnect, initialToken, initialServerUrl, password, client])
+    return () => {
+      cancelled = true
+    }
+  }, [slug, autoConnect, initialToken, initialServerUrl, password, client, connect])
 
   const value: LiveRoomContextValue = {
     room,
@@ -267,6 +317,8 @@ export function LiveRoomProvider({
     chatUnreadCount,
     sendChatMessage,
     clearChatUnread,
+    mediaError,
+    setMediaError,
   }
 
   return (

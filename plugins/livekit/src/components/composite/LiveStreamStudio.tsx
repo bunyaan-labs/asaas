@@ -1,6 +1,7 @@
 'use client'
 import React, { useState } from 'react'
-import { LiveRoomProvider } from '../primitives/LiveRoomProvider'
+import { ConnectionState } from 'livekit-client'
+import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
 import { ControlBar } from '../primitives/ControlBar'
 import { MicToggle } from '../primitives/MicToggle'
@@ -30,12 +31,26 @@ function StudioInner({
   locale: explicitLocale,
 }: Omit<LiveStreamStudioProps, 'token' | 'serverUrl'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
+  const { connectionState, error, mediaError, setMediaError } = useLiveRoomContext()
   const { participants } = useLiveParticipants()
   const { unreadCount } = useLiveChat()
   const { isRecording, startRecording, stopRecording } = useLiveEgress()
   const [showChat, setShowChat] = useState(false)
   const showUnreadBadge = !showChat && unreadCount > 0
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
+
+  const statusText = error
+    ? error.message
+    : mediaError
+      ? mediaError
+      : connectionState === ConnectionState.Connecting
+        ? t.connecting
+        : connectionState === ConnectionState.Reconnecting
+          ? t.reconnecting
+          : connectionState === ConnectionState.Disconnected
+            ? t.disconnected
+            : null
+  const isErrorBanner = Boolean(error || mediaError)
 
   return (
     <div
@@ -54,6 +69,49 @@ function StudioInner({
 
       {/* Preview */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
+        {statusText && (
+          <div
+            data-testid="lk-status-banner"
+            role={isErrorBanner ? 'alert' : 'status'}
+            aria-live="polite"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              padding: '8px 12px',
+              backgroundColor: isErrorBanner ? lkTheme.danger : lkTheme.surfaceSubtle,
+              color: lkTheme.text,
+              fontSize: 12,
+              lineHeight: 1.4,
+              flexShrink: 0,
+              position: 'relative',
+              zIndex: 30,
+              pointerEvents: 'auto',
+            }}
+          >
+            <span style={{ flex: 1, minWidth: 0, wordBreak: 'break-word' }}>{statusText}</span>
+            {mediaError && !error && (
+              <button
+                type="button"
+                aria-label={t.close}
+                onClick={() => setMediaError?.(null)}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  color: 'inherit',
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  padding: '0 4px',
+                  flexShrink: 0,
+                  touchAction: 'manipulation',
+                }}
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        )}
         <div
           className="lk-conference-stage lk-studio-grid"
           style={
@@ -70,7 +128,7 @@ function StudioInner({
         </div>
 
         {/* Controls */}
-        <div style={{ borderTop: `1px solid ${lkTheme.border}`, flexShrink: 0 }}>
+        <div style={{ borderTop: `1px solid ${lkTheme.border}`, flexShrink: 0, position: 'relative', zIndex: 20, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
           <ControlBar variant="docked" style={{ width: '100%', borderRadius: 0 }}>
             <MicToggle locale={locale} />
             <CameraToggle locale={locale} />

@@ -89,7 +89,7 @@ export function RoomClientView({
       })
       if (!res.token || !res.serverUrl) {
         throw new Error(
-          'LiveKit credentials are missing. Configure dev/livekit-demo/.env or Admin → Settings → LiveKit Settings.',
+          'LiveKit credentials are missing. Configure Admin → Settings → LiveKit Settings.',
         )
       }
       setJoined({
@@ -265,7 +265,7 @@ export function RoomClientView({
           </button>
         </form>
       ) : (
-        <div className="h-[calc(100dvh-160px)] min-h-[460px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-950 sm:min-h-[520px] sm:rounded-2xl md:h-[640px]">
+        <div className="relative z-[60] h-[calc(100dvh-160px)] min-h-[460px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-950 sm:min-h-[520px] sm:rounded-2xl md:h-[640px]">
           {roomType === 'stream' && isStudio && (
             <LiveStreamStudio
               slug={slug}

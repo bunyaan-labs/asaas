@@ -12,16 +12,18 @@ export interface CameraToggleProps {
 }
 
 export function CameraToggle({ variant = 'icon', className, locale }: CameraToggleProps) {
-  const { isCameraEnabled, toggleCamera } = useLiveMedia()
+  const { isCameraEnabled, isTogglingCamera, error, toggleCamera } = useLiveMedia()
   const { t } = useLiveKitLocale(locale)
   const label = isCameraEnabled ? t.stopVideo : t.startVideo
   return (
     <button
       type="button"
+      disabled={isTogglingCamera}
       onClick={() => void toggleCamera()}
-      title={label}
+      title={error || label}
       aria-label={label}
       aria-pressed={!isCameraEnabled}
+      aria-busy={isTogglingCamera}
       className={
         variant === 'icon'
           ? className
@@ -35,7 +37,15 @@ export function CameraToggle({ variant = 'icon', className, locale }: CameraTogg
         padding: variant === 'button' ? '8px 16px' : undefined, gap: variant === 'button' ? 6 : undefined,
         borderRadius: variant === 'icon' ? '50%' : 8, border: 'none',
         backgroundColor: isCameraEnabled ? lkTheme.surfaceSubtle : lkTheme.danger,
-        color: lkTheme.text, cursor: 'pointer', transition: 'background-color 0.15s',
+        color: lkTheme.text,
+        cursor: isTogglingCamera ? 'wait' : 'pointer',
+        opacity: isTogglingCamera ? 0.6 : 1,
+        touchAction: 'manipulation',
+        WebkitTapHighlightColor: 'transparent',
+        userSelect: 'none',
+        position: 'relative',
+        zIndex: 1,
+        transition: 'background-color 0.15s, opacity 0.15s',
       }}
     >
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

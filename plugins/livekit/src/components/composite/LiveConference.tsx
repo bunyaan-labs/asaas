@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
-import { Track } from 'livekit-client'
-import { LiveRoomProvider } from '../primitives/LiveRoomProvider'
+import { ConnectionState, Track } from 'livekit-client'
+import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
 import { ScreenShareView } from '../primitives/ScreenShareView'
 import { ControlBar } from '../primitives/ControlBar'
@@ -40,6 +40,7 @@ function ConferenceInner({
   locale: explicitLocale,
 }: Omit<LiveConferenceProps, 'slug' | 'token' | 'serverUrl' | 'className'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
+  const { connectionState, error, mediaError, setMediaError } = useLiveRoomContext()
   const [showChat, setShowChat] = useState(false)
   const [showPeople, setShowPeople] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
@@ -47,6 +48,19 @@ function ConferenceInner({
   const { unreadCount } = useLiveChat()
   const showUnreadBadge = !showChat && unreadCount > 0
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
+
+  const statusText = error
+    ? error.message
+    : mediaError
+      ? mediaError
+      : connectionState === ConnectionState.Connecting
+        ? t.connecting
+        : connectionState === ConnectionState.Reconnecting
+          ? t.reconnecting
+          : connectionState === ConnectionState.Disconnected
+            ? t.disconnected
+            : null
+  const isErrorBanner = Boolean(error || mediaError)
 
   const screenSharer = remoteParticipants.find((p) =>
     p.getTrackPublication(Track.Source.ScreenShare),
@@ -99,6 +113,49 @@ function ConferenceInner({
           minHeight: 0,
         }}
       >
+        {statusText && (
+          <div
+            data-testid="lk-status-banner"
+            role={isErrorBanner ? 'alert' : 'status'}
+            aria-live="polite"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              padding: '8px 12px',
+              backgroundColor: isErrorBanner ? lkTheme.danger : lkTheme.surfaceSubtle,
+              color: lkTheme.text,
+              fontSize: 12,
+              lineHeight: 1.4,
+              flexShrink: 0,
+              position: 'relative',
+              zIndex: 30,
+              pointerEvents: 'auto',
+            }}
+          >
+            <span style={{ flex: 1, minWidth: 0, wordBreak: 'break-word' }}>{statusText}</span>
+            {mediaError && !error && (
+              <button
+                type="button"
+                aria-label={t.close}
+                onClick={() => setMediaError?.(null)}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  color: 'inherit',
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  padding: '0 4px',
+                  flexShrink: 0,
+                  touchAction: 'manipulation',
+                }}
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        )}
         <div
           className="lk-conference-stage"
           style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}
@@ -167,12 +224,14 @@ function ConferenceInner({
         {/* Control bar — wraps cleanly and shrinks buttons on phones so nothing clips */}
         <div
           style={{
-            padding: '0 8px 10px',
+            padding: '0 8px max(10px, env(safe-area-inset-bottom, 0px))',
             display: 'flex',
             justifyContent: 'center',
             width: '100%',
             boxSizing: 'border-box',
             flexShrink: 0,
+            position: 'relative',
+            zIndex: 20,
           }}
         >
           <ControlBar variant="floating">
