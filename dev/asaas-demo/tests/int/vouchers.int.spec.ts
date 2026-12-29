@@ -13,6 +13,7 @@ import {
   MarketingSettings,
   VOUCHERS_COLLECTION_SLUG,
   DEFAULT_VOUCHER_CODE_LENGTH,
+  DEFAULT_ANNOUNCEMENT_INTERVAL,
   asaasMarketingPlugin,
 } from '../../../../plugins/marketing/src/index'
 
@@ -706,20 +707,45 @@ describe('Vouchers / Gift Cards Feature', () => {
       const payload = mockState.payload
       const settings = await getMarketingSettings(payload, true) // bypass cache
 
+      expect(settings.announcementInterval).toBe(DEFAULT_ANNOUNCEMENT_INTERVAL)
       expect(settings.discountRedemptionMode).toBe('exclusive')
       expect(settings.voucherCodeLength).toBe(8)
     })
 
-    it('reads custom voucher code length from settings', async () => {
-      const payload = createInMemoryPayload({ voucherCodeLength: 12 })
+    it('reads custom voucher code length and announcement interval from settings', async () => {
+      const payload = createInMemoryPayload({
+        voucherCodeLength: 12,
+        announcementInterval: 15,
+      })
       const settings = await getMarketingSettings(payload, true) // bypass cache
 
       expect(settings.voucherCodeLength).toBe(12)
+      expect(settings.announcementInterval).toBe(15)
     })
 
-    it('Marketing Settings global has voucher code length field', () => {
+    it('falls back to default announcement interval for invalid values', async () => {
+      const payload = createInMemoryPayload({ announcementInterval: 0 })
+      const settings = await getMarketingSettings(payload, true)
+
+      expect(settings.announcementInterval).toBe(DEFAULT_ANNOUNCEMENT_INTERVAL)
+    })
+
+    it('Marketing Settings global has announcements interval and voucher code length fields', () => {
       const tabs = MarketingSettings.fields.find((f: any) => f.type === 'tabs') as any
       expect(tabs).toBeDefined()
+
+      const announcementsTab = tabs.tabs.find((t: any) =>
+        t.fields?.some((f: any) => f.name === 'announcementInterval'),
+      )
+      expect(announcementsTab).toBeDefined()
+
+      const intervalField = announcementsTab.fields.find(
+        (f: any) => f.name === 'announcementInterval',
+      )
+      expect(intervalField).toBeDefined()
+      expect(intervalField.type).toBe('number')
+      expect(intervalField.defaultValue).toBe(8)
+      expect(intervalField.min).toBe(1)
 
       const vouchersTab = tabs.tabs.find((t: any) =>
         t.fields?.some((f: any) => f.name === 'voucherCodeLength'),
@@ -794,6 +820,26 @@ describe('Vouchers / Gift Cards Feature', () => {
 
       expect(pluginResult.collections?.some((c) => c.slug === 'vouchers')).toBe(true)
       expect(pluginResult.globals?.some((g) => g.slug === 'marketing-settings')).toBe(true)
+
+      // Standalone safety: when pages/posts/categories do not exist, no dangling relationships are added
+      const announcements = pluginResult.collections?.find((c) => c.slug === 'announcements')
+      expect(announcements).toBeDefined()
+      expect(announcements?.fields.some((f: any) => f.name === 'categories')).toBe(false)
+      const linkField = announcements?.fields.find((f: any) => f.name === 'link') as any
+      expect(linkField?.fields?.some((f: any) => f.name === 'reference')).toBe(false)
+      const typeField = linkField?.fields?.find((f: any) => f.name === 'type') as any
+      expect(typeField?.defaultValue).toBe('custom')
+
+      // Returns 403 (not 500 TypeError) when unauthenticated user hits GET /api/vouchers/user/:userId
+      const vouchers = pluginResult.collections?.find((c) => c.slug === 'vouchers')
+      const userEndpoint = vouchers?.endpoints?.find((e) => e.path === '/user/:userId')
+      expect(userEndpoint).toBeDefined()
+      const res = await userEndpoint!.handler({
+        url: 'http://localhost:3000/api/vouchers/user/user-1',
+        user: null,
+        payload: mockState.payload,
+      } as any)
+      expect(res.status).toBe(403)
     })
   })
 })

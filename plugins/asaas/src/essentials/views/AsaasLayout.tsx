@@ -26,6 +26,7 @@ import { type AppLocale, localeDir } from '@/essentials/providers/types'
 import { FrontendEditToolbar } from '@bunyaan/payload-frontend-editor/client'
 import { CookieBannerWrapper, type CookieConsentGlobalData } from './CookieBannerWrapper'
 import { getPaymentSettingsCache } from '@/payments'
+import { DEFAULT_ANNOUNCEMENT_INTERVAL, getMarketingSettings } from '@bunyaan/payload-marketing'
 import { AnnouncementBar } from '@bunyaan/payload-marketing/client'
 import { getRoleChecks, canAccessAdmin } from '@/auth/roleChecks'
 import { findBlockComponent, type AsaasComponentOverrides } from '@/export/blocksRegistry'
@@ -169,16 +170,44 @@ export async function AsaasLayout({
   const { user } = await payload.auth({ headers: await headers() })
 
   const now = new Date().toISOString()
-  const { docs: announcements } = await payload.find({
-    collection: 'announcements',
-    where: {
-      and: [
-        { enabled: { equals: true } },
-        { showFrom: { less_than_equal: now } },
-        { showUntil: { greater_than_equal: now } },
-      ],
-    },
-  })
+  const mktOpts =
+    (payload.config.custom as any)?.marketingOptions ||
+    (payload.config.custom as any)?.marketingPluginOptions ||
+    {}
+  let announcements: any[] = []
+  let announcementIntervalMs =
+    (typeof mktOpts.announcement?.interval === 'number' &&
+    Number.isFinite(mktOpts.announcement.interval) &&
+    mktOpts.announcement.interval > 0
+      ? mktOpts.announcement.interval
+      : DEFAULT_ANNOUNCEMENT_INTERVAL * 1000)
+
+  try {
+    const [{ docs }, marketingSettings] = await Promise.all([
+      payload.find({
+        collection: 'announcements',
+        where: {
+          and: [
+            { enabled: { equals: true } },
+            { showFrom: { less_than_equal: now } },
+            { showUntil: { greater_than_equal: now } },
+          ],
+        },
+      }),
+      getMarketingSettings(payload),
+    ])
+    announcements = docs
+    const intervalSeconds = marketingSettings?.announcementInterval
+    if (
+      typeof intervalSeconds === 'number' &&
+      Number.isFinite(intervalSeconds) &&
+      intervalSeconds > 0
+    ) {
+      announcementIntervalMs = intervalSeconds * 1000
+    }
+  } catch {
+    // Marketing plugin disabled or announcements collection unavailable
+  }
 
   const canViewAdminToolbar = Boolean(user && canAccessAdmin(user))
   const locale = await getRequestLocale()
@@ -325,10 +354,6 @@ export async function AsaasLayout({
               (announcement !== undefined
                 ? announcement
                 : (() => {
-                    const mktOpts =
-                      (payload.config.custom as any)?.marketingOptions ||
-                      (payload.config.custom as any)?.marketingPluginOptions ||
-                      {}
                     const CustomAnnouncement =
                       announcementComponent ||
                       components?.announcement ||
@@ -350,7 +375,7 @@ export async function AsaasLayout({
                       return (
                         <CustomAnnouncement
                           announcements={announcements}
-                          interval={(appSettings?.announcementInterval || 10) * 1000}
+                          interval={announcementIntervalMs}
                           countdownComponent={CustomCountdown}
                         />
                       )
@@ -359,7 +384,7 @@ export async function AsaasLayout({
                     return (
                       <AnnouncementBar
                         announcements={announcements}
-                        interval={(appSettings?.announcementInterval || 10) * 1000}
+                        interval={announcementIntervalMs}
                         countdownComponent={CustomCountdown}
                       />
                     )

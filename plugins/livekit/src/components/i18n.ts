@@ -58,6 +58,13 @@ export const LIVEKIT_STRINGS = {
     virtualBackground: 'Virtual Background',
     live: 'LIVE',
     settings: 'Settings',
+    enableAudio: 'Enable Audio',
+    connecting: 'Connecting to room…',
+    reconnecting: 'Reconnecting…',
+    disconnected: 'Disconnected from room',
+    httpsRequired: 'Camera and microphone require HTTPS on mobile browsers.',
+    mediaPermissionDenied: 'Permission denied. Allow camera/microphone access in browser settings.',
+    roomNotConnected: 'Still connecting to the room — please wait a moment and try again.',
   },
   ar: {
     send: 'إرسال',
@@ -113,6 +120,13 @@ export const LIVEKIT_STRINGS = {
     virtualBackground: 'خلفية افتراضية',
     live: 'مباشر',
     settings: 'الإعدادات',
+    enableAudio: 'تفعيل الصوت',
+    connecting: 'جارٍ الاتصال بالغرفة…',
+    reconnecting: 'جارٍ إعادة الاتصال…',
+    disconnected: 'تم قطع الاتصال بالغرفة',
+    httpsRequired: 'يتطلب تشغيل الكاميرا والميكروفون اتصال HTTPS في متصفحات الجوال.',
+    mediaPermissionDenied: 'تم رفض الإذن. اسمح بالوصول إلى الكاميرا/الميكروفون من إعدادات المتصفح.',
+    roomNotConnected: 'جارٍ الاتصال بالغرفة — يرجى الانتظار لحظة ثم المحاولة مجدداً.',
   },
 } as const
 

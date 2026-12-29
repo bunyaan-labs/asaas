@@ -38,7 +38,6 @@ export interface PublicAppSettings {
 
   // ── Site Status ───────────────────────────────────────────────────────────
   maintenanceMode?: boolean | null
-  announcementInterval?: Setting['announcementInterval']
   maintenancePage?: Page['slug'] | null
   enableAnalyticsDashboard?: boolean | null
   enableLiveVisitors?: boolean | null

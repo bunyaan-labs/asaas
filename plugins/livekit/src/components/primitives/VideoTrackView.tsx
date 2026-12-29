@@ -10,14 +10,37 @@ export interface VideoTrackViewProps {
   style?: React.CSSProperties
 }
 
-export function VideoTrackView({ track, fitMode = 'cover', mirror = false, className, style }: VideoTrackViewProps) {
+export function VideoTrackView({
+  track,
+  fitMode = 'cover',
+  mirror = false,
+  className,
+  style,
+}: VideoTrackViewProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
     const el = videoRef.current
     if (!el) return
+    el.muted = true
+    el.playsInline = true
+    el.autoplay = true
+    el.setAttribute('playsinline', 'true')
+    el.setAttribute('webkit-playsinline', 'true')
     track.attach(el)
-    return () => { track.detach(el) }
+    const playPromise = el.play?.()
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // Autoplay may defer until track receives frames or user gesture
+      })
+    }
+    return () => {
+      try {
+        track.detach(el)
+      } catch {
+        // ignore if already detached
+      }
+    }
   }, [track])
 
   return (
@@ -32,6 +55,7 @@ export function VideoTrackView({ track, fitMode = 'cover', mirror = false, class
         height: '100%',
         objectFit: fitMode,
         transform: mirror ? 'scaleX(-1)' : undefined,
+        display: 'block',
         ...style,
       }}
     />

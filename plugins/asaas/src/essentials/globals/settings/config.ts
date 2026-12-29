@@ -232,15 +232,6 @@ export function buildSettingsGlobal(extraLocales?: (string | LocaleConfig)[]): G
                 },
               },
               {
-                name: 'announcementInterval',
-                type: 'number',
-                label: settingsLocales.labelAnnouncementInterval,
-                defaultValue: 8,
-                admin: {
-                  description: settingsLocales.descriptionTimeToWaitBefore,
-                },
-              },
-              {
                 name: 'enableAnalyticsDashboard',
                 label: settingsLocales.labelEnableAnalyticsDashboard,
                 type: 'checkbox',

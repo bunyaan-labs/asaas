@@ -4,7 +4,7 @@ import { i18n } from '../../i18n'
 import { detectClientLocale } from '@bunyaan/locale-utils'
 
 export const NewsletterSender: React.FC = async (props: any) => {
-  const language = (props.i18n.language as string) ?? detectClientLocale()
+  const language = (props?.i18n?.language as string) ?? detectClientLocale()
   const dict = (i18n as any)[language] ?? (i18n as any).en
   const labels = dict?.newsletterSender ?? (i18n as any).en.newsletterSender
 
