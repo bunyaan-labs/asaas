@@ -32,12 +32,22 @@ export interface CreateRoomFormProps {
  *   3. Provisions the matching LiveKit SFU room
  *   4. Fires `hooks.onRoomCreated`
  */
+function slugifyRoomTitle(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
 export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRoomFormProps) {
   const router = useRouter()
   const [title, setTitle] = useState('')
   const [slug, setSlug] = useState('')
+  const [isSlugEdited, setIsSlugEdited] = useState(false)
   const [access, setAccess] = useState<'public' | 'members_only'>('public')
   const [password, setPassword] = useState('')
+  const [isPasswordReadOnly, setIsPasswordReadOnly] = useState(true)
   const [enableWaitingRoom, setEnableWaitingRoom] = useState(false)
   const [enableChat, setEnableChat] = useState(true)
   const [enableScreenShare, setEnableScreenShare] = useState(true)
@@ -82,12 +92,13 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
       return
     }
 
+    const finalSlug = slugifyRoomTitle(slug || title)
     setSubmitting(true)
     setError(null)
     try {
       const { room } = await livekitClient.createRoom({
         title: title.trim(),
-        ...(slug.trim() ? { slug: slug.trim() } : {}),
+        ...(finalSlug ? { slug: finalSlug } : {}),
         roomType: 'conference',
         access,
         ...(password.trim() ? { password: password.trim() } : {}),
@@ -107,6 +118,7 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
 
   return (
     <form
+      autoComplete="off"
       onSubmit={(e) => void handleSubmit(e)}
       className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
     >
@@ -125,20 +137,40 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
           Room Title *
           <input
             type="text"
+            name="livekit-room-title"
+            autoComplete="off"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-form-type="other"
             required
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              const nextTitle = e.target.value
+              setTitle(nextTitle)
+              if (!isSlugEdited) {
+                setSlug(slugifyRoomTitle(nextTitle))
+              }
+            }}
             placeholder="e.g. Weekly Design Sync"
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-indigo-500"
           />
         </label>
 
         <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
-          Custom Slug <span className="font-normal text-slate-500">(optional)</span>
+          Room Slug <span className="font-normal text-slate-500">(auto-generated from title)</span>
           <input
             type="text"
+            name="livekit-room-slug"
+            autoComplete="off"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-form-type="other"
             value={slug}
-            onChange={(e) => setSlug(e.target.value)}
+            onChange={(e) => {
+              const nextSlug = e.target.value
+              setSlug(nextSlug)
+              setIsSlugEdited(nextSlug.trim().length > 0)
+            }}
             placeholder="auto-generated-from-title"
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-indigo-500"
           />
@@ -160,6 +192,14 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
           Room Password <span className="font-normal text-slate-500">(optional, scrypt hashed)</span>
           <input
             type="password"
+            name="livekit-room-password"
+            autoComplete="new-password"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-form-type="other"
+            readOnly={isPasswordReadOnly}
+            onFocus={() => setIsPasswordReadOnly(false)}
+            onPointerDown={() => setIsPasswordReadOnly(false)}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Leave empty for no password"

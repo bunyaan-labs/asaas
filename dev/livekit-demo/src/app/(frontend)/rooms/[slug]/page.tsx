@@ -3,9 +3,14 @@ import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { defaultIsAdmin } from '@bunyaan/asaas/auth'
-import { extractRelationId } from '@bunyaan/payload-livekit/server'
+import { resolveRuntimeLiveKitConfig } from '@bunyaan/payload-livekit'
+import {
+  authorizeRoomJoin,
+  extractRelationId,
+  generateToken,
+} from '@bunyaan/payload-livekit/server'
 import { getLiveKitConnectionStatus } from '@/lib/getLiveKitConnectionStatus'
-import { RoomClientView } from './RoomClientView'
+import { RoomClientView, type InitialJoinedSession } from './RoomClientView'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,13 +55,56 @@ export default async function RoomPage({ params, searchParams }: RoomPageProps) 
   const canEndRoom = Boolean(
     user && (defaultIsAdmin(user as any) || (hostId && hostId === String(user.id))),
   )
+  const status = (room.status || 'scheduled') as 'scheduled' | 'live' | 'ended' | 'cancelled'
+
+  // Auto-join room hosts and admins immediately without a pre-join screen
+  let initialJoined: InitialJoinedSession | undefined
+  if (
+    canEndRoom &&
+    user &&
+    status !== 'ended' &&
+    status !== 'cancelled' &&
+    connection.configured &&
+    room.livekitRoomName
+  ) {
+    try {
+      const livekitConfig = await resolveRuntimeLiveKitConfig(payload)
+      const authz = await authorizeRoomJoin({
+        payload,
+        user: user as any,
+        room,
+        config: livekitConfig,
+      })
+      if (authz.ok) {
+        const tokenRes = await generateToken({
+          roomSlug: room.livekitRoomName as string,
+          participantName: user.name || user.email || 'Host',
+          participantIdentity: authz.participantIdentity,
+          role: authz.role,
+          metadata: { role: authz.role },
+          configOverride: livekitConfig,
+          restrictedToWaitingRoom: authz.inWaitingRoom,
+        })
+        if (tokenRes.token && tokenRes.serverUrl) {
+          initialJoined = {
+            token: tokenRes.token,
+            serverUrl: tokenRes.serverUrl,
+            role: authz.role,
+            inWaitingRoom: authz.inWaitingRoom,
+          }
+        }
+      }
+    } catch {
+      // Fall back to pre-join screen if server-side token minting fails
+    }
+  }
 
   return (
     <RoomClientView
       slug={room.slug}
       title={title}
       roomType={room.roomType || 'conference'}
-      status={room.status || 'scheduled'}
+      status={status}
       access={room.access || 'public'}
       mode={mode}
       enableChat={room.settings?.enableChat ?? true}
@@ -68,6 +116,7 @@ export default async function RoomPage({ params, searchParams }: RoomPageProps) 
       canEndRoom={canEndRoom}
       hostId={hostId ?? undefined}
       defaultDisplayName={user?.name || user?.email || ''}
+      initialJoined={initialJoined}
     />
   )
 }

@@ -12,11 +12,18 @@ import {
 import { livekitClient } from '@/lib/livekitClient'
 import { CopyInviteButton } from '../../CopyInviteButton'
 
+export interface InitialJoinedSession {
+  token: string
+  serverUrl: string
+  role?: string
+  inWaitingRoom?: boolean
+}
+
 export interface RoomClientViewProps {
   slug: string
   title: string
   roomType: 'conference' | 'stream' | 'call' | 'audio_room'
-  status: 'scheduled' | 'live' | 'ended'
+  status: 'scheduled' | 'live' | 'ended' | 'cancelled'
   access: string
   mode?: string
   enableChat?: boolean
@@ -28,6 +35,8 @@ export interface RoomClientViewProps {
   canEndRoom?: boolean
   hostId?: string
   defaultDisplayName?: string
+  /** Pre-minted session passed by the server so room hosts/admins join immediately. */
+  initialJoined?: InitialJoinedSession
 }
 
 /**
@@ -59,6 +68,7 @@ export function RoomClientView({
   canEndRoom = false,
   hostId,
   defaultDisplayName = '',
+  initialJoined,
 }: RoomClientViewProps) {
   const router = useRouter()
   const isStudio = roomType === 'stream' && mode === 'studio'
@@ -68,12 +78,7 @@ export function RoomClientView({
   const [joining, setJoining] = useState(false)
   const [ending, setEnding] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [joined, setJoined] = useState<{
-    token: string
-    serverUrl: string
-    role?: string
-    inWaitingRoom?: boolean
-  } | null>(null)
+  const [joined, setJoined] = useState<InitialJoinedSession | null>(initialJoined ?? null)
 
   const handleJoin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -167,7 +172,7 @@ export function RoomClientView({
               </Link>
             </>
           )}
-          {canEndRoom && status !== 'ended' && (
+          {canEndRoom && status !== 'ended' && status !== 'cancelled' && (
             <button
               type="button"
               disabled={ending}
@@ -190,10 +195,12 @@ export function RoomClientView({
         </div>
       )}
 
-      {status === 'ended' && !joined ? (
+      {(status === 'ended' || status === 'cancelled') && !joined ? (
         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-10 text-center text-sm text-slate-700">
-          <p className="text-base font-semibold text-slate-900">This room has ended</p>
-          <p className="mt-1">Create a new conference room from the demo hub.</p>
+          <p className="text-base font-semibold text-slate-900">
+            {status === 'cancelled' ? 'This room has been cancelled' : 'This room has ended'}
+          </p>
+          <p className="mt-1">Choose an active room from the demo hub.</p>
           <Link
             href="/"
             className="mt-4 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
@@ -203,6 +210,7 @@ export function RoomClientView({
         </div>
       ) : !joined ? (
         <form
+          autoComplete="off"
           onSubmit={(e) => void handleJoin(e)}
           className="mx-auto flex w-full max-w-md flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:rounded-2xl sm:p-8"
         >
@@ -232,6 +240,10 @@ export function RoomClientView({
               Room Password
               <input
                 type="password"
+                name="livekit-room-join-password"
+                autoComplete="new-password"
+                data-lpignore="true"
+                data-1p-ignore="true"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

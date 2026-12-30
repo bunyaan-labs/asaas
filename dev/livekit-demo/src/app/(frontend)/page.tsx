@@ -17,7 +17,7 @@ interface LiveRoomSummary {
   title?: string | Record<string, string>
   slug: string
   roomType: 'conference' | 'stream' | 'call' | 'audio_room'
-  status: 'scheduled' | 'live' | 'ended'
+  status: 'scheduled' | 'live' | 'ended' | 'cancelled'
   access?: string
   password?: string
   settings?: {
@@ -50,7 +50,12 @@ export default async function LiveKitDemoHomePage() {
       payload.auth({ headers: requestHeaders }),
       payload.find({
         collection: 'live-rooms' as any,
-        where: { roomType: { not_equals: 'call' } },
+        where: {
+          and: [
+            { roomType: { not_equals: 'call' } },
+            { status: { in: ['scheduled', 'live'] } },
+          ],
+        },
         limit: 24,
         sort: '-createdAt',
         depth: 0,
@@ -235,7 +240,7 @@ export default async function LiveKitDemoHomePage() {
           </div>
         ) : rooms.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
-            <p className="font-semibold text-slate-900">No conference rooms yet</p>
+            <p className="font-semibold text-slate-900">No active or scheduled conference rooms</p>
             <p className="mt-1 text-sm text-slate-600">
               Sign in as an admin to create your first room above, or run{' '}
               <code className="rounded bg-slate-200 px-1.5 py-0.5">
