@@ -736,16 +736,37 @@ describe('Live Broadcast creation, audience gating, publisher selection & studio
     expect(panelHtml.match(/data-testid="lk-demote-cohost-btn"/g)?.length).toBe(2)
     expect(panelHtml.match(/data-testid="lk-promote-cohost-btn"/g)?.length).toBe(2)
 
-    // ParticipantTile renders Co-Host badge for presenters and Host badge (not Co-Host) for host
+    // ParticipantTile renders Co-Host badge ONLY when explicitly passed (broadcast views),
+    // never automatically for regular conference participants who have canPublish: true.
     const coHostTileHtml = renderToStaticMarkup(
       React.createElement(ParticipantTile, {
         participant: { ...partner2, name: 'Sara', on: vi.fn(), off: vi.fn() } as any,
         hostId: 'host',
+        isCoHost: true,
         locale: 'en',
       }),
     )
     expect(coHostTileHtml).toContain('data-testid="lk-cohost-badge"')
     expect(coHostTileHtml).not.toContain('data-testid="lk-host-badge"')
+
+    const conferenceParticipantTileHtml = renderToStaticMarkup(
+      React.createElement(ParticipantTile, {
+        participant: {
+          ...makeParticipant({ identity: 'user_p1', role: 'participant', canPublish: true }),
+          name: 'Alex',
+          on: vi.fn(),
+          off: vi.fn(),
+        } as any,
+        hostId: 'host',
+        locale: 'en',
+      }),
+    )
+    expect(conferenceParticipantTileHtml).not.toContain('data-testid="lk-cohost-badge"')
+    expect(conferenceParticipantTileHtml).not.toContain('data-testid="lk-host-badge"')
+
+    const confSrc = readSrc('components/composite/LiveConference.tsx')
+    expect(confSrc).not.toContain('isCoHostParticipant')
+    expect(confSrc.match(/isCoHost=\{false\}/g)?.length).toBe(6)
 
     const hostTileHtml = renderToStaticMarkup(
       React.createElement(ParticipantTile, {

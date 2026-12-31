@@ -65,6 +65,9 @@ export function isWaitingRoomParticipant(
 
 /**
  * Determines whether a participant is a co-host / partner publisher (not the primary host).
+ * Broadcast-only helper: in live broadcasts `canPublish: true` distinguishes promoted
+ * co-hosts from passive viewers. Do NOT use for conference rooms where all participants
+ * can publish mic/camera.
  */
 export function isCoHostParticipant(
   participant: BroadcastParticipantLike | null | undefined,
