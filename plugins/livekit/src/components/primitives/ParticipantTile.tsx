@@ -144,9 +144,11 @@ export function ParticipantTile({
       }
       style={{
         position: 'relative',
-        borderRadius: '12px',
+        borderRadius: lkTheme.radius,
         overflow: 'hidden',
         backgroundColor: lkTheme.surface,
+        border: `1px solid ${lkTheme.border}`,
+        fontFamily: lkTheme.fontSans,
         aspectRatio: '16/9',
         outline: isActiveSpeaker ? `2px solid ${lkTheme.success}` : undefined,
         cursor: onPin ? 'pointer' : undefined,
@@ -202,8 +204,8 @@ export function ParticipantTile({
             display: 'inline-flex',
             alignItems: 'center',
             gap: 4,
-            backgroundColor: '#f59e0b',
-            color: '#0f172a',
+            backgroundColor: lkTheme.primary,
+            color: lkTheme.primaryText,
             borderRadius: 999,
             padding: '2px 8px',
             fontSize: 11,
@@ -229,7 +231,8 @@ export function ParticipantTile({
             top: 8,
             left: '50%',
             transform: 'translateX(-50%)',
-            backgroundColor: 'rgba(15, 23, 42, 0.85)',
+            backgroundColor: lkTheme.overlay,
+            color: lkTheme.overlayText,
             borderRadius: 999,
             padding: '3px 10px',
             fontSize: 18,
@@ -265,8 +268,8 @@ export function ParticipantTile({
             padding: '0 8px',
             borderRadius: 999,
             border: `1px solid ${lkTheme.border}`,
-            backgroundColor: 'rgba(15, 23, 42, 0.8)',
-            color: '#fff',
+            backgroundColor: lkTheme.overlay,
+            color: lkTheme.overlayText,
             fontSize: 12,
             fontWeight: 600,
             cursor: 'pointer',
@@ -291,7 +294,7 @@ export function ParticipantTile({
             backgroundColor: lkTheme.overlay,
             borderRadius: 6,
             padding: '2px 8px',
-            color: lkTheme.text,
+            color: lkTheme.overlayText,
             fontSize: 12,
           }}
         >
@@ -305,7 +308,7 @@ export function ParticipantTile({
           )}
           <span>{displayName}</span>
           {participant.isLocal && (
-            <span style={{ color: lkTheme.textMuted, fontSize: 10 }}>({t.you})</span>
+            <span style={{ color: lkTheme.overlayTextMuted, fontSize: 10 }}>({t.you})</span>
           )}
         </div>
       )}
@@ -334,8 +337,8 @@ export function ParticipantTile({
             padding: isExpanded ? '0 10px' : '0 8px',
             borderRadius: 8,
             border: `1px solid ${isExpanded ? lkTheme.primary : lkTheme.border}`,
-            backgroundColor: isExpanded ? lkTheme.primary : 'rgba(15, 23, 42, 0.8)',
-            color: isExpanded ? lkTheme.primaryText : '#fff',
+            backgroundColor: isExpanded ? lkTheme.primary : lkTheme.overlay,
+            color: isExpanded ? lkTheme.primaryText : lkTheme.overlayText,
             fontSize: 12,
             fontWeight: 600,
             cursor: 'pointer',

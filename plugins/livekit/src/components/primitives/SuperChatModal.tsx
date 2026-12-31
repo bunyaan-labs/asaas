@@ -75,7 +75,8 @@ export function SuperChatModal({
           padding: 24,
           width: '100%',
           maxWidth: 420,
-          color: lkTheme.text,
+          color: lkTheme.surfaceElevatedText,
+          fontFamily: lkTheme.fontSans,
           border: `1px solid ${lkTheme.border}`,
           boxShadow: '0 -4px 32px rgba(0,0,0,0.5)',
         }}
@@ -133,8 +134,8 @@ export function SuperChatModal({
           style={{
             width: '100%',
             padding: '10px 12px',
-            backgroundColor: lkTheme.surfaceSubtle,
-            border: `1px solid ${lkTheme.border}`,
+            backgroundColor: lkTheme.bg,
+            border: `1px solid ${lkTheme.input}`,
             borderRadius: 10,
             color: lkTheme.text,
             fontSize: 14,

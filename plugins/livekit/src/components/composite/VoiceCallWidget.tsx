@@ -36,9 +36,10 @@ function WidgetInner({ onEnd, locale: explicitLocale }: Pick<VoiceCallWidgetProp
         backgroundColor: lkTheme.surface,
         borderRadius: 16,
         padding: 16,
-        boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+        boxShadow: '0 8px 32px rgba(0,0,0,0.35)',
         border: `1px solid ${lkTheme.border}`,
-        color: lkTheme.text,
+        color: lkTheme.surfaceText,
+        fontFamily: lkTheme.fontSans,
         zIndex: 9000,
       }}
     >

@@ -152,8 +152,8 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
 }
 .lk-floating-reaction-sender {
-  background: rgba(15, 23, 42, 0.78);
-  color: #f8fafc;
+  background: var(--lk-overlay, rgba(15, 23, 42, 0.78));
+  color: var(--lk-overlay-fg, #ffffff);
   font-size: 10px;
   font-weight: 600;
   padding: 2px 7px;
@@ -162,7 +162,7 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 .lk-tile-reaction {
   animation: lk-tile-reaction-pop 2.6s ease-out forwards;
@@ -173,9 +173,10 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   gap: 4px;
   padding: 6px 8px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  background: var(--lk-surface-elevated, var(--popover, rgba(15, 23, 42, 0.94)));
+  color: var(--lk-surface-elevated-fg, var(--popover-foreground, #ffffff));
+  border: 1px solid var(--lk-border, var(--border, rgba(255, 255, 255, 0.14)));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(10px);
   max-width: calc(100vw - 24px);
   overflow-x: auto;

@@ -53,8 +53,10 @@ function AudioRoomInner({
         minHeight: 320,
         boxSizing: 'border-box',
         backgroundColor: lkTheme.surface,
+        border: `1px solid ${lkTheme.border}`,
         borderRadius: 16,
-        color: lkTheme.text,
+        color: lkTheme.surfaceText,
+        fontFamily: lkTheme.fontSans,
       }}
     >
       <style>{LIVEKIT_RESPONSIVE_CSS}</style>
@@ -73,7 +75,7 @@ function AudioRoomInner({
             marginBottom: 12,
             borderRadius: 8,
             backgroundColor: isErrorBanner ? lkTheme.danger : lkTheme.surfaceSubtle,
-            color: lkTheme.text,
+            color: isErrorBanner ? lkTheme.dangerText : lkTheme.text,
             fontSize: 12,
             lineHeight: 1.4,
             flexShrink: 0,

@@ -52,6 +52,7 @@ function PlayerInner({
         width: '100%',
         backgroundColor: lkTheme.bg,
         color: lkTheme.text,
+        fontFamily: lkTheme.fontSans,
         position: 'relative',
         overflow: 'hidden',
       }}
@@ -98,7 +99,7 @@ function PlayerInner({
           <span
             style={{
               backgroundColor: lkTheme.danger,
-              color: '#fff',
+              color: lkTheme.dangerText,
               padding: '2px 8px',
               borderRadius: 4,
               fontWeight: 700,
@@ -112,7 +113,7 @@ function PlayerInner({
               aria-label={`${viewerCount} viewers`}
               style={{
                 backgroundColor: lkTheme.overlay,
-                color: '#fff',
+                color: lkTheme.overlayText,
                 padding: '2px 8px',
                 borderRadius: 4,
                 fontSize: 12,
@@ -172,7 +173,7 @@ function PlayerInner({
               gap: 6,
               padding: '8px 16px',
               backgroundColor: lkTheme.overlay,
-              color: '#fff',
+              color: lkTheme.overlayText,
               border: `1px solid ${lkTheme.border}`,
               borderRadius: 8,
               cursor: 'pointer',
@@ -193,7 +194,7 @@ function PlayerInner({
                   padding: '0 5px',
                   borderRadius: 999,
                   backgroundColor: lkTheme.danger,
-                  color: '#fff',
+                  color: lkTheme.dangerText,
                   fontSize: 10,
                   fontWeight: 700,
                   lineHeight: 1,
@@ -214,6 +215,7 @@ function PlayerInner({
           aria-label={t.liveChat}
           style={{
             backgroundColor: lkTheme.surface,
+            color: lkTheme.surfaceText,
             borderInlineStart: `1px solid ${lkTheme.border}`,
           }}
         >

@@ -2,6 +2,7 @@
 import React from 'react'
 import { useLiveKitLocale } from '../i18n'
 import type { LiveKitLocale } from '../i18n'
+import { lkTheme } from '../theme'
 
 export interface TipJarButtonProps {
   onClick: () => void
@@ -25,9 +26,10 @@ export function TipJarButton({ onClick, className, label, locale }: TipJarButton
         alignItems: 'center',
         gap: 6,
         padding: '8px 16px',
-        backgroundColor: '#fbbf24',
-        color: '#000',
-        border: 'none',
+        backgroundColor: lkTheme.accent,
+        color: lkTheme.accentText,
+        border: `1px solid ${lkTheme.border}`,
+        fontFamily: lkTheme.fontSans,
         borderRadius: 20,
         cursor: 'pointer',
         fontWeight: 700,

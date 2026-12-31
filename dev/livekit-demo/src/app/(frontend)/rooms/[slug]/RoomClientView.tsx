@@ -135,13 +135,13 @@ export function RoomClientView({
         <div className="flex min-w-0 flex-wrap items-start gap-2 sm:items-center sm:gap-3">
           <Link
             href="/"
-            className="shrink-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium hover:bg-slate-50 sm:px-3 sm:text-sm"
+            className="shrink-0 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-card-foreground transition hover:bg-muted sm:px-3 sm:text-sm"
           >
             ← Back to Hub
           </Link>
           <div className="min-w-0 flex-1">
-            <h1 className="break-words text-lg font-bold sm:text-xl">{title}</h1>
-            <p className="break-words text-[11px] text-slate-500 sm:text-xs">
+            <h1 className="break-words text-lg font-bold text-foreground sm:text-xl">{title}</h1>
+            <p className="break-words text-[11px] text-muted-foreground sm:text-xs">
               Type: <code>{roomType}</code> · Access: <code>{access}</code> · Status:{' '}
               <code>{status}</code>
               {enableWaitingRoom ? ' · Waiting Room Enabled' : ''}
@@ -158,8 +158,8 @@ export function RoomClientView({
                 href={`/rooms/${encodeURIComponent(slug)}`}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-medium sm:px-3 sm:text-sm ${
                   !isStudio
-                    ? 'bg-slate-900 text-white'
-                    : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'border border-border bg-card text-card-foreground hover:bg-muted'
                 }`}
               >
                 Viewer Player
@@ -168,8 +168,8 @@ export function RoomClientView({
                 href={`/rooms/${encodeURIComponent(slug)}?mode=studio`}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-medium sm:px-3 sm:text-sm ${
                   isStudio
-                    ? 'bg-slate-900 text-white'
-                    : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'border border-border bg-card text-card-foreground hover:bg-muted'
                 }`}
               >
                 Broadcaster Studio
@@ -181,7 +181,7 @@ export function RoomClientView({
               type="button"
               disabled={ending}
               onClick={() => void handleEndRoom()}
-              className="rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-red-500 disabled:opacity-60 sm:px-3 sm:text-sm"
+              className="rounded-lg bg-destructive px-2.5 py-1.5 text-xs font-medium text-destructive-foreground hover:opacity-90 disabled:opacity-60 sm:px-3 sm:text-sm"
             >
               {ending ? 'Ending…' : 'End Room'}
             </button>
@@ -200,14 +200,14 @@ export function RoomClientView({
       )}
 
       {(status === 'ended' || status === 'cancelled') && !joined ? (
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-10 text-center text-sm text-slate-700">
-          <p className="text-base font-semibold text-slate-900">
+        <div className="rounded-2xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
+          <p className="text-base font-semibold text-card-foreground">
             {status === 'cancelled' ? 'This room has been cancelled' : 'This room has ended'}
           </p>
           <p className="mt-1">Choose an active room from the demo hub.</p>
           <Link
             href="/"
-            className="mt-4 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
           >
             Back to Hub
           </Link>
@@ -215,16 +215,16 @@ export function RoomClientView({
       ) : status === 'scheduled' && !canEndRoom && !joined ? (
         <div
           data-testid="lk-scheduled-not-started"
-          className="mx-auto w-full max-w-md rounded-2xl border border-indigo-200 bg-indigo-50/70 p-8 text-center text-sm text-slate-700 shadow-sm sm:p-10"
+          className="mx-auto w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm sm:p-10"
         >
-          <p className="text-base font-semibold text-slate-900">
+          <p className="text-base font-semibold text-card-foreground">
             This room is scheduled and has not started yet
           </p>
-          <p className="mt-2 text-slate-600">
+          <p className="mt-2">
             Please wait for the host to start the meeting, then check again.
           </p>
           {scheduledStart && (
-            <p className="mt-3 text-xs font-medium text-indigo-900" suppressHydrationWarning>
+            <p className="mt-3 text-xs font-medium text-primary" suppressHydrationWarning>
               Scheduled start: {new Date(scheduledStart).toLocaleString()}
             </p>
           )}
@@ -232,13 +232,13 @@ export function RoomClientView({
             <button
               type="button"
               onClick={() => router.refresh()}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
             >
               Check Again
             </button>
             <Link
               href="/"
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+              className="rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-muted"
             >
               Back to Hub
             </Link>
@@ -248,17 +248,17 @@ export function RoomClientView({
         <form
           autoComplete="off"
           onSubmit={(e) => void handleJoin(e)}
-          className="mx-auto flex w-full max-w-md flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:rounded-2xl sm:p-8"
+          className="mx-auto flex w-full max-w-md flex-col gap-4 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm sm:rounded-2xl sm:p-8"
         >
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Ready to join?</h2>
-            <p className="mt-1 text-xs text-slate-600">
+            <h2 className="text-lg font-bold text-card-foreground">Ready to join?</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
               Requests a signed JWT via <code>livekitClient.getToken()</code> and mounts{' '}
               <code>&lt;LiveConference /&gt;</code>.
             </p>
           </div>
 
-          <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
+          <label className="flex flex-col gap-1.5 text-sm font-medium text-card-foreground">
             Display Name
             <input
               type="text"
@@ -269,12 +269,12 @@ export function RoomClientView({
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Your name"
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal outline-none focus:border-indigo-500"
+              className="rounded-lg border border-input bg-background px-3 py-2 text-sm font-normal text-foreground outline-none focus:border-primary"
             />
           </label>
 
           {hasPassword && (
-            <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-card-foreground">
               Room Password
               <div className="flex items-center gap-2">
                 <input
@@ -295,12 +295,12 @@ export function RoomClientView({
                       ? undefined
                       : ({ WebkitTextSecurity: 'disc' } as React.CSSProperties)
                   }
-                  className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal outline-none focus:border-indigo-500"
+                  className="min-w-0 flex-1 rounded-lg border border-input bg-background px-3 py-2 text-sm font-normal text-foreground outline-none focus:border-primary"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="shrink-0 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="shrink-0 rounded-lg border border-border bg-background px-2.5 py-2 text-xs font-medium text-foreground hover:bg-muted"
                 >
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
@@ -311,7 +311,7 @@ export function RoomClientView({
           {error && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+              className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
             >
               {error}
             </div>
@@ -320,13 +320,13 @@ export function RoomClientView({
           <button
             type="submit"
             disabled={joining || !hasCredentials}
-            className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+            className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
           >
             {joining ? 'Requesting Token…' : 'Join Conference'}
           </button>
         </form>
       ) : (
-        <div className="relative z-[60] h-[calc(100dvh-160px)] min-h-[460px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-950 sm:min-h-[520px] sm:rounded-2xl md:h-[640px]">
+        <div className="relative z-[60] h-[calc(100dvh-160px)] min-h-[460px] w-full overflow-hidden rounded-xl border border-border bg-background text-foreground sm:min-h-[520px] sm:rounded-2xl md:h-[640px]">
           {roomType === 'stream' && isStudio && (
             <LiveStreamStudio
               slug={slug}

@@ -103,8 +103,8 @@ export function LivePollsPanel({
             aria-label={isAr ? 'سؤال الاستطلاع' : 'Poll question'}
             style={{
               padding: '8px 10px',
-              backgroundColor: lkTheme.surfaceSubtle,
-              border: `1px solid ${lkTheme.border}`,
+              backgroundColor: lkTheme.bg,
+              border: `1px solid ${lkTheme.input}`,
               borderRadius: 6,
               color: lkTheme.text,
               fontSize: 13,
@@ -124,8 +124,8 @@ export function LivePollsPanel({
               aria-label={isAr ? `خيار ${i + 1}` : `Option ${i + 1}`}
               style={{
                 padding: '7px 10px',
-                backgroundColor: lkTheme.surfaceSubtle,
-                border: `1px solid ${lkTheme.border}`,
+                backgroundColor: lkTheme.bg,
+                border: `1px solid ${lkTheme.input}`,
                 borderRadius: 6,
                 color: lkTheme.text,
                 fontSize: 13,

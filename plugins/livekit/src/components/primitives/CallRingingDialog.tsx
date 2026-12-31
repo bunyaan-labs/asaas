@@ -61,7 +61,8 @@ export function CallRingingDialog({
           padding: 32,
           minWidth: 300,
           textAlign: 'center',
-          color: lkTheme.text,
+          color: lkTheme.surfaceText,
+          fontFamily: lkTheme.fontSans,
           border: `1px solid ${lkTheme.border}`,
           boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
         }}
@@ -110,7 +111,7 @@ export function CallRingingDialog({
                   borderRadius: '50%',
                   backgroundColor: lkTheme.danger,
                   border: 'none',
-                  color: '#fff',
+                  color: lkTheme.dangerText,
                   cursor: 'pointer',
                   fontSize: 22,
                 }}
@@ -128,7 +129,7 @@ export function CallRingingDialog({
                   borderRadius: '50%',
                   backgroundColor: lkTheme.success,
                   border: 'none',
-                  color: '#fff',
+                  color: lkTheme.successText,
                   cursor: 'pointer',
                   fontSize: 22,
                 }}
@@ -148,7 +149,7 @@ export function CallRingingDialog({
                 borderRadius: '50%',
                 backgroundColor: lkTheme.danger,
                 border: 'none',
-                color: '#fff',
+                color: lkTheme.dangerText,
                 cursor: 'pointer',
                 fontSize: 22,
               }}

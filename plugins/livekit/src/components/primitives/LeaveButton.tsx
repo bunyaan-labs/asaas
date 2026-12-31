@@ -61,7 +61,7 @@ export function LeaveButton({
             type="button"
             disabled={ending}
             onClick={() => void doEndForAll()}
-            style={{ padding: '6px 12px', backgroundColor: lkTheme.danger, color: lkTheme.text, border: 'none', borderRadius: 8, cursor: ending ? 'wait' : 'pointer', opacity: ending ? 0.65 : 1, fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
+            style={{ padding: '6px 12px', backgroundColor: lkTheme.danger, color: lkTheme.dangerText, border: 'none', borderRadius: 8, cursor: ending ? 'wait' : 'pointer', opacity: ending ? 0.65 : 1, fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
           >
             {resolvedLocale === 'ar' ? 'إنهاء للجميع' : 'End for All'}
           </button>
@@ -70,7 +70,7 @@ export function LeaveButton({
           type="button"
           disabled={ending}
           onClick={() => void doLeave()}
-          style={{ padding: '6px 12px', backgroundColor: '#f97316', color: '#fff', border: 'none', borderRadius: 8, cursor: ending ? 'wait' : 'pointer', opacity: ending ? 0.65 : 1, fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
+          style={{ padding: '6px 12px', backgroundColor: lkTheme.secondary, color: lkTheme.secondaryText, border: 'none', borderRadius: 8, cursor: ending ? 'wait' : 'pointer', opacity: ending ? 0.65 : 1, fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
         >
           {resolvedLocale === 'ar' ? 'مغادرة فقط' : 'Just Me'}
         </button>
@@ -78,7 +78,7 @@ export function LeaveButton({
           type="button"
           disabled={ending}
           onClick={() => setConfirming(false)}
-          style={{ padding: '6px 12px', backgroundColor: lkTheme.surfaceSubtle, color: lkTheme.text, border: 'none', borderRadius: 8, cursor: ending ? 'wait' : 'pointer', opacity: ending ? 0.65 : 1, fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
+          style={{ padding: '6px 12px', backgroundColor: lkTheme.surfaceSubtle, color: lkTheme.text, border: `1px solid ${lkTheme.border}`, borderRadius: 8, cursor: ending ? 'wait' : 'pointer', opacity: ending ? 0.65 : 1, fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
         >
           {t.cancel}
         </button>
@@ -95,7 +95,7 @@ export function LeaveButton({
       aria-label={t.leave}
       style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-        padding: '8px 14px', backgroundColor: lkTheme.danger, color: lkTheme.text,
+        padding: '8px 14px', backgroundColor: lkTheme.danger, color: lkTheme.dangerText,
         border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 13,
         touchAction: 'manipulation',
         WebkitTapHighlightColor: 'transparent',

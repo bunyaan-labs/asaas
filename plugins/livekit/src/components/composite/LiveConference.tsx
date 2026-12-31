@@ -219,6 +219,7 @@ function ConferenceInner({
           boxSizing: 'border-box',
           backgroundColor: lkTheme.bg,
           color: lkTheme.text,
+          fontFamily: lkTheme.fontSans,
           textAlign: 'center',
           gap: 16,
         }}
@@ -249,6 +250,7 @@ function ConferenceInner({
           boxSizing: 'border-box',
           backgroundColor: lkTheme.bg,
           color: lkTheme.text,
+          fontFamily: lkTheme.fontSans,
           gap: 20,
         }}
       >
@@ -262,7 +264,7 @@ function ConferenceInner({
               padding: '8px 12px',
               borderRadius: 8,
               backgroundColor: lkTheme.danger,
-              color: lkTheme.text,
+              color: lkTheme.dangerText,
               fontSize: 12,
               textAlign: 'center',
             }}
@@ -335,6 +337,7 @@ function ConferenceInner({
         maxWidth: '100%',
         backgroundColor: lkTheme.bg,
         color: lkTheme.text,
+        fontFamily: lkTheme.fontSans,
         overflow: 'hidden',
         position: 'relative',
       }}
@@ -363,7 +366,7 @@ function ConferenceInner({
               gap: 8,
               padding: '8px 12px',
               backgroundColor: isErrorBanner ? lkTheme.danger : lkTheme.surfaceSubtle,
-              color: lkTheme.text,
+              color: isErrorBanner ? lkTheme.dangerText : lkTheme.text,
               fontSize: 12,
               lineHeight: 1.4,
               flexShrink: 0,
@@ -612,8 +615,8 @@ function ConferenceInner({
                 style={{
                   borderRadius: '50%',
                   border: 'none',
-                  backgroundColor: showReactions ? lkTheme.primary : lkTheme.surfaceSubtle,
-                  color: showReactions ? lkTheme.primaryText : lkTheme.text,
+                  backgroundColor: showReactions ? lkTheme.primary : lkTheme.secondary,
+                  color: showReactions ? lkTheme.primaryText : lkTheme.secondaryText,
                   cursor: 'pointer',
                   fontSize: 18,
                 }}
@@ -632,8 +635,8 @@ function ConferenceInner({
                   position: 'relative',
                   borderRadius: '50%',
                   border: 'none',
-                  backgroundColor: showChat ? lkTheme.primary : lkTheme.surfaceSubtle,
-                  color: showChat ? lkTheme.primaryText : lkTheme.text,
+                  backgroundColor: showChat ? lkTheme.primary : lkTheme.secondary,
+                  color: showChat ? lkTheme.primaryText : lkTheme.secondaryText,
                   cursor: 'pointer',
                   fontSize: 18,
                 }}
@@ -652,7 +655,7 @@ function ConferenceInner({
                       padding: '0 5px',
                       borderRadius: 999,
                       backgroundColor: lkTheme.danger,
-                      color: '#fff',
+                      color: lkTheme.dangerText,
                       fontSize: 10,
                       fontWeight: 700,
                       lineHeight: '18px',
@@ -676,8 +679,8 @@ function ConferenceInner({
                 style={{
                   borderRadius: '50%',
                   border: 'none',
-                  backgroundColor: showPeople ? lkTheme.primary : lkTheme.surfaceSubtle,
-                  color: showPeople ? lkTheme.primaryText : lkTheme.text,
+                  backgroundColor: showPeople ? lkTheme.primary : lkTheme.secondary,
+                  color: showPeople ? lkTheme.primaryText : lkTheme.secondaryText,
                   cursor: 'pointer',
                   fontSize: 18,
                 }}
@@ -693,8 +696,8 @@ function ConferenceInner({
               style={{
                 borderRadius: '50%',
                 border: 'none',
-                backgroundColor: lkTheme.surfaceSubtle,
-                color: lkTheme.text,
+                backgroundColor: lkTheme.secondary,
+                color: lkTheme.secondaryText,
                 cursor: 'pointer',
                 fontSize: 18,
               }}
@@ -720,6 +723,7 @@ function ConferenceInner({
           style={{
             borderInlineStart: `1px solid ${lkTheme.border}`,
             backgroundColor: lkTheme.surface,
+            color: lkTheme.surfaceText,
           }}
         >
           <div
@@ -746,8 +750,10 @@ function ConferenceInner({
                   gap: 6,
                   padding: '10px',
                   border: 'none',
-                  backgroundColor: showChat ? lkTheme.surfaceSubtle : 'transparent',
-                  color: lkTheme.text,
+                  borderBottom: showChat ? `2px solid ${lkTheme.primary}` : '2px solid transparent',
+                  backgroundColor: showChat ? lkTheme.bg : 'transparent',
+                  color: showChat ? lkTheme.text : lkTheme.textMuted,
+                  fontWeight: showChat ? 600 : 400,
                   cursor: 'pointer',
                   fontSize: 13,
                 }}
@@ -766,7 +772,7 @@ function ConferenceInner({
                       padding: '0 5px',
                       borderRadius: 999,
                       backgroundColor: lkTheme.danger,
-                      color: '#fff',
+                      color: lkTheme.dangerText,
                       fontSize: 10,
                       fontWeight: 700,
                       lineHeight: 1,
@@ -789,8 +795,10 @@ function ConferenceInner({
                   flex: 1,
                   padding: '10px',
                   border: 'none',
-                  backgroundColor: showPeople ? lkTheme.surfaceSubtle : 'transparent',
-                  color: lkTheme.text,
+                  borderBottom: showPeople ? `2px solid ${lkTheme.primary}` : '2px solid transparent',
+                  backgroundColor: showPeople ? lkTheme.bg : 'transparent',
+                  color: showPeople ? lkTheme.text : lkTheme.textMuted,
+                  fontWeight: showPeople ? 600 : 400,
                   cursor: 'pointer',
                   fontSize: 13,
                 }}

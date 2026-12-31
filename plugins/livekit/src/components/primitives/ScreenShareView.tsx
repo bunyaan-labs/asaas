@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react'
 import type { LocalVideoTrack, Participant, RemoteVideoTrack } from 'livekit-client'
 import { ParticipantEvent, Track } from 'livekit-client'
 import { VideoTrackView } from './VideoTrackView'
+import { lkTheme } from '../theme'
 
 export interface ScreenShareViewProps {
   participant: Participant
@@ -94,8 +95,8 @@ export function ScreenShareView({
           top: 8,
           left: 8,
           padding: '2px 8px',
-          backgroundColor: 'rgba(0,0,0,0.6)',
-          color: '#fff',
+          backgroundColor: lkTheme.overlay,
+          color: lkTheme.overlayText,
           borderRadius: 6,
           fontSize: 12,
         }}

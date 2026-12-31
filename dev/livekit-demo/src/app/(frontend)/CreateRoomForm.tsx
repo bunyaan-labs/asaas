@@ -56,8 +56,8 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
 
   if (!isSignedIn) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-700">
-        <p className="font-semibold text-slate-900">Admin access required to create rooms</p>
+      <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
+        <p className="font-semibold text-card-foreground">Admin access required to create rooms</p>
         <p className="mt-1">
           To keep the server secure and prevent abuse, only admins can create new conference rooms
           via <code>POST /api/livekit/rooms</code>. Members and public visitors can join existing
@@ -65,7 +65,7 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
         </p>
         <Link
           href="/admin/login"
-          className="mt-4 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
+          className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
         >
           Sign in as Admin
         </Link>
@@ -120,7 +120,7 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
     <form
       autoComplete="off"
       onSubmit={(e) => void handleSubmit(e)}
-      className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-6"
     >
       {!hasCredentials && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
@@ -133,7 +133,7 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
       )}
 
       <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-card-foreground">
           Room Title *
           <input
             type="text"
@@ -152,12 +152,12 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
               }
             }}
             placeholder="e.g. Weekly Design Sync"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-indigo-500"
+            className="rounded-lg border border-input bg-background px-3 py-2 text-sm font-normal text-foreground outline-none focus:border-primary"
           />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
-          Room Slug <span className="font-normal text-slate-500">(auto-generated from title)</span>
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-card-foreground">
+          Room Slug <span className="font-normal text-muted-foreground">(auto-generated from title)</span>
           <input
             type="text"
             name="livekit-room-slug"
@@ -172,24 +172,24 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
               setIsSlugEdited(nextSlug.trim().length > 0)
             }}
             placeholder="auto-generated-from-title"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-indigo-500"
+            className="rounded-lg border border-input bg-background px-3 py-2 text-sm font-normal text-foreground outline-none focus:border-primary"
           />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-card-foreground">
           Access Control
           <select
             value={access}
             onChange={(e) => setAccess(e.target.value as 'public' | 'members_only')}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-indigo-500"
+            className="rounded-lg border border-input bg-background px-3 py-2 text-sm font-normal text-foreground outline-none focus:border-primary"
           >
             <option value="public">Public — anyone with the link</option>
             <option value="members_only">Members Only — signed-in users</option>
           </select>
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
-          Room Password <span className="font-normal text-slate-500">(optional, scrypt hashed)</span>
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-card-foreground">
+          Room Password <span className="font-normal text-muted-foreground">(optional, scrypt hashed)</span>
           <div className="flex items-center gap-2">
             <input
               type="text"
@@ -208,12 +208,12 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
                   ? undefined
                   : ({ WebkitTextSecurity: 'disc' } as React.CSSProperties)
               }
-              className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-indigo-500"
+              className="min-w-0 flex-1 rounded-lg border border-input bg-background px-3 py-2 text-sm font-normal text-foreground outline-none focus:border-primary"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="shrink-0 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="shrink-0 rounded-lg border border-border bg-background px-2.5 py-2 text-xs font-medium text-foreground hover:bg-muted"
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>
@@ -221,7 +221,7 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
         </label>
       </div>
 
-      <div className="flex flex-wrap gap-5 text-sm text-slate-700">
+      <div className="flex flex-wrap gap-5 text-sm text-muted-foreground">
         <label className="inline-flex items-center gap-2">
           <input
             type="checkbox"
@@ -251,7 +251,7 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+          className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
         >
           {error}
         </div>
@@ -261,11 +261,11 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60 sm:w-auto sm:py-2"
+          className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-60 sm:w-auto sm:py-2"
         >
           {submitting ? 'Creating Room…' : 'Create Conference Room'}
         </button>
-        <span className="text-center text-xs text-slate-500 sm:text-left">
+        <span className="text-center text-xs text-muted-foreground sm:text-left">
           Calls <code>livekitClient.createRoom()</code> → redirects to your new room.
         </span>
       </div>

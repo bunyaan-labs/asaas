@@ -61,6 +61,7 @@ function StudioInner({
         width: '100%',
         backgroundColor: lkTheme.bg,
         color: lkTheme.text,
+        fontFamily: lkTheme.fontSans,
         overflow: 'hidden',
         position: 'relative',
       }}
@@ -81,7 +82,7 @@ function StudioInner({
               gap: 8,
               padding: '8px 12px',
               backgroundColor: isErrorBanner ? lkTheme.danger : lkTheme.surfaceSubtle,
-              color: lkTheme.text,
+              color: isErrorBanner ? lkTheme.dangerText : lkTheme.text,
               fontSize: 12,
               lineHeight: 1.4,
               flexShrink: 0,
@@ -146,7 +147,7 @@ function StudioInner({
                 fontSize: 13,
                 fontWeight: 600,
                 backgroundColor: isRecording ? lkTheme.danger : lkTheme.success,
-                color: '#fff',
+                color: isRecording ? lkTheme.dangerText : lkTheme.successText,
                 whiteSpace: 'nowrap',
               }}
             >
@@ -163,8 +164,8 @@ function StudioInner({
                 position: 'relative',
                 borderRadius: '50%',
                 border: 'none',
-                backgroundColor: showChat ? lkTheme.primary : lkTheme.surfaceSubtle,
-                color: showChat ? lkTheme.primaryText : lkTheme.text,
+                backgroundColor: showChat ? lkTheme.primary : lkTheme.secondary,
+                color: showChat ? lkTheme.primaryText : lkTheme.secondaryText,
                 cursor: 'pointer',
                 fontSize: 18,
               }}
@@ -183,7 +184,7 @@ function StudioInner({
                     padding: '0 5px',
                     borderRadius: 999,
                     backgroundColor: lkTheme.danger,
-                    color: '#fff',
+                    color: lkTheme.dangerText,
                     fontSize: 10,
                     fontWeight: 700,
                     lineHeight: '18px',
@@ -215,6 +216,7 @@ function StudioInner({
           style={{
             borderInlineStart: `1px solid ${lkTheme.border}`,
             backgroundColor: lkTheme.surface,
+            color: lkTheme.surfaceText,
           }}
         >
           <div

@@ -23,6 +23,8 @@ export function ControlBar({ variant = 'docked', className, style, children }: C
     zIndex: 20,
     pointerEvents: 'auto',
     backgroundColor: lkTheme.surface,
+    color: lkTheme.surfaceText,
+    fontFamily: lkTheme.fontSans,
     backdropFilter: variant === 'floating' ? 'blur(8px)' : undefined,
     borderRadius: variant === 'floating' ? 999 : undefined,
     boxShadow: variant === 'floating' ? '0 4px 24px rgba(0,0,0,0.4)' : undefined,
