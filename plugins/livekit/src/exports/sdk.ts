@@ -48,4 +48,5 @@ export type {
   SubtitleDataPacket,
   BreakoutDataPacket,
   ReactionDataPacket,
+  RoomLifecycleDataPacket,
 } from '../sdk/protocol'

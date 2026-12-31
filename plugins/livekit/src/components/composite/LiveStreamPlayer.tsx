@@ -1,6 +1,6 @@
 'use client'
 import React, { useState } from 'react'
-import { LiveRoomProvider } from '../primitives/LiveRoomProvider'
+import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
@@ -19,6 +19,8 @@ export interface LiveStreamPlayerProps {
   enableReactions?: boolean
   showViewerCount?: boolean
   showFeaturedProducts?: boolean
+  onLeaveUrl?: string
+  onRoomEnded?: () => void
   locale?: LiveKitLocale
   className?: string
   style?: React.CSSProperties
@@ -28,9 +30,12 @@ function PlayerInner({
   enableChat,
   enableReactions,
   showViewerCount,
+  onLeaveUrl,
+  onRoomEnded,
   locale: explicitLocale,
 }: Omit<LiveStreamPlayerProps, 'slug' | 'token' | 'serverUrl' | 'className' | 'style'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
+  const { roomEnded } = useLiveRoomContext()
   const { participants, remoteParticipants } = useLiveParticipants()
   const { unreadCount } = useLiveChat()
   const { reactions, activeByParticipant, sendReaction } = useLiveReactions({
@@ -42,6 +47,56 @@ function PlayerInner({
 
   const broadcaster = remoteParticipants[0] ?? null
   const viewerCount = participants.length
+
+  if (roomEnded) {
+    return (
+      <div
+        dir={dir}
+        data-testid="lk-room-ended"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100%',
+          width: '100%',
+          padding: 24,
+          boxSizing: 'border-box',
+          backgroundColor: lkTheme.bg,
+          color: lkTheme.text,
+          fontFamily: lkTheme.fontSans,
+          textAlign: 'center',
+          gap: 14,
+        }}
+      >
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.roomEndedTitle}</h2>
+        <p style={{ margin: 0, color: lkTheme.textMuted, fontSize: 15, maxWidth: 360 }}>
+          {t.roomEndedMsg}
+        </p>
+        {(onLeaveUrl || onRoomEnded) && (
+          <button
+            type="button"
+            onClick={() => {
+              if (onLeaveUrl) window.location.href = onLeaveUrl
+              else onRoomEnded?.()
+            }}
+            style={{
+              padding: '10px 18px',
+              borderRadius: lkTheme.radius,
+              border: 'none',
+              backgroundColor: lkTheme.primary,
+              color: lkTheme.primaryText,
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {t.returnHome}
+          </button>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div
@@ -259,10 +314,16 @@ function PlayerInner({
   )
 }
 
-export function LiveStreamPlayer({ slug, token, serverUrl, ...rest }: LiveStreamPlayerProps) {
+export function LiveStreamPlayer({
+  slug,
+  token,
+  serverUrl,
+  onRoomEnded,
+  ...rest
+}: LiveStreamPlayerProps) {
   return (
-    <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl}>
-      <PlayerInner {...rest} />
+    <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl} onRoomEnded={onRoomEnded}>
+      <PlayerInner onRoomEnded={onRoomEnded} {...rest} />
     </LiveRoomProvider>
   )
 }

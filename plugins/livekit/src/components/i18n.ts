@@ -75,6 +75,9 @@ export const LIVEKIT_STRINGS = {
     restoreLayout: 'Restore grid',
     reactions: 'Reactions',
     reactWith: 'React with',
+    roomEndedTitle: 'Meeting Ended',
+    roomEndedMsg: 'The host has ended this room for all participants.',
+    returnHome: 'Back to Hub',
   },
   ar: {
     send: 'إرسال',
@@ -147,6 +150,9 @@ export const LIVEKIT_STRINGS = {
     restoreLayout: 'استعادة الشبكة',
     reactions: 'تفاعلات',
     reactWith: 'تفاعل بـ',
+    roomEndedTitle: 'انتهى الاجتماع',
+    roomEndedMsg: 'أنهى المضيف هذه الغرفة لجميع المشاركين.',
+    returnHome: 'العودة للرئيسية',
   },
 } as const
 

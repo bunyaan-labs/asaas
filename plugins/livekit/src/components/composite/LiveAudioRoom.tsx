@@ -17,17 +17,71 @@ export interface LiveAudioRoomProps {
   token?: string
   serverUrl?: string
   onLeaveUrl?: string
+  onRoomEnded?: () => void
   locale?: LiveKitLocale
 }
 
 function AudioRoomInner({
   onLeaveUrl,
+  onRoomEnded,
   locale: explicitLocale,
-}: Pick<LiveAudioRoomProps, 'onLeaveUrl' | 'locale'>) {
+}: Pick<LiveAudioRoomProps, 'onLeaveUrl' | 'onRoomEnded' | 'locale'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
   const { participants } = useLiveParticipants()
   const [handRaised, setHandRaised] = useState(false)
-  const { connectionState, error, mediaError, setMediaError } = useLiveRoomContext()
+  const { connectionState, error, mediaError, setMediaError, roomEnded } = useLiveRoomContext()
+
+  if (roomEnded) {
+    return (
+      <div
+        dir={dir}
+        data-testid="lk-room-ended"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100%',
+          minHeight: 320,
+          width: '100%',
+          padding: 24,
+          boxSizing: 'border-box',
+          backgroundColor: lkTheme.bg,
+          color: lkTheme.text,
+          fontFamily: lkTheme.fontSans,
+          borderRadius: 16,
+          textAlign: 'center',
+          gap: 14,
+        }}
+      >
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.roomEndedTitle}</h2>
+        <p style={{ margin: 0, color: lkTheme.textMuted, fontSize: 15, maxWidth: 360 }}>
+          {t.roomEndedMsg}
+        </p>
+        {(onLeaveUrl || onRoomEnded) && (
+          <button
+            type="button"
+            onClick={() => {
+              if (onLeaveUrl) window.location.href = onLeaveUrl
+              else onRoomEnded?.()
+            }}
+            style={{
+              padding: '10px 18px',
+              borderRadius: lkTheme.radius,
+              border: 'none',
+              backgroundColor: lkTheme.primary,
+              color: lkTheme.primaryText,
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {t.returnHome}
+          </button>
+        )}
+      </div>
+    )
+  }
 
   const statusText = error
     ? error.message
@@ -176,10 +230,16 @@ function AudioRoomInner({
   )
 }
 
-export function LiveAudioRoom({ slug, token, serverUrl, ...rest }: LiveAudioRoomProps) {
+export function LiveAudioRoom({
+  slug,
+  token,
+  serverUrl,
+  onRoomEnded,
+  ...rest
+}: LiveAudioRoomProps) {
   return (
-    <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl}>
-      <AudioRoomInner {...rest} />
+    <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl} onRoomEnded={onRoomEnded}>
+      <AudioRoomInner onRoomEnded={onRoomEnded} {...rest} />
     </LiveRoomProvider>
   )
 }

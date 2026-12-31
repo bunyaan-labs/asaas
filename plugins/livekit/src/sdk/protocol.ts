@@ -15,6 +15,7 @@ export const LIVEKIT_DATA_TOPICS = {
   breakout: 'breakout',
   subtitle: 'subtitle',
   reaction: 'reaction',
+  room: 'room',
 } as const
 
 export type LiveKitDataTopic = (typeof LIVEKIT_DATA_TOPICS)[keyof typeof LIVEKIT_DATA_TOPICS]
@@ -93,6 +94,12 @@ export interface ReactionDataPacket {
   timestamp: number
 }
 
+export interface RoomLifecycleDataPacket {
+  type: 'room'
+  action: 'ended'
+  reason?: string
+}
+
 export type LiveKitDataPacket =
   | ChatDataPacket
   | LobbyDataPacket
@@ -102,6 +109,7 @@ export type LiveKitDataPacket =
   | SubtitleDataPacket
   | BreakoutDataPacket
   | ReactionDataPacket
+  | RoomLifecycleDataPacket
 
 const textEncoder = new TextEncoder()
 const textDecoder = new TextDecoder()

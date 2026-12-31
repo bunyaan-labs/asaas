@@ -17,6 +17,11 @@ import type {
 } from '../types'
 import { writeLiveAuditLog } from './audit.service'
 import { extractRelationId, isRoomHostOrAdmin, resolveRoomBySlugOrName } from './authz.service'
+import {
+  encodeDataPacket,
+  LIVEKIT_DATA_TOPICS,
+  type RoomLifecycleDataPacket,
+} from '../sdk/protocol'
 
 async function getClient(
   payload?: BasePayload,
@@ -346,9 +351,22 @@ export async function endLiveRoom(options: {
 
   if (typeof room.livekitRoomName === 'string' && room.livekitRoomName) {
     try {
-      await deleteLiveKitRoom(room.livekitRoomName, payload)
+      const encoded = encodeDataPacket<RoomLifecycleDataPacket>({
+        type: 'room',
+        action: 'ended',
+        reason: 'host_ended',
+      })
+      await sendRoomData(room.livekitRoomName, encoded, undefined, {
+        topic: LIVEKIT_DATA_TOPICS.room,
+        payload,
+      })
     } catch {
-      /* room may already be closed on SFU */
+      /* room may have no active participants or already be closed */
+    }
+    try {
+      await deleteLiveKitRoom(room.livekitRoomName, payload)
+    } catch (err) {
+      console.warn('[@bunyaan/payload-livekit] deleteLiveKitRoom failed:', err)
     }
   }
 

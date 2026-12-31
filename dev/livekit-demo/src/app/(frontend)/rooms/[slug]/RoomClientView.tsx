@@ -344,6 +344,8 @@ export function RoomClientView({
               enableChat={enableChat}
               enableReactions
               showViewerCount
+              onLeaveUrl="/"
+              onRoomEnded={() => router.refresh()}
             />
           )}
           {roomType === 'audio_room' && (
@@ -352,6 +354,7 @@ export function RoomClientView({
               token={joined.token}
               serverUrl={joined.serverUrl}
               onLeaveUrl="/"
+              onRoomEnded={() => router.refresh()}
             />
           )}
           {(roomType === 'conference' || roomType === 'call') && (
@@ -369,6 +372,7 @@ export function RoomClientView({
               enableReactions
               layout="grid"
               onLeaveUrl="/"
+              onRoomEnded={() => router.refresh()}
             />
           )}
         </div>

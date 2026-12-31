@@ -44,6 +44,7 @@ export interface LiveConferenceProps {
   enableReactions?: boolean
   layout?: 'grid' | 'speaker'
   onLeaveUrl?: string
+  onRoomEnded?: () => void
   locale?: LiveKitLocale
   className?: string
 }
@@ -58,6 +59,7 @@ function ConferenceInner({
   enableReactions = true,
   layout,
   onLeaveUrl,
+  onRoomEnded,
   locale: explicitLocale,
 }: Omit<LiveConferenceProps, 'slug' | 'token' | 'serverUrl' | 'inWaitingRoom' | 'className'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
@@ -68,6 +70,7 @@ function ConferenceInner({
     error,
     mediaError,
     setMediaError,
+    roomEnded,
     inWaitingRoom: ctxInWaitingRoom,
   } = useLiveRoomContext()
   const lobby = useLiveLobby({ isHost })
@@ -200,6 +203,57 @@ function ConferenceInner({
 
   const handleLeave = () => {
     if (onLeaveUrl) window.location.href = onLeaveUrl
+  }
+
+  // Host ended room for all participants (overrides waiting room & active stage)
+  if (roomEnded) {
+    return (
+      <div
+        dir={dir}
+        data-testid="lk-room-ended"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100%',
+          width: '100%',
+          padding: 24,
+          boxSizing: 'border-box',
+          backgroundColor: lkTheme.bg,
+          color: lkTheme.text,
+          fontFamily: lkTheme.fontSans,
+          textAlign: 'center',
+          gap: 14,
+        }}
+      >
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.roomEndedTitle}</h2>
+        <p style={{ margin: 0, color: lkTheme.textMuted, fontSize: 15, maxWidth: 360 }}>
+          {t.roomEndedMsg}
+        </p>
+        {(onLeaveUrl || onRoomEnded) && (
+          <button
+            type="button"
+            onClick={() => {
+              if (onLeaveUrl) window.location.href = onLeaveUrl
+              else onRoomEnded?.()
+            }}
+            style={{
+              padding: '10px 18px',
+              borderRadius: lkTheme.radius,
+              border: 'none',
+              backgroundColor: lkTheme.primary,
+              color: lkTheme.primaryText,
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {t.returnHome}
+          </button>
+        )}
+      </div>
+    )
   }
 
   // Declined lobby state — never reveal participants or controls
@@ -854,6 +908,7 @@ export function LiveConference({
   token,
   serverUrl,
   inWaitingRoom,
+  onRoomEnded,
   ...rest
 }: LiveConferenceProps) {
   return (
@@ -862,8 +917,9 @@ export function LiveConference({
       token={token}
       serverUrl={serverUrl}
       inWaitingRoom={inWaitingRoom}
+      onRoomEnded={onRoomEnded}
     >
-      <ConferenceInner {...rest} />
+      <ConferenceInner onRoomEnded={onRoomEnded} {...rest} />
     </LiveRoomProvider>
   )
 }
