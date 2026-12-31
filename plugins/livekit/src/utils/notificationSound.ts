@@ -155,6 +155,46 @@ export function playReactionSound(emoji: string): void {
         scheduleTone(ctx, { type: 'sine', frequency: 784, startOffset: 0.06, duration: 0.06, peakGain: 0.11 })
         scheduleTone(ctx, { type: 'sine', frequency: 660, startOffset: 0.12, duration: 0.08, peakGain: 0.1 })
         break
+      case '🦁':
+        scheduleTone(ctx, { type: 'sawtooth', frequency: 146.83, startOffset: 0, duration: 0.22, peakGain: 0.09 })
+        scheduleTone(ctx, { type: 'sawtooth', frequency: 196, startOffset: 0.05, duration: 0.22, peakGain: 0.09 })
+        scheduleTone(ctx, { type: 'triangle', frequency: 392, startOffset: 0.1, duration: 0.22, peakGain: 0.12 })
+        scheduleTone(ctx, { type: 'triangle', frequency: 587.33, startOffset: 0.16, duration: 0.28, peakGain: 0.13 })
+        break
+      case '👑':
+        scheduleTone(ctx, { type: 'triangle', frequency: 523.25, startOffset: 0, duration: 0.09, peakGain: 0.11 })
+        scheduleTone(ctx, { type: 'triangle', frequency: 659.25, startOffset: 0.06, duration: 0.1, peakGain: 0.11 })
+        scheduleTone(ctx, { type: 'triangle', frequency: 783.99, startOffset: 0.12, duration: 0.12, peakGain: 0.12 })
+        scheduleTone(ctx, { type: 'triangle', frequency: 1046.5, startOffset: 0.18, duration: 0.2, peakGain: 0.13 })
+        break
+      case '🚀':
+        scheduleTone(ctx, { type: 'sine', frequency: 330, startOffset: 0, duration: 0.07, peakGain: 0.1 })
+        scheduleTone(ctx, { type: 'sine', frequency: 523.25, startOffset: 0.05, duration: 0.08, peakGain: 0.11 })
+        scheduleTone(ctx, { type: 'sine', frequency: 880, startOffset: 0.1, duration: 0.09, peakGain: 0.12 })
+        scheduleTone(ctx, { type: 'sine', frequency: 1318.5, startOffset: 0.15, duration: 0.14, peakGain: 0.12 })
+        break
+      case '💎':
+        scheduleTone(ctx, { type: 'sine', frequency: 1046.5, startOffset: 0, duration: 0.09, peakGain: 0.1 })
+        scheduleTone(ctx, { type: 'sine', frequency: 1318.5, startOffset: 0.06, duration: 0.11, peakGain: 0.11 })
+        scheduleTone(ctx, { type: 'sine', frequency: 1567.98, startOffset: 0.12, duration: 0.18, peakGain: 0.12 })
+        break
+      case '🌟':
+        scheduleTone(ctx, { type: 'sine', frequency: 783.99, startOffset: 0, duration: 0.08, peakGain: 0.1 })
+        scheduleTone(ctx, { type: 'sine', frequency: 1174.66, startOffset: 0.07, duration: 0.16, peakGain: 0.11 })
+        break
+      case '🌹':
+        scheduleTone(ctx, { type: 'sine', frequency: 523.25, startOffset: 0, duration: 0.12, peakGain: 0.1 })
+        scheduleTone(ctx, { type: 'sine', frequency: 659.25, startOffset: 0.09, duration: 0.16, peakGain: 0.1 })
+        break
+      case '💯':
+        scheduleTone(ctx, { type: 'triangle', frequency: 587.33, startOffset: 0, duration: 0.07, peakGain: 0.11 })
+        scheduleTone(ctx, { type: 'triangle', frequency: 880, startOffset: 0.06, duration: 0.14, peakGain: 0.12 })
+        break
+      case '🫶':
+        scheduleTone(ctx, { type: 'sine', frequency: 493.88, startOffset: 0, duration: 0.1, peakGain: 0.1 })
+        scheduleTone(ctx, { type: 'sine', frequency: 659.25, startOffset: 0.07, duration: 0.12, peakGain: 0.11 })
+        scheduleTone(ctx, { type: 'sine', frequency: 987.77, startOffset: 0.14, duration: 0.18, peakGain: 0.1 })
+        break
       case '🔥':
       default:
         scheduleTone(ctx, { type: 'triangle', frequency: 493.88, startOffset: 0, duration: 0.075, peakGain: 0.11 })

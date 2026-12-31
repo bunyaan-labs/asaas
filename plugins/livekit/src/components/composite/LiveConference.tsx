@@ -203,6 +203,16 @@ function ConferenceInner({
     [participants, waitingIdentitySet],
   )
 
+  const screenSharer = findActiveScreenSharer(visibleRemoteParticipants, localParticipant)
+  const prevScreenSharerIdRef = useRef<string | null>(null)
+  useEffect(() => {
+    const nextId = screenSharer?.identity ?? null
+    if (nextId && nextId !== prevScreenSharerIdRef.current) {
+      pinParticipant(null)
+    }
+    prevScreenSharerIdRef.current = nextId
+  }, [screenSharer?.identity, pinParticipant])
+
   // Notification sound 1: soft doorbell knock when a new participant enters the lobby (host only)
   const knownWaitingIdsRef = useRef<Set<string>>(new Set())
   useEffect(() => {
@@ -540,15 +550,6 @@ function ConferenceInner({
               : null
   const isErrorBanner = Boolean(error || mediaError || localRecording.error)
 
-  const screenSharer = findActiveScreenSharer(visibleRemoteParticipants, localParticipant)
-  const prevScreenSharerIdRef = useRef<string | null>(null)
-  useEffect(() => {
-    const nextId = screenSharer?.identity ?? null
-    if (nextId && nextId !== prevScreenSharerIdRef.current) {
-      pinParticipant(null)
-    }
-    prevScreenSharerIdRef.current = nextId
-  }, [screenSharer?.identity, pinParticipant])
   const expandedParticipant =
     pinnedParticipant &&
     visibleParticipants.some((p) => p.identity === pinnedParticipant.identity)
