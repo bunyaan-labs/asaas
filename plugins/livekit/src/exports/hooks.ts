@@ -19,11 +19,17 @@ export { useLiveCall } from '../hooks/useLiveCall'
 export type { UseLiveCallReturn, CallParty } from '../hooks/useLiveCall'
 export { useLiveChat } from '../hooks/useLiveChat'
 export type { UseLiveChatReturn, ChatMessage } from '../hooks/useLiveChat'
-export { useLiveReactions, LIVEKIT_REACTIONS } from '../hooks/useLiveReactions'
+export {
+  useLiveReactions,
+  LIVEKIT_REACTIONS,
+  LIVEKIT_BROADCAST_REACTIONS,
+  LIVEKIT_FEATURED_REACTION_EMOJIS,
+} from '../hooks/useLiveReactions'
 export type {
   UseLiveReactionsReturn,
   UseLiveReactionsOptions,
   LiveReaction,
+  LiveKitReactionOption,
 } from '../hooks/useLiveReactions'
 export { useLiveHandRaise, sortRaisedHands } from '../hooks/useLiveHandRaise'
 export type {

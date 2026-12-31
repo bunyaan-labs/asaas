@@ -1,7 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Track } from 'livekit-client'
 import { livekitPlugin } from '../index'
 import { authorizeRoomJoin } from '../services/authz.service'
@@ -13,6 +15,17 @@ import {
   selectPrimaryBroadcaster,
 } from '../utils/participantRole'
 import { LIVEKIT_STRINGS } from '../components/i18n'
+import {
+  LIVEKIT_BROADCAST_REACTIONS,
+  LIVEKIT_FEATURED_REACTION_EMOJIS,
+  LIVEKIT_REACTIONS,
+} from '../hooks/useLiveReactions'
+import { ReactionOverlay } from '../components/primitives/ReactionOverlay'
+import { LiveChatBox } from '../components/primitives/LiveChatBox'
+import {
+  playReactionSound,
+  resetNotificationAudioContext,
+} from '../utils/notificationSound'
 
 const createRoomMock = vi.fn().mockResolvedValue({ name: 'lk_broadcast' })
 
@@ -71,6 +84,12 @@ function makeParticipant(options: {
 describe('Live Broadcast creation, audience gating, publisher selection & studio UI', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    resetNotificationAudioContext()
+  })
+
+  afterEach(() => {
+    resetNotificationAudioContext()
+    vi.unstubAllGlobals()
   })
 
   it('distinguishes broadcast publishers from passive viewers and selects the host over viewers', () => {
@@ -297,6 +316,108 @@ describe('Live Broadcast creation, audience gating, publisher selection & studio
     // i18n EN/AR parity
     expect(LIVEKIT_STRINGS.en.viewers).toBe('viewers')
     expect(LIVEKIT_STRINGS.ar.viewers).toBe('مشاهد')
+    expect(LIVEKIT_STRINGS.en.moreReactions).toBe('More reactions')
+    expect(LIVEKIT_STRINGS.ar.moreReactions).toBe('المزيد من التفاعلات')
+    expect(LIVEKIT_STRINGS.en.broadcastChat).toBe('Live chat')
+    expect(LIVEKIT_STRINGS.ar.broadcastChat).toBe('الدردشة المباشرة')
     expect(Object.keys(LIVEKIT_STRINGS.ar).sort()).toEqual(Object.keys(LIVEKIT_STRINGS.en).sort())
+  })
+
+  it('removes chat sidebar/tab in favor of bottom-right overlay chat and enriches reactions with featured Lion', () => {
+    // All core reactions are present plus enriched icons including Lion
+    for (const core of LIVEKIT_REACTIONS) {
+      expect(LIVEKIT_BROADCAST_REACTIONS.some((r) => r.emoji === core.emoji)).toBe(true)
+    }
+    const lion = LIVEKIT_BROADCAST_REACTIONS.find((r) => r.emoji === '🦁')
+    expect(lion).toMatchObject({ key: 'lion', labelEn: 'Lion', labelAr: 'أسد', featured: true })
+    for (const emoji of ['👑', '🚀', '💎', '🌟', '🌹', '💯', '🫶']) {
+      expect(LIVEKIT_BROADCAST_REACTIONS.some((r) => r.emoji === emoji)).toBe(true)
+    }
+    expect(LIVEKIT_FEATURED_REACTION_EMOJIS.has('🦁')).toBe(true)
+
+    // Lion has a dedicated 4-tone majestic sound starting at 146.83 Hz
+    const oscillators: Array<{ type: string; freq: number }> = []
+    class MockAudioContext {
+      state = 'running'
+      currentTime = 0
+      destination = {}
+      resume = vi.fn().mockResolvedValue(undefined)
+      close = vi.fn().mockResolvedValue(undefined)
+      createGain() {
+        return {
+          gain: {
+            setValueAtTime: vi.fn(),
+            linearRampToValueAtTime: vi.fn(),
+            exponentialRampToValueAtTime: vi.fn(),
+          },
+          connect: vi.fn(),
+        }
+      }
+      createOscillator() {
+        const entry = { type: 'sine', freq: 0 }
+        oscillators.push(entry)
+        return {
+          set type(v: string) {
+            entry.type = v
+          },
+          get type() {
+            return entry.type
+          },
+          frequency: {
+            setValueAtTime: (freq: number) => {
+              entry.freq = freq
+            },
+          },
+          connect: vi.fn(),
+          start: vi.fn(),
+          stop: vi.fn(),
+        }
+      }
+    }
+    vi.stubGlobal('window', { AudioContext: MockAudioContext })
+    playReactionSound('🦁')
+    expect(oscillators).toHaveLength(4)
+    expect(oscillators[0]?.freq).toBe(146.83)
+
+    // Featured class applied for Lion, standard class for non-featured emoji
+    const overlayHtml = renderToStaticMarkup(
+      React.createElement(ReactionOverlay, {
+        reactions: [
+          { id: 'r_lion', emoji: '🦁', sender: 'Ali', lanePercent: 40, swayPx: 8 },
+          { id: 'r_party', emoji: '🎉', sender: 'Sara', lanePercent: 60, swayPx: -8 },
+        ],
+      }),
+    )
+    expect(overlayHtml).toContain('class="lk-floating-reaction lk-floating-reaction--featured"')
+    expect(overlayHtml).toContain('class="lk-floating-reaction"')
+
+    // Overlay LiveChatBox renders inline form + optional aboveInput node
+    const overlayChatHtml = renderToStaticMarkup(
+      React.createElement(LiveChatBox, {
+        variant: 'overlay',
+        aboveInput: React.createElement('div', { 'data-testid': 'mock-dock' }, 'dock'),
+        locale: 'en',
+      }),
+    )
+    expect(overlayChatHtml).toContain('data-testid="lk-broadcast-chat-overlay"')
+    expect(overlayChatHtml).toContain('data-testid="lk-broadcast-chat-input"')
+    expect(overlayChatHtml).toContain('data-testid="lk-broadcast-chat-send"')
+    expect(overlayChatHtml).toContain('data-testid="mock-dock"')
+
+    // Both player and studio remove sidebar/hideChat and render overlay chat on video
+    const playerSrc = readSrc('components/composite/LiveStreamPlayer.tsx')
+    expect(playerSrc).not.toContain('lk-sidebar')
+    expect(playerSrc).not.toContain('hideChat')
+    expect(playerSrc).toContain('variant="overlay"')
+    expect(playerSrc).toContain('data-testid="lk-broadcast-overlay"')
+    expect(playerSrc).toContain('LIVEKIT_BROADCAST_REACTIONS')
+    expect(playerSrc).toContain('data-testid="lk-broadcast-reactions-more"')
+    expect(playerSrc).toContain('data-testid="lk-broadcast-reaction-grid"')
+
+    const studioSrc = readSrc('components/composite/LiveStreamStudio.tsx')
+    expect(studioSrc).not.toContain('lk-sidebar')
+    expect(studioSrc).not.toContain('hideChat')
+    expect(studioSrc).toContain('variant="overlay"')
+    expect(studioSrc).toContain('data-testid="lk-broadcast-overlay"')
   })
 })

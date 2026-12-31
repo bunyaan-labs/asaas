@@ -22,6 +22,11 @@ export type {
 export { useLiveKitLocale, LIVEKIT_STRINGS } from '../components/i18n'
 export type { LiveKitLocale, LiveKitStrings } from '../components/i18n'
 export {
+  LIVEKIT_BROADCAST_REACTIONS,
+  LIVEKIT_FEATURED_REACTION_EMOJIS,
+} from '../hooks/useLiveReactions'
+export type { LiveKitReactionOption } from '../hooks/useLiveReactions'
+export {
   LiveKitUIProvider,
   useLiveKitUI,
   useLiveKitIcons,

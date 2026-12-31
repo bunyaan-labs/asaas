@@ -256,6 +256,10 @@ export function useLiveLobby(options: UseLiveLobbyOptions = {}): UseLiveLobbyRet
           setLobbyStatus('waiting')
         }
         sendSelfLobbyRequest()
+      } else if (lpPerm && (lpPerm.canPublish === true || lpPerm.canSubscribe === true)) {
+        setInWaitingRoom(false)
+        setCtxInWaitingRoom?.(false)
+        setLobbyStatus('admitted')
       } else if (inWaitingRoom && lobbyStatusRef.current === 'waiting') {
         sendSelfLobbyRequest()
       }

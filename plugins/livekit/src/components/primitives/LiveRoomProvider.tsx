@@ -129,6 +129,7 @@ export function LiveRoomProvider({
   const lastCredentialsRef = useRef<{ token: string; serverUrl: string } | null>(null)
   const chatSeqRef = useRef(0)
   const connectAttemptRef = useRef(0)
+  const admitSubscribeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Keep inWaitingRoom synchronized when caller passes it from pre-fetched token
   useEffect(() => {
@@ -229,6 +230,46 @@ export function LiveRoomProvider({
     )
   }, [room])
 
+  const subscribeToRemoteTracks = useCallback(() => {
+    for (const rp of room.remoteParticipants.values()) {
+      for (const pub of rp.trackPublications.values()) {
+        if (
+          pub.isSubscribed === false &&
+          typeof (pub as { setSubscribed?: (s: boolean) => void }).setSubscribed === 'function'
+        ) {
+          try {
+            ;(pub as { setSubscribed: (s: boolean) => void }).setSubscribed(true)
+          } catch {
+            // Ignore if SFU denies subscription temporarily
+          }
+        }
+      }
+    }
+    if (typeof room.startAudio === 'function') {
+      void room.startAudio().catch(() => {})
+    }
+  }, [room])
+
+  const handleSetInWaitingRoom = useCallback(
+    (val: boolean) => {
+      setInWaitingRoom(val)
+      if (!val) {
+        updateRemote()
+        subscribeToRemoteTracks()
+        if (admitSubscribeTimerRef.current) {
+          clearTimeout(admitSubscribeTimerRef.current)
+        }
+        admitSubscribeTimerRef.current = setTimeout(() => {
+          admitSubscribeTimerRef.current = null
+          if (!mountedRef.current) return
+          updateRemote()
+          subscribeToRemoteTracks()
+        }, 500)
+      }
+    },
+    [subscribeToRemoteTracks, updateRemote],
+  )
+
   useEffect(() => {
     mountedRef.current = true
     const onStateChanged = (s: ConnectionState) => {
@@ -250,23 +291,7 @@ export function LiveRoomProvider({
       if (perm.canPublish === false && perm.canSubscribe === false) {
         setInWaitingRoom(true)
       } else if (perm.canPublish === true || perm.canSubscribe === true) {
-        setInWaitingRoom(false)
-        if (perm.canSubscribe === true) {
-          for (const rp of room.remoteParticipants.values()) {
-            for (const pub of rp.trackPublications.values()) {
-              if (
-                pub.isSubscribed === false &&
-                typeof (pub as { setSubscribed?: (s: boolean) => void }).setSubscribed === 'function'
-              ) {
-                try {
-                  ;(pub as { setSubscribed: (s: boolean) => void }).setSubscribed(true)
-                } catch {
-                  // Ignore if SFU denies subscription temporarily
-                }
-              }
-            }
-          }
-        }
+        handleSetInWaitingRoom(false)
       }
     }
     const onRoomConnected = () => {
@@ -343,6 +368,10 @@ export function LiveRoomProvider({
 
     return () => {
       mountedRef.current = false
+      if (admitSubscribeTimerRef.current) {
+        clearTimeout(admitSubscribeTimerRef.current)
+        admitSubscribeTimerRef.current = null
+      }
       // Invalidate any in-flight connect attempt so stale rejections are ignored
       connectAttemptRef.current += 1
       // Remove ONLY this provider's listeners — never call room.removeAllListeners(),
@@ -363,7 +392,7 @@ export function LiveRoomProvider({
         .off(RoomEvent.ActiveSpeakersChanged, onActiveSpeakers)
       void room.disconnect()
     }
-  }, [room, updateRemote])
+  }, [handleSetInWaitingRoom, room, updateRemote])
 
   const connect = useCallback(
     async (token: string, serverUrl: string) => {
@@ -511,7 +540,7 @@ export function LiveRoomProvider({
     room,
     roomSlug: slug,
     inWaitingRoom,
-    setInWaitingRoom,
+    setInWaitingRoom: handleSetInWaitingRoom,
     connectionState,
     localParticipant: room.localParticipant,
     remoteParticipants,

@@ -102,6 +102,8 @@ export const LIVEKIT_STRINGS = {
     recordingUnsupported: 'Local recording is not supported in this browser.',
     downloadRecording: 'Download',
     viewers: 'viewers',
+    moreReactions: 'More reactions',
+    broadcastChat: 'Live chat',
   },
   ar: {
     send: 'إرسال',
@@ -200,6 +202,8 @@ export const LIVEKIT_STRINGS = {
     recordingUnsupported: 'التسجيل المحلي غير مدعوم في هذا المتصفح.',
     downloadRecording: 'تنزيل',
     viewers: 'مشاهد',
+    moreReactions: 'المزيد من التفاعلات',
+    broadcastChat: 'الدردشة المباشرة',
   },
 } as const
 

@@ -1,13 +1,17 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
 import { ScreenShareView } from '../primitives/ScreenShareView'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
-import { useLiveChat } from '../../hooks/useLiveChat'
-import { LIVEKIT_REACTIONS, useLiveReactions } from '../../hooks/useLiveReactions'
+import {
+  LIVEKIT_BROADCAST_REACTIONS,
+  LIVEKIT_REACTIONS,
+  useLiveReactions,
+  type LiveKitReactionOption,
+} from '../../hooks/useLiveReactions'
 import { findActiveScreenSharer } from '../../utils/screenShare'
 import {
   countBroadcastViewers,
@@ -35,6 +39,7 @@ export interface LiveStreamPlayerProps extends LiveKitUICustomizationProps {
   showViewerCount?: boolean
   showFeaturedProducts?: boolean
   hostId?: string
+  reactionOptions?: readonly LiveKitReactionOption[]
   onLeaveUrl?: string
   onRoomEnded?: () => void
   locale?: LiveKitLocale
@@ -45,6 +50,7 @@ function PlayerInner({
   enableReactions,
   showViewerCount,
   hostId,
+  reactionOptions,
   onLeaveUrl,
   onRoomEnded,
   locale: explicitLocale,
@@ -63,17 +69,133 @@ function PlayerInner({
   const themeVars = themeToCssVars(uiCtx.theme)
   const { roomEnded } = useLiveRoomContext()
   const { participants, remoteParticipants } = useLiveParticipants()
-  const { unreadCount } = useLiveChat()
   const { reactions, activeByParticipant, sendReaction } = useLiveReactions({
     enabled: enableReactions,
   })
-  const [showChat, setShowChat] = useState(false)
-  const showUnreadBadge = !showChat && unreadCount > 0
-  const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
+  const [showAllReactions, setShowAllReactions] = useState(false)
+
+  useEffect(() => {
+    if (!showAllReactions) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowAllReactions(false)
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [showAllReactions])
+
+  const allReactions =
+    reactionOptions && reactionOptions.length > 0
+      ? reactionOptions
+      : LIVEKIT_BROADCAST_REACTIONS.length > 0
+        ? LIVEKIT_BROADCAST_REACTIONS
+        : LIVEKIT_REACTIONS
+  const quickReactions = allReactions.slice(0, 7)
+  const hasMoreReactions = allReactions.length > quickReactions.length
 
   const screenSharer = findActiveScreenSharer(remoteParticipants)
   const broadcaster = selectPrimaryBroadcaster(remoteParticipants, { hostId })
   const viewerCount = countBroadcastViewers(participants, { hostId })
+
+  const reactionDock = enableReactions ? (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end' }}>
+      {showAllReactions && (
+        <div
+          className="lk-broadcast-reaction-grid"
+          data-testid="lk-broadcast-reaction-grid"
+          role="group"
+          aria-label={t.reactions}
+          style={{
+            width: '100%',
+            backgroundColor: lkTheme.overlay,
+            border: '1px solid rgba(255, 255, 255, 0.16)',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
+          }}
+        >
+          {allReactions.map((item) => {
+            const label = locale === 'ar' ? item.labelAr : item.labelEn
+            return (
+              <button
+                key={item.key}
+                type="button"
+                className="lk-broadcast-reaction-grid-btn"
+                aria-label={`${t.reactWith} ${label}`}
+                title={label}
+                onClick={() => {
+                  sendReaction(item.emoji)
+                  setShowAllReactions(false)
+                }}
+              >
+                <span style={{ fontSize: 22, lineHeight: 1 }} aria-hidden="true">
+                  {item.emoji}
+                </span>
+                <span
+                  style={{
+                    fontSize: 10,
+                    color: lkTheme.overlayText,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '100%',
+                  }}
+                >
+                  {label}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      <div
+        className="lk-broadcast-reaction-bar"
+        data-testid="lk-broadcast-reaction-bar"
+        role="group"
+        aria-label={t.reactions}
+        style={{
+          backgroundColor: lkTheme.overlay,
+          border: '1px solid rgba(255, 255, 255, 0.16)',
+          boxShadow: '0 6px 18px rgba(0, 0, 0, 0.3)',
+        }}
+      >
+        {quickReactions.map((item) => {
+          const label = locale === 'ar' ? item.labelAr : item.labelEn
+          return (
+            <button
+              key={item.key}
+              type="button"
+              className="lk-broadcast-reaction-btn"
+              aria-label={`${t.reactWith} ${label}`}
+              title={label}
+              onClick={() => sendReaction(item.emoji)}
+            >
+              {item.emoji}
+            </button>
+          )
+        })}
+        {hasMoreReactions && (
+          <button
+            type="button"
+            className="lk-broadcast-reaction-btn"
+            data-testid="lk-broadcast-reactions-more"
+            aria-label={t.moreReactions}
+            aria-expanded={showAllReactions}
+            title={t.moreReactions}
+            onClick={() => setShowAllReactions((prev) => !prev)}
+            style={{
+              fontSize: 14,
+              fontWeight: 700,
+              color: lkTheme.overlayText,
+              backgroundColor: showAllReactions
+                ? 'rgba(255, 255, 255, 0.22)'
+                : 'rgba(255, 255, 255, 0.1)',
+            }}
+          >
+            {showAllReactions ? renderLiveKitIcon(resolvedIcons.close) : '+'}
+          </button>
+        )}
+      </div>
+    </div>
+  ) : null
 
   if (roomEnded) {
     if (RoomEnded) {
@@ -260,142 +382,31 @@ function PlayerInner({
         </div>
 
         {enableReactions && (
-          <>
-            <ReactionsLayer
-              reactions={reactions.map((r) => ({
-                id: r.id,
-                emoji: r.emoji,
-                sender: r.senderName,
-                lanePercent: r.lanePercent,
-                swayPx: r.swayPx,
-              }))}
-            />
-            <div className="lk-stream-reactions" style={{ zIndex: 26 }}>
-              <div className="lk-stream-reaction-row">
-                {LIVEKIT_REACTIONS.map((item) => {
-                  const label = locale === 'ar' ? item.labelAr : item.labelEn
-                  return (
-                    <button
-                      key={item.key}
-                      type="button"
-                      aria-label={`${t.reactWith} ${label}`}
-                      title={label}
-                      onClick={() => sendReaction(item.emoji)}
-                      style={{ fontSize: 20, background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
-                    >
-                      {item.emoji}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          </>
+          <ReactionsLayer
+            reactions={reactions.map((r) => ({
+              id: r.id,
+              emoji: r.emoji,
+              sender: r.senderName,
+              lanePercent: r.lanePercent,
+              swayPx: r.swayPx,
+            }))}
+          />
         )}
 
-        {enableChat && (
-          <button
-            type="button"
-            onClick={() => setShowChat(!showChat)}
-            aria-expanded={showChat}
-            aria-label={showUnreadBadge ? `${t.chat} (${unreadLabel})` : undefined}
-            style={{
-              position: 'absolute',
-              bottom: 16,
-              insetInlineEnd: 16,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '8px 16px',
-              backgroundColor: lkTheme.overlay,
-              color: lkTheme.overlayText,
-              border: `1px solid ${lkTheme.border}`,
-              borderRadius: 8,
-              cursor: 'pointer',
-              fontSize: 13,
-            }}
-          >
-            <span>
-              {showChat ? t.hideChat : (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  {renderLiveKitIcon(resolvedIcons.chat)}
-                  <span>{t.chat}</span>
-                </span>
-              )}
-            </span>
-            {showUnreadBadge && (
-              <span
-                data-testid="lk-chat-unread-badge"
-                aria-hidden="true"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  minWidth: 18,
-                  height: 18,
-                  padding: '0 5px',
-                  borderRadius: 999,
-                  backgroundColor: lkTheme.danger,
-                  color: lkTheme.dangerText,
-                  fontSize: 10,
-                  fontWeight: 700,
-                  lineHeight: 1,
-                  boxSizing: 'border-box',
-                }}
-              >
-                {unreadLabel}
-              </span>
+        {(enableChat || enableReactions) && (
+          <div className="lk-broadcast-overlay" data-testid="lk-broadcast-overlay">
+            {enableChat ? (
+              <ChatBox
+                variant="overlay"
+                aboveInput={reactionDock}
+                locale={locale}
+              />
+            ) : (
+              reactionDock
             )}
-          </button>
+          </div>
         )}
       </div>
-
-      {/* Chat panel (sidebar on desktop, overlay drawer on mobile < 768px) */}
-      {enableChat && showChat && (
-        <aside
-          className="lk-sidebar"
-          aria-label={t.liveChat}
-          style={{
-            backgroundColor: lkTheme.surface,
-            color: lkTheme.surfaceText,
-            borderInlineStart: `1px solid ${lkTheme.border}`,
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '8px 12px',
-              borderBottom: `1px solid ${lkTheme.border}`,
-              fontWeight: 700,
-              fontSize: 14,
-              flexShrink: 0,
-            }}
-          >
-            <span>{t.liveChat}</span>
-            <button
-              type="button"
-              className="lk-sidebar-close"
-              aria-label={t.close}
-              onClick={() => setShowChat(false)}
-              style={{
-                width: 36,
-                height: 36,
-                border: 'none',
-                background: 'transparent',
-                color: lkTheme.textMuted,
-                cursor: 'pointer',
-                fontSize: 18,
-              }}
-            >
-              {renderLiveKitIcon(resolvedIcons.close)}
-            </button>
-          </div>
-          <div style={{ flex: 1, minHeight: 0 }}>
-            <ChatBox locale={locale} style={{ height: '100%' }} />
-          </div>
-        </aside>
-      )}
     </div>
   )
 }

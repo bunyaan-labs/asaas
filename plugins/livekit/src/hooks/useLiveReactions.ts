@@ -11,6 +11,14 @@ import {
 import { isWaitingRoomParticipant } from '../utils/participantRole'
 import { playReactionSound } from '../utils/notificationSound'
 
+export interface LiveKitReactionOption {
+  emoji: string
+  key: string
+  labelEn: string
+  labelAr: string
+  featured?: boolean
+}
+
 export const LIVEKIT_REACTIONS = [
   { emoji: '👍', key: 'like', labelEn: 'Like', labelAr: 'إعجاب' },
   { emoji: '❤️', key: 'love', labelEn: 'Love', labelAr: 'أحببته' },
@@ -19,6 +27,25 @@ export const LIVEKIT_REACTIONS = [
   { emoji: '😂', key: 'laugh', labelEn: 'Laugh', labelAr: 'ضحك' },
   { emoji: '🔥', key: 'fire', labelEn: 'Fire', labelAr: 'رائع' },
 ] as const
+
+export const LIVEKIT_BROADCAST_REACTIONS: readonly LiveKitReactionOption[] = [
+  { emoji: '❤️', key: 'love', labelEn: 'Love', labelAr: 'أحببته' },
+  { emoji: '👍', key: 'like', labelEn: 'Like', labelAr: 'إعجاب' },
+  { emoji: '🦁', key: 'lion', labelEn: 'Lion', labelAr: 'أسد', featured: true },
+  { emoji: '🔥', key: 'fire', labelEn: 'Fire', labelAr: 'رائع' },
+  { emoji: '👏', key: 'clap', labelEn: 'Clap', labelAr: 'تصفيق' },
+  { emoji: '🎉', key: 'celebrate', labelEn: 'Celebrate', labelAr: 'احتفال' },
+  { emoji: '👑', key: 'crown', labelEn: 'Crown', labelAr: 'تاج', featured: true },
+  { emoji: '🚀', key: 'rocket', labelEn: 'Rocket', labelAr: 'صاروخ', featured: true },
+  { emoji: '💎', key: 'diamond', labelEn: 'Diamond', labelAr: 'ألماس', featured: true },
+  { emoji: '😂', key: 'laugh', labelEn: 'Laugh', labelAr: 'ضحك' },
+  { emoji: '🌟', key: 'star', labelEn: 'Star', labelAr: 'نجمة' },
+  { emoji: '🌹', key: 'rose', labelEn: 'Rose', labelAr: 'وردة' },
+  { emoji: '💯', key: 'hundred', labelEn: '100', labelAr: 'ممتاز' },
+  { emoji: '🫶', key: 'heartHands', labelEn: 'Love Hands', labelAr: 'حب ودعم' },
+] as const
+
+export const LIVEKIT_FEATURED_REACTION_EMOJIS = new Set<string>(['🦁', '👑', '🚀', '💎'])
 
 const MAX_ACTIVE_REACTIONS = 24
 const DEFAULT_TTL_MS = 2800

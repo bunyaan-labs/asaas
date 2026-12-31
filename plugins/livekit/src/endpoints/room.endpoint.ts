@@ -389,7 +389,7 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
         if (!identity || typeof identity !== 'string') {
           return Response.json({ error: 'identity is required' }, { status: 400 })
         }
-        const room = await resolveRoomBySlugOrName(req.payload, roomName)
+        const room = await resolveRoomBySlugOrName(req.payload, roomName, { internalRead: true })
         if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
         if (!isRoomHostOrAdmin(user, room, config)) {
           return Response.json({ error: 'Forbidden' }, { status: 403 })
@@ -410,12 +410,17 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
             },
             req.payload,
           )
-          const encoded = new TextEncoder().encode(
-            JSON.stringify({ type: 'lobby', action: 'admit', identity }),
-          )
-          await sendRoomData(lkRoom, encoded, undefined, { topic: 'lobby', payload: req.payload })
+          try {
+            const encoded = new TextEncoder().encode(
+              JSON.stringify({ type: 'lobby', action: 'admit', identity }),
+            )
+            await sendRoomData(lkRoom, encoded, undefined, { topic: 'lobby', payload: req.payload })
+          } catch (dataErr) {
+            console.warn('[@bunyaan/payload-livekit] /lobby/admit sendData warning:', dataErr)
+          }
           return Response.json({ success: true, identity })
-        } catch {
+        } catch (err) {
+          console.error('[@bunyaan/payload-livekit] /lobby/admit error:', err)
           return Response.json({ error: 'Failed to admit participant' }, { status: 500 })
         }
       },
@@ -438,7 +443,7 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
         if (!identity || typeof identity !== 'string') {
           return Response.json({ error: 'identity is required' }, { status: 400 })
         }
-        const room = await resolveRoomBySlugOrName(req.payload, roomName)
+        const room = await resolveRoomBySlugOrName(req.payload, roomName, { internalRead: true })
         if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
         if (!isRoomHostOrAdmin(user, room, config)) {
           return Response.json({ error: 'Forbidden' }, { status: 403 })

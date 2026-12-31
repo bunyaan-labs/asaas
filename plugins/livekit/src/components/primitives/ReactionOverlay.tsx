@@ -1,5 +1,6 @@
 'use client'
 import React from 'react'
+import { LIVEKIT_FEATURED_REACTION_EMOJIS } from '../../hooks/useLiveReactions'
 
 export interface Reaction {
   id: string
@@ -31,10 +32,14 @@ export function ReactionOverlay({ reactions, className }: ReactionOverlayProps) 
       {reactions.slice(-16).map((r, idx) => {
         const lane = r.lanePercent ?? 72 + (idx % 4) * 5
         const sway = r.swayPx ?? (idx % 2 === 0 ? 12 : -12)
+        const isFeatured = LIVEKIT_FEATURED_REACTION_EMOJIS.has(r.emoji)
+        const itemClass = isFeatured
+          ? 'lk-floating-reaction lk-floating-reaction--featured'
+          : 'lk-floating-reaction'
         return (
           <div
             key={r.id}
-            className="lk-floating-reaction"
+            className={itemClass}
             style={
               {
                 left: `${lane}%`,
