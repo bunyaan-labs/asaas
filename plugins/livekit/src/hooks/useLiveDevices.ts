@@ -33,11 +33,28 @@ export function useLiveDevices(room?: Room | null): UseLiveDevicesReturn {
     if (typeof navigator === 'undefined' || !navigator.mediaDevices) return
     try {
       const devices = await navigator.mediaDevices.enumerateDevices()
-      setMicrophones(devices.filter((d) => d.kind === 'audioinput').map((d) => ({ deviceId: d.deviceId, label: d.label || `Mic ${d.deviceId.slice(0, 4)}`, kind: d.kind })))
-      setCameras(devices.filter((d) => d.kind === 'videoinput').map((d) => ({ deviceId: d.deviceId, label: d.label || `Camera ${d.deviceId.slice(0, 4)}`, kind: d.kind })))
-      setSpeakers(devices.filter((d) => d.kind === 'audiooutput').map((d) => ({ deviceId: d.deviceId, label: d.label || `Speaker ${d.deviceId.slice(0, 4)}`, kind: d.kind })))
+      const mics = devices
+        .filter((d) => d.kind === 'audioinput')
+        .map((d) => ({ deviceId: d.deviceId, label: d.label || `Mic ${d.deviceId.slice(0, 4)}`, kind: d.kind }))
+      const cams = devices
+        .filter((d) => d.kind === 'videoinput')
+        .map((d) => ({ deviceId: d.deviceId, label: d.label || `Camera ${d.deviceId.slice(0, 4)}`, kind: d.kind }))
+      const spks = devices
+        .filter((d) => d.kind === 'audiooutput')
+        .map((d) => ({ deviceId: d.deviceId, label: d.label || `Speaker ${d.deviceId.slice(0, 4)}`, kind: d.kind }))
+      setMicrophones(mics)
+      setCameras(cams)
+      setSpeakers(spks)
+
+      const getActive = room?.getActiveDevice?.bind(room)
+      const activeMic = getActive?.('audioinput') || mics[0]?.deviceId || null
+      const activeCam = getActive?.('videoinput') || cams[0]?.deviceId || null
+      const activeSpk = getActive?.('audiooutput') || spks[0]?.deviceId || null
+      setActiveMicrophoneId((prev) => prev || activeMic)
+      setActiveCameraId((prev) => prev || activeCam)
+      setActiveSpeakerId((prev) => prev || activeSpk)
     } catch { /* permissions not granted */ }
-  }, [])
+  }, [room])
 
   useEffect(() => {
     void refresh()
@@ -48,21 +65,33 @@ export function useLiveDevices(room?: Room | null): UseLiveDevicesReturn {
   const setMicrophone = useCallback(async (deviceId: string) => {
     setActiveMicrophoneId(deviceId)
     if (room?.localParticipant) {
-      await room.switchActiveDevice('audioinput', deviceId)
+      try {
+        await room.switchActiveDevice('audioinput', deviceId)
+      } catch {
+        // Ignore transient device switch failures
+      }
     }
   }, [room])
 
   const setCamera = useCallback(async (deviceId: string) => {
     setActiveCameraId(deviceId)
     if (room?.localParticipant) {
-      await room.switchActiveDevice('videoinput', deviceId)
+      try {
+        await room.switchActiveDevice('videoinput', deviceId)
+      } catch {
+        // Ignore transient device switch failures
+      }
     }
   }, [room])
 
   const setSpeaker = useCallback(async (deviceId: string) => {
     setActiveSpeakerId(deviceId)
     if (room?.localParticipant) {
-      await room.switchActiveDevice('audiooutput', deviceId)
+      try {
+        await room.switchActiveDevice('audiooutput', deviceId)
+      } catch {
+        // Ignore transient device switch failures
+      }
     }
   }, [room])
 

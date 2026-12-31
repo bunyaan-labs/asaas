@@ -8,7 +8,7 @@ import {
   LIVEKIT_DATA_TOPICS,
   type RecordingDataPacket,
 } from '../sdk/protocol'
-import { isHostParticipant, isWaitingRoomParticipant } from '../utils/participantRole'
+import { isBroadcastPublisher, isHostParticipant, isWaitingRoomParticipant } from '../utils/participantRole'
 import { findActiveScreenSharer } from '../utils/screenShare'
 
 const CANVAS_WIDTH = 1280
@@ -37,6 +37,8 @@ export interface UseLocalRecordingOptions {
   isHost?: boolean
   hostId?: string
   roomSlug?: string
+  /** When true (broadcast mode), record only publishers (host + co-hosts), excluding passive viewers. */
+  publishersOnly?: boolean
 }
 
 export interface UseLocalRecordingReturn {
@@ -191,7 +193,7 @@ function getParticipantVideoTrack(
 export function useLocalRecording(
   options: UseLocalRecordingOptions = {},
 ): UseLocalRecordingReturn {
-  const { enabled = true, isHost = false, hostId, roomSlug = 'conference' } = options
+  const { enabled = true, isHost = false, hostId, roomSlug = 'conference', publishersOnly = false } = options
   const ctx = useContext(LiveRoomContext)
   const room = ctx?.room ?? null
   const inWaitingRoom = Boolean(ctx?.inWaitingRoom)
@@ -571,7 +573,7 @@ export function useLocalRecording(
       canvasCtx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
 
       const remotes = Array.from(room.remoteParticipants.values()).filter(
-        (p) => !isWaitingRoomParticipant(p),
+        (p) => !isWaitingRoomParticipant(p) && (!publishersOnly || isBroadcastPublisher(p, { hostId })),
       )
       const participants: Participant[] = room.localParticipant
         ? [room.localParticipant, ...remotes]

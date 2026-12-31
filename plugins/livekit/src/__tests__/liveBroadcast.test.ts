@@ -35,9 +35,18 @@ import {
   LIVEKIT_DATA_TOPICS,
   decodeDataPacket,
   encodeDataPacket,
+  type ChatControlDataPacket,
   type CoHostDataPacket,
   type ReactionStatsDataPacket,
 } from '../sdk/protocol'
+import {
+  MAX_CHAT_MESSAGE_WORDS,
+  countMessageWords,
+  truncateMessageToMaxWords,
+  validateChatMessage,
+} from '../utils/chatMessage'
+import { isPrimaryBroadcastHostLeaving } from '../services/webhook.service'
+import { LIVEKIT_RESPONSIVE_CSS } from '../components/responsiveStyles'
 import { ReactionOverlay } from '../components/primitives/ReactionOverlay'
 import { BroadcastScoreboard } from '../components/primitives/BroadcastScoreboard'
 import { LiveChatBox } from '../components/primitives/LiveChatBox'
@@ -330,12 +339,12 @@ describe('Live Broadcast creation, audience gating, publisher selection & studio
     expect(roomPageSrc).toContain('isSignedIn={Boolean(user)}')
 
     const roomClientSrc = readDemo('rooms/[slug]/RoomClientView.tsx')
-    expect(roomClientSrc).toContain('const isStudio = isBroadcast && canEndRoom && mode !== \'viewer\'')
-    expect(roomClientSrc).toContain('isBroadcast && canEndRoom')
+    expect(roomClientSrc).toContain('const isStudio = isBroadcast && canEndRoom')
+    expect(roomClientSrc).not.toContain('Viewer Player')
+    expect(roomClientSrc).not.toContain('Broadcaster Studio')
     expect(roomClientSrc).toContain('data-testid="lk-members-only-gate"')
     expect(roomClientSrc).toContain('Watch Live Broadcast')
-    expect(roomClientSrc).toContain('?mode=viewer')
-    expect(roomClientSrc).toContain('?mode=studio')
+    expect(roomClientSrc).toContain('h-[calc(100dvh-76px)]')
     expect(roomClientSrc.match(/hostId=\{hostId\}/g)?.length).toBeGreaterThanOrEqual(3)
 
     // i18n EN/AR parity
@@ -441,7 +450,7 @@ describe('Live Broadcast creation, audience gating, publisher selection & studio
 
     const studioSrc = readSrc('components/composite/LiveStreamStudio.tsx')
     expect(studioSrc).not.toContain('lk-sidebar')
-    expect(studioSrc).not.toContain('hideChat')
+    expect(studioSrc).not.toMatch(/t\.hideChat\b/)
     expect(studioSrc).toContain('variant="overlay"')
     expect(studioSrc).toContain('data-testid="lk-broadcast-overlay"')
   })
@@ -926,6 +935,180 @@ describe('Live Broadcast creation, audience gating, publisher selection & studio
     // EN/AR parity
     expect(LIVEKIT_STRINGS.en.kickViewer).toBe('Kick')
     expect(LIVEKIT_STRINGS.ar.kickViewer).toBe('طرد')
+    expect(Object.keys(LIVEKIT_STRINGS.ar).sort()).toEqual(Object.keys(LIVEKIT_STRINGS.en).sort())
+  })
+
+  it('covers all 10 broadcast & conference UX improvements', async () => {
+    // 1. Co-host invite endpoint & acceptance prompt
+    const pluginCfg = await livekitPlugin({
+      serverUrl: 'wss://invite.livekit.cloud',
+      apiKey: 'lk_key',
+      apiSecret: 'lk_secret_0123456789abcdef',
+      globals: { liveKitSettings: false },
+    })({ collections: [], globals: [], endpoints: [] } as any)
+    const inviteEp = createRoomEndpoints('/livekit').find(
+      (e) => e.method === 'post' && e.path === '/livekit/rooms/:roomName/cohosts/invite',
+    )!
+    expect(inviteEp).toBeDefined()
+    const payload = {
+      config: pluginCfg,
+      find: vi.fn().mockResolvedValue({
+        docs: [
+          {
+            id: 'stream_1',
+            slug: 'keynote',
+            livekitRoomName: 'lk_keynote',
+            roomType: 'stream',
+            host: 'host_1',
+          },
+        ],
+      }),
+    }
+    expect(
+      (
+        await inviteEp.handler({
+          payload,
+          user: { id: 'viewer_1', role: 'member' },
+          routeParams: { roomName: 'keynote' },
+          headers: new Headers(),
+          json: async () => ({ identity: 'guest_2' }),
+        } as any)
+      ).status,
+    ).toBe(403)
+    const invOk = await inviteEp.handler({
+      payload,
+      user: { id: 'host_1', role: 'admin', name: 'Main Host' },
+      routeParams: { roomName: 'keynote' },
+      headers: new Headers(),
+      json: async () => ({ identity: 'guest_2' }),
+    } as any)
+    expect(invOk.status).toBe(200)
+    expect(await invOk.json()).toEqual({ success: true, identity: 'guest_2', invited: true })
+
+    const invitedPanelHtml = renderToStaticMarkup(
+      React.createElement(BroadcastCoHostsPanel, {
+        coHosts: [],
+        viewers: [{ identity: 'guest_2', name: 'Omar' }],
+        invitedIdentities: ['guest_2'],
+        onPromote: vi.fn(),
+        onDemote: vi.fn(),
+        locale: 'en',
+      }),
+    )
+    expect(invitedPanelHtml).toContain('Invited…')
+
+    // 2. Local recording wired in studio (not unconfigured S3 Egress)
+    const studioSrc = readSrc('components/composite/LiveStreamStudio.tsx')
+    expect(studioSrc).toContain('useLocalRecording')
+    expect(studioSrc).toContain('publishersOnly: true')
+    expect(studioSrc).toContain('RecordButton')
+    expect(studioSrc).not.toContain('useLiveEgress')
+    expect(studioSrc).toContain('inviteCoHost')
+
+    // 3. Top 4 most-awarded emojis in collapsed chips & total points per emoji in expanded view
+    const tally = buildReactionScoreSummary({
+      '👍': 20,
+      '❤️': 12,
+      '🔥': 8,
+      '👏': 5,
+      '🦁': 1,
+    })
+    expect(tally.topAwarded.slice(0, 4).map((e) => e.emoji)).toEqual(['👍', '❤️', '🔥', '👏'])
+    const chipsHtml = renderToStaticMarkup(
+      React.createElement(BroadcastScoreboard, {
+        totalPoints: tally.totalPoints,
+        totalReactions: tally.totalReactions,
+        breakdown: tally.breakdown,
+        topAwarded: tally.topAwarded,
+        rank: tally.rank,
+        locale: 'en',
+      }),
+    )
+    expect(chipsHtml).toContain('×20')
+    expect(chipsHtml).toContain('×12')
+    const detailsHtml = renderToStaticMarkup(
+      React.createElement(BroadcastScoreboard, {
+        totalPoints: tally.totalPoints,
+        totalReactions: tally.totalReactions,
+        breakdown: tally.breakdown,
+        topAwarded: tally.topAwarded,
+        rank: tally.rank,
+        defaultExpanded: true,
+        locale: 'en',
+      }),
+    )
+    expect(detailsHtml).toContain('(100 pts)')
+    expect(detailsHtml).toContain('(20 pts)')
+
+    // 4. Mobile responsiveness & 3-message cap CSS
+    expect(LIVEKIT_RESPONSIVE_CSS).toContain('max-height: 108px')
+    expect(LIVEKIT_RESPONSIVE_CSS).toContain('max-height: 92px')
+    expect(LIVEKIT_RESPONSIVE_CSS).toContain('.lk-studio-grid--multi')
+    expect(LIVEKIT_RESPONSIVE_CSS).toContain('.lk-broadcast-topbar')
+
+    // 5. Device settings modal wired in BOTH Studio and Player (host + co-host)
+    const playerSrc = readSrc('components/composite/LiveStreamPlayer.tsx')
+    expect(studioSrc).toContain('DeviceSettingsModal')
+    expect(studioSrc).toContain('data-testid="lk-settings-btn"')
+    expect(playerSrc).toContain('DeviceSettingsModal')
+    expect(playerSrc).toContain('data-testid="lk-settings-btn"')
+    expect(playerSrc).toContain('data-testid="lk-cohost-invite-prompt"')
+    expect(playerSrc).toContain('data-testid="lk-cohost-invite-accept"')
+    expect(playerSrc).toContain('data-testid="lk-cohost-invite-decline"')
+
+    // 6. Primary host leaving ends broadcast immediately; co-host leaving does NOT
+    const liveStreamRoom = { roomType: 'stream', status: 'live', host: 'host_1' }
+    expect(
+      isPrimaryBroadcastHostLeaving({ identity: 'user_host_1', metadata: '{"role":"host"}' }, liveStreamRoom),
+    ).toBe(true)
+    expect(
+      isPrimaryBroadcastHostLeaving({ identity: 'user_cohost', metadata: '{"role":"presenter"}' }, liveStreamRoom),
+    ).toBe(false)
+    expect(
+      isPrimaryBroadcastHostLeaving({ identity: 'guest_v1', metadata: '{"role":"viewer"}' }, liveStreamRoom),
+    ).toBe(false)
+    expect(
+      isPrimaryBroadcastHostLeaving({ identity: 'user_host_1', metadata: '{"role":"host"}' }, {
+        roomType: 'conference',
+        status: 'live',
+        host: 'host_1',
+      }),
+    ).toBe(false)
+    expect(studioSrc).toContain('endOnHostLeave={isHost}')
+    expect(studioSrc).toContain('pagehide')
+    expect(studioSrc).toContain('beforeunload')
+    expect(studioSrc).toContain('keepalive: true')
+
+    // 8. Dedicated topbar separates LIVE / Viewers / Scoreboard from Host tile badges
+    expect(studioSrc).toContain('data-testid="lk-broadcast-topbar"')
+    expect(playerSrc).toContain('data-testid="lk-broadcast-topbar"')
+
+    // 9. 10-word chat message limit (Broadcast + Conference)
+    expect(MAX_CHAT_MESSAGE_WORDS).toBe(10)
+    expect(countMessageWords('one two three')).toBe(3)
+    expect(validateChatMessage('one two three four five six seven eight nine ten').ok).toBe(true)
+    const eleven = 'one two three four five six seven eight nine ten eleven'
+    expect(validateChatMessage(eleven)).toMatchObject({ ok: false, exceeded: true, wordCount: 11 })
+    expect(truncateMessageToMaxWords(eleven)).toBe(
+      'one two three four five six seven eight nine ten',
+    )
+    const providerSrc = readSrc('components/primitives/LiveRoomProvider.tsx')
+    expect(providerSrc).toContain('truncateMessageToMaxWords')
+    const chatBoxSrc = readSrc('components/primitives/LiveChatBox.tsx')
+    expect(chatBoxSrc).toContain('validateChatMessage')
+    expect(chatBoxSrc.match(/data-testid="lk-chat-word-limit"/g)?.length).toBe(2)
+
+    // 10. Host hide/show chat control
+    const ccPkt: ChatControlDataPacket = {
+      type: 'chat_control',
+      chatHidden: true,
+      timestamp: 1735600000000,
+    }
+    expect(decodeDataPacket<ChatControlDataPacket>(encodeDataPacket(ccPkt))).toEqual(ccPkt)
+    expect(studioSrc).toContain('data-testid="lk-toggle-chat-visibility-btn"')
+    expect(playerSrc).toContain("data.type !== 'chat_control'")
+
+    // EN/AR parity
     expect(Object.keys(LIVEKIT_STRINGS.ar).sort()).toEqual(Object.keys(LIVEKIT_STRINGS.en).sort())
   })
 })

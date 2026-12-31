@@ -14,6 +14,8 @@ export interface LeaveButtonProps {
   onAfterEndForAll?: () => void
   confirmLeave?: boolean
   isHost?: boolean
+  /** When true (broadcast mode), leaving as host always ends the session for everyone. */
+  endOnHostLeave?: boolean
   className?: string
   style?: React.CSSProperties
   icon?: LiveKitIconSlot
@@ -26,6 +28,7 @@ export function LeaveButton({
   onAfterEndForAll,
   confirmLeave = true,
   isHost = false,
+  endOnHostLeave = false,
   className,
   style,
   icon,
@@ -80,15 +83,17 @@ export function LeaveButton({
             {t.endForAll}
           </button>
         )}
-        <button
-          type="button"
-          data-testid="lk-leave-only"
-          disabled={ending}
-          onClick={() => void doLeave()}
-          style={{ padding: '6px 12px', backgroundColor: lkTheme.secondary, color: lkTheme.secondaryText, border: 'none', borderRadius: 8, cursor: ending ? 'wait' : 'pointer', opacity: ending ? 0.65 : 1, fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
-        >
-          {t.leaveOnly}
-        </button>
+        {!(isHost && endOnHostLeave) && (
+          <button
+            type="button"
+            data-testid="lk-leave-only"
+            disabled={ending}
+            onClick={() => void doLeave()}
+            style={{ padding: '6px 12px', backgroundColor: lkTheme.secondary, color: lkTheme.secondaryText, border: 'none', borderRadius: 8, cursor: ending ? 'wait' : 'pointer', opacity: ending ? 0.65 : 1, fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
+          >
+            {t.leaveOnly}
+          </button>
+        )}
         <button
           type="button"
           data-testid="lk-leave-cancel"
@@ -105,10 +110,16 @@ export function LeaveButton({
   return (
     <button
       type="button"
-      onClick={confirmLeave ? () => setConfirming(true) : () => void doLeave()}
+      onClick={
+        confirmLeave
+          ? () => setConfirming(true)
+          : isHost && endOnHostLeave
+            ? () => void doEndForAll()
+            : () => void doLeave()
+      }
       className={className ? `lk-leave-btn ${className}` : 'lk-leave-btn'}
-      title={t.leave}
-      aria-label={t.leave}
+      title={isHost && endOnHostLeave ? t.endBroadcast : t.leave}
+      aria-label={isHost && endOnHostLeave ? t.endBroadcast : t.leave}
       style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
         padding: '8px 14px', backgroundColor: lkTheme.danger, color: lkTheme.dangerText,
@@ -122,7 +133,7 @@ export function LeaveButton({
       }}
     >
       {renderLiveKitIcon(icon ?? resolvedIcons.leave)}
-      <span className="lk-leave-label">{t.leave}</span>
+      <span className="lk-leave-label">{isHost && endOnHostLeave ? t.endBroadcast : t.leave}</span>
     </button>
   )
 }

@@ -122,6 +122,16 @@ export const LIVEKIT_STRINGS = {
     kickViewer: 'Kick',
     removedFromRoomTitle: 'Removed from Session',
     removedFromRoomMsg: 'The host has removed you from this broadcast.',
+    coHostInviteTitle: 'Co-Host Invitation',
+    coHostInviteMsg:
+      'The host invited you to join as a Co-Host. If you accept, your camera and microphone can stream live to the entire audience.',
+    coHostInviteAccept: 'Accept & Join Live',
+    coHostInviteDecline: 'Decline',
+    coHostInvited: 'Invited…',
+    hideChatForAll: 'Hide Chat',
+    showChatForAll: 'Show Chat',
+    maxWordsLimit: 'Max 10 words per message',
+    endBroadcast: 'End Broadcast',
   },
   ar: {
     send: 'إرسال',
@@ -240,6 +250,16 @@ export const LIVEKIT_STRINGS = {
     kickViewer: 'طرد',
     removedFromRoomTitle: 'تم إخراجك من الجلسة',
     removedFromRoomMsg: 'قام المضيف بإخراجك من هذا البث.',
+    coHostInviteTitle: 'دعوة للمشاركة في البث',
+    coHostInviteMsg:
+      'دعاك المضيف للانضمام كمشارك في البث. عند القبول، سيتمكن الجمهور من مشاهدة كاميرتك وسماع صوتك مباشرة.',
+    coHostInviteAccept: 'قبول والانضمام للبث',
+    coHostInviteDecline: 'رفض',
+    coHostInvited: 'تمت الدعوة…',
+    hideChatForAll: 'إخفاء الدردشة',
+    showChatForAll: 'إظهار الدردشة',
+    maxWordsLimit: 'الحد الأقصى 10 كلمات للرسالة',
+    endBroadcast: 'إنهاء البث',
   },
 } as const
 

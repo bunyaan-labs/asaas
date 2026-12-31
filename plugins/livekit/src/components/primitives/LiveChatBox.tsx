@@ -1,6 +1,11 @@
 'use client'
 import React, { useState, useRef, useEffect } from 'react'
 import { useLiveChat } from '../../hooks/useLiveChat'
+import {
+  MAX_CHAT_MESSAGE_CHARS,
+  MAX_CHAT_MESSAGE_WORDS,
+  validateChatMessage,
+} from '../../utils/chatMessage'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 
@@ -11,6 +16,8 @@ export interface LiveChatBoxProps {
   locale?: LiveKitLocale
   /** Display style: standard sidebar `panel` or floating video-bottom `overlay`. */
   variant?: 'panel' | 'overlay'
+  /** Maximum allowed words per message (defaults to 10 words). */
+  maxWords?: number
   /** Optional node rendered between stacked messages and input (used in `overlay` mode). */
   aboveInput?: React.ReactNode
 }
@@ -21,6 +28,7 @@ export function LiveChatBox({
   placeholder,
   locale: explicitLocale,
   variant = 'panel',
+  maxWords = MAX_CHAT_MESSAGE_WORDS,
   aboveInput,
 }: LiveChatBoxProps) {
   const { dir, t } = useLiveKitLocale(explicitLocale)
@@ -28,13 +36,16 @@ export function LiveChatBox({
   const [input, setInput] = useState('')
   const bottomRef = useRef<HTMLDivElement>(null)
 
+  const validation = validateChatMessage(input, maxWords)
+  const canSend = validation.ok && input.trim().length > 0
+
   useEffect(() => {
     clearUnread()
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, clearUnread])
 
   const handleSend = () => {
-    if (!input.trim()) return
+    if (!canSend) return
     sendMessage(input.trim())
     setInput('')
   }
@@ -48,7 +59,7 @@ export function LiveChatBox({
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: 8,
+          gap: 6,
           width: '100%',
           ...style,
         }}
@@ -68,14 +79,14 @@ export function LiveChatBox({
                 style={{
                   alignSelf: 'flex-end',
                   maxWidth: '92%',
-                  padding: '6px 11px',
-                  borderRadius: 14,
+                  padding: '5px 10px',
+                  borderRadius: 12,
                   backgroundColor: msg.isLocal ? lkTheme.primary : lkTheme.overlay,
                   color: msg.isLocal ? lkTheme.primaryText : lkTheme.overlayText,
                   border: '1px solid rgba(255, 255, 255, 0.14)',
                   backdropFilter: 'blur(8px)',
-                  fontSize: 13,
-                  lineHeight: 1.35,
+                  fontSize: 12,
+                  lineHeight: 1.3,
                   wordBreak: 'break-word',
                   boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)',
                 }}
@@ -83,7 +94,7 @@ export function LiveChatBox({
                 <span
                   style={{
                     fontWeight: 700,
-                    marginInlineEnd: 6,
+                    marginInlineEnd: 5,
                     color: msg.isLocal ? lkTheme.primaryText : lkTheme.overlayTextMuted,
                   }}
                 >
@@ -97,6 +108,24 @@ export function LiveChatBox({
         )}
 
         {aboveInput}
+
+        {validation.exceeded && (
+          <div
+            role="alert"
+            data-testid="lk-chat-word-limit"
+            style={{
+              alignSelf: 'flex-end',
+              padding: '3px 9px',
+              borderRadius: 999,
+              backgroundColor: lkTheme.danger,
+              color: lkTheme.dangerText,
+              fontSize: 11,
+              fontWeight: 600,
+            }}
+          >
+            {validation.wordCount}/{validation.maxWords} · {t.maxWordsLimit}
+          </div>
+        )}
 
         <form
           data-testid="lk-broadcast-chat-form"
@@ -119,6 +148,7 @@ export function LiveChatBox({
           <input
             type="text"
             data-testid="lk-broadcast-chat-input"
+            maxLength={MAX_CHAT_MESSAGE_CHARS}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={placeholder ?? t.sendMessage}
@@ -137,7 +167,7 @@ export function LiveChatBox({
           <button
             type="submit"
             data-testid="lk-broadcast-chat-send"
-            disabled={!input.trim()}
+            disabled={!canSend}
             style={{
               flexShrink: 0,
               padding: '6px 14px',
@@ -147,8 +177,8 @@ export function LiveChatBox({
               color: lkTheme.primaryText,
               fontSize: 12,
               fontWeight: 600,
-              cursor: input.trim() ? 'pointer' : 'default',
-              opacity: input.trim() ? 1 : 0.6,
+              cursor: canSend ? 'pointer' : 'default',
+              opacity: canSend ? 1 : 0.6,
               touchAction: 'manipulation',
             }}
           >
@@ -199,10 +229,28 @@ export function LiveChatBox({
         <div ref={bottomRef} />
       </div>
 
+      {/* Word limit notice */}
+      {validation.exceeded && (
+        <div
+          role="alert"
+          data-testid="lk-chat-word-limit"
+          style={{
+            padding: '4px 10px',
+            backgroundColor: lkTheme.danger,
+            color: lkTheme.dangerText,
+            fontSize: 11,
+            fontWeight: 600,
+          }}
+        >
+          {validation.wordCount}/{validation.maxWords} · {t.maxWordsLimit}
+        </div>
+      )}
+
       {/* Input */}
       <div style={{ padding: '8px', borderTop: `1px solid ${lkTheme.border}`, display: 'flex', gap: 8 }}>
         <input
           type="text"
+          maxLength={MAX_CHAT_MESSAGE_CHARS}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
@@ -224,17 +272,17 @@ export function LiveChatBox({
         <button
           type="button"
           onClick={handleSend}
-          disabled={!input.trim()}
+          disabled={!canSend}
           style={{
             padding: '8px 14px',
             backgroundColor: lkTheme.primary,
             color: lkTheme.primaryText,
             border: 'none',
             borderRadius: 8,
-            cursor: 'pointer',
+            cursor: canSend ? 'pointer' : 'default',
             fontWeight: 600,
             fontSize: 13,
-            opacity: input.trim() ? 1 : 0.6,
+            opacity: canSend ? 1 : 0.6,
           }}
         >
           {t.send}
