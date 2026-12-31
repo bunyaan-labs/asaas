@@ -4,7 +4,7 @@ import type { Payload } from 'payload'
 import { AIConfigError } from '../errors'
 import type { ProviderCredentials } from './types'
 import { getProviderAdapter } from './registry'
-import { getAISettingsDecrypted } from './secrets.service'
+import { getAISettingsDecrypted, isMaskedValue } from './secrets.service'
 
 // ---------------------------------------------------------------------------
 // Internal helpers
@@ -82,12 +82,37 @@ async function resolveSlot(
   }
 
   const adapterId = providerEntry.adapter ?? slotConfig.providerId!
-  const apiKey = providerEntry.apiKey ?? envFallback(adapterId)
+  const rawKey = typeof providerEntry.apiKey === 'string' ? providerEntry.apiKey.trim() : ''
+
+  if (rawKey && (isMaskedValue(rawKey) || rawKey.startsWith('v1:'))) {
+    throw new AIConfigError(
+      `[payload-ai] API key for provider '${slotConfig.providerId}' is masked or could not be decrypted. ` +
+        `Please re-enter and save your API key in AI Settings → Providers.`,
+    )
+  }
+
+  const apiKey = rawKey || envFallback(adapterId)?.trim() || undefined
+
+  if (adapterId !== 'ollama' && !apiKey) {
+    throw new AIConfigError(
+      `[payload-ai] No API key configured for provider '${slotConfig.providerId}'. ` +
+        `Please add your API key in AI Settings → Providers.`,
+    )
+  }
+
+  const baseUrl =
+    typeof providerEntry.baseUrl === 'string' && providerEntry.baseUrl.trim()
+      ? providerEntry.baseUrl.trim()
+      : undefined
+  const organization =
+    typeof providerEntry.organization === 'string' && providerEntry.organization.trim()
+      ? providerEntry.organization.trim()
+      : undefined
 
   const creds: ProviderCredentials = {
     apiKey,
-    baseUrl: providerEntry.baseUrl,
-    organization: providerEntry.organization,
+    baseUrl,
+    organization,
   }
 
   return { adapterId, creds, modelId: slotConfig.modelId! }

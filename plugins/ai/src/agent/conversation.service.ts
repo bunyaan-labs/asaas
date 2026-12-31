@@ -95,15 +95,33 @@ export async function loadConversationForModel(
     overrideAccess: true,
   })
 
-  return result.docs.map(
-    (doc): UIMessage => ({
+  return result.docs.map((doc): UIMessage => {
+    const docRecord = doc as unknown as {
+      role: string
+      parts: UIMessage['parts']
+      metadata?: Record<string, unknown>
+      createdAt?: string | Date
+    }
+    const createdAt =
+      docRecord.createdAt instanceof Date
+        ? docRecord.createdAt.toISOString()
+        : typeof docRecord.createdAt === 'string'
+          ? docRecord.createdAt
+          : undefined
+    return {
       id: String(doc.id),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Payload doc is typed as JsonObject
-      role: (doc as unknown as { role: string }).role as 'user' | 'assistant',
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      parts: (doc as unknown as { parts: UIMessage['parts'] }).parts,
-    }),
-  )
+      role: docRecord.role as 'user' | 'assistant',
+      parts: docRecord.parts,
+      ...(createdAt || docRecord.metadata
+        ? {
+            metadata: {
+              ...(docRecord.metadata ?? {}),
+              ...(createdAt ? { createdAt } : {}),
+            },
+          }
+        : {}),
+    }
+  })
 }
 
 /**
@@ -149,15 +167,33 @@ export async function loadConversationPaginated(
   const docs = hasMore ? result.docs.slice(0, limit) : result.docs
 
   // Reverse to get chronological order for display
-  const messages = docs.reverse().map(
-    (doc): UIMessage => ({
+  const messages = docs.reverse().map((doc): UIMessage => {
+    const docRecord = doc as unknown as {
+      role: string
+      parts: UIMessage['parts']
+      metadata?: Record<string, unknown>
+      createdAt?: string | Date
+    }
+    const createdAt =
+      docRecord.createdAt instanceof Date
+        ? docRecord.createdAt.toISOString()
+        : typeof docRecord.createdAt === 'string'
+          ? docRecord.createdAt
+          : undefined
+    return {
       id: String(doc.id),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      role: (doc as unknown as { role: string }).role as 'user' | 'assistant',
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      parts: (doc as unknown as { parts: UIMessage['parts'] }).parts,
-    }),
-  )
+      role: docRecord.role as 'user' | 'assistant',
+      parts: docRecord.parts,
+      ...(createdAt || docRecord.metadata
+        ? {
+            metadata: {
+              ...(docRecord.metadata ?? {}),
+              ...(createdAt ? { createdAt } : {}),
+            },
+          }
+        : {}),
+    }
+  })
 
   return {
     messages,

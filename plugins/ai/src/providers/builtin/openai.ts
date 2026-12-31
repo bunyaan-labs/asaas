@@ -5,8 +5,8 @@ import type { AIProviderAdapter, ProviderCredentials } from '../types'
 function createClient(creds: ProviderCredentials) {
   return createOpenAI({
     apiKey: creds.apiKey,
-    baseURL: creds.baseUrl,
-    organization: creds.organization,
+    baseURL: creds.baseUrl?.trim() || undefined,
+    organization: creds.organization?.trim() || undefined,
     fetch: resilientProviderFetch,
   })
 }

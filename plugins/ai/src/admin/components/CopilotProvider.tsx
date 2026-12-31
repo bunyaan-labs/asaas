@@ -1,9 +1,15 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { usePathname } from 'next/navigation'
+import * as PayloadUI from '@payloadcms/ui'
 import { CopilotPanel } from './CopilotPanel'
+
+export const COPILOT_OPEN_STORAGE_KEY = 'ai-copilot-open' as const
+export const COPILOT_WELCOME_SHOWN_KEY = 'ai-copilot-welcome-shown' as const
+
+const AUTH_ROUTE_PATTERN = /\/(login|logout|create-first-user)(?:\/|$)/i
 
 // ---------------------------------------------------------------------------
 // Page Context — information about the currently viewed page
@@ -120,6 +126,19 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
   const [isStreaming, setIsStreaming] = useState(false)
   const pathname = usePathname()
+  const prevUserIdRef = useRef<string | null>(null)
+  const restoredOpenRef = useRef(false)
+
+  let authUser: { id?: string | number } | null | undefined
+  try {
+    const useAuthHook = (PayloadUI as Record<string, any>)?.useAuth
+    authUser = typeof useAuthHook === 'function' ? useAuthHook()?.user : undefined
+  } catch {
+    authUser = undefined
+  }
+
+  const isAuthRoute = AUTH_ROUTE_PATTERN.test(pathname ?? '')
+  const currentUserId = authUser?.id != null ? String(authUser.id) : null
 
   // Parse current page context
   const pageContext = useMemo(() => parsePayloadPath(pathname), [pathname])
@@ -135,17 +154,42 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('ai-copilot-toggle', handleToggle)
   }, [handleToggle])
 
-  // Persist open state to sessionStorage so it survives soft navigation
+  // Reset welcome popup & open state on logout, auth routes, or user switch so
+  // every fresh admin login shows the welcome popup without auto-opening the full panel.
   useEffect(() => {
-    const stored = sessionStorage.getItem('ai-copilot-open')
-    if (stored === 'true') {
-      setIsOpen(true)
+    if (typeof window === 'undefined') return
+    if (isAuthRoute || !currentUserId) {
+      sessionStorage.removeItem(COPILOT_WELCOME_SHOWN_KEY)
+      sessionStorage.removeItem(COPILOT_OPEN_STORAGE_KEY)
+      restoredOpenRef.current = false
+      prevUserIdRef.current = null
+      setIsOpen(false)
+      return
     }
-  }, [])
+    if (prevUserIdRef.current && prevUserIdRef.current !== currentUserId) {
+      sessionStorage.removeItem(COPILOT_WELCOME_SHOWN_KEY)
+      sessionStorage.removeItem(COPILOT_OPEN_STORAGE_KEY)
+      restoredOpenRef.current = false
+      setIsOpen(false)
+    }
+    prevUserIdRef.current = currentUserId
+
+    // Only restore open panel during active navigation after welcome has already been handled
+    if (!restoredOpenRef.current) {
+      restoredOpenRef.current = true
+      const welcomeShown = Boolean(sessionStorage.getItem(COPILOT_WELCOME_SHOWN_KEY))
+      const stored = sessionStorage.getItem(COPILOT_OPEN_STORAGE_KEY)
+      if (welcomeShown && stored === 'true') {
+        setIsOpen(true)
+      }
+    }
+  }, [isAuthRoute, currentUserId])
 
   useEffect(() => {
-    sessionStorage.setItem('ai-copilot-open', isOpen ? 'true' : 'false')
-  }, [isOpen])
+    if (typeof window === 'undefined') return
+    if (isAuthRoute || !currentUserId) return
+    sessionStorage.setItem(COPILOT_OPEN_STORAGE_KEY, isOpen ? 'true' : 'false')
+  }, [isOpen, isAuthRoute, currentUserId])
 
   const contextValue = useMemo(
     () => ({
