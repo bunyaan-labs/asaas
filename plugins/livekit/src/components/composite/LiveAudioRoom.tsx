@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React from 'react'
 import { ConnectionState, Track } from 'livekit-client'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { AudioVisualizer } from '../primitives/AudioVisualizer'
@@ -8,6 +8,7 @@ import { MicToggle } from '../primitives/MicToggle'
 import { LeaveButton } from '../primitives/LeaveButton'
 import { HandRaiseButton } from '../primitives/HandRaiseButton'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
+import { useLiveHandRaise } from '../../hooks/useLiveHandRaise'
 import { lkTheme, themeToCssVars } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 import { renderLiveKitIcon } from '../icons'
@@ -53,7 +54,14 @@ function AudioRoomInner({
   const RoomLeft = slots.RoomLeftView
   const themeVars = themeToCssVars(uiCtx.theme)
   const { participants } = useLiveParticipants()
-  const [handRaised, setHandRaised] = useState(false)
+  const {
+    raisedByIdentity,
+    isLocalHandRaised,
+    localHandOrder,
+    totalRaisedHands,
+    toggleHandRaise,
+  } = useLiveHandRaise({ enabled: true, isHost })
+  const showHandRaiseOrder = totalRaisedHands > 1
   const { connectionState, error, mediaError, setMediaError, roomEnded, leftRoom, rejoin } =
     useLiveRoomContext()
 
@@ -321,13 +329,15 @@ function AudioRoomInner({
         {participants.map((p) => {
           const audioPub = p.getTrackPublication(Track.Source.Microphone)
           const audioTrack = audioPub?.audioTrack
+          const raised = raisedByIdentity[p.identity]
           return (
             <div
               key={p.identity}
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, minWidth: 80 }}
+              style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, minWidth: 80 }}
             >
               <div
                 style={{
+                  position: 'relative',
                   width: 60,
                   height: 60,
                   borderRadius: '50%',
@@ -341,6 +351,34 @@ function AudioRoomInner({
                 }}
               >
                 {(p.name ?? p.identity)?.[0]?.toUpperCase()}
+                {raised && (
+                  <span
+                    className="lk-hand-badge"
+                    data-testid="lk-hand-badge"
+                    aria-label={showHandRaiseOrder ? `${t.handRaised} #${raised.order}` : t.handRaised}
+                    style={{
+                      position: 'absolute',
+                      top: -4,
+                      insetInlineEnd: -6,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 2,
+                      padding: '1px 5px',
+                      borderRadius: 999,
+                      backgroundColor: lkTheme.warning,
+                      color: lkTheme.warningText,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      lineHeight: 1.3,
+                      boxShadow: '0 2px 6px rgba(0, 0, 0, 0.3)',
+                    }}
+                  >
+                    {renderLiveKitIcon(resolvedIcons.handRaise)}
+                    {showHandRaiseOrder && (
+                      <span data-testid="lk-hand-order">#{raised.order}</span>
+                    )}
+                  </span>
+                )}
               </div>
               {audioTrack && <Visualizer track={audioTrack as any} barCount={10} style={{ width: 60 }} />}
               <span
@@ -363,7 +401,13 @@ function AudioRoomInner({
       <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0, position: 'relative', zIndex: 20, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         <Bar variant="floating">
           <Mic locale={locale} />
-          <HandRaise isRaised={handRaised} onToggle={() => setHandRaised(!handRaised)} locale={locale} />
+          <HandRaise
+            isRaised={isLocalHandRaised}
+            queueOrder={localHandOrder}
+            showQueueOrder={showHandRaiseOrder}
+            onToggle={toggleHandRaise}
+            locale={locale}
+          />
           <Leave
             isHost={isHost}
             locale={locale}

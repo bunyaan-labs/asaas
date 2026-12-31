@@ -26,6 +26,12 @@ export interface ParticipantTileProps {
   onMute?: (identity: string, trackSid: string, muted: boolean) => void
   /** Latest transient reaction emoji sent by this participant. */
   activeReaction?: { id: string; emoji: string } | null
+  /** Whether this participant currently has their hand raised. */
+  isHandRaised?: boolean
+  /** 1-based FIFO queue position for this participant's raised hand. */
+  handRaiseOrder?: number | null
+  /** When true (more than one hand raised), renders `#<order>` next to the hand badge. */
+  showHandRaiseOrder?: boolean
   /** Whether this tile is currently expanded into spotlight layout. */
   isExpanded?: boolean
   /** Callback to toggle spotlight/fullscreen expansion for this tile. */
@@ -35,7 +41,7 @@ export interface ParticipantTileProps {
   style?: React.CSSProperties
   icons?: Pick<
     LiveKitIconOverrides,
-    'hostBadge' | 'muteParticipant' | 'audioOn' | 'audioMuted' | 'expand' | 'collapse'
+    'hostBadge' | 'muteParticipant' | 'audioOn' | 'audioMuted' | 'expand' | 'collapse' | 'handRaise'
   >
   locale?: LiveKitLocale
 }
@@ -76,6 +82,9 @@ export function ParticipantTile({
   canMute = false,
   onMute,
   activeReaction = null,
+  isHandRaised = false,
+  handRaiseOrder = null,
+  showHandRaiseOrder = false,
   isExpanded = false,
   onToggleExpand,
   onPin,
@@ -201,30 +210,72 @@ export function ParticipantTile({
         </div>
       )}
 
-      {showHostBadge && (
+      {(showHostBadge || isHandRaised) && (
         <div
-          className="lk-host-badge"
-          data-testid="lk-host-badge"
           style={{
             position: 'absolute',
             top: 8,
             insetInlineStart: 8,
-            display: 'inline-flex',
+            display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
             gap: 4,
-            backgroundColor: lkTheme.primary,
-            color: lkTheme.primaryText,
-            borderRadius: 999,
-            padding: '2px 8px',
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: '0.02em',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.35)',
+            maxWidth: 'calc(100% - 52px)',
             zIndex: 2,
           }}
         >
-          {renderLiveKitIcon(resolvedIcons.hostBadge)}
-          <span>{t.host}</span>
+          {showHostBadge && (
+            <div
+              className="lk-host-badge"
+              data-testid="lk-host-badge"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                backgroundColor: lkTheme.primary,
+                color: lkTheme.primaryText,
+                borderRadius: 999,
+                padding: '2px 8px',
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.02em',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.35)',
+              }}
+            >
+              {renderLiveKitIcon(resolvedIcons.hostBadge)}
+              <span>{t.host}</span>
+            </div>
+          )}
+
+          {isHandRaised && (
+            <div
+              className="lk-hand-badge"
+              data-testid="lk-hand-badge"
+              aria-label={
+                showHandRaiseOrder && typeof handRaiseOrder === 'number' && handRaiseOrder > 0
+                  ? `${t.handRaised} #${handRaiseOrder}`
+                  : t.handRaised
+              }
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                backgroundColor: lkTheme.warning,
+                color: lkTheme.warningText,
+                borderRadius: 999,
+                padding: '2px 8px',
+                fontSize: 11,
+                fontWeight: 700,
+                lineHeight: 1.3,
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.35)',
+              }}
+            >
+              {renderLiveKitIcon(resolvedIcons.handRaise)}
+              {showHandRaiseOrder && typeof handRaiseOrder === 'number' && handRaiseOrder > 0 && (
+                <span data-testid="lk-hand-order">#{handRaiseOrder}</span>
+              )}
+            </div>
+          )}
         </div>
       )}
 

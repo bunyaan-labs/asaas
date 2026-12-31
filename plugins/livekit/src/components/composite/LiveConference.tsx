@@ -9,6 +9,7 @@ import { ControlBar } from '../primitives/ControlBar'
 import { MicToggle } from '../primitives/MicToggle'
 import { CameraToggle } from '../primitives/CameraToggle'
 import { ScreenShareToggle } from '../primitives/ScreenShareToggle'
+import { HandRaiseButton } from '../primitives/HandRaiseButton'
 import { LeaveButton } from '../primitives/LeaveButton'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ParticipantListSheet } from '../primitives/ParticipantListSheet'
@@ -21,6 +22,7 @@ import { useLiveMedia } from '../../hooks/useLiveMedia'
 import { useLiveChat } from '../../hooks/useLiveChat'
 import { useLiveLobby } from '../../hooks/useLiveLobby'
 import { LIVEKIT_REACTIONS, useLiveReactions } from '../../hooks/useLiveReactions'
+import { useLiveHandRaise } from '../../hooks/useLiveHandRaise'
 import { lkTheme, themeToCssVars } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 import { renderLiveKitIcon } from '../icons'
@@ -52,6 +54,7 @@ export interface LiveConferenceProps extends LiveKitUICustomizationProps {
   enableChat?: boolean
   enableParticipantList?: boolean
   enableReactions?: boolean
+  enableHandRaise?: boolean
   layout?: 'grid' | 'speaker'
   onLeaveUrl?: string
   onLeave?: () => void
@@ -67,6 +70,7 @@ function ConferenceInner({
   enableChat,
   enableParticipantList,
   enableReactions = true,
+  enableHandRaise = true,
   layout,
   onLeaveUrl,
   onLeave,
@@ -85,6 +89,7 @@ function ConferenceInner({
   const Mic = slots.MicToggle ?? MicToggle
   const Camera = slots.CameraToggle ?? CameraToggle
   const ScreenShareBtn = slots.ScreenShareToggle ?? ScreenShareToggle
+  const HandRaise = slots.HandRaiseButton ?? HandRaiseButton
   const Leave = slots.LeaveButton ?? LeaveButton
   const ChatBox = slots.LiveChatBox ?? LiveChatBox
   const ParticipantsSheet = slots.ParticipantListSheet ?? ParticipantListSheet
@@ -130,6 +135,19 @@ function ConferenceInner({
   const { reactions, activeByParticipant, sendReaction } = useLiveReactions({
     enabled: enableReactions && !isInWaitingRoom,
   })
+  const {
+    raisedByIdentity,
+    isLocalHandRaised,
+    localHandOrder,
+    totalRaisedHands,
+    toggleHandRaise,
+    lowerParticipantHand,
+  } = useLiveHandRaise({
+    enabled: enableHandRaise && !isInWaitingRoom,
+    isHost,
+    hostId,
+  })
+  const showHandRaiseOrder = totalRaisedHands > 1
 
   useEffect(() => {
     if (!showReactions) return
@@ -663,6 +681,9 @@ function ConferenceInner({
                 canMute={isHost}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                 activeReaction={activeByParticipant[expandedParticipant.identity] ?? null}
+                isHandRaised={Boolean(raisedByIdentity[expandedParticipant.identity])}
+                handRaiseOrder={raisedByIdentity[expandedParticipant.identity]?.order ?? null}
+                showHandRaiseOrder={showHandRaiseOrder}
                 isExpanded
                 onToggleExpand={handleToggleExpand}
                 locale={locale}
@@ -682,6 +703,9 @@ function ConferenceInner({
                         canMute={isHost}
                         onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                         activeReaction={activeByParticipant[p.identity] ?? null}
+                        isHandRaised={Boolean(raisedByIdentity[p.identity])}
+                        handRaiseOrder={raisedByIdentity[p.identity]?.order ?? null}
+                        showHandRaiseOrder={showHandRaiseOrder}
                         isExpanded={false}
                         onToggleExpand={handleToggleExpand}
                         locale={locale}
@@ -709,6 +733,9 @@ function ConferenceInner({
                     canMute={isHost}
                     onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                     activeReaction={activeByParticipant[p.identity] ?? null}
+                    isHandRaised={Boolean(raisedByIdentity[p.identity])}
+                    handRaiseOrder={raisedByIdentity[p.identity]?.order ?? null}
+                    showHandRaiseOrder={showHandRaiseOrder}
                     isExpanded={false}
                     onToggleExpand={handleToggleExpand}
                     locale={locale}
@@ -727,6 +754,9 @@ function ConferenceInner({
                 canMute={isHost}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                 activeReaction={activeByParticipant[activeSpeakerOrFirst.identity] ?? null}
+                isHandRaised={Boolean(raisedByIdentity[activeSpeakerOrFirst.identity])}
+                handRaiseOrder={raisedByIdentity[activeSpeakerOrFirst.identity]?.order ?? null}
+                showHandRaiseOrder={showHandRaiseOrder}
                 isExpanded={false}
                 onToggleExpand={handleToggleExpand}
                 locale={locale}
@@ -745,6 +775,9 @@ function ConferenceInner({
                       canMute={isHost}
                       onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                       activeReaction={activeByParticipant[p.identity] ?? null}
+                      isHandRaised={Boolean(raisedByIdentity[p.identity])}
+                      handRaiseOrder={raisedByIdentity[p.identity]?.order ?? null}
+                      showHandRaiseOrder={showHandRaiseOrder}
                       isExpanded={false}
                       onToggleExpand={handleToggleExpand}
                       locale={locale}
@@ -772,6 +805,9 @@ function ConferenceInner({
                   canMute={isHost}
                   onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                   activeReaction={activeByParticipant[p.identity] ?? null}
+                  isHandRaised={Boolean(raisedByIdentity[p.identity])}
+                  handRaiseOrder={raisedByIdentity[p.identity]?.order ?? null}
+                  showHandRaiseOrder={showHandRaiseOrder}
                   isExpanded={false}
                   onToggleExpand={handleToggleExpand}
                   locale={locale}
@@ -827,6 +863,15 @@ function ConferenceInner({
             <Mic locale={locale} />
             <Camera locale={locale} />
             {enableScreenShare && <ScreenShareBtn locale={locale} />}
+            {enableHandRaise && (
+              <HandRaise
+                isRaised={isLocalHandRaised}
+                queueOrder={localHandOrder}
+                showQueueOrder={showHandRaiseOrder}
+                onToggle={toggleHandRaise}
+                locale={locale}
+              />
+            )}
             {enableReactions && (
               <button
                 type="button"
@@ -897,10 +942,15 @@ function ConferenceInner({
               <button
                 type="button"
                 className="lk-control-btn"
-                aria-label={t.people}
+                aria-label={
+                  !showPeople && totalRaisedHands > 0
+                    ? `${t.people} (${totalRaisedHands} ${t.raisedHands})`
+                    : t.people
+                }
                 aria-pressed={showPeople}
                 onClick={togglePeople}
                 style={{
+                  position: 'relative',
                   borderRadius: '50%',
                   border: 'none',
                   backgroundColor: showPeople ? lkTheme.primary : lkTheme.secondary,
@@ -910,6 +960,31 @@ function ConferenceInner({
                 }}
               >
                 {renderLiveKitIcon(resolvedIcons.people)}
+                {!showPeople && totalRaisedHands > 0 && (
+                  <span
+                    data-testid="lk-people-hand-badge"
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      top: -2,
+                      insetInlineEnd: -2,
+                      minWidth: 18,
+                      height: 18,
+                      padding: '0 5px',
+                      borderRadius: 999,
+                      backgroundColor: lkTheme.warning,
+                      color: lkTheme.warningText,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      lineHeight: '18px',
+                      textAlign: 'center',
+                      boxSizing: 'border-box',
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    {totalRaisedHands}
+                  </span>
+                )}
               </button>
             )}
             <button
@@ -1062,6 +1137,9 @@ function ConferenceInner({
             {showPeople && (
               <ParticipantsSheet
                 participants={visibleParticipants}
+                raisedHands={raisedByIdentity}
+                totalRaisedHands={totalRaisedHands}
+                onLowerHand={isHost ? lowerParticipantHand : undefined}
                 isHost={isHost}
                 hostId={hostId}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}

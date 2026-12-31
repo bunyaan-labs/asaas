@@ -2,7 +2,9 @@
 
 let sharedAudioContext: AudioContext | null = null
 let lastReactionSoundAt = 0
+let lastHandRaiseSoundAt = 0
 const REACTION_SOUND_COOLDOWN_MS = 120
+const HAND_RAISE_SOUND_COOLDOWN_MS = 180
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null
@@ -165,10 +167,42 @@ export function playReactionSound(emoji: string): void {
 }
 
 /**
+ * Plays a gentle ascending two-note sine chime when a participant raises their hand.
+ * Distinct from lobby knock, room join, and reaction sound effects.
+ */
+export function playHandRaiseSound(): void {
+  const now = Date.now()
+  if (now - lastHandRaiseSoundAt < HAND_RAISE_SOUND_COOLDOWN_MS) return
+  lastHandRaiseSoundAt = now
+
+  const ctx = getAudioContext()
+  if (!ctx) return
+  try {
+    scheduleTone(ctx, {
+      type: 'sine',
+      frequency: 659.25, // E5
+      startOffset: 0,
+      duration: 0.09,
+      peakGain: 0.13,
+    })
+    scheduleTone(ctx, {
+      type: 'sine',
+      frequency: 783.99, // G5
+      startOffset: 0.095,
+      duration: 0.16,
+      peakGain: 0.13,
+    })
+  } catch {
+    // Ignore audio scheduling errors
+  }
+}
+
+/**
  * Resets the cached Web Audio context (used by tests for clean isolation).
  */
 export function resetNotificationAudioContext(): void {
   lastReactionSoundAt = 0
+  lastHandRaiseSoundAt = 0
   if (sharedAudioContext && typeof sharedAudioContext.close === 'function') {
     try {
       void sharedAudioContext.close()

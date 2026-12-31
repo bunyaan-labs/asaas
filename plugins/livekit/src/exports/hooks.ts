@@ -25,6 +25,13 @@ export type {
   UseLiveReactionsOptions,
   LiveReaction,
 } from '../hooks/useLiveReactions'
+export { useLiveHandRaise, sortRaisedHands } from '../hooks/useLiveHandRaise'
+export type {
+  UseLiveHandRaiseReturn,
+  UseLiveHandRaiseOptions,
+  RaisedHandEntry,
+  RaisedHandRawEntry,
+} from '../hooks/useLiveHandRaise'
 export { useLiveDevices } from '../hooks/useLiveDevices'
 export type { UseLiveDevicesReturn, MediaDevice } from '../hooks/useLiveDevices'
 export { useLiveShopping } from '../hooks/useLiveShopping'

@@ -15,6 +15,7 @@ export const LIVEKIT_DATA_TOPICS = {
   breakout: 'breakout',
   subtitle: 'subtitle',
   reaction: 'reaction',
+  handRaise: 'hand_raise',
   room: 'room',
 } as const
 
@@ -94,6 +95,15 @@ export interface ReactionDataPacket {
   timestamp: number
 }
 
+export interface HandRaiseDataPacket {
+  type: 'hand_raise'
+  action: 'raise' | 'lower' | 'sync_request' | 'sync_state'
+  identity: string
+  name?: string
+  raisedAt?: number
+  hands?: Array<{ identity: string; name: string; raisedAt: number }>
+}
+
 export interface RoomLifecycleDataPacket {
   type: 'room'
   action: 'ended'
@@ -109,6 +119,7 @@ export type LiveKitDataPacket =
   | SubtitleDataPacket
   | BreakoutDataPacket
   | ReactionDataPacket
+  | HandRaiseDataPacket
   | RoomLifecycleDataPacket
 
 const textEncoder = new TextEncoder()

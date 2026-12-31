@@ -93,6 +93,9 @@ export const LIVEKIT_STRINGS = {
     screenSharePreviewHidden: 'Screen preview hidden to avoid mirror effect.',
     screenShareStoppedInBackground:
       'Screen sharing stopped when you left the browser. Tap Share Screen to share again (mobile browsers restrict background screen capture).',
+    handRaised: 'Hand raised',
+    raisedHands: 'Raised hands',
+    lowerParticipantHand: 'Lower hand',
   },
   ar: {
     send: 'إرسال',
@@ -182,6 +185,9 @@ export const LIVEKIT_STRINGS = {
     screenSharePreviewHidden: 'تم إخفاء معاينة الشاشة لتجنب تكرار الصورة.',
     screenShareStoppedInBackground:
       'توقفت مشاركة الشاشة عند مغادرة المتصفح. اضغط على مشاركة الشاشة للمشاركة مجدداً (متصفحات الجوال تقيد التقاط الشاشة في الخلفية).',
+    handRaised: 'يد مرفوعة',
+    raisedHands: 'الأيدي المرفوعة',
+    lowerParticipantHand: 'خفض اليد',
   },
 } as const
 

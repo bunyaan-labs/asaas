@@ -81,6 +81,12 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   gap: 2px !important;
   line-height: 1.25 !important;
 }
+.lk-conference-filmstrip .lk-hand-badge {
+  padding: 1px 5px !important;
+  font-size: 9px !important;
+  gap: 2px !important;
+  line-height: 1.25 !important;
+}
 @keyframes lk-reaction-float {
   0% {
     opacity: 0;
@@ -305,6 +311,12 @@ export const LIVEKIT_RESPONSIVE_CSS = `
     padding: 0 5px !important;
     font-size: 9px !important;
     gap: 2px !important;
+  }
+  .lk-hand-badge {
+    padding: 1px 5px !important;
+    font-size: 9px !important;
+    gap: 2px !important;
+    line-height: 1.25 !important;
   }
   .lk-floating-reaction-emoji {
     font-size: 26px;
