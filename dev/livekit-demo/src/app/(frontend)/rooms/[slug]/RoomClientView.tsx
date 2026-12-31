@@ -76,7 +76,7 @@ export function RoomClientView({
 }: RoomClientViewProps) {
   const router = useRouter()
   const isBroadcast = roomType === 'stream'
-  const isStudio = isBroadcast && canEndRoom && mode !== 'viewer'
+  const isStudio = isBroadcast && canEndRoom
 
   const [displayName, setDisplayName] = useState(defaultDisplayName)
   const [password, setPassword] = useState('')
@@ -178,8 +178,8 @@ export function RoomClientView({
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-3 overflow-x-hidden px-3 py-3 sm:gap-4 sm:px-6 sm:py-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-2 overflow-x-hidden px-2 py-2 sm:gap-4 sm:px-6 sm:py-6">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
         <div className="flex min-w-0 flex-wrap items-start gap-2 sm:items-center sm:gap-3">
           <Link
             href="/"
@@ -200,30 +200,6 @@ export function RoomClientView({
 
         <div className="flex flex-wrap items-center gap-2">
           <CopyInviteButton slug={slug} />
-          {isBroadcast && canEndRoom && (
-            <>
-              <Link
-                href={`/rooms/${encodeURIComponent(slug)}?mode=viewer`}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium sm:px-3 sm:text-sm ${
-                  !isStudio
-                    ? 'bg-primary text-primary-foreground'
-                    : 'border border-border bg-card text-card-foreground hover:bg-muted'
-                }`}
-              >
-                Viewer Player
-              </Link>
-              <Link
-                href={`/rooms/${encodeURIComponent(slug)}?mode=studio`}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium sm:px-3 sm:text-sm ${
-                  isStudio
-                    ? 'bg-primary text-primary-foreground'
-                    : 'border border-border bg-card text-card-foreground hover:bg-muted'
-                }`}
-              >
-                Broadcaster Studio
-              </Link>
-            </>
-          )}
           {canEndRoom && status !== 'ended' && status !== 'cancelled' && (
             confirmingEnd ? (
               <div className="flex flex-wrap items-center gap-1.5">
@@ -236,7 +212,7 @@ export function RoomClientView({
                 >
                   {ending ? 'Ending…' : 'End for All'}
                 </button>
-                {joined && (
+                {joined && !isBroadcast && (
                   <button
                     type="button"
                     data-testid="lk-header-leave-only"
@@ -487,7 +463,13 @@ export function RoomClientView({
           </button>
         </form>
       ) : (
-        <div className="relative z-[60] h-[calc(100dvh-160px)] min-h-[460px] w-full overflow-hidden rounded-xl border border-border bg-background text-foreground sm:min-h-[520px] sm:rounded-2xl md:h-[640px]">
+        <div
+          className={
+            isBroadcast
+              ? 'relative z-[60] h-[calc(100dvh-76px)] min-h-[540px] w-full overflow-hidden rounded-xl border border-border bg-background text-foreground sm:h-[calc(100dvh-120px)] sm:rounded-2xl md:h-[680px]'
+              : 'relative z-[60] h-[calc(100dvh-160px)] min-h-[460px] w-full overflow-hidden rounded-xl border border-border bg-background text-foreground sm:min-h-[520px] sm:rounded-2xl md:h-[640px]'
+          }
+        >
           {roomType === 'stream' && isStudio && (
             <LiveStreamStudio
               slug={slug}

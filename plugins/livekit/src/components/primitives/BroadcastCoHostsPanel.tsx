@@ -13,6 +13,7 @@ export interface CoHostParticipantSummary {
 export interface BroadcastCoHostsPanelProps {
   coHosts: CoHostParticipantSummary[]
   viewers: CoHostParticipantSummary[]
+  invitedIdentities?: string[]
   pendingIdentity?: string | null
   error?: string | null
   onPromote: (identity: string) => void
@@ -27,6 +28,7 @@ export interface BroadcastCoHostsPanelProps {
 export function BroadcastCoHostsPanel({
   coHosts,
   viewers,
+  invitedIdentities = [],
   pendingIdentity = null,
   error = null,
   onPromote,
@@ -206,6 +208,7 @@ export function BroadcastCoHostsPanel({
             {viewers.map((person) => {
               const label = person.name?.trim() || person.identity
               const busy = pendingIdentity === person.identity
+              const isInvited = invitedIdentities.includes(person.identity)
               return (
                 <div
                   key={person.identity}
@@ -253,25 +256,25 @@ export function BroadcastCoHostsPanel({
                     <button
                       type="button"
                       data-testid="lk-promote-cohost-btn"
-                      disabled={busy}
-                      aria-label={`${t.addCoHost} ${label}`}
+                      disabled={busy || isInvited}
+                      aria-label={isInvited ? `${t.coHostInvited} ${label}` : `${t.addCoHost} ${label}`}
                       onClick={() => onPromote(person.identity)}
                       style={{
                         padding: '5px 10px',
                         minHeight: 30,
                         borderRadius: 6,
                         border: 'none',
-                        backgroundColor: lkTheme.primary,
-                        color: lkTheme.primaryText,
+                        backgroundColor: isInvited ? lkTheme.secondary : lkTheme.primary,
+                        color: isInvited ? lkTheme.secondaryText : lkTheme.primaryText,
                         fontSize: 11,
                         fontWeight: 600,
-                        cursor: busy ? 'wait' : 'pointer',
-                        opacity: busy ? 0.6 : 1,
+                        cursor: busy ? 'wait' : isInvited ? 'default' : 'pointer',
+                        opacity: busy || isInvited ? 0.65 : 1,
                         flexShrink: 0,
                         touchAction: 'manipulation',
                       }}
                     >
-                      {t.addCoHost}
+                      {isInvited ? t.coHostInvited : t.addCoHost}
                     </button>
                     {onKick && (
                       <button

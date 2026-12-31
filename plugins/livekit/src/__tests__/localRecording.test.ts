@@ -11,6 +11,9 @@ import {
   type RecordingDataPacket,
 } from '../sdk/protocol'
 import {
+  DEFAULT_RECORDING_AUDIO_BITRATE,
+  DEFAULT_RECORDING_FPS,
+  DEFAULT_RECORDING_VIDEO_BITRATE,
   pickSupportedRecordingMimeType,
   buildRecordingFilename,
   formatRecordingDuration,
@@ -28,6 +31,9 @@ function readSrc(relPath: string): string {
 
 describe('Host-only local conference recording', () => {
   it('picks best supported mime type, sanitizes filenames, and formats durations', () => {
+    expect(
+      pickSupportedRecordingMimeType(() => true),
+    ).toBe('video/mp4;codecs=avc1.42E01E,mp4a.40.2')
     expect(
       pickSupportedRecordingMimeType((m) => m === 'video/webm;codecs=vp8,opus'),
     ).toBe('video/webm;codecs=vp8,opus')
@@ -123,6 +129,10 @@ describe('Host-only local conference recording', () => {
     const keys = [
       'recording',
       'recordingActive',
+      'recordingStartedTitle',
+      'recordingStartedMsg',
+      'recordingStartedBy',
+      'recordingStreamingToDisk',
       'recordingSaved',
       'recordingUnsupported',
       'downloadRecording',
@@ -132,5 +142,41 @@ describe('Host-only local conference recording', () => {
       expect(LIVEKIT_STRINGS.en[k].trim().length).toBeGreaterThan(0)
       expect(LIVEKIT_STRINGS.ar[k].trim().length).toBeGreaterThan(0)
     }
+  })
+
+  it('uses optimized MP4 compression defaults, direct-to-disk streaming, and broadcasts recording notice to all participants', () => {
+    expect(DEFAULT_RECORDING_VIDEO_BITRATE).toBeLessThanOrEqual(1_200_000)
+    expect(DEFAULT_RECORDING_AUDIO_BITRATE).toBeLessThanOrEqual(64_000)
+    expect(DEFAULT_RECORDING_FPS).toBe(15)
+
+    const hookSrc = readSrc('hooks/useLocalRecording.ts')
+    expect(hookSrc).toContain('videoBitsPerSecond')
+    expect(hookSrc).toContain('audioBitsPerSecond')
+    expect(hookSrc).toContain('showSaveFilePicker')
+    expect(hookSrc).toContain('createWritable()')
+    expect(hookSrc).toContain('writable.write(')
+    expect(hookSrc).toContain('writable.close()')
+    expect(hookSrc).toContain("err.name === 'AbortError'")
+    expect(hookSrc).toContain('savedDirectlyToDisk')
+    expect(hookSrc).toContain('recordingHostIdRef')
+    expect(hookSrc).toContain('handleParticipantConnected')
+    expect(hookSrc).toContain("action: 'sync_state'")
+    expect(hookSrc).not.toContain('fetch(')
+
+    const confSrc = readSrc('components/composite/LiveConference.tsx')
+    expect(confSrc).toContain('data-testid="lk-recording-started-notice"')
+    expect(confSrc).toContain('role="alert"')
+    expect(confSrc).toContain('Boolean(localRecording.lastRecording.downloadUrl)')
+    expect(confSrc).toContain('t.recordingStartedBy')
+    expect(confSrc).toContain('t.recordingStreamingToDisk')
+
+    const studioSrc = readSrc('components/composite/LiveStreamStudio.tsx')
+    expect(studioSrc).toContain('Boolean(localRecording.lastRecording.downloadUrl)')
+
+    const playerSrc = readSrc('components/composite/LiveStreamPlayer.tsx')
+    expect(playerSrc).toContain('useLocalRecording')
+    expect(playerSrc).toContain('data-testid="lk-recording-indicator"')
+    expect(playerSrc).toContain('data-testid="lk-recording-started-notice"')
+    expect(playerSrc).toContain('role="alert"')
   })
 })

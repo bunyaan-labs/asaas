@@ -13,10 +13,14 @@ export interface BroadcastScoreboardProps {
   totalPoints: number
   totalReactions: number
   breakdown: ReactionTallyEntry[]
+  /** Top most-awarded emojis sorted by count descending (falls back to sorting `breakdown`). */
+  topAwarded?: ReactionTallyEntry[]
   rank: BroadcastRankTier
   reactionOptions?: readonly LiveKitReactionOption[]
   locale?: LiveKitLocale
   defaultExpanded?: boolean
+  /** When true, positions statically inside a dedicated top bar instead of floating over video. */
+  inline?: boolean
   className?: string
   style?: React.CSSProperties
 }
@@ -25,10 +29,12 @@ export function BroadcastScoreboard({
   totalPoints,
   totalReactions,
   breakdown,
+  topAwarded,
   rank,
   reactionOptions,
   locale: explicitLocale,
   defaultExpanded = false,
+  inline = false,
   className,
   style,
 }: BroadcastScoreboardProps) {
@@ -41,12 +47,24 @@ export function BroadcastScoreboard({
       ? reactionOptions
       : LIVEKIT_BROADCAST_REACTIONS
   const topLegend = [...legendSource].sort((a, b) => b.points - a.points).slice(0, 5)
+  const mostAwarded = (
+    topAwarded && topAwarded.length > 0
+      ? topAwarded
+      : [...breakdown].sort(
+          (a, b) =>
+            b.count - a.count ||
+            b.totalPoints - a.totalPoints ||
+            b.pointsEach - a.pointsEach,
+        )
+  ).slice(0, 4)
+
+  const baseClass = inline ? 'lk-broadcast-scoreboard lk-broadcast-scoreboard--inline' : 'lk-broadcast-scoreboard'
 
   return (
     <div
       dir={dir}
       data-testid="lk-broadcast-scoreboard"
-      className={className ? `lk-broadcast-scoreboard ${className}` : 'lk-broadcast-scoreboard'}
+      className={className ? `${baseClass} ${className}` : baseClass}
       style={style}
     >
       <button
@@ -83,15 +101,16 @@ export function BroadcastScoreboard({
         </span>
       </button>
 
-      {!expanded && breakdown.length > 0 && (
+      {!expanded && mostAwarded.length > 0 && (
         <div
           className="lk-broadcast-tally-chips"
           data-testid="lk-broadcast-tally-chips"
           aria-live="polite"
         >
-          {breakdown.slice(0, 4).map((entry) => (
+          {mostAwarded.map((entry) => (
             <span
               key={entry.emoji}
+              title={`${locale === 'ar' ? entry.labelAr : entry.labelEn}: ${entry.count} (${entry.totalPoints.toLocaleString()} ${t.points})`}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -180,10 +199,7 @@ export function BroadcastScoreboard({
                     </span>
                   </span>
                   <span style={{ whiteSpace: 'nowrap', fontSize: 11, fontWeight: 700 }}>
-                    <span style={{ color: lkTheme.overlayTextMuted }}>+{entry.pointsEach}</span>{' '}
-                    <span>
-                      = {entry.totalPoints.toLocaleString()} {t.points}
-                    </span>
+                    ({entry.totalPoints.toLocaleString()} {t.points})
                   </span>
                 </div>
               ))}

@@ -285,15 +285,17 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   pointer-events: auto;
 }
 .lk-broadcast-chat-feed {
-  max-height: 210px;
+  max-height: 108px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px 2px 2px;
+  gap: 5px;
+  padding: 12px 2px 2px;
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 100%);
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 100%);
 }
 .lk-broadcast-chat-feed::-webkit-scrollbar {
   display: none;
@@ -386,6 +388,33 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   align-items: flex-end;
   gap: 6px;
   max-width: min(280px, calc(100% - 140px));
+}
+.lk-broadcast-scoreboard--inline {
+  position: relative;
+  top: auto;
+  inset-inline-end: auto;
+  z-index: 32;
+  max-width: none;
+  flex-shrink: 0;
+}
+.lk-broadcast-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 30;
+  border-bottom: 1px solid var(--lk-border, var(--border, rgba(148, 163, 184, 0.2)));
+}
+.lk-broadcast-topbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 .lk-broadcast-points-pill {
   display: inline-flex;
@@ -499,6 +528,11 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   .lk-studio-grid {
     grid-template-columns: 1fr;
   }
+  .lk-studio-grid--multi {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-content: start;
+    padding-bottom: 156px;
+  }
 }
 @media (max-width: 639px) {
   .lk-host-badge {
@@ -557,13 +591,17 @@ export const LIVEKIT_RESPONSIVE_CSS = `
     inset-inline-end: 8px;
   }
   .lk-broadcast-overlay {
-    bottom: 10px;
-    right: 10px;
-    width: min(310px, calc(100% - 20px));
-    gap: 6px;
+    bottom: 8px;
+    right: 8px;
+    width: min(296px, calc(100% - 16px));
+    gap: 5px;
   }
   .lk-broadcast-chat-feed {
-    max-height: 150px;
+    max-height: 92px;
+  }
+  .lk-broadcast-topbar {
+    padding: 6px 8px;
+    gap: 6px;
   }
   .lk-broadcast-scoreboard {
     top: 10px;

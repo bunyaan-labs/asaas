@@ -1,7 +1,13 @@
 import type { Endpoint } from 'payload'
 import { EgressStatus } from 'livekit-server-sdk'
 import { resolveRuntimeLiveKitConfig } from '../config'
-import { verifyAndParseWebhook, resolveRoomStatusFromEvent } from '../services/webhook.service'
+import {
+  isPrimaryBroadcastHostLeaving,
+  verifyAndParseWebhook,
+  resolveRoomStatusFromEvent,
+} from '../services/webhook.service'
+import { deleteLiveKitRoom, sendRoomData } from '../services/room.service'
+import { encodeDataPacket, LIVEKIT_DATA_TOPICS } from '../sdk/protocol'
 import { extractRelationId } from '../services/authz.service'
 import { writeLiveAuditLog } from '../services/audit.service'
 
@@ -155,6 +161,60 @@ export function createWebhookEndpoint(basePath: string): Endpoint[] {
               } catch (hookErr) {
                 console.warn('[@bunyaan/payload-livekit] onSessionEnded hook failed:', hookErr)
               }
+            }
+
+            // If the primary host leaves an active live broadcast in any way,
+            // end the broadcast immediately for all remaining participants & co-hosts.
+            try {
+              const matchedRooms = await req.payload.find({
+                collection: 'live-rooms' as any,
+                where: { livekitRoomName: { equals: event.room.name } },
+                limit: 1,
+                depth: 0,
+                overrideAccess: true,
+                context: { internalLiveKitRead: true },
+              })
+              const roomDoc = matchedRooms?.docs?.[0] as any
+              if (isPrimaryBroadcastHostLeaving(event.participant, roomDoc)) {
+                try {
+                  await sendRoomData(
+                    event.room.name,
+                    encodeDataPacket({
+                      type: 'room',
+                      action: 'ended',
+                      reason: 'host_left_broadcast',
+                    }),
+                    undefined,
+                    { topic: LIVEKIT_DATA_TOPICS.room, payload: req.payload },
+                  )
+                } catch {
+                  // Room may already be empty
+                }
+                try {
+                  await deleteLiveKitRoom(event.room.name, req.payload)
+                } catch {
+                  // Best-effort SFU teardown
+                }
+                await req.payload.update({
+                  collection: 'live-rooms' as any,
+                  id: String(roomDoc.id),
+                  data: { status: 'ended' } as any,
+                  overrideAccess: true,
+                  context: { internalLiveKitRead: true },
+                })
+                await writeLiveAuditLog({
+                  payload: req.payload,
+                  eventType: 'session_ended',
+                  roomId: roomDoc.id,
+                  metadata: {
+                    livekitRoomName: event.room.name,
+                    event: eventName,
+                    reason: 'host_left_broadcast',
+                  },
+                })
+              }
+            } catch (endErr) {
+              console.warn('[@bunyaan/payload-livekit] host-leave broadcast teardown warning:', endErr)
             }
           }
 
