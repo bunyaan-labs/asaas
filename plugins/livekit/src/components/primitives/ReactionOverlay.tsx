@@ -1,10 +1,12 @@
 'use client'
-import React, { useState, useEffect } from 'react'
+import React from 'react'
 
 export interface Reaction {
   id: string
   emoji: string
   sender?: string
+  lanePercent?: number
+  swayPx?: number
 }
 
 export interface ReactionOverlayProps {
@@ -15,18 +17,38 @@ export interface ReactionOverlayProps {
 export function ReactionOverlay({ reactions, className }: ReactionOverlayProps) {
   return (
     <div
-      className={className}
+      className={className ? `lk-reaction-overlay ${className}` : 'lk-reaction-overlay'}
+      data-testid="lk-reaction-overlay"
+      aria-live="polite"
       style={{
-        position: 'absolute', bottom: 80, right: 16,
-        display: 'flex', flexDirection: 'column', alignItems: 'flex-end',
-        gap: 4, pointerEvents: 'none',
+        position: 'absolute',
+        inset: 0,
+        overflow: 'hidden',
+        pointerEvents: 'none',
+        zIndex: 25,
       }}
     >
-      {reactions.slice(-5).map((r) => (
-        <span key={r.id} style={{ fontSize: 28, animation: 'float-up 2s ease-out forwards' }}>
-          {r.emoji}
-        </span>
-      ))}
+      {reactions.slice(-16).map((r, idx) => {
+        const lane = r.lanePercent ?? 72 + (idx % 4) * 5
+        const sway = r.swayPx ?? (idx % 2 === 0 ? 12 : -12)
+        return (
+          <div
+            key={r.id}
+            className="lk-floating-reaction"
+            style={
+              {
+                left: `${lane}%`,
+                '--lk-sway': `${sway}px`,
+              } as React.CSSProperties
+            }
+          >
+            <span className="lk-floating-reaction-emoji" aria-hidden="true">
+              {r.emoji}
+            </span>
+            {r.sender && <span className="lk-floating-reaction-sender">{r.sender}</span>}
+          </div>
+        )
+      })}
     </div>
   )
 }

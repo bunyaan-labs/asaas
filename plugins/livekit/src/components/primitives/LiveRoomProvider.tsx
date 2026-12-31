@@ -1,11 +1,23 @@
 'use client'
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
-import { Room, RoomEvent, ConnectionState, ExternalE2EEKeyProvider } from 'livekit-client'
+import {
+  Room,
+  RoomEvent,
+  ConnectionState,
+  DisconnectReason,
+  ExternalE2EEKeyProvider,
+} from 'livekit-client'
 import type { LocalParticipant, RemoteParticipant } from 'livekit-client'
 import { RoomAudioRenderer } from './RoomAudioRenderer'
 import { useLiveKitClient } from './LiveKitClientProvider'
 import type { LiveKitApiClient } from '../../sdk/client'
 import type { ChatMessage } from '../../hooks/useLiveChat'
+import { isWaitingRoomParticipant } from '../../utils/participantRole'
+import {
+  decodeDataPacket,
+  LIVEKIT_DATA_TOPICS,
+  type RoomLifecycleDataPacket,
+} from '../../sdk/protocol'
 
 const MAX_CHAT_MESSAGES = 500
 const CHAT_TOPIC = 'chat'
@@ -20,8 +32,13 @@ export interface LiveRoomContextValue {
   remoteParticipants: RemoteParticipant[]
   activeSpeakers: RemoteParticipant[]
   error: Error | null
+  disconnectReason?: DisconnectReason | null
+  roomEnded?: boolean
+  leftRoom?: boolean
   connect: (token: string, serverUrl: string) => Promise<void>
-  disconnect: () => Promise<void>
+  disconnect: (options?: { endedForAll?: boolean }) => Promise<void>
+  reconnect?: () => Promise<void>
+  rejoin?: () => Promise<void>
   /** Session-scoped in-memory chat history (persists across sidebar/tab switches). */
   chatMessages?: ChatMessage[]
   chatUnreadCount?: number
@@ -57,6 +74,7 @@ export interface LiveRoomProviderProps {
   password?: string
   onConnected?: (room: Room) => void
   onDisconnected?: () => void
+  onRoomEnded?: () => void
   onError?: (err: Error) => void
   children: React.ReactNode | ((ctx: LiveRoomContextValue) => React.ReactNode)
 }
@@ -75,6 +93,7 @@ export function LiveRoomProvider({
   password,
   onConnected,
   onDisconnected,
+  onRoomEnded,
   onError,
   children,
 }: LiveRoomProviderProps) {
@@ -93,10 +112,16 @@ export function LiveRoomProvider({
   const [activeSpeakers, setActiveSpeakers] = useState<RemoteParticipant[]>([])
   const [inWaitingRoom, setInWaitingRoom] = useState(Boolean(initialInWaitingRoom))
   const [error, setError] = useState<Error | null>(null)
+  const [disconnectReason, setDisconnectReason] = useState<DisconnectReason | null>(null)
+  const [roomEnded, setRoomEnded] = useState(false)
+  const [leftRoom, setLeftRoom] = useState(false)
   const [mediaError, setMediaError] = useState<string | null>(null)
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
   const [chatUnreadCount, setChatUnreadCount] = useState(0)
   const mountedRef = useRef(true)
+  const roomEndedRef = useRef(false)
+  const manualDisconnectRef = useRef(false)
+  const lastCredentialsRef = useRef<{ token: string; serverUrl: string } | null>(null)
   const chatSeqRef = useRef(0)
   const connectAttemptRef = useRef(0)
 
@@ -108,15 +133,23 @@ export function LiveRoomProvider({
   // Keep consumer callbacks in refs so inline arrow props never tear down the room
   const onConnectedRef = useRef(onConnected)
   const onDisconnectedRef = useRef(onDisconnected)
+  const onRoomEndedRef = useRef(onRoomEnded)
   const onErrorRef = useRef(onError)
   onConnectedRef.current = onConnected
   onDisconnectedRef.current = onDisconnected
+  onRoomEndedRef.current = onRoomEnded
   onErrorRef.current = onError
+  roomEndedRef.current = roomEnded
 
-  // Reset in-memory chat history only when switching to a different room slug
+  // Reset in-memory chat history & ended state only when switching to a different room slug
   useEffect(() => {
     setChatMessages([])
     setChatUnreadCount(0)
+    setRoomEnded(false)
+    setLeftRoom(false)
+    setDisconnectReason(null)
+    roomEndedRef.current = false
+    manualDisconnectRef.current = false
   }, [slug])
 
   // Subscribe to chat packets at the room provider level so messages persist
@@ -184,7 +217,11 @@ export function LiveRoomProvider({
 
   const updateRemote = useCallback(() => {
     if (!mountedRef.current) return
-    setRemoteParticipants(Array.from(room.remoteParticipants.values()))
+    setRemoteParticipants(
+      Array.from(room.remoteParticipants.values()).filter(
+        (p) => !isWaitingRoomParticipant(p),
+      ),
+    )
   }, [room])
 
   useEffect(() => {
@@ -197,6 +234,7 @@ export function LiveRoomProvider({
       participant?: { isLocal?: boolean; identity?: string; permissions?: { canPublish?: boolean; canSubscribe?: boolean } },
     ) => {
       if (!mountedRef.current) return
+      updateRemote()
       const target = participant ?? room.localParticipant
       if (!target) return
       if (participant && !participant.isLocal && participant.identity !== room.localParticipant?.identity) {
@@ -213,6 +251,11 @@ export function LiveRoomProvider({
     const onRoomConnected = () => {
       if (!mountedRef.current) return
       setError(null)
+      setRoomEnded(false)
+      setLeftRoom(false)
+      setDisconnectReason(null)
+      roomEndedRef.current = false
+      manualDisconnectRef.current = false
       syncLocalPermissions()
       updateRemote()
       onConnectedRef.current?.(room)
@@ -222,12 +265,39 @@ export function LiveRoomProvider({
       syncLocalPermissions()
       updateRemote()
     }
-    const onRoomDisconnected = () => {
+    const onRoomDisconnected = (reason?: DisconnectReason) => {
       if (mountedRef.current) {
         setRemoteParticipants([])
         setActiveSpeakers([])
+        setDisconnectReason(reason ?? null)
+      }
+      const isRoomClosed =
+        reason === DisconnectReason.ROOM_DELETED ||
+        reason === DisconnectReason.ROOM_CLOSED
+      if (isRoomClosed && !roomEndedRef.current) {
+        roomEndedRef.current = true
+        if (mountedRef.current) setRoomEnded(true)
+        onRoomEndedRef.current?.()
       }
       onDisconnectedRef.current?.()
+    }
+    const onRoomLifecycleData = (
+      payload: Uint8Array,
+      participant?: { identity?: string },
+      _kind?: unknown,
+      topic?: string,
+    ) => {
+      // Only honor server-originated packets (`!participant`) — cannot be spoofed by clients
+      if (participant) return
+      if (topic && topic !== LIVEKIT_DATA_TOPICS.room) return
+      const parsed = decodeDataPacket<RoomLifecycleDataPacket>(payload)
+      if (!parsed || parsed.type !== 'room' || parsed.action !== 'ended') return
+      if (!roomEndedRef.current) {
+        roomEndedRef.current = true
+        if (mountedRef.current) setRoomEnded(true)
+        onRoomEndedRef.current?.()
+      }
+      void room.disconnect()
     }
     const onActiveSpeakers = (speakers: Array<{ isLocal: boolean }>) => {
       if (mountedRef.current) {
@@ -240,6 +310,7 @@ export function LiveRoomProvider({
       .on(RoomEvent.Connected, onRoomConnected)
       .on(RoomEvent.Reconnected, onRoomReconnected)
       .on(RoomEvent.Disconnected, onRoomDisconnected)
+      .on(RoomEvent.DataReceived, onRoomLifecycleData as any)
       .on(RoomEvent.ParticipantConnected, updateRemote)
       .on(RoomEvent.ParticipantDisconnected, updateRemote)
       .on(RoomEvent.ParticipantPermissionsChanged, syncLocalPermissions as any)
@@ -258,6 +329,7 @@ export function LiveRoomProvider({
         .off(RoomEvent.Connected, onRoomConnected)
         .off(RoomEvent.Reconnected, onRoomReconnected)
         .off(RoomEvent.Disconnected, onRoomDisconnected)
+        .off(RoomEvent.DataReceived, onRoomLifecycleData as any)
         .off(RoomEvent.ParticipantConnected, updateRemote)
         .off(RoomEvent.ParticipantDisconnected, updateRemote)
         .off(RoomEvent.ParticipantPermissionsChanged, syncLocalPermissions as any)
@@ -271,9 +343,12 @@ export function LiveRoomProvider({
   const connect = useCallback(
     async (token: string, serverUrl: string) => {
       const attemptId = ++connectAttemptRef.current
+      lastCredentialsRef.current = { token, serverUrl }
+      manualDisconnectRef.current = false
       try {
         setError(null)
         setMediaError(null)
+        setLeftRoom(false)
         if (e2ee?.passphrase && keyProviderRef.current) {
           await keyProviderRef.current.setKey(e2ee.passphrase)
           await (room as E2EERoom).setE2EEEnabled?.(true)
@@ -294,10 +369,81 @@ export function LiveRoomProvider({
     [room, e2ee?.passphrase],
   )
 
-  const disconnect = useCallback(async () => {
-    connectAttemptRef.current += 1
-    await room.disconnect()
-  }, [room])
+  const disconnect = useCallback(
+    async (options?: { endedForAll?: boolean }) => {
+      manualDisconnectRef.current = true
+      connectAttemptRef.current += 1
+      if (options?.endedForAll) {
+        roomEndedRef.current = true
+        if (mountedRef.current) {
+          setRoomEnded(true)
+          setLeftRoom(false)
+        }
+      }
+      await room.disconnect()
+      if (mountedRef.current && !roomEndedRef.current && !options?.endedForAll) {
+        setLeftRoom(true)
+      }
+    },
+    [room],
+  )
+
+  const reconnect = useCallback(async () => {
+    if (roomEndedRef.current || manualDisconnectRef.current) return
+    if (room.state !== ConnectionState.Disconnected) return
+    const creds = lastCredentialsRef.current
+    if (!creds) return
+    await connect(creds.token, creds.serverUrl)
+  }, [connect, room])
+
+  const rejoin = useCallback(async () => {
+    if (roomEndedRef.current) return
+    manualDisconnectRef.current = false
+    if (mountedRef.current) setLeftRoom(false)
+    const creds = lastCredentialsRef.current
+    if (creds) {
+      await connect(creds.token, creds.serverUrl)
+      return
+    }
+    try {
+      const d = await client.getToken({
+        roomSlug: slug,
+        participantName: 'Guest',
+        ...(password ? { password } : {}),
+      })
+      if (!mountedRef.current) return
+      if (!d.token || !d.serverUrl) {
+        throw new Error(
+          'LiveKit server URL or token missing. Configure your server in Admin → Settings → LiveKit Settings.',
+        )
+      }
+      setInWaitingRoom(Boolean(d.inWaitingRoom))
+      await connect(d.token, d.serverUrl)
+    } catch (err) {
+      if (!mountedRef.current) return
+      const e = err instanceof Error ? err : new Error('Token fetch failed')
+      setError(e)
+      onErrorRef.current?.(e)
+    }
+  }, [client, connect, password, slug])
+
+  // Recover dropped WebSocket after long mobile phone calls / app backgrounding
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return
+    const handleReturn = () => {
+      if (document.visibilityState !== 'visible') return
+      if (roomEndedRef.current || manualDisconnectRef.current) return
+      if (room.state === ConnectionState.Disconnected && lastCredentialsRef.current) {
+        void reconnect()
+      }
+    }
+    document.addEventListener('visibilitychange', handleReturn)
+    window.addEventListener('pageshow', handleReturn)
+    return () => {
+      document.removeEventListener('visibilitychange', handleReturn)
+      window.removeEventListener('pageshow', handleReturn)
+    }
+  }, [reconnect, room])
 
   // Auto-connect
   useEffect(() => {
@@ -346,8 +492,13 @@ export function LiveRoomProvider({
     remoteParticipants,
     activeSpeakers,
     error,
+    disconnectReason,
+    roomEnded,
+    leftRoom,
     connect,
     disconnect,
+    reconnect,
+    rejoin,
     chatMessages,
     chatUnreadCount,
     sendChatMessage,

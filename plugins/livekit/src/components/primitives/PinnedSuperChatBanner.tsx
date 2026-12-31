@@ -34,6 +34,7 @@ export function PinnedSuperChatBanner({
         backgroundColor: `${superChat.color}22`,
         border: `1px solid ${superChat.color}66`,
         color: lkTheme.text,
+        fontFamily: lkTheme.fontSans,
         position: 'relative',
       }}
     >

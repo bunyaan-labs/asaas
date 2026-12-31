@@ -19,6 +19,12 @@ export { useLiveCall } from '../hooks/useLiveCall'
 export type { UseLiveCallReturn, CallParty } from '../hooks/useLiveCall'
 export { useLiveChat } from '../hooks/useLiveChat'
 export type { UseLiveChatReturn, ChatMessage } from '../hooks/useLiveChat'
+export { useLiveReactions, LIVEKIT_REACTIONS } from '../hooks/useLiveReactions'
+export type {
+  UseLiveReactionsReturn,
+  UseLiveReactionsOptions,
+  LiveReaction,
+} from '../hooks/useLiveReactions'
 export { useLiveDevices } from '../hooks/useLiveDevices'
 export type { UseLiveDevicesReturn, MediaDevice } from '../hooks/useLiveDevices'
 export { useLiveShopping } from '../hooks/useLiveShopping'

@@ -123,8 +123,22 @@ export async function authorizeRoomJoin(options: {
     return { ok: false, status: 410, error: 'This room has ended.' }
   }
 
+  if (room.status === 'cancelled') {
+    return { ok: false, status: 410, error: 'This room has been cancelled.' }
+  }
+
   const hostOrAdmin = isRoomHostOrAdmin(user, room, config)
   const presenter = isRoomPresenter(user, room)
+
+  if (room.status === 'scheduled' && !hostOrAdmin) {
+    return {
+      ok: false,
+      status: 403,
+      error:
+        'This room is scheduled and has not started yet. Please wait for the host to start the meeting.',
+    }
+  }
+
   const access = typeof room.access === 'string' ? room.access : 'public'
   let previewDurationSeconds: number | undefined
 
@@ -167,7 +181,8 @@ export async function authorizeRoomJoin(options: {
 
   const storedPassword = typeof room.password === 'string' ? room.password : ''
   if (storedPassword && !hostOrAdmin) {
-    if (!password || !verifyRoomPassword(password, storedPassword)) {
+    const candidatePassword = typeof password === 'string' ? password : ''
+    if (!candidatePassword || !verifyRoomPassword(candidatePassword, storedPassword)) {
       return { ok: false, status: 403, error: 'Invalid or missing room password.' }
     }
   }

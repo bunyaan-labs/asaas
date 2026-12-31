@@ -81,7 +81,7 @@ export function LiveSubtitlesOverlay({
                 fontWeight: activeLanguage === lang ? 700 : 400,
                 backgroundColor:
                   activeLanguage === lang ? lkTheme.surfaceSubtle : 'transparent',
-                color: '#fff',
+                color: lkTheme.overlayText,
                 cursor: 'pointer',
               }}
             >
@@ -98,7 +98,7 @@ export function LiveSubtitlesOverlay({
           aria-live="polite"
           style={{
             backgroundColor: `rgba(0,0,0,${backgroundOpacity})`,
-            color: '#fff',
+            color: lkTheme.overlayText,
             padding: '8px 16px',
             borderRadius: 8,
             fontSize,
@@ -117,7 +117,7 @@ export function LiveSubtitlesOverlay({
         <div
           style={{
             backgroundColor: `rgba(0,0,0,${backgroundOpacity * 0.5})`,
-            color: lkTheme.textMuted,
+            color: lkTheme.overlayTextMuted,
             padding: '4px 12px',
             borderRadius: 6,
             fontSize: 12,

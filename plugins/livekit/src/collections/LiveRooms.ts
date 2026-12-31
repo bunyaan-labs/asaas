@@ -3,8 +3,10 @@ import { defaultIsAdmin, defaultIsEditor } from '../config'
 import {
   encryptLiveKitSecret,
   hashRoomPassword,
+  isMaskedPasswordPlaceholder,
   isMaskedSecret,
   maskLiveKitSecret,
+  stripPasswordMaskPlaceholder,
   tryDecryptLiveKitSecret,
 } from '../security/secrets'
 import { extractRelationId } from '../services/authz.service'
@@ -199,12 +201,23 @@ export function createLiveRoomsCollection(options: CreateLiveRoomsOptions = {}):
             next.livekitRoomName = `lk_${next.slug}_${Date.now()}`
           }
 
-          // Hash room password (preserving existing hash when admin submits masked placeholder)
+          // Hash room password (preserving existing hash only when admin submits exact masked placeholder)
           if (typeof next.password === 'string') {
-            if (isMaskedSecret(next.password)) {
-              next.password = originalDoc?.password
-            } else if (next.password.trim().length > 0) {
-              next.password = hashRoomPassword(next.password)
+            const trimmed = next.password.trim()
+            if (isMaskedPasswordPlaceholder(trimmed)) {
+              if (
+                typeof originalDoc?.password === 'string' &&
+                originalDoc.password.length > 0 &&
+                !isMaskedPasswordPlaceholder(originalDoc.password)
+              ) {
+                next.password = originalDoc.password
+              } else {
+                // Never overwrite DB hash with '••••••••' or undefined
+                delete next.password
+              }
+            } else {
+              const cleaned = stripPasswordMaskPlaceholder(trimmed).trim()
+              next.password = cleaned.length > 0 ? hashRoomPassword(cleaned) : ''
             }
           }
 
@@ -250,8 +263,8 @@ export function createLiveRoomsCollection(options: CreateLiveRoomsOptions = {}):
         },
       ],
       afterRead: [
-        ({ doc, req }) => {
-          if (!doc || req?.context?.internalLiveKitRead) return doc
+        ({ doc, req, context }) => {
+          if (!doc || context?.internalLiveKitRead || req?.context?.internalLiveKitRead) return doc
           const canViewSecrets = canReadRoomSecrets(req, doc, isAdmin)
 
           if (!canViewSecrets) {
@@ -425,7 +438,8 @@ export function createLiveRoomsCollection(options: CreateLiveRoomsOptions = {}):
         label: 'Room Password',
         access: { read: secretFieldRead },
         admin: {
-          description: 'Optional PIN for extra protection (stored hashed with scrypt).',
+          description:
+            'Optional room passcode (stored hashed with scrypt). Clear and type a new value to change, or leave •••••••• unchanged to keep the current password.',
         },
       },
       {

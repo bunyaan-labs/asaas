@@ -169,6 +169,23 @@ export function RoomAudioRenderer({ locale: explicitLocale }: RoomAudioRendererP
       }
     }
 
+    const handleForeground = () => {
+      if (document.visibilityState !== 'visible') return
+      sweepSubscribedAudio()
+      if (typeof room.startAudio === 'function') {
+        void room.startAudio().catch((err) => {
+          if (isAutoplayBlockedError(err)) {
+            setAudioBlocked(true)
+          }
+        })
+      }
+      for (const { el } of audioElsRef.current.values()) {
+        if (el.paused) {
+          tryPlayElement(el)
+        }
+      }
+    }
+
     room
       .on(RoomEvent.TrackSubscribed, onTrackSubscribed)
       .on(RoomEvent.TrackUnsubscribed, onTrackUnsubscribed)
@@ -178,7 +195,14 @@ export function RoomAudioRenderer({ locale: explicitLocale }: RoomAudioRendererP
       .on(RoomEvent.ParticipantDisconnected, onParticipantDisconnected)
       .on(RoomEvent.AudioPlaybackStatusChanged, syncPlaybackStatus)
 
+    document.addEventListener('visibilitychange', handleForeground)
+    window.addEventListener('pageshow', handleForeground)
+    window.addEventListener('focus', handleForeground)
+
     return () => {
+      document.removeEventListener('visibilitychange', handleForeground)
+      window.removeEventListener('pageshow', handleForeground)
+      window.removeEventListener('focus', handleForeground)
       room
         .off(RoomEvent.TrackSubscribed, onTrackSubscribed)
         .off(RoomEvent.TrackUnsubscribed, onTrackUnsubscribed)

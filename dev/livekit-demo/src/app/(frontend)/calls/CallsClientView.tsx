@@ -51,15 +51,15 @@ export function CallsClientView({ users, isSignedIn, hasCredentials }: CallsClie
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/"
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+            className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-card-foreground transition hover:bg-muted"
           >
             ← Back to Hub
           </Link>
-          <h1 className="text-2xl font-bold">1:1 Audio &amp; Video Calls</h1>
+          <h1 className="text-2xl font-bold text-foreground">1:1 Audio &amp; Video Calls</h1>
         </div>
 
-        <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
-          <p className="font-semibold text-slate-900">How the 1:1 Call Flow Works</p>
+        <section className="rounded-xl border border-border bg-card p-4 text-xs text-muted-foreground">
+          <p className="font-semibold text-card-foreground">How the 1:1 Call Flow Works</p>
           <p className="mt-1">
             1. Caller clicks <strong>Video Call</strong> or <strong>Voice Call</strong> →{' '}
             <code>POST /api/livekit/call/start</code> creates a private <code>members_only</code>{' '}
@@ -85,21 +85,21 @@ export function CallsClientView({ users, isSignedIn, hasCredentials }: CallsClie
         )}
 
         {!isSignedIn ? (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-700">
-            <p className="font-semibold text-slate-900">Sign in required</p>
+          <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
+            <p className="font-semibold text-card-foreground">Sign in required</p>
             <p className="mt-1">
               The <code>/api/livekit/call/start</code>, <code>/pending</code>,{' '}
               <code>/respond</code>, and <code>/end</code> endpoints require an authenticated user.
             </p>
             <Link
               href="/admin/login"
-              className="mt-4 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+              className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
             >
               Sign in via Admin
             </Link>
           </div>
         ) : users.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm text-slate-600">
+          <div className="rounded-xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">
             Create a second user in{' '}
             <Link className="underline" href="/admin/collections/users">
               Users
@@ -111,11 +111,11 @@ export function CallsClientView({ users, isSignedIn, hasCredentials }: CallsClie
             {users.map((u) => (
               <div
                 key={u.id}
-                className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-slate-900">{u.name || u.email}</p>
-                  <p className="truncate text-xs text-slate-500">{u.email}</p>
+                  <p className="truncate font-semibold text-card-foreground">{u.name || u.email}</p>
+                  <p className="truncate text-xs text-muted-foreground">{u.email}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <CallButton

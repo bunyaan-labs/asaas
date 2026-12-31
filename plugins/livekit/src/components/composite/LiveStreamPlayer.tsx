@@ -1,17 +1,15 @@
 'use client'
-import React, { useEffect, useRef, useState } from 'react'
-import { LiveRoomProvider } from '../primitives/LiveRoomProvider'
+import React, { useState } from 'react'
+import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveChat } from '../../hooks/useLiveChat'
-import type { Reaction } from '../primitives/ReactionOverlay'
+import { LIVEKIT_REACTIONS, useLiveReactions } from '../../hooks/useLiveReactions'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
-
-const REACTIONS = ['❤️', '👏', '🔥', '🎉', '😂', '😮']
 
 export interface LiveStreamPlayerProps {
   slug: string
@@ -21,6 +19,8 @@ export interface LiveStreamPlayerProps {
   enableReactions?: boolean
   showViewerCount?: boolean
   showFeaturedProducts?: boolean
+  onLeaveUrl?: string
+  onRoomEnded?: () => void
   locale?: LiveKitLocale
   className?: string
   style?: React.CSSProperties
@@ -30,36 +30,72 @@ function PlayerInner({
   enableChat,
   enableReactions,
   showViewerCount,
+  onLeaveUrl,
+  onRoomEnded,
   locale: explicitLocale,
 }: Omit<LiveStreamPlayerProps, 'slug' | 'token' | 'serverUrl' | 'className' | 'style'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
+  const { roomEnded } = useLiveRoomContext()
   const { participants, remoteParticipants } = useLiveParticipants()
   const { unreadCount } = useLiveChat()
-  const [reactions, setReactions] = useState<Reaction[]>([])
+  const { reactions, activeByParticipant, sendReaction } = useLiveReactions({
+    enabled: enableReactions,
+  })
   const [showChat, setShowChat] = useState(false)
   const showUnreadBadge = !showChat && unreadCount > 0
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
-  const reactionTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
-
-  useEffect(() => {
-    const timers = reactionTimersRef.current
-    return () => {
-      for (const timer of timers) clearTimeout(timer)
-      timers.clear()
-    }
-  }, [])
 
   const broadcaster = remoteParticipants[0] ?? null
   const viewerCount = participants.length
 
-  const sendReaction = (emoji: string) => {
-    const r: Reaction = { id: `${Date.now()}_${Math.random()}`, emoji }
-    setReactions((prev) => [...prev.slice(-10), r])
-    const timer = setTimeout(() => {
-      reactionTimersRef.current.delete(timer)
-      setReactions((prev) => prev.filter((x) => x.id !== r.id))
-    }, 2500)
-    reactionTimersRef.current.add(timer)
+  if (roomEnded) {
+    return (
+      <div
+        dir={dir}
+        data-testid="lk-room-ended"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100%',
+          width: '100%',
+          padding: 24,
+          boxSizing: 'border-box',
+          backgroundColor: lkTheme.bg,
+          color: lkTheme.text,
+          fontFamily: lkTheme.fontSans,
+          textAlign: 'center',
+          gap: 14,
+        }}
+      >
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.roomEndedTitle}</h2>
+        <p style={{ margin: 0, color: lkTheme.textMuted, fontSize: 15, maxWidth: 360 }}>
+          {t.roomEndedMsg}
+        </p>
+        {(onLeaveUrl || onRoomEnded) && (
+          <button
+            type="button"
+            onClick={() => {
+              if (onLeaveUrl) window.location.href = onLeaveUrl
+              else onRoomEnded?.()
+            }}
+            style={{
+              padding: '10px 18px',
+              borderRadius: lkTheme.radius,
+              border: 'none',
+              backgroundColor: lkTheme.primary,
+              color: lkTheme.primaryText,
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {t.returnHome}
+          </button>
+        )}
+      </div>
+    )
   }
 
   return (
@@ -71,6 +107,7 @@ function PlayerInner({
         width: '100%',
         backgroundColor: lkTheme.bg,
         color: lkTheme.text,
+        fontFamily: lkTheme.fontSans,
         position: 'relative',
         overflow: 'hidden',
       }}
@@ -81,6 +118,7 @@ function PlayerInner({
         {broadcaster ? (
           <ParticipantTile
             participant={broadcaster}
+            activeReaction={activeByParticipant[broadcaster.identity] ?? null}
             showNameTag={false}
             locale={locale}
             style={{ width: '100%', height: '100%', borderRadius: 0 }}
@@ -116,7 +154,7 @@ function PlayerInner({
           <span
             style={{
               backgroundColor: lkTheme.danger,
-              color: '#fff',
+              color: lkTheme.dangerText,
               padding: '2px 8px',
               borderRadius: 4,
               fontWeight: 700,
@@ -130,7 +168,7 @@ function PlayerInner({
               aria-label={`${viewerCount} viewers`}
               style={{
                 backgroundColor: lkTheme.overlay,
-                color: '#fff',
+                color: lkTheme.overlayText,
                 padding: '2px 8px',
                 borderRadius: 4,
                 fontSize: 12,
@@ -143,22 +181,36 @@ function PlayerInner({
         </div>
 
         {enableReactions && (
-          <div className="lk-stream-reactions">
-            <ReactionOverlay reactions={reactions} />
-            <div className="lk-stream-reaction-row">
-              {REACTIONS.map((emoji) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  aria-label={`React ${emoji}`}
-                  onClick={() => sendReaction(emoji)}
-                  style={{ fontSize: 20, background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
-                >
-                  {emoji}
-                </button>
-              ))}
+          <>
+            <ReactionOverlay
+              reactions={reactions.map((r) => ({
+                id: r.id,
+                emoji: r.emoji,
+                sender: r.senderName,
+                lanePercent: r.lanePercent,
+                swayPx: r.swayPx,
+              }))}
+            />
+            <div className="lk-stream-reactions" style={{ zIndex: 26 }}>
+              <div className="lk-stream-reaction-row">
+                {LIVEKIT_REACTIONS.map((item) => {
+                  const label = locale === 'ar' ? item.labelAr : item.labelEn
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      aria-label={`${t.reactWith} ${label}`}
+                      title={label}
+                      onClick={() => sendReaction(item.emoji)}
+                      style={{ fontSize: 20, background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
+                    >
+                      {item.emoji}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
-          </div>
+          </>
         )}
 
         {enableChat && (
@@ -176,7 +228,7 @@ function PlayerInner({
               gap: 6,
               padding: '8px 16px',
               backgroundColor: lkTheme.overlay,
-              color: '#fff',
+              color: lkTheme.overlayText,
               border: `1px solid ${lkTheme.border}`,
               borderRadius: 8,
               cursor: 'pointer',
@@ -197,7 +249,7 @@ function PlayerInner({
                   padding: '0 5px',
                   borderRadius: 999,
                   backgroundColor: lkTheme.danger,
-                  color: '#fff',
+                  color: lkTheme.dangerText,
                   fontSize: 10,
                   fontWeight: 700,
                   lineHeight: 1,
@@ -218,6 +270,7 @@ function PlayerInner({
           aria-label={t.liveChat}
           style={{
             backgroundColor: lkTheme.surface,
+            color: lkTheme.surfaceText,
             borderInlineStart: `1px solid ${lkTheme.border}`,
           }}
         >
@@ -261,10 +314,16 @@ function PlayerInner({
   )
 }
 
-export function LiveStreamPlayer({ slug, token, serverUrl, ...rest }: LiveStreamPlayerProps) {
+export function LiveStreamPlayer({
+  slug,
+  token,
+  serverUrl,
+  onRoomEnded,
+  ...rest
+}: LiveStreamPlayerProps) {
   return (
-    <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl}>
-      <PlayerInner {...rest} />
+    <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl} onRoomEnded={onRoomEnded}>
+      <PlayerInner onRoomEnded={onRoomEnded} {...rest} />
     </LiveRoomProvider>
   )
 }

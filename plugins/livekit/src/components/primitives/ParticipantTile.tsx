@@ -22,6 +22,12 @@ export interface ParticipantTileProps {
   canMute?: boolean
   /** Callback invoked when the host taps mute on a remote participant tile. */
   onMute?: (identity: string, trackSid: string, muted: boolean) => void
+  /** Latest transient reaction emoji sent by this participant. */
+  activeReaction?: { id: string; emoji: string } | null
+  /** Whether this tile is currently expanded into spotlight layout. */
+  isExpanded?: boolean
+  /** Callback to toggle spotlight/fullscreen expansion for this tile. */
+  onToggleExpand?: (identity: string) => void
   onPin?: (identity: string) => void
   className?: string
   style?: React.CSSProperties
@@ -63,6 +69,9 @@ export function ParticipantTile({
   hostId,
   canMute = false,
   onMute,
+  activeReaction = null,
+  isExpanded = false,
+  onToggleExpand,
   onPin,
   className,
   style,
@@ -135,9 +144,11 @@ export function ParticipantTile({
       }
       style={{
         position: 'relative',
-        borderRadius: '12px',
+        borderRadius: lkTheme.radius,
         overflow: 'hidden',
         backgroundColor: lkTheme.surface,
+        border: `1px solid ${lkTheme.border}`,
+        fontFamily: lkTheme.fontSans,
         aspectRatio: '16/9',
         outline: isActiveSpeaker ? `2px solid ${lkTheme.success}` : undefined,
         cursor: onPin ? 'pointer' : undefined,
@@ -184,6 +195,7 @@ export function ParticipantTile({
 
       {showHostBadge && (
         <div
+          className="lk-host-badge"
           data-testid="lk-host-badge"
           style={{
             position: 'absolute',
@@ -192,8 +204,8 @@ export function ParticipantTile({
             display: 'inline-flex',
             alignItems: 'center',
             gap: 4,
-            backgroundColor: '#f59e0b',
-            color: '#0f172a',
+            backgroundColor: lkTheme.primary,
+            color: lkTheme.primaryText,
             borderRadius: 999,
             padding: '2px 8px',
             fontSize: 11,
@@ -205,6 +217,32 @@ export function ParticipantTile({
         >
           <span aria-hidden="true">★</span>
           <span>{t.host}</span>
+        </div>
+      )}
+
+      {activeReaction && (
+        <div
+          key={activeReaction.id}
+          className="lk-tile-reaction"
+          data-testid="lk-tile-reaction"
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: 8,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            backgroundColor: lkTheme.overlay,
+            color: lkTheme.overlayText,
+            borderRadius: 999,
+            padding: '3px 10px',
+            fontSize: 18,
+            lineHeight: 1.2,
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.35)',
+            pointerEvents: 'none',
+            zIndex: 3,
+          }}
+        >
+          {activeReaction.emoji}
         </div>
       )}
 
@@ -230,8 +268,8 @@ export function ParticipantTile({
             padding: '0 8px',
             borderRadius: 999,
             border: `1px solid ${lkTheme.border}`,
-            backgroundColor: 'rgba(15, 23, 42, 0.8)',
-            color: '#fff',
+            backgroundColor: lkTheme.overlay,
+            color: lkTheme.overlayText,
             fontSize: 12,
             fontWeight: 600,
             cursor: 'pointer',
@@ -256,7 +294,7 @@ export function ParticipantTile({
             backgroundColor: lkTheme.overlay,
             borderRadius: 6,
             padding: '2px 8px',
-            color: lkTheme.text,
+            color: lkTheme.overlayText,
             fontSize: 12,
           }}
         >
@@ -270,9 +308,84 @@ export function ParticipantTile({
           )}
           <span>{displayName}</span>
           {participant.isLocal && (
-            <span style={{ color: lkTheme.textMuted, fontSize: 10 }}>({t.you})</span>
+            <span style={{ color: lkTheme.overlayTextMuted, fontSize: 10 }}>({t.you})</span>
           )}
         </div>
+      )}
+
+      {onToggleExpand && (
+        <button
+          type="button"
+          data-testid="lk-tile-expand-btn"
+          aria-pressed={Boolean(isExpanded)}
+          title={isExpanded ? t.restoreLayout : t.expandTile}
+          aria-label={isExpanded ? t.restoreLayout : `${t.expandTile} (${displayName})`}
+          onClick={(e) => {
+            e.stopPropagation()
+            onToggleExpand(participant.identity)
+          }}
+          style={{
+            position: 'absolute',
+            bottom: 8,
+            insetInlineEnd: 8,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+            minWidth: 32,
+            height: 32,
+            padding: isExpanded ? '0 10px' : '0 8px',
+            borderRadius: 8,
+            border: `1px solid ${isExpanded ? lkTheme.primary : lkTheme.border}`,
+            backgroundColor: isExpanded ? lkTheme.primary : lkTheme.overlay,
+            color: isExpanded ? lkTheme.primaryText : lkTheme.overlayText,
+            fontSize: 12,
+            fontWeight: 600,
+            cursor: 'pointer',
+            touchAction: 'manipulation',
+            WebkitTapHighlightColor: 'transparent',
+            zIndex: 2,
+          }}
+        >
+          {isExpanded ? (
+            <>
+              <svg
+                aria-hidden="true"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="4 14 10 14 10 20" />
+                <polyline points="20 10 14 10 14 4" />
+                <line x1="14" y1="10" x2="21" y2="3" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+              <span>{t.restoreLayout}</span>
+            </>
+          ) : (
+            <svg
+              aria-hidden="true"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          )}
+        </button>
       )}
     </div>
   )

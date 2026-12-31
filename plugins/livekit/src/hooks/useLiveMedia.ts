@@ -1,7 +1,7 @@
 'use client'
 import { useState, useCallback, useContext, useEffect, useRef } from 'react'
 import { ConnectionState, RoomEvent, Track } from 'livekit-client'
-import type { LocalVideoTrack, LocalAudioTrack } from 'livekit-client'
+import type { LocalVideoTrack, LocalAudioTrack, LocalParticipant } from 'livekit-client'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
 
 export interface UseLiveMediaReturn {
@@ -18,6 +18,83 @@ export interface UseLiveMediaReturn {
   toggleMic: () => Promise<void>
   toggleCamera: () => Promise<void>
   toggleScreenShare: () => Promise<void>
+}
+
+const OS_AUDIO_RETRY_DELAY_MS = 350
+
+function isBusyDeviceError(err: unknown): boolean {
+  const name = err && typeof err === 'object' ? String((err as { name?: unknown }).name ?? '') : ''
+  return name === 'NotReadableError' || name === 'TrackStartError'
+}
+
+/**
+ * Detects when a local microphone track has been killed or hardware-muted by
+ * a mobile OS interruption (such as an incoming/outgoing phone call).
+ */
+export function isAudioTrackInterrupted(
+  audioTrack: { mediaStreamTrack?: { readyState?: string; muted?: boolean } } | null | undefined,
+): boolean {
+  const mst = audioTrack?.mediaStreamTrack
+  if (!mst) return true
+  return mst.readyState === 'ended' || mst.muted === true
+}
+
+async function enableMicWithBusyRetry(
+  lp: Pick<LocalParticipant, 'setMicrophoneEnabled'>,
+): Promise<void> {
+  try {
+    await lp.setMicrophoneEnabled(true)
+  } catch (err) {
+    if (!isBusyDeviceError(err)) throw err
+    await new Promise((resolve) => setTimeout(resolve, OS_AUDIO_RETRY_DELAY_MS))
+    await lp.setMicrophoneEnabled(true)
+  }
+}
+
+/**
+ * Attempts to recover an interrupted local microphone track after a phone call:
+ *   1. Tries `track.restartTrack()` + `setMicrophoneEnabled(true)`.
+ *   2. If that fails or leaves the track `ended`/`muted` (common on iOS Safari),
+ *      unpublishes the dead track and requests a brand-new `getUserMedia` stream
+ *      (with a single retry if the mobile OS is still releasing audio focus).
+ */
+export async function reacquireMicrophone(
+  lp: Pick<LocalParticipant, 'getTrackPublication' | 'setMicrophoneEnabled' | 'unpublishTrack'>,
+): Promise<void> {
+  const pub = lp.getTrackPublication(Track.Source.Microphone)
+  const track = pub?.audioTrack as LocalAudioTrack | undefined
+
+  if (track) {
+    let restartFailed = false
+    try {
+      if (typeof track.restartTrack === 'function') {
+        await track.restartTrack()
+      } else {
+        restartFailed = true
+      }
+      if (!restartFailed) {
+        await lp.setMicrophoneEnabled(true)
+      }
+    } catch {
+      restartFailed = true
+    }
+
+    const refreshedTrack = lp.getTrackPublication(Track.Source.Microphone)?.audioTrack as
+      | LocalAudioTrack
+      | undefined
+
+    if (!restartFailed && refreshedTrack && !isAudioTrackInterrupted(refreshedTrack)) {
+      return
+    }
+
+    try {
+      await lp.unpublishTrack(track, true)
+    } catch {
+      // Track may already be stopped/unpublished
+    }
+  }
+
+  await enableMicWithBusyRetry(lp)
 }
 
 function formatMediaError(err: unknown, kind: 'microphone' | 'camera' | 'screen share'): string {
@@ -84,6 +161,8 @@ export function useLiveMedia(): UseLiveMediaReturn {
   const micPendingRef = useRef(false)
   const cameraPendingRef = useRef(false)
   const sharePendingRef = useRef(false)
+  const wasInterruptedRef = useRef(false)
+  const wantedMicEnabledRef = useRef(false)
 
   const reportError = useCallback(
     (msg: string | null) => {
@@ -107,22 +186,37 @@ export function useLiveMedia(): UseLiveMediaReturn {
       setLocalAudioTrack(null)
       return
     }
-    setIsMicEnabled(lp.isMicrophoneEnabled)
+    const audioTrack =
+      (lp.getTrackPublication(Track.Source.Microphone)?.audioTrack as
+        | LocalAudioTrack
+        | undefined) ?? null
+    const interrupted = Boolean(audioTrack && isAudioTrackInterrupted(audioTrack))
+    if (interrupted && lp.isMicrophoneEnabled) {
+      wasInterruptedRef.current = true
+      wantedMicEnabledRef.current = true
+    }
+
+    setIsMicEnabled(Boolean(lp.isMicrophoneEnabled && !interrupted && !wasInterruptedRef.current))
     setIsCameraEnabled(lp.isCameraEnabled)
     setIsScreenSharing(lp.isScreenShareEnabled)
     setLocalVideoTrack(
       (lp.getTrackPublication(Track.Source.Camera)?.videoTrack as LocalVideoTrack | undefined) ??
         null,
     )
-    setLocalAudioTrack(
-      (lp.getTrackPublication(Track.Source.Microphone)?.audioTrack as LocalAudioTrack | undefined) ??
-        null,
-    )
+    setLocalAudioTrack(audioTrack)
   }, [room])
 
   useEffect(() => {
     if (!room) return
     syncFromParticipant()
+
+    const handleSilenceDetected = () => {
+      if (room.localParticipant?.isMicrophoneEnabled) {
+        wasInterruptedRef.current = true
+        wantedMicEnabledRef.current = true
+      }
+      syncFromParticipant()
+    }
 
     room
       .on(RoomEvent.Connected, syncFromParticipant)
@@ -133,6 +227,7 @@ export function useLiveMedia(): UseLiveMediaReturn {
       .on(RoomEvent.LocalTrackSubscribed, syncFromParticipant)
       .on(RoomEvent.TrackMuted, syncFromParticipant)
       .on(RoomEvent.TrackUnmuted, syncFromParticipant)
+      .on(RoomEvent.LocalAudioSilenceDetected, handleSilenceDetected)
 
     return () => {
       room
@@ -144,8 +239,86 @@ export function useLiveMedia(): UseLiveMediaReturn {
         .off(RoomEvent.LocalTrackSubscribed, syncFromParticipant)
         .off(RoomEvent.TrackMuted, syncFromParticipant)
         .off(RoomEvent.TrackUnmuted, syncFromParticipant)
+        .off(RoomEvent.LocalAudioSilenceDetected, handleSilenceDetected)
     }
   }, [room, syncFromParticipant])
+
+  // Watch native MediaStreamTrack lifecycle so phone-call interruptions update state immediately
+  useEffect(() => {
+    const mst = localAudioTrack?.mediaStreamTrack
+    if (!mst || typeof mst.addEventListener !== 'function') return
+
+    const onInterrupted = () => {
+      if (room?.localParticipant?.isMicrophoneEnabled) {
+        wasInterruptedRef.current = true
+        wantedMicEnabledRef.current = true
+      }
+      syncFromParticipant()
+    }
+    const onUnmute = () => {
+      if (mst.readyState === 'live') {
+        wasInterruptedRef.current = false
+      }
+      syncFromParticipant()
+    }
+
+    mst.addEventListener('ended', onInterrupted)
+    mst.addEventListener('mute', onInterrupted)
+    mst.addEventListener('unmute', onUnmute)
+    return () => {
+      mst.removeEventListener('ended', onInterrupted)
+      mst.removeEventListener('mute', onInterrupted)
+      mst.removeEventListener('unmute', onUnmute)
+    }
+  }, [localAudioTrack, room, syncFromParticipant])
+
+  // Auto-recover interrupted microphone & audio playback when returning from a mobile phone call
+  useEffect(() => {
+    if (!room || typeof window === 'undefined' || typeof document === 'undefined') return
+
+    const handleForeground = () => {
+      if (document.visibilityState !== 'visible') return
+      if (typeof room.startAudio === 'function') {
+        void room.startAudio().catch(() => {})
+      }
+      const lp = room.localParticipant
+      if (!lp || room.state !== ConnectionState.Connected || micPendingRef.current) return
+      const currentTrack = lp.getTrackPublication(Track.Source.Microphone)?.audioTrack as
+        | LocalAudioTrack
+        | undefined
+      const needsRecovery =
+        (wantedMicEnabledRef.current || lp.isMicrophoneEnabled) &&
+        (wasInterruptedRef.current || (Boolean(currentTrack) && isAudioTrackInterrupted(currentTrack)))
+
+      if (!needsRecovery) return
+
+      micPendingRef.current = true
+      setIsTogglingMic(true)
+      void reacquireMicrophone(lp)
+        .then(() => {
+          wasInterruptedRef.current = false
+          reportError(null)
+        })
+        .catch(() => {
+          // Mobile OS/browser may require a user tap to re-open mic after a phone call
+          wasInterruptedRef.current = true
+        })
+        .finally(() => {
+          micPendingRef.current = false
+          setIsTogglingMic(false)
+          syncFromParticipant()
+        })
+    }
+
+    document.addEventListener('visibilitychange', handleForeground)
+    window.addEventListener('pageshow', handleForeground)
+    window.addEventListener('focus', handleForeground)
+    return () => {
+      document.removeEventListener('visibilitychange', handleForeground)
+      window.removeEventListener('pageshow', handleForeground)
+      window.removeEventListener('focus', handleForeground)
+    }
+  }, [room, reportError, syncFromParticipant])
 
   const toggleMic = useCallback(async () => {
     const lp = room?.localParticipant
@@ -154,6 +327,10 @@ export function useLiveMedia(): UseLiveMediaReturn {
     // Unlock audio playback directly inside this user gesture (crucial on iOS/Android)
     if (typeof room.startAudio === 'function') {
       void room.startAudio().catch(() => {})
+    }
+
+    if (room.state === ConnectionState.Disconnected && ctx?.reconnect && !ctx?.roomEnded) {
+      await ctx.reconnect()
     }
 
     if (room.state === ConnectionState.Disconnected || room.state === ConnectionState.Connecting) {
@@ -165,8 +342,33 @@ export function useLiveMedia(): UseLiveMediaReturn {
     setIsTogglingMic(true)
     reportError(null)
     try {
-      const next = !lp.isMicrophoneEnabled
-      await lp.setMicrophoneEnabled(next)
+      const currentTrack = lp.getTrackPublication(Track.Source.Microphone)?.audioTrack as
+        | LocalAudioTrack
+        | undefined
+      const interrupted =
+        wasInterruptedRef.current ||
+        (Boolean(currentTrack) && isAudioTrackInterrupted(currentTrack))
+      const shouldEnable = interrupted || !lp.isMicrophoneEnabled
+
+      if (shouldEnable) {
+        wantedMicEnabledRef.current = true
+        if (interrupted || (currentTrack && isAudioTrackInterrupted(currentTrack))) {
+          await reacquireMicrophone(lp)
+        } else {
+          await enableMicWithBusyRetry(lp)
+          const postTrack = lp.getTrackPublication(Track.Source.Microphone)?.audioTrack as
+            | LocalAudioTrack
+            | undefined
+          if (!postTrack || isAudioTrackInterrupted(postTrack)) {
+            await reacquireMicrophone(lp)
+          }
+        }
+        wasInterruptedRef.current = false
+      } else {
+        wantedMicEnabledRef.current = false
+        wasInterruptedRef.current = false
+        await lp.setMicrophoneEnabled(false)
+      }
       syncFromParticipant()
     } catch (err) {
       const msg = formatMediaError(err, 'microphone')
@@ -177,7 +379,7 @@ export function useLiveMedia(): UseLiveMediaReturn {
       micPendingRef.current = false
       setIsTogglingMic(false)
     }
-  }, [room, syncFromParticipant, reportError])
+  }, [room, ctx, syncFromParticipant, reportError])
 
   const toggleCamera = useCallback(async () => {
     const lp = room?.localParticipant
@@ -197,6 +399,18 @@ export function useLiveMedia(): UseLiveMediaReturn {
     reportError(null)
     try {
       const next = !lp.isCameraEnabled
+      if (next) {
+        const currentCam = lp.getTrackPublication(Track.Source.Camera)?.videoTrack as
+          | LocalVideoTrack
+          | undefined
+        if (currentCam && currentCam.mediaStreamTrack?.readyState === 'ended') {
+          try {
+            await lp.unpublishTrack(currentCam, true)
+          } catch {
+            // Track may already be unpublished
+          }
+        }
+      }
       await lp.setCameraEnabled(next)
       syncFromParticipant()
     } catch (err) {

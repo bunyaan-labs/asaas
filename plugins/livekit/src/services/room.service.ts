@@ -17,6 +17,11 @@ import type {
 } from '../types'
 import { writeLiveAuditLog } from './audit.service'
 import { extractRelationId, isRoomHostOrAdmin, resolveRoomBySlugOrName } from './authz.service'
+import {
+  encodeDataPacket,
+  LIVEKIT_DATA_TOPICS,
+  type RoomLifecycleDataPacket,
+} from '../sdk/protocol'
 
 async function getClient(
   payload?: BasePayload,
@@ -211,10 +216,12 @@ export async function createAndProvisionLiveRoom(
   const livekitRoomName = `lk_${slug}`
 
   const isLocalized = Boolean(payload.config?.localization)
+  const trimmedPassword = typeof options.password === 'string' ? options.password.trim() : ''
 
   const room = await payload.create({
     collection: 'live-rooms' as any,
     overrideAccess: true,
+    context: { internalLiveKitRead: true },
     ...(isLocalized && options.locale ? { locale: options.locale as any } : {}),
     data: {
       title,
@@ -223,9 +230,7 @@ export async function createAndProvisionLiveRoom(
       status: 'scheduled',
       access,
       ...(Array.isArray(options.allowedRoles) ? { allowedRoles: options.allowedRoles } : {}),
-      ...(typeof options.password === 'string' && options.password.length > 0
-        ? { password: options.password }
-        : {}),
+      ...(trimmedPassword ? { password: trimmedPassword } : {}),
       ...(options.scheduledStart ? { scheduledStart: options.scheduledStart } : {}),
       ...(options.scheduledEnd ? { scheduledEnd: options.scheduledEnd } : {}),
       host: effectiveHostId,
@@ -261,6 +266,47 @@ export async function createAndProvisionLiveRoom(
   }
 
   return room
+}
+
+/**
+ * Transitions a `scheduled` room to `live` when a host or admin starts it.
+ * Safe and idempotent — returns `false` if already live/ended or update fails.
+ */
+export async function markLiveRoomAsLiveIfScheduled(options: {
+  payload: BasePayload
+  room: Record<string, unknown>
+}): Promise<boolean> {
+  const { payload, room } = options
+  if (room.status !== 'scheduled' || room.id === undefined || room.id === null) {
+    return false
+  }
+  if (typeof payload.update !== 'function') {
+    return false
+  }
+  try {
+    await payload.update({
+      collection: 'live-rooms' as any,
+      id: String(room.id),
+      data: { status: 'live' } as any,
+      overrideAccess: true,
+      context: { internalLiveKitRead: true },
+    })
+    room.status = 'live'
+    try {
+      await writeLiveAuditLog({
+        payload,
+        eventType: 'session_started',
+        roomId: room.id as string | number,
+        metadata: { livekitRoomName: room.livekitRoomName, slug: room.slug },
+      })
+    } catch {
+      // Non-fatal audit log failure
+    }
+    return true
+  } catch (err) {
+    console.warn('[@bunyaan/payload-livekit] markLiveRoomAsLiveIfScheduled failed:', err)
+    return false
+  }
 }
 
 /**
@@ -305,9 +351,22 @@ export async function endLiveRoom(options: {
 
   if (typeof room.livekitRoomName === 'string' && room.livekitRoomName) {
     try {
-      await deleteLiveKitRoom(room.livekitRoomName, payload)
+      const encoded = encodeDataPacket<RoomLifecycleDataPacket>({
+        type: 'room',
+        action: 'ended',
+        reason: 'host_ended',
+      })
+      await sendRoomData(room.livekitRoomName, encoded, undefined, {
+        topic: LIVEKIT_DATA_TOPICS.room,
+        payload,
+      })
     } catch {
-      /* room may already be closed on SFU */
+      /* room may have no active participants or already be closed */
+    }
+    try {
+      await deleteLiveKitRoom(room.livekitRoomName, payload)
+    } catch (err) {
+      console.warn('[@bunyaan/payload-livekit] deleteLiveKitRoom failed:', err)
     }
   }
 
@@ -316,6 +375,7 @@ export async function endLiveRoom(options: {
     id: String(room.id),
     data: { status: 'ended' } as any,
     overrideAccess: true,
+    context: { internalLiveKitRead: true },
   })
 
   await writeLiveAuditLog({
