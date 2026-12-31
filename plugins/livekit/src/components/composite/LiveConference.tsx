@@ -17,6 +17,7 @@ import { WaitingRoomView } from '../primitives/WaitingRoomView'
 import { LobbyHostQueue } from '../primitives/LobbyHostQueue'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
+import { useLiveMedia } from '../../hooks/useLiveMedia'
 import { useLiveChat } from '../../hooks/useLiveChat'
 import { useLiveLobby } from '../../hooks/useLiveLobby'
 import { LIVEKIT_REACTIONS, useLiveReactions } from '../../hooks/useLiveReactions'
@@ -32,6 +33,7 @@ import {
 } from '../LiveKitUIProvider'
 import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
 import { isWaitingRoomParticipant } from '../../utils/participantRole'
+import { findActiveScreenSharer } from '../../utils/screenShare'
 import { playLobbyJoinSound, playRoomJoinSound } from '../../utils/notificationSound'
 
 export interface LiveConferenceProps extends LiveKitUICustomizationProps {
@@ -97,6 +99,7 @@ function ConferenceInner({
   const {
     roomSlug,
     connectionState,
+    localParticipant,
     error,
     mediaError,
     setMediaError,
@@ -105,6 +108,7 @@ function ConferenceInner({
     rejoin,
     inWaitingRoom: ctxInWaitingRoom,
   } = useLiveRoomContext()
+  const { toggleScreenShare } = useLiveMedia()
   const lobby = useLiveLobby({ isHost })
   const [showChat, setShowChat] = useState(false)
   const [showPeople, setShowPeople] = useState(false)
@@ -503,9 +507,15 @@ function ConferenceInner({
             : null
   const isErrorBanner = Boolean(error || mediaError)
 
-  const screenSharer = visibleRemoteParticipants.find((p) =>
-    p.getTrackPublication(Track.Source.ScreenShare),
-  )
+  const screenSharer = findActiveScreenSharer(visibleRemoteParticipants, localParticipant)
+  const prevScreenSharerIdRef = useRef<string | null>(null)
+  useEffect(() => {
+    const nextId = screenSharer?.identity ?? null
+    if (nextId && nextId !== prevScreenSharerIdRef.current) {
+      pinParticipant(null)
+    }
+    prevScreenSharerIdRef.current = nextId
+  }, [screenSharer?.identity, pinParticipant])
   const expandedParticipant =
     pinnedParticipant &&
     visibleParticipants.some((p) => p.identity === pinnedParticipant.identity)
@@ -685,6 +695,8 @@ function ConferenceInner({
             <div className="lk-conference-split">
               <ScreenShare
                 participant={screenSharer}
+                locale={locale}
+                onStopSharing={screenSharer.isLocal ? () => void toggleScreenShare() : undefined}
                 className="lk-conference-split-main"
               />
               <div className="lk-conference-filmstrip">

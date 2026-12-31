@@ -85,6 +85,14 @@ export const LIVEKIT_STRINGS = {
     youLeftHostMsg: 'The room is still live for other participants. You can rejoin anytime.',
     youLeftParticipantMsg: 'You have disconnected from this room.',
     rejoinRoom: 'Rejoin Room',
+    sharingScreen: 'is sharing screen',
+    youAreSharingScreen: 'You are sharing your screen',
+    connectingScreenShare: 'Connecting to shared screen…',
+    hidePreview: 'Hide preview',
+    showPreview: 'Show preview',
+    screenSharePreviewHidden: 'Screen preview hidden to avoid mirror effect.',
+    screenShareStoppedInBackground:
+      'Screen sharing stopped when you left the browser. Tap Share Screen to share again (mobile browsers restrict background screen capture).',
   },
   ar: {
     send: 'إرسال',
@@ -166,6 +174,14 @@ export const LIVEKIT_STRINGS = {
     youLeftHostMsg: 'لا تزال الغرفة مباشرة للمشاركين الآخرين. يمكنك إعادة الانضمام في أي وقت.',
     youLeftParticipantMsg: 'تم قطع اتصالك بهذه الغرفة.',
     rejoinRoom: 'إعادة الانضمام',
+    sharingScreen: 'يشارك الشاشة',
+    youAreSharingScreen: 'أنت تشارك شاشتك',
+    connectingScreenShare: 'جارٍ الاتصال بالشاشة المشاركة…',
+    hidePreview: 'إخفاء المعاينة',
+    showPreview: 'إظهار المعاينة',
+    screenSharePreviewHidden: 'تم إخفاء معاينة الشاشة لتجنب تكرار الصورة.',
+    screenShareStoppedInBackground:
+      'توقفت مشاركة الشاشة عند مغادرة المتصفح. اضغط على مشاركة الشاشة للمشاركة مجدداً (متصفحات الجوال تقيد التقاط الشاشة في الخلفية).',
   },
 } as const
 

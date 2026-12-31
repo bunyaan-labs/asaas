@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { ConnectionState } from 'livekit-client'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
+import { ScreenShareView } from '../primitives/ScreenShareView'
 import { ControlBar } from '../primitives/ControlBar'
 import { MicToggle } from '../primitives/MicToggle'
 import { CameraToggle } from '../primitives/CameraToggle'
@@ -10,8 +11,10 @@ import { ScreenShareToggle } from '../primitives/ScreenShareToggle'
 import { LeaveButton } from '../primitives/LeaveButton'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
+import { useLiveMedia } from '../../hooks/useLiveMedia'
 import { useLiveChat } from '../../hooks/useLiveChat'
 import { useLiveEgress } from '../../hooks/useLiveEgress'
+import { findActiveScreenSharer } from '../../utils/screenShare'
 import { lkTheme, themeToCssVars } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 import { renderLiveKitIcon } from '../icons'
@@ -51,6 +54,7 @@ function StudioInner({
   const resolvedIcons = useLiveKitIcons()
   const slots = useLiveKitComponents()
   const Tile = slots.ParticipantTile ?? ParticipantTile
+  const ScreenShare = slots.ScreenShareView ?? ScreenShareView
   const Bar = slots.ControlBar ?? ControlBar
   const Mic = slots.MicToggle ?? MicToggle
   const Camera = slots.CameraToggle ?? CameraToggle
@@ -60,9 +64,19 @@ function StudioInner({
   const RoomEnded = slots.RoomEndedView
   const RoomLeft = slots.RoomLeftView
   const themeVars = themeToCssVars(uiCtx.theme)
-  const { connectionState, error, mediaError, setMediaError, roomEnded, leftRoom, rejoin } =
-    useLiveRoomContext()
-  const { participants } = useLiveParticipants()
+  const {
+    connectionState,
+    localParticipant,
+    error,
+    mediaError,
+    setMediaError,
+    roomEnded,
+    leftRoom,
+    rejoin,
+  } = useLiveRoomContext()
+  const { participants, remoteParticipants } = useLiveParticipants()
+  const { toggleScreenShare } = useLiveMedia()
+  const screenSharer = findActiveScreenSharer(remoteParticipants, localParticipant)
   const { unreadCount } = useLiveChat()
   const { isRecording, startRecording, stopRecording } = useLiveEgress()
   const [showChat, setShowChat] = useState(false)
@@ -312,20 +326,36 @@ function StudioInner({
             )}
           </div>
         )}
-        <div
-          className="lk-conference-stage lk-studio-grid"
-          style={
-            {
-              flex: 1,
-              minHeight: 0,
-              '--lk-cols-desktop': String(Math.min(participants.length || 1, 2)),
-            } as React.CSSProperties
-          }
-        >
-          {participants.map((p) => (
-            <Tile key={p.identity} participant={p} locale={locale} />
-          ))}
-        </div>
+        {screenSharer ? (
+          <div className="lk-conference-stage lk-conference-split" style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+            <ScreenShare
+              participant={screenSharer}
+              locale={locale}
+              onStopSharing={screenSharer.isLocal ? () => void toggleScreenShare() : undefined}
+              className="lk-conference-split-main"
+            />
+            <div className="lk-conference-filmstrip">
+              {participants.map((p) => (
+                <Tile key={p.identity} participant={p} locale={locale} style={{ aspectRatio: '4/3' }} />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div
+            className="lk-conference-stage lk-studio-grid"
+            style={
+              {
+                flex: 1,
+                minHeight: 0,
+                '--lk-cols-desktop': String(Math.min(participants.length || 1, 2)),
+              } as React.CSSProperties
+            }
+          >
+            {participants.map((p) => (
+              <Tile key={p.identity} participant={p} locale={locale} />
+            ))}
+          </div>
+        )}
 
         {/* Controls */}
         <div style={{ borderTop: `1px solid ${lkTheme.border}`, flexShrink: 0, position: 'relative', zIndex: 20, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>

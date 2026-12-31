@@ -27,14 +27,44 @@ export function VideoTrackView({
     el.autoplay = true
     el.setAttribute('playsinline', 'true')
     el.setAttribute('webkit-playsinline', 'true')
-    track.attach(el)
-    const playPromise = el.play?.()
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Autoplay may defer until track receives frames or user gesture
-      })
+    const tryPlay = () => {
+      const playPromise = el.play?.()
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Autoplay may defer until track receives frames or user gesture
+        })
+      }
     }
+
+    track.attach(el)
+    tryPlay()
+
+    const onReady = () => tryPlay()
+    const onVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible' && el.paused) {
+        tryPlay()
+      }
+    }
+    const mst = (track as { mediaStreamTrack?: MediaStreamTrack }).mediaStreamTrack
+
+    el.addEventListener?.('loadedmetadata', onReady)
+    el.addEventListener?.('canplay', onReady)
+    if (mst && typeof mst.addEventListener === 'function') {
+      mst.addEventListener('unmute', onReady)
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange)
+    }
+
     return () => {
+      el.removeEventListener?.('loadedmetadata', onReady)
+      el.removeEventListener?.('canplay', onReady)
+      if (mst && typeof mst.removeEventListener === 'function') {
+        mst.removeEventListener('unmute', onReady)
+      }
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange)
+      }
       try {
         track.detach(el)
       } catch {
