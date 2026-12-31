@@ -1,12 +1,13 @@
 'use client'
 import { useState, useCallback, useContext, useEffect, useRef } from 'react'
-import { ConnectionState, RoomEvent, Track } from 'livekit-client'
+import { ConnectionState, RoomEvent, ScreenSharePresets, Track } from 'livekit-client'
 import type { LocalVideoTrack, LocalAudioTrack, LocalParticipant } from 'livekit-client'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
 
 export interface UseLiveMediaReturn {
   localVideoTrack: LocalVideoTrack | null
   localAudioTrack: LocalAudioTrack | null
+  localScreenTrack: LocalVideoTrack | null
   isMicEnabled: boolean
   isCameraEnabled: boolean
   isScreenSharing: boolean
@@ -153,6 +154,12 @@ export function useLiveMedia(): UseLiveMediaReturn {
         | LocalAudioTrack
         | undefined) ?? null,
   )
+  const [localScreenTrack, setLocalScreenTrack] = useState<LocalVideoTrack | null>(
+    () =>
+      (room?.localParticipant?.getTrackPublication(Track.Source.ScreenShare)?.videoTrack as
+        | LocalVideoTrack
+        | undefined) ?? null,
+  )
   const [isTogglingMic, setIsTogglingMic] = useState(false)
   const [isTogglingCamera, setIsTogglingCamera] = useState(false)
   const [isTogglingScreenShare, setIsTogglingScreenShare] = useState(false)
@@ -163,6 +170,7 @@ export function useLiveMedia(): UseLiveMediaReturn {
   const sharePendingRef = useRef(false)
   const wasInterruptedRef = useRef(false)
   const wantedMicEnabledRef = useRef(false)
+  const screenInterruptedInBackgroundRef = useRef(false)
 
   const reportError = useCallback(
     (msg: string | null) => {
@@ -184,11 +192,16 @@ export function useLiveMedia(): UseLiveMediaReturn {
       setIsScreenSharing(false)
       setLocalVideoTrack(null)
       setLocalAudioTrack(null)
+      setLocalScreenTrack(null)
       return
     }
     const audioTrack =
       (lp.getTrackPublication(Track.Source.Microphone)?.audioTrack as
         | LocalAudioTrack
+        | undefined) ?? null
+    const screenTrack =
+      (lp.getTrackPublication(Track.Source.ScreenShare)?.videoTrack as
+        | LocalVideoTrack
         | undefined) ?? null
     const interrupted = Boolean(audioTrack && isAudioTrackInterrupted(audioTrack))
     if (interrupted && lp.isMicrophoneEnabled) {
@@ -198,12 +211,13 @@ export function useLiveMedia(): UseLiveMediaReturn {
 
     setIsMicEnabled(Boolean(lp.isMicrophoneEnabled && !interrupted && !wasInterruptedRef.current))
     setIsCameraEnabled(lp.isCameraEnabled)
-    setIsScreenSharing(lp.isScreenShareEnabled)
+    setIsScreenSharing(Boolean(lp.isScreenShareEnabled && screenTrack?.mediaStreamTrack?.readyState !== 'ended'))
     setLocalVideoTrack(
       (lp.getTrackPublication(Track.Source.Camera)?.videoTrack as LocalVideoTrack | undefined) ??
         null,
     )
     setLocalAudioTrack(audioTrack)
+    setLocalScreenTrack(screenTrack)
   }, [room])
 
   useEffect(() => {
@@ -272,12 +286,40 @@ export function useLiveMedia(): UseLiveMediaReturn {
     }
   }, [localAudioTrack, room, syncFromParticipant])
 
+  // Watch native screen-share MediaStreamTrack lifecycle so browser/OS stops clean up cleanly
+  useEffect(() => {
+    const mst = localScreenTrack?.mediaStreamTrack
+    if (!mst || typeof mst.addEventListener !== 'function') return
+
+    const onScreenEnded = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        screenInterruptedInBackgroundRef.current = true
+      }
+      if (room?.localParticipant && localScreenTrack) {
+        void room.localParticipant.unpublishTrack(localScreenTrack, true).catch(() => {})
+      }
+      syncFromParticipant()
+    }
+
+    mst.addEventListener('ended', onScreenEnded)
+    return () => {
+      mst.removeEventListener('ended', onScreenEnded)
+    }
+  }, [localScreenTrack, room, syncFromParticipant])
+
   // Auto-recover interrupted microphone & audio playback when returning from a mobile phone call
   useEffect(() => {
     if (!room || typeof window === 'undefined' || typeof document === 'undefined') return
 
     const handleForeground = () => {
       if (document.visibilityState !== 'visible') return
+      if (screenInterruptedInBackgroundRef.current) {
+        screenInterruptedInBackgroundRef.current = false
+        reportError(
+          'Screen sharing stopped when you left the browser. Tap Share Screen to share again (mobile browsers restrict background screen capture).',
+        )
+        syncFromParticipant()
+      }
       if (typeof room.startAudio === 'function') {
         void room.startAudio().catch(() => {})
       }
@@ -428,6 +470,14 @@ export function useLiveMedia(): UseLiveMediaReturn {
     const lp = room?.localParticipant
     if (!room || !lp || sharePendingRef.current) return
 
+    if (typeof room.startAudio === 'function') {
+      void room.startAudio().catch(() => {})
+    }
+
+    if (room.state === ConnectionState.Disconnected && ctx?.reconnect && !ctx?.roomEnded) {
+      await ctx.reconnect()
+    }
+
     if (room.state === ConnectionState.Disconnected || room.state === ConnectionState.Connecting) {
       reportError('Still connecting to the room — please wait a moment and try again.')
       return
@@ -435,10 +485,38 @@ export function useLiveMedia(): UseLiveMediaReturn {
 
     sharePendingRef.current = true
     setIsTogglingScreenShare(true)
+    screenInterruptedInBackgroundRef.current = false
     reportError(null)
     try {
       const next = !lp.isScreenShareEnabled
-      await lp.setScreenShareEnabled(next)
+      if (next) {
+        const currentScreen = lp.getTrackPublication(Track.Source.ScreenShare)?.videoTrack as
+          | LocalVideoTrack
+          | undefined
+        if (currentScreen && currentScreen.mediaStreamTrack?.readyState === 'ended') {
+          try {
+            await lp.unpublishTrack(currentScreen, true)
+          } catch {
+            // Track may already be unpublished
+          }
+        }
+        await lp.setScreenShareEnabled(
+          true,
+          {
+            audio: false,
+            contentHint: 'detail',
+            resolution: ScreenSharePresets.h1080fps15.resolution,
+          },
+          {
+            videoCodec: 'vp8',
+            simulcast: false,
+            backupCodec: false,
+            screenShareEncoding: ScreenSharePresets.h1080fps15.encoding,
+          },
+        )
+      } else {
+        await lp.setScreenShareEnabled(false)
+      }
       syncFromParticipant()
     } catch (err) {
       const msg = formatMediaError(err, 'screen share')
@@ -449,11 +527,12 @@ export function useLiveMedia(): UseLiveMediaReturn {
       sharePendingRef.current = false
       setIsTogglingScreenShare(false)
     }
-  }, [room, syncFromParticipant, reportError])
+  }, [room, ctx, syncFromParticipant, reportError])
 
   return {
     localVideoTrack,
     localAudioTrack,
+    localScreenTrack,
     isMicEnabled,
     isCameraEnabled,
     isScreenSharing,

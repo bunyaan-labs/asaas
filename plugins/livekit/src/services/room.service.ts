@@ -168,6 +168,76 @@ export function sanitizePublicRoom(room: Record<string, unknown>): PublicLiveRoo
   }
 }
 
+/**
+ * Pure framework-agnostic directory listing for decoupled web & mobile apps.
+ * Always excludes private 1:1 `call` rooms and projects every doc through `sanitizePublicRoom()`.
+ */
+export async function listPublicLiveRooms(options: {
+  payload: BasePayload
+  status?: RoomStatus[]
+  roomType?: Array<Exclude<RoomType, 'call'>>
+  access?: RoomAccess[]
+  search?: string
+  limit?: number
+  page?: number
+}): Promise<{
+  rooms: PublicLiveRoom[]
+  totalDocs: number
+  page: number
+  totalPages: number
+  hasNextPage: boolean
+}> {
+  const { payload } = options
+  const limit = Math.min(100, Math.max(1, Math.floor(Number(options.limit) || 24)))
+  const page = Math.max(1, Math.floor(Number(options.page) || 1))
+  const allowedStatuses: RoomStatus[] =
+    Array.isArray(options.status) && options.status.length > 0
+      ? options.status
+      : ['scheduled', 'live']
+
+  const clauses: Array<Record<string, unknown>> = [
+    { roomType: { not_equals: 'call' } },
+    { status: { in: allowedStatuses } },
+  ]
+
+  if (Array.isArray(options.roomType) && options.roomType.length > 0) {
+    clauses.push({ roomType: { in: options.roomType } })
+  }
+  if (Array.isArray(options.access) && options.access.length > 0) {
+    clauses.push({ access: { in: options.access } })
+  }
+  const search = typeof options.search === 'string' ? options.search.trim() : ''
+  if (search.length > 0) {
+    clauses.push({
+      or: [{ title: { like: search } }, { slug: { like: search } }],
+    })
+  }
+
+  const result = await payload.find({
+    collection: 'live-rooms' as any,
+    where: { and: clauses } as any,
+    limit,
+    page,
+    sort: '-createdAt',
+    depth: 0,
+    overrideAccess: true,
+    context: { internalLiveKitRead: true },
+  })
+
+  const docs = Array.isArray(result.docs) ? result.docs : []
+  const rooms = docs.map((doc) => sanitizePublicRoom(doc as unknown as Record<string, unknown>))
+  const totalDocs = typeof result.totalDocs === 'number' ? result.totalDocs : rooms.length
+  const totalPages = typeof result.totalPages === 'number' ? result.totalPages : Math.max(1, Math.ceil(totalDocs / limit))
+
+  return {
+    rooms,
+    totalDocs,
+    page: typeof result.page === 'number' ? result.page : page,
+    totalPages,
+    hasNextPage: Boolean(result.hasNextPage),
+  }
+}
+
 export class LiveKitServiceError extends Error {
   status: number
   constructor(message: string, status: number) {

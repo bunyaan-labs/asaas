@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, GlobalConfig } from 'payload'
 
 // ── Service mode ──────────────────────────────────────────────────────────────
 
@@ -24,7 +24,7 @@ export interface LiveKitRoleUser {
 // ── Room types ────────────────────────────────────────────────────────────────
 
 export type RoomType = 'conference' | 'stream' | 'call' | 'audio_room'
-export type RoomStatus = 'scheduled' | 'live' | 'ended'
+export type RoomStatus = 'scheduled' | 'live' | 'ended' | 'cancelled'
 export type RoomAccess = 'public' | 'members_only' | 'roles_only' | 'ticketed'
 export type SimulcastPlatform = 'youtube' | 'twitch' | 'facebook' | 'linkedin' | 'kick' | 'custom'
 export type StreamType = 'whip' | 'rtmp'
@@ -449,7 +449,7 @@ export interface LiveKitPluginOptions {
   }
 
   globals?: {
-    liveKitSettings?: false
+    liveKitSettings?: false | Partial<GlobalConfig>
   }
 
   enableRestApi?:

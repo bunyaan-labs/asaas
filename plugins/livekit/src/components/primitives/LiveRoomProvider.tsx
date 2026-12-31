@@ -100,12 +100,17 @@ export function LiveRoomProvider({
   const client = useLiveKitClient(clientOverride)
   const keyProviderRef = useRef<ExternalE2EEKeyProvider | null>(null)
   const [room] = useState(() => {
+    const baseRoomOptions = {
+      adaptiveStream: true,
+      dynacast: true,
+      disconnectOnPageLeave: false,
+    }
     if (e2ee) {
       const keyProvider = new ExternalE2EEKeyProvider()
       keyProviderRef.current = keyProvider
-      return new Room({ e2ee: { keyProvider, worker: e2ee.worker } } as any)
+      return new Room({ ...baseRoomOptions, e2ee: { keyProvider, worker: e2ee.worker } } as any)
     }
-    return new Room()
+    return new Room(baseRoomOptions)
   })
   const [connectionState, setConnectionState] = useState<ConnectionState>(ConnectionState.Disconnected)
   const [remoteParticipants, setRemoteParticipants] = useState<RemoteParticipant[]>([])
@@ -246,6 +251,22 @@ export function LiveRoomProvider({
         setInWaitingRoom(true)
       } else if (perm.canPublish === true || perm.canSubscribe === true) {
         setInWaitingRoom(false)
+        if (perm.canSubscribe === true) {
+          for (const rp of room.remoteParticipants.values()) {
+            for (const pub of rp.trackPublications.values()) {
+              if (
+                pub.isSubscribed === false &&
+                typeof (pub as { setSubscribed?: (s: boolean) => void }).setSubscribed === 'function'
+              ) {
+                try {
+                  ;(pub as { setSubscribed: (s: boolean) => void }).setSubscribed(true)
+                } catch {
+                  // Ignore if SFU denies subscription temporarily
+                }
+              }
+            }
+          }
+        }
       }
     }
     const onRoomConnected = () => {
@@ -314,6 +335,8 @@ export function LiveRoomProvider({
       .on(RoomEvent.ParticipantConnected, updateRemote)
       .on(RoomEvent.ParticipantDisconnected, updateRemote)
       .on(RoomEvent.ParticipantPermissionsChanged, syncLocalPermissions as any)
+      .on(RoomEvent.TrackPublished, updateRemote)
+      .on(RoomEvent.TrackUnpublished, updateRemote)
       .on(RoomEvent.TrackSubscribed, updateRemote)
       .on(RoomEvent.TrackUnsubscribed, updateRemote)
       .on(RoomEvent.ActiveSpeakersChanged, onActiveSpeakers)
@@ -333,6 +356,8 @@ export function LiveRoomProvider({
         .off(RoomEvent.ParticipantConnected, updateRemote)
         .off(RoomEvent.ParticipantDisconnected, updateRemote)
         .off(RoomEvent.ParticipantPermissionsChanged, syncLocalPermissions as any)
+        .off(RoomEvent.TrackPublished, updateRemote)
+        .off(RoomEvent.TrackUnpublished, updateRemote)
         .off(RoomEvent.TrackSubscribed, updateRemote)
         .off(RoomEvent.TrackUnsubscribed, updateRemote)
         .off(RoomEvent.ActiveSpeakersChanged, onActiveSpeakers)

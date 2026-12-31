@@ -1287,6 +1287,9 @@ For cross-origin web apps, wrap your tree in `<LiveKitClientProvider config={{ b
 | `GET` | `/rooms/:roomName` | Public | Sanitized public room DTO |
 | `POST` | `/rooms/:roomName/end` | Host / Admin | End SFU room + update status |
 | `GET` | `/rooms/:roomName/participants` | Host / Admin | List room participants |
+| `GET` | `/directory` | Public / Auth | Sanitized room directory (excludes 1:1 `call` rooms, supports `status`, `roomType`, `access`, `search`, `limit`, `page`) |
+| `POST` | `/rooms/:roomName/start` | Host / Admin | Transition a `scheduled` room to `live` |
+| `GET` | `/rooms/:roomName/recordings` | Host / Admin | List persisted cloud recordings for a room |
 | `DELETE` | `/rooms/:roomName/participants/:identity` | Host / Admin | Remove participant |
 | `POST` | `/rooms/:roomName/mute` | Host / Admin | Mute/unmute participant track |
 | `POST` | `/rooms/:roomName/lobby/admit` | Host / Admin | Upgrade permissions & admit waiting user |
@@ -1307,6 +1310,137 @@ For cross-origin web apps, wrap your tree in `<LiveKitClientProvider config={{ b
 | `POST` | `/summary` | Host / Admin | Generate meeting summary (supports `redactPII`) |
 | `POST` | `/audit/consent` | Public / Auth | Record HIPAA/GDPR consent event |
 | `POST` | `/webhooks` | HMAC Verified | LiveKit server lifecycle webhooks |
+
+---
+
+## Standalone Payload CMS Setup (Without Asaas)
+
+`@bunyaan/payload-livekit` has **zero dependency on `@bunyaan/asaas`**. Add it directly to any Payload CMS 3.x project:
+
+```typescript
+import { buildConfig } from 'payload'
+import { livekitPlugin } from '@bunyaan/payload-livekit'
+
+export default buildConfig({
+  collections: [
+    {
+      slug: 'members',
+      auth: true,
+      fields: [{ name: 'role', type: 'select', options: ['admin', 'editor', 'member'] }],
+    },
+  ],
+  admin: { user: 'members' },
+  plugins: [
+    livekitPlugin({
+      usersCollection: 'members', // auto-detected from admin.user if omitted
+      adminGroup: 'Video & Live', // applied to all collections AND LiveKit Settings global
+      hidden: false,              // set true for pure headless/mobile API servers (keeps REST routes active)
+      isAdmin: (user) => user?.role === 'admin',
+      resolveUser: async (req) => {
+        // Optional: verify external Bearer JWTs (Firebase, Auth0, Better Auth, etc.)
+        return req.user ?? null
+      },
+      verifyTicket: async ({ payload, user, room }) => {
+        // Optional: custom pay-per-view verification when you don't use an `orders` collection
+        return { hasAccess: false, previewDurationSeconds: 180 }
+      },
+      globals: {
+        liveKitSettings: { label: 'Streaming Settings' }, // or false to disable DB settings global
+      },
+    }),
+  ],
+})
+```
+
+---
+
+## Customizing the UI (Colors, Fonts, Icons, Labels & Components)
+
+Every turnkey component (`LiveConference`, `LiveAudioRoom`, `LiveStreamStudio`, `LiveStreamPlayer`, `LiveRoomBlockView`) and primitive accepts customization props directly **or** via `<LiveKitUIProvider>` (which supports clean nesting).
+
+```tsx
+import { LiveKitUIProvider, LiveConference } from '@bunyaan/payload-livekit/client'
+import { Mic, MicOff, Video, VideoOff, PhoneOff } from 'lucide-react'
+
+export function CustomMeeting({ slug, token, serverUrl }: { slug: string; token: string; serverUrl: string }) {
+  return (
+    <LiveKitUIProvider
+      theme={{
+        primary: '#0ea5e9',
+        primaryText: '#ffffff',
+        bg: '#09090b',
+        surface: '#18181b',
+        text: '#fafafa',
+        radius: '12px',
+        fontSans: '"Inter", system-ui, sans-serif',
+      }}
+      icons={{
+        micOn: <Mic size={18} />,
+        micOff: <MicOff size={18} />,
+        cameraOn: <Video size={18} />,
+        cameraOff: <VideoOff size={18} />,
+        leave: <PhoneOff size={16} />,
+      }}
+      strings={{
+        host: 'Moderator',
+        leaveOnly: 'Step Out',
+        endForAll: 'Close Meeting for Everyone',
+      }}
+      components={{
+        RoomEndedView: ({ title, message, onReturn }) => (
+          <div className="my-ended-screen">
+            <h1>{title}</h1>
+            <p>{message}</p>
+            {onReturn && <button onClick={onReturn}>Go Home</button>}
+          </div>
+        ),
+        // Also replaceable: ParticipantTile, ScreenShareView, ControlBar,
+        // MicToggle, CameraToggle, ScreenShareToggle, LeaveButton,
+        // HandRaiseButton, LiveChatBox, ParticipantListSheet,
+        // DeviceSettingsModal, WaitingRoomView, LobbyHostQueue,
+        // ReactionOverlay, AudioVisualizer, RoomLeftView
+      }}
+    >
+      <LiveConference slug={slug} token={token} serverUrl={serverUrl} />
+    </LiveKitUIProvider>
+  )
+}
+```
+
+You can also override any `--lk-*` CSS variable globally in your stylesheet (without React props), or build a **100% custom UI** from scratch using the zero-CSS headless hooks exported from `@bunyaan/payload-livekit/hooks` (`useLiveRoom`, `useLiveMedia`, `useLiveParticipants`, `useLiveChat`, `useLiveLobby`, `useLiveReactions`, `useLiveCall`, etc.) and modular primitives from `@bunyaan/payload-livekit/ui`.
+
+---
+
+## MACH Architecture & Mobile Apps
+
+Use `@bunyaan/payload-livekit` as your standalone headless backend for **React Native / Expo, Flutter, Swift, Kotlin, or decoupled web frontends** via the zero-dependency SDK (`@bunyaan/payload-livekit/sdk` — zero React, Next.js, Payload, or LiveKit imports):
+
+```typescript
+import { createLiveKitClient, LIVEKIT_DATA_TOPICS, decodeDataPacket } from '@bunyaan/payload-livekit/sdk'
+
+const livekit = createLiveKitClient({
+  baseUrl: 'https://api.your-domain.com',
+  authScheme: 'Bearer', // or 'JWT' for native Payload auth tokens
+  authToken: async () => getStoredAccessToken(),
+})
+
+// Browse sanitized live & scheduled rooms (1:1 private calls are automatically excluded)
+const directory = await livekit.listDirectory({ status: ['live', 'scheduled'], roomType: ['conference'] })
+
+// Host explicitly starts a scheduled room from mobile or web
+await livekit.startRoom('team-standup')
+
+// Request a signed LiveKit JWT (RBAC, passwords, and waiting-room grants enforced server-side)
+const { token, serverUrl } = await livekit.getToken({
+  roomSlug: 'team-standup',
+  participantName: 'Mobile User',
+})
+
+// Host lists cloud recordings for a room
+const { recordings } = await livekit.listRecordings('team-standup')
+```
+
+All real-time data-channel topics (`LIVEKIT_DATA_TOPICS`: `chat`, `lobby`, `poll`, `qna`, `shopping`, `superchat`, `breakout`, `subtitle`, `reaction`, `room`) and JSON packet codecs (`encodeDataPacket`, `decodeDataPacket`) are shared across web and mobile clients.
 
 ---
 

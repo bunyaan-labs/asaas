@@ -58,8 +58,11 @@ export function useLiveParticipants(): UseLiveParticipantsReturn {
       .on(RoomEvent.TrackUnsubscribed, update)
       .on(RoomEvent.TrackMuted, update)
       .on(RoomEvent.TrackUnmuted, update)
+      .on(RoomEvent.TrackStreamStateChanged, update)
+      .on(RoomEvent.TrackSubscriptionFailed, update)
       .on(RoomEvent.LocalTrackPublished, update)
       .on(RoomEvent.LocalTrackUnpublished, update)
+      .on(RoomEvent.LocalTrackSubscribed, update)
       .on(RoomEvent.ActiveSpeakersChanged, handleActiveSpeakers)
 
     return () => {
@@ -75,8 +78,11 @@ export function useLiveParticipants(): UseLiveParticipantsReturn {
         .off(RoomEvent.TrackUnsubscribed, update)
         .off(RoomEvent.TrackMuted, update)
         .off(RoomEvent.TrackUnmuted, update)
+        .off(RoomEvent.TrackStreamStateChanged, update)
+        .off(RoomEvent.TrackSubscriptionFailed, update)
         .off(RoomEvent.LocalTrackPublished, update)
         .off(RoomEvent.LocalTrackUnpublished, update)
+        .off(RoomEvent.LocalTrackSubscribed, update)
         .off(RoomEvent.ActiveSpeakersChanged, handleActiveSpeakers)
     }
   }, [room])

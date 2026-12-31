@@ -6,6 +6,8 @@ import {
   createAndProvisionLiveRoom,
   endLiveRoom,
   listLiveKitRooms,
+  listPublicLiveRooms,
+  markLiveRoomAsLiveIfScheduled,
   getParticipants,
   removeParticipant,
   muteParticipantTrack,
@@ -20,12 +22,69 @@ import {
   resolveRoomBySlugOrName,
 } from '../services/authz.service'
 import { getRequestClientMeta, writeLiveAuditLog } from '../services/audit.service'
-import type { CreateRoomRequest } from '../types'
+import type { CreateRoomRequest, RoomAccess, RoomStatus, RoomType } from '../types'
 
 const ALLOWED_SERVER_TOPICS = new Set(['lobby', 'poll', 'qna', 'shopping', 'superchat', 'breakout'])
+const VALID_STATUSES = new Set<RoomStatus>(['scheduled', 'live', 'ended', 'cancelled'])
+const VALID_PUBLIC_ROOM_TYPES = new Set<Exclude<RoomType, 'call'>>([
+  'conference',
+  'stream',
+  'audio_room',
+])
+const VALID_ACCESS = new Set<RoomAccess>(['public', 'members_only', 'roles_only', 'ticketed'])
+
+function parseCsvList(raw: string | null): string[] {
+  if (!raw) return []
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
 
 export function createRoomEndpoints(basePath: string): Endpoint[] {
   return [
+    /**
+     * GET /api/livekit/directory
+     * Public/authenticated sanitized room listing for decoupled web & mobile apps.
+     * Always excludes private 1:1 `call` rooms and strips sensitive credentials.
+     */
+    {
+      path: `${basePath}/directory`,
+      method: 'get',
+      handler: async (req) => {
+        try {
+          const url = new URL(req.url || 'http://localhost/api/livekit/directory')
+          const status = parseCsvList(url.searchParams.get('status')).filter((s): s is RoomStatus =>
+            VALID_STATUSES.has(s as RoomStatus),
+          )
+          const roomType = parseCsvList(url.searchParams.get('roomType')).filter(
+            (t): t is Exclude<RoomType, 'call'> =>
+              VALID_PUBLIC_ROOM_TYPES.has(t as Exclude<RoomType, 'call'>),
+          )
+          const access = parseCsvList(url.searchParams.get('access')).filter((a): a is RoomAccess =>
+            VALID_ACCESS.has(a as RoomAccess),
+          )
+          const search = url.searchParams.get('search') ?? undefined
+          const limitRaw = url.searchParams.get('limit')
+          const pageRaw = url.searchParams.get('page')
+
+          const directory = await listPublicLiveRooms({
+            payload: req.payload,
+            status: status.length > 0 ? status : undefined,
+            roomType: roomType.length > 0 ? roomType : undefined,
+            access: access.length > 0 ? access : undefined,
+            search,
+            limit: limitRaw ? Number(limitRaw) : undefined,
+            page: pageRaw ? Number(pageRaw) : undefined,
+          })
+          return Response.json(directory)
+        } catch (err) {
+          console.error('[@bunyaan/payload-livekit] GET /directory error:', err)
+          return Response.json({ error: 'Failed to list rooms directory' }, { status: 500 })
+        }
+      },
+    },
+
     /**
      * GET /api/livekit/rooms
      * Returns active LiveKit rooms from the SFU (admin/editor only).
@@ -42,7 +101,17 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
         }
         try {
           const rooms = await listLiveKitRooms(req.payload)
-          return Response.json({ rooms })
+          // Project protobuf Room objects to plain JSON-safe objects (avoids BigInt JSON errors)
+          const safeRooms = rooms.map((r: any) => ({
+            sid: typeof r?.sid === 'string' ? r.sid : '',
+            name: typeof r?.name === 'string' ? r.name : '',
+            numParticipants: typeof r?.numParticipants === 'number' ? r.numParticipants : Number(r?.numParticipants ?? 0),
+            maxParticipants: typeof r?.maxParticipants === 'number' ? r.maxParticipants : Number(r?.maxParticipants ?? 0),
+            emptyTimeout: typeof r?.emptyTimeout === 'number' ? r.emptyTimeout : Number(r?.emptyTimeout ?? 0),
+            creationTime: r?.creationTime !== undefined ? Number(r.creationTime) : undefined,
+            metadata: typeof r?.metadata === 'string' ? r.metadata : '',
+          }))
+          return Response.json({ rooms: safeRooms })
         } catch {
           return Response.json({ error: 'Failed to list rooms' }, { status: 500 })
         }
@@ -91,6 +160,46 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
         const room = await resolveRoomBySlugOrName(req.payload, roomName, { internalRead: true })
         if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
         return Response.json({ room: sanitizePublicRoom(room) })
+      },
+    },
+
+    /**
+     * POST /api/livekit/rooms/:roomName/start (host/admin only)
+     * Explicitly transitions a `scheduled` room to `live` without requiring a web page load.
+     */
+    {
+      path: `${basePath}/rooms/:roomName/start`,
+      method: 'post',
+      handler: async (req) => {
+        try {
+          const roomName = String(req.routeParams?.roomName ?? '')
+          const config = await resolveRuntimeLiveKitConfig(req.payload)
+          const user = await resolveRequestUser(req, config)
+          if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+
+          const room = await resolveRoomBySlugOrName(req.payload, roomName, {
+            internalRead: true,
+          })
+          if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
+          if (!isRoomHostOrAdmin(user, room, config)) {
+            return Response.json({ error: 'Forbidden' }, { status: 403 })
+          }
+          if (room.status === 'ended' || room.status === 'cancelled') {
+            return Response.json(
+              { error: `Cannot start a room that is ${room.status}.` },
+              { status: 410 },
+            )
+          }
+
+          await markLiveRoomAsLiveIfScheduled({ payload: req.payload, room })
+          return Response.json({
+            started: true,
+            room: sanitizePublicRoom(room),
+          })
+        } catch (err) {
+          console.error('[@bunyaan/payload-livekit] POST /rooms/:roomName/start error:', err)
+          return Response.json({ error: 'Failed to start room' }, { status: 500 })
+        }
       },
     },
 

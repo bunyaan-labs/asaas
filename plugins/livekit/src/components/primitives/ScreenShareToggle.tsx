@@ -4,16 +4,21 @@ import { useLiveMedia } from '../../hooks/useLiveMedia'
 import { useLiveKitLocale } from '../i18n'
 import type { LiveKitLocale } from '../i18n'
 import { lkTheme } from '../theme'
+import { renderLiveKitIcon, type LiveKitIconOverrides } from '../icons'
+import { useLiveKitIcons } from '../LiveKitUIProvider'
 
 export interface ScreenShareToggleProps {
   variant?: 'icon' | 'button'
   className?: string
+  style?: React.CSSProperties
+  icons?: Pick<LiveKitIconOverrides, 'screenShare' | 'screenShareStop'>
   locale?: LiveKitLocale
 }
 
-export function ScreenShareToggle({ variant = 'icon', className, locale }: ScreenShareToggleProps) {
+export function ScreenShareToggle({ variant = 'icon', className, style, icons, locale }: ScreenShareToggleProps) {
   const { isScreenSharing, isTogglingScreenShare, error, toggleScreenShare } = useLiveMedia()
   const { t } = useLiveKitLocale(locale)
+  const resolvedIcons = useLiveKitIcons(icons)
   const label = isScreenSharing ? t.stopShare : t.shareScreen
   return (
     <button
@@ -46,13 +51,10 @@ export function ScreenShareToggle({ variant = 'icon', className, locale }: Scree
         position: 'relative',
         zIndex: 1,
         transition: 'background-color 0.15s, opacity 0.15s',
+        ...style,
       }}
     >
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-        <line x1="8" y1="21" x2="16" y2="21" />
-        <line x1="12" y1="17" x2="12" y2="21" />
-      </svg>
+      {renderLiveKitIcon(isScreenSharing ? resolvedIcons.screenShareStop : resolvedIcons.screenShare)}
       {variant === 'button' && <span>{label}</span>}
     </button>
   )

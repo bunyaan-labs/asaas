@@ -9,18 +9,19 @@ export interface CreateRoomFormProps {
   isSignedIn: boolean
   isAdmin: boolean
   hasCredentials: boolean
+  defaultRoomType?: 'conference' | 'stream'
 }
 
 /**
- * Frontend Conference Room Creator (Admin only).
+ * Frontend Conference Room & Live Broadcast Creator (Admin only).
  *
  * Demonstrates how an admin creates and provisions a LiveKit
- * conference room via the headless SDK:
+ * conference room or live broadcast via the headless SDK:
  *
  *   const { room } = await livekitClient.createRoom({
  *     title,
  *     slug,
- *     roomType: 'conference',
+ *     roomType: 'conference' | 'stream',
  *     access,
  *     password,
  *     settings: { enableWaitingRoom, enableChat, enableScreenShare },
@@ -40,8 +41,15 @@ function slugifyRoomTitle(value: string): string {
     .replace(/^-|-$/g, '')
 }
 
-export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRoomFormProps) {
+export function CreateRoomForm({
+  isSignedIn,
+  isAdmin,
+  hasCredentials,
+  defaultRoomType = 'conference',
+}: CreateRoomFormProps) {
   const router = useRouter()
+  const [roomType, setRoomType] = useState<'conference' | 'stream'>(defaultRoomType)
+  const isBroadcast = roomType === 'stream'
   const [title, setTitle] = useState('')
   const [slug, setSlug] = useState('')
   const [isSlugEdited, setIsSlugEdited] = useState(false)
@@ -57,11 +65,13 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
   if (!isSignedIn) {
     return (
       <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
-        <p className="font-semibold text-card-foreground">Admin access required to create rooms</p>
+        <p className="font-semibold text-card-foreground">
+          Admin access required to create rooms or broadcasts
+        </p>
         <p className="mt-1">
           To keep the server secure and prevent abuse, only admins can create new conference rooms
-          via <code>POST /api/livekit/rooms</code>. Members and public visitors can join existing
-          rooms below.
+          and live broadcasts via <code>POST /api/livekit/rooms</code>. Members and public visitors
+          can join existing rooms and watch broadcasts below.
         </p>
         <Link
           href="/admin/login"
@@ -76,10 +86,11 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
   if (!isAdmin) {
     return (
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950">
-        <p className="font-semibold">Only admins can create new rooms</p>
+        <p className="font-semibold">Only admins can create new rooms or broadcasts</p>
         <p className="mt-1">
-          Your account does not have admin privileges. Room creation is restricted to administrators
-          to prevent abuse, while you can still join any public or members-only room below.
+          Your account does not have admin privileges. Creation of conference rooms and live
+          broadcasts is restricted to administrators to prevent abuse, while you can still join any
+          public or members-only session below.
         </p>
       </div>
     )
@@ -88,7 +99,7 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim()) {
-      setError('Please enter a room title.')
+      setError(isBroadcast ? 'Please enter a broadcast title.' : 'Please enter a room title.')
       return
     }
 
@@ -99,19 +110,29 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
       const { room } = await livekitClient.createRoom({
         title: title.trim(),
         ...(finalSlug ? { slug: finalSlug } : {}),
-        roomType: 'conference',
+        roomType,
         access,
         ...(password.trim() ? { password: password.trim() } : {}),
         settings: {
-          enableWaitingRoom,
+          enableWaitingRoom: isBroadcast ? false : enableWaitingRoom,
           enableChat,
           enableScreenShare,
         },
       })
-      router.push(`/rooms/${encodeURIComponent(room.slug)}`)
+      router.push(
+        isBroadcast
+          ? `/rooms/${encodeURIComponent(room.slug)}?mode=studio`
+          : `/rooms/${encodeURIComponent(room.slug)}`,
+      )
       router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create room.')
+      setError(
+        err instanceof Error
+          ? err.message
+          : isBroadcast
+            ? 'Failed to start broadcast.'
+            : 'Failed to create room.',
+      )
       setSubmitting(false)
     }
   }
@@ -132,9 +153,56 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
         </div>
       )}
 
+      {/* Session Type selector */}
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium text-card-foreground">Session Type</span>
+        <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Session Type">
+          <button
+            type="button"
+            data-testid="lk-type-conference"
+            aria-pressed={!isBroadcast}
+            onClick={() => setRoomType('conference')}
+            className={`flex flex-col items-start rounded-lg border px-3.5 py-2.5 text-left transition ${
+              !isBroadcast
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-background text-foreground hover:bg-muted'
+            }`}
+          >
+            <span className="text-sm font-semibold">Video Conference</span>
+            <span
+              className={`text-xs ${
+                !isBroadcast ? 'text-primary-foreground/85' : 'text-muted-foreground'
+              }`}
+            >
+              Interactive multi-party meeting with lobby &amp; screen share
+            </span>
+          </button>
+          <button
+            type="button"
+            data-testid="lk-type-stream"
+            aria-pressed={isBroadcast}
+            onClick={() => setRoomType('stream')}
+            className={`flex flex-col items-start rounded-lg border px-3.5 py-2.5 text-left transition ${
+              isBroadcast
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-background text-foreground hover:bg-muted'
+            }`}
+          >
+            <span className="text-sm font-semibold">Live Broadcast</span>
+            <span
+              className={`text-xs ${
+                isBroadcast ? 'text-primary-foreground/85' : 'text-muted-foreground'
+              }`}
+            >
+              One-to-many broadcast to Public or Members Only viewers
+            </span>
+          </button>
+        </div>
+      </div>
+
       <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
         <label className="flex flex-col gap-1.5 text-sm font-medium text-card-foreground">
-          Room Title *
+          {isBroadcast ? 'Broadcast Title *' : 'Room Title *'}
           <input
             type="text"
             name="livekit-room-title"
@@ -151,13 +219,16 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
                 setSlug(slugifyRoomTitle(nextTitle))
               }
             }}
-            placeholder="e.g. Weekly Design Sync"
+            placeholder={
+              isBroadcast ? 'e.g. Product Launch Keynote' : 'e.g. Weekly Design Sync'
+            }
             className="rounded-lg border border-input bg-background px-3 py-2 text-sm font-normal text-foreground outline-none focus:border-primary"
           />
         </label>
 
         <label className="flex flex-col gap-1.5 text-sm font-medium text-card-foreground">
-          Room Slug <span className="font-normal text-muted-foreground">(auto-generated from title)</span>
+          {isBroadcast ? 'Broadcast Slug' : 'Room Slug'}{' '}
+          <span className="font-normal text-muted-foreground">(auto-generated from title)</span>
           <input
             type="text"
             name="livekit-room-slug"
@@ -177,19 +248,29 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
         </label>
 
         <label className="flex flex-col gap-1.5 text-sm font-medium text-card-foreground">
-          Access Control
+          {isBroadcast ? 'Broadcast Audience' : 'Access Control'}
           <select
+            data-testid="lk-access-select"
             value={access}
             onChange={(e) => setAccess(e.target.value as 'public' | 'members_only')}
             className="rounded-lg border border-input bg-background px-3 py-2 text-sm font-normal text-foreground outline-none focus:border-primary"
           >
-            <option value="public">Public — anyone with the link</option>
-            <option value="members_only">Members Only — signed-in users</option>
+            <option value="public">
+              {isBroadcast
+                ? 'Public — anyone with the link can watch'
+                : 'Public — anyone with the link'}
+            </option>
+            <option value="members_only">
+              {isBroadcast
+                ? 'Members Only — signed-in members can watch'
+                : 'Members Only — signed-in users'}
+            </option>
           </select>
         </label>
 
         <label className="flex flex-col gap-1.5 text-sm font-medium text-card-foreground">
-          Room Password <span className="font-normal text-muted-foreground">(optional, scrypt hashed)</span>
+          {isBroadcast ? 'Broadcast Password' : 'Room Password'}{' '}
+          <span className="font-normal text-muted-foreground">(optional, scrypt hashed)</span>
           <div className="flex items-center gap-2">
             <input
               type="text"
@@ -222,14 +303,16 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
       </div>
 
       <div className="flex flex-wrap gap-5 text-sm text-muted-foreground">
-        <label className="inline-flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={enableWaitingRoom}
-            onChange={(e) => setEnableWaitingRoom(e.target.checked)}
-          />
-          Enable Waiting Room (Lobby)
-        </label>
+        {!isBroadcast && (
+          <label className="inline-flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={enableWaitingRoom}
+              onChange={(e) => setEnableWaitingRoom(e.target.checked)}
+            />
+            Enable Waiting Room (Lobby)
+          </label>
+        )}
         <label className="inline-flex items-center gap-2">
           <input
             type="checkbox"
@@ -263,10 +346,18 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
           disabled={submitting}
           className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-60 sm:w-auto sm:py-2"
         >
-          {submitting ? 'Creating Room…' : 'Create Conference Room'}
+          {submitting
+            ? isBroadcast
+              ? 'Starting Broadcast…'
+              : 'Creating Room…'
+            : isBroadcast
+              ? 'Start Live Broadcast'
+              : 'Create Conference Room'}
         </button>
         <span className="text-center text-xs text-muted-foreground sm:text-left">
-          Calls <code>livekitClient.createRoom()</code> → redirects to your new room.
+          {isBroadcast
+            ? 'Opens Broadcaster Studio immediately so you can go live.'
+            : 'Calls livekitClient.createRoom() → redirects to your new room.'}
         </span>
       </div>
     </form>
