@@ -1,5 +1,6 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { LiveKitUIContext } from './uiContext'
 
 export type LiveKitLocale = 'en' | 'ar'
 
@@ -168,7 +169,7 @@ export const LIVEKIT_STRINGS = {
   },
 } as const
 
-export type LiveKitStrings = (typeof LIVEKIT_STRINGS)[LiveKitLocale]
+export type LiveKitStrings = { [K in keyof (typeof LIVEKIT_STRINGS)['en']]: string }
 
 /**
  * SSR-safe locale hook for LiveKit UI components.
@@ -176,16 +177,22 @@ export type LiveKitStrings = (typeof LIVEKIT_STRINGS)[LiveKitLocale]
  * `<html dir="rtl">` inside `useEffect` (defaulting to `'en'` during SSR to
  * prevent hydration mismatches).
  */
-export function useLiveKitLocale(explicitLocale?: LiveKitLocale): {
+export function useLiveKitLocale(
+  explicitLocale?: LiveKitLocale,
+  stringsOverride?: Partial<LiveKitStrings>,
+  dirOverride?: 'ltr' | 'rtl',
+): {
   locale: LiveKitLocale
   dir: 'ltr' | 'rtl'
   t: LiveKitStrings
 } {
-  const [detected, setDetected] = useState<LiveKitLocale>(explicitLocale ?? 'en')
+  const uiCtx = useContext(LiveKitUIContext)
+  const effectiveExplicit = explicitLocale ?? uiCtx.locale
+  const [detected, setDetected] = useState<LiveKitLocale>(effectiveExplicit ?? 'en')
 
   useEffect(() => {
-    if (explicitLocale) {
-      setDetected(explicitLocale)
+    if (effectiveExplicit) {
+      setDetected(effectiveExplicit)
       return
     }
     if (typeof document === 'undefined') return
@@ -194,12 +201,19 @@ export function useLiveKitLocale(explicitLocale?: LiveKitLocale): {
       html.getAttribute('lang')?.toLowerCase().startsWith('ar') ||
       html.getAttribute('dir')?.toLowerCase() === 'rtl'
     setDetected(isRtl ? 'ar' : 'en')
-  }, [explicitLocale])
+  }, [effectiveExplicit])
 
-  const locale: LiveKitLocale = explicitLocale ?? detected
+  const locale: LiveKitLocale = effectiveExplicit ?? detected
+  const baseStrings = LIVEKIT_STRINGS[locale]
+  const t = {
+    ...baseStrings,
+    ...(uiCtx.strings as Partial<LiveKitStrings> | undefined),
+    ...(stringsOverride ?? {}),
+  } as LiveKitStrings
+
   return {
     locale,
-    dir: locale === 'ar' ? 'rtl' : 'ltr',
-    t: LIVEKIT_STRINGS[locale],
+    dir: dirOverride ?? uiCtx.dir ?? (locale === 'ar' ? 'rtl' : 'ltr'),
+    t,
   }
 }

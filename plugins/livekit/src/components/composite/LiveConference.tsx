@@ -20,13 +20,21 @@ import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveChat } from '../../hooks/useLiveChat'
 import { useLiveLobby } from '../../hooks/useLiveLobby'
 import { LIVEKIT_REACTIONS, useLiveReactions } from '../../hooks/useLiveReactions'
-import { lkTheme } from '../theme'
+import { lkTheme, themeToCssVars } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
+import { renderLiveKitIcon } from '../icons'
+import {
+  LiveKitUIProvider,
+  useLiveKitComponents,
+  useLiveKitIcons,
+  useLiveKitUI,
+  type LiveKitUICustomizationProps,
+} from '../LiveKitUIProvider'
 import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
 import { isWaitingRoomParticipant } from '../../utils/participantRole'
 import { playLobbyJoinSound, playRoomJoinSound } from '../../utils/notificationSound'
 
-export interface LiveConferenceProps {
+export interface LiveConferenceProps extends LiveKitUICustomizationProps {
   slug: string
   token?: string
   serverUrl?: string
@@ -47,7 +55,6 @@ export interface LiveConferenceProps {
   onLeave?: () => void
   onRoomEnded?: () => void
   locale?: LiveKitLocale
-  className?: string
 }
 
 function ConferenceInner({
@@ -63,8 +70,29 @@ function ConferenceInner({
   onLeave,
   onRoomEnded,
   locale: explicitLocale,
-}: Omit<LiveConferenceProps, 'slug' | 'token' | 'serverUrl' | 'inWaitingRoom' | 'className'>) {
+  className,
+  style,
+}: Omit<LiveConferenceProps, 'slug' | 'token' | 'serverUrl' | 'inWaitingRoom' | 'theme' | 'icons' | 'strings' | 'components'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
+  const uiCtx = useLiveKitUI()
+  const resolvedIcons = useLiveKitIcons()
+  const slots = useLiveKitComponents()
+  const Tile = slots.ParticipantTile ?? ParticipantTile
+  const ScreenShare = slots.ScreenShareView ?? ScreenShareView
+  const Bar = slots.ControlBar ?? ControlBar
+  const Mic = slots.MicToggle ?? MicToggle
+  const Camera = slots.CameraToggle ?? CameraToggle
+  const ScreenShareBtn = slots.ScreenShareToggle ?? ScreenShareToggle
+  const Leave = slots.LeaveButton ?? LeaveButton
+  const ChatBox = slots.LiveChatBox ?? LiveChatBox
+  const ParticipantsSheet = slots.ParticipantListSheet ?? ParticipantListSheet
+  const SettingsModal = slots.DeviceSettingsModal ?? DeviceSettingsModal
+  const WaitingRoom = slots.WaitingRoomView ?? WaitingRoomView
+  const LobbyQueue = slots.LobbyHostQueue ?? LobbyHostQueue
+  const ReactionsLayer = slots.ReactionOverlay ?? ReactionOverlay
+  const RoomEnded = slots.RoomEndedView
+  const RoomLeft = slots.RoomLeftView
+  const themeVars = themeToCssVars(uiCtx.theme)
   const client = useLiveKitClient()
   const {
     roomSlug,
@@ -212,11 +240,33 @@ function ConferenceInner({
 
   // Host ended room for all participants (overrides waiting room & active stage)
   if (roomEnded) {
+    if (RoomEnded) {
+      return (
+        <div className={className} style={{ ...themeVars, height: '100%', width: '100%', ...style }}>
+          <RoomEnded
+            title={t.roomEndedTitle}
+            message={t.roomEndedMsg}
+            returnLabel={t.returnHome}
+            dir={dir}
+            onReturn={
+              onLeaveUrl || onRoomEnded
+                ? () => {
+                    if (onLeaveUrl) window.location.href = onLeaveUrl
+                    else onRoomEnded?.()
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )
+    }
     return (
       <div
         dir={dir}
         data-testid="lk-room-ended"
+        className={className}
         style={{
+          ...themeVars,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -230,6 +280,7 @@ function ConferenceInner({
           fontFamily: lkTheme.fontSans,
           textAlign: 'center',
           gap: 14,
+          ...style,
         }}
       >
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.roomEndedTitle}</h2>
@@ -262,11 +313,35 @@ function ConferenceInner({
   }
 
   if (leftRoom) {
+    if (RoomLeft) {
+      return (
+        <div className={className} style={{ ...themeVars, height: '100%', width: '100%', ...style }}>
+          <RoomLeft
+            title={t.youLeftTitle}
+            message={isHost ? t.youLeftHostMsg : t.youLeftParticipantMsg}
+            rejoinLabel={t.rejoinRoom}
+            returnLabel={t.returnHome}
+            isHost={isHost}
+            dir={dir}
+            onRejoin={() => void rejoin?.()}
+            onReturn={
+              onLeaveUrl
+                ? () => {
+                    window.location.href = onLeaveUrl
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )
+    }
     return (
       <div
         dir={dir}
         data-testid="lk-room-left"
+        className={className}
         style={{
+          ...themeVars,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -280,6 +355,7 @@ function ConferenceInner({
           fontFamily: lkTheme.fontSans,
           textAlign: 'center',
           gap: 14,
+          ...style,
         }}
       >
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.youLeftTitle}</h2>
@@ -335,7 +411,9 @@ function ConferenceInner({
       <div
         dir={dir}
         data-testid="lk-lobby-declined"
+        className={className}
         style={{
+          ...themeVars,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -349,13 +427,14 @@ function ConferenceInner({
           fontFamily: lkTheme.fontSans,
           textAlign: 'center',
           gap: 16,
+          ...style,
         }}
       >
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.joinRequestDeclined}</h2>
         <p style={{ margin: 0, color: lkTheme.textMuted, fontSize: 15, maxWidth: 340 }}>
           {t.joinRequestDeclinedMsg}
         </p>
-        <LeaveButton locale={locale} confirmLeave={false} onLeave={handleLeave} />
+        <Leave locale={locale} confirmLeave={false} onLeave={handleLeave} />
       </div>
     )
   }
@@ -366,7 +445,9 @@ function ConferenceInner({
       <div
         dir={dir}
         data-testid="lk-waiting-room-gate"
+        className={className}
         style={{
+          ...themeVars,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -379,6 +460,7 @@ function ConferenceInner({
           color: lkTheme.text,
           fontFamily: lkTheme.fontSans,
           gap: 20,
+          ...style,
         }}
       >
         {error && (
@@ -399,11 +481,11 @@ function ConferenceInner({
             {error.message}
           </div>
         )}
-        <WaitingRoomView
+        <WaitingRoom
           locale={locale}
           style={{ width: '100%', maxWidth: 420, minHeight: 260 }}
         />
-        <LeaveButton locale={locale} confirmLeave={false} onLeave={handleLeave} />
+        <Leave locale={locale} confirmLeave={false} onLeave={handleLeave} />
       </div>
     )
   }
@@ -457,7 +539,9 @@ function ConferenceInner({
   return (
     <div
       dir={dir}
+      className={className}
       style={{
+        ...themeVars,
         display: 'flex',
         height: '100%',
         width: '100%',
@@ -467,6 +551,7 @@ function ConferenceInner({
         fontFamily: lkTheme.fontSans,
         overflow: 'hidden',
         position: 'relative',
+        ...style,
       }}
     >
       <style>{LIVEKIT_RESPONSIVE_CSS}</style>
@@ -519,7 +604,7 @@ function ConferenceInner({
                   touchAction: 'manipulation',
                 }}
               >
-                ✕
+                {renderLiveKitIcon(resolvedIcons.close)}
               </button>
             )}
           </div>
@@ -533,7 +618,7 @@ function ConferenceInner({
               zIndex: 35,
             }}
           >
-            <LobbyHostQueue
+            <LobbyQueue
               waitingParticipants={lobby.waitingParticipants}
               onAdmit={lobby.admitParticipant}
               onAdmitAll={lobby.admitAll}
@@ -548,7 +633,7 @@ function ConferenceInner({
           style={{ flex: 1, minHeight: 0, overflow: 'hidden', position: 'relative' }}
         >
           {enableReactions && (
-            <ReactionOverlay
+            <ReactionsLayer
               reactions={reactions.map((r) => ({
                 id: r.id,
                 emoji: r.emoji,
@@ -560,7 +645,7 @@ function ConferenceInner({
           )}
           {expandedParticipant ? (
             <div className="lk-conference-split" data-testid="lk-conference-spotlight">
-              <ParticipantTile
+              <Tile
                 participant={expandedParticipant}
                 isActiveSpeaker={activeSpeaker?.identity === expandedParticipant.identity}
                 hostId={hostId}
@@ -579,7 +664,7 @@ function ConferenceInner({
                   {visibleParticipants
                     .filter((p) => p.identity !== expandedParticipant.identity)
                     .map((p) => (
-                      <ParticipantTile
+                      <Tile
                         key={p.identity}
                         participant={p}
                         hostId={hostId}
@@ -598,13 +683,13 @@ function ConferenceInner({
             </div>
           ) : screenSharer ? (
             <div className="lk-conference-split">
-              <ScreenShareView
+              <ScreenShare
                 participant={screenSharer}
                 className="lk-conference-split-main"
               />
               <div className="lk-conference-filmstrip">
                 {visibleParticipants.map((p) => (
-                  <ParticipantTile
+                  <Tile
                     key={p.identity}
                     participant={p}
                     hostId={hostId}
@@ -622,7 +707,7 @@ function ConferenceInner({
             </div>
           ) : layout === 'speaker' && activeSpeakerOrFirst ? (
             <div className="lk-conference-split">
-              <ParticipantTile
+              <Tile
                 participant={activeSpeakerOrFirst}
                 isActiveSpeaker
                 hostId={hostId}
@@ -640,7 +725,7 @@ function ConferenceInner({
                 {visibleParticipants
                   .filter((p) => p.identity !== activeSpeakerOrFirst.identity)
                   .map((p) => (
-                    <ParticipantTile
+                    <Tile
                       key={p.identity}
                       participant={p}
                       hostId={hostId}
@@ -667,7 +752,7 @@ function ConferenceInner({
               }
             >
               {visibleParticipants.map((p) => (
-                <ParticipantTile
+                <Tile
                   key={p.identity}
                   participant={p}
                   hostId={hostId}
@@ -726,10 +811,10 @@ function ConferenceInner({
               })}
             </div>
           )}
-          <ControlBar variant="floating">
-            <MicToggle locale={locale} />
-            <CameraToggle locale={locale} />
-            {enableScreenShare && <ScreenShareToggle locale={locale} />}
+          <Bar variant="floating">
+            <Mic locale={locale} />
+            <Camera locale={locale} />
+            {enableScreenShare && <ScreenShareBtn locale={locale} />}
             {enableReactions && (
               <button
                 type="button"
@@ -748,7 +833,7 @@ function ConferenceInner({
                   fontSize: 18,
                 }}
               >
-                <span aria-hidden="true">👍</span>
+                {renderLiveKitIcon(resolvedIcons.reactions)}
               </button>
             )}
             {enableChat && (
@@ -768,7 +853,7 @@ function ConferenceInner({
                   fontSize: 18,
                 }}
               >
-                <span aria-hidden="true">💬</span>
+                {renderLiveKitIcon(resolvedIcons.chat)}
                 {showUnreadBadge && (
                   <span
                     data-testid="lk-chat-unread-badge"
@@ -812,7 +897,7 @@ function ConferenceInner({
                   fontSize: 18,
                 }}
               >
-                <span aria-hidden="true">👥</span>
+                {renderLiveKitIcon(resolvedIcons.people)}
               </button>
             )}
             <button
@@ -829,9 +914,9 @@ function ConferenceInner({
                 fontSize: 18,
               }}
             >
-              <span aria-hidden="true">⚙️</span>
+              {renderLiveKitIcon(resolvedIcons.settings)}
             </button>
-            <LeaveButton
+            <Leave
               isHost={isHost}
               locale={locale}
               onLeave={() => {
@@ -843,7 +928,7 @@ function ConferenceInner({
                 if (onLeaveUrl) window.location.href = onLeaveUrl
               }}
             />
-          </ControlBar>
+          </Bar>
         </div>
       </div>
 
@@ -957,13 +1042,13 @@ function ConferenceInner({
                 flexShrink: 0,
               }}
             >
-              ✕
+              {renderLiveKitIcon(resolvedIcons.close)}
             </button>
           </div>
           <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-            {showChat && <LiveChatBox locale={locale} style={{ height: '100%' }} />}
+            {showChat && <ChatBox locale={locale} style={{ height: '100%' }} />}
             {showPeople && (
-              <ParticipantListSheet
+              <ParticipantsSheet
                 participants={visibleParticipants}
                 isHost={isHost}
                 hostId={hostId}
@@ -976,7 +1061,7 @@ function ConferenceInner({
         </aside>
       )}
 
-      <DeviceSettingsModal open={showSettings} onOpenChange={setShowSettings} locale={locale} />
+      <SettingsModal open={showSettings} onOpenChange={setShowSettings} locale={locale} />
     </div>
   )
 }
@@ -987,17 +1072,30 @@ export function LiveConference({
   serverUrl,
   inWaitingRoom,
   onRoomEnded,
+  theme,
+  icons,
+  strings,
+  components,
+  locale,
   ...rest
 }: LiveConferenceProps) {
   return (
-    <LiveRoomProvider
-      slug={slug}
-      token={token}
-      serverUrl={serverUrl}
-      inWaitingRoom={inWaitingRoom}
-      onRoomEnded={onRoomEnded}
+    <LiveKitUIProvider
+      theme={theme}
+      icons={icons}
+      strings={strings}
+      components={components}
+      locale={locale}
     >
-      <ConferenceInner onRoomEnded={onRoomEnded} {...rest} />
-    </LiveRoomProvider>
+      <LiveRoomProvider
+        slug={slug}
+        token={token}
+        serverUrl={serverUrl}
+        inWaitingRoom={inWaitingRoom}
+        onRoomEnded={onRoomEnded}
+      >
+        <ConferenceInner onRoomEnded={onRoomEnded} locale={locale} {...rest} />
+      </LiveRoomProvider>
+    </LiveKitUIProvider>
   )
 }

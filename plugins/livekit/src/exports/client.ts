@@ -3,6 +3,39 @@
  * Turnkey drop-in composite components. Import these for fast time-to-market.
  */
 'use client'
+// Theme, icons, i18n & UI customization provider
+export {
+  lkTheme,
+  LK_THEME_CSS_VAR_MAP,
+  themeToCssVars,
+} from '../components/theme'
+export type { LiveKitTheme, LiveKitThemeOverrides } from '../components/theme'
+export {
+  defaultLiveKitIcons,
+  renderLiveKitIcon,
+} from '../components/icons'
+export type {
+  LiveKitIconSet,
+  LiveKitIconOverrides,
+  LiveKitIconSlot,
+} from '../components/icons'
+export { useLiveKitLocale, LIVEKIT_STRINGS } from '../components/i18n'
+export type { LiveKitLocale, LiveKitStrings } from '../components/i18n'
+export {
+  LiveKitUIProvider,
+  useLiveKitUI,
+  useLiveKitIcons,
+  useLiveKitComponents,
+} from '../components/LiveKitUIProvider'
+export type {
+  LiveKitUIProviderProps,
+  LiveKitUICustomizationProps,
+} from '../components/LiveKitUIProvider'
+export type {
+  LiveKitComponentOverrides,
+  LiveKitRoomEndedViewProps,
+  LiveKitRoomLeftViewProps,
+} from '../components/uiContext'
 // Providers
 export {
   LiveKitClientProvider,

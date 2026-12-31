@@ -6,6 +6,8 @@ import { useLiveKitLocale } from '../i18n'
 import type { LiveKitLocale } from '../i18n'
 import { lkTheme } from '../theme'
 import { isHostParticipant } from '../../utils/participantRole'
+import { renderLiveKitIcon, type LiveKitIconOverrides } from '../icons'
+import { useLiveKitIcons } from '../LiveKitUIProvider'
 
 export interface ParticipantListSheetProps {
   participants: Participant[]
@@ -15,6 +17,7 @@ export interface ParticipantListSheetProps {
   hostId?: string
   className?: string
   style?: React.CSSProperties
+  icons?: Pick<LiveKitIconOverrides, 'hostBadge' | 'audioOn' | 'audioMuted'>
   locale?: LiveKitLocale
 }
 
@@ -26,9 +29,11 @@ export function ParticipantListSheet({
   hostId,
   className,
   style,
+  icons,
   locale,
 }: ParticipantListSheetProps) {
   const { t, dir } = useLiveKitLocale(locale)
+  const resolvedIcons = useLiveKitIcons(icons)
   return (
     <div dir={dir} className={className} style={{ display: 'flex', flexDirection: 'column', gap: 4, overflowY: 'auto', ...style }}>
       <div style={{ fontSize: 12, fontWeight: 700, color: lkTheme.textMuted, paddingInline: 4, paddingBottom: 8, borderBottom: `1px solid ${lkTheme.border}` }}>
@@ -74,13 +79,13 @@ export function ParticipantListSheet({
                       flexShrink: 0,
                     }}
                   >
-                    <span aria-hidden="true">★</span>
+                    {renderLiveKitIcon(resolvedIcons.hostBadge)}
                     <span>{t.host}</span>
                   </span>
                 )}
               </div>
             </div>
-            <span aria-label={isMuted ? t.muted : t.unmute} style={{ color: isMuted ? lkTheme.danger : lkTheme.success, fontSize: 14, flexShrink: 0 }}>{isMuted ? '🔇' : '🎤'}</span>
+            <span aria-label={isMuted ? t.muted : t.unmute} style={{ color: isMuted ? lkTheme.danger : lkTheme.success, fontSize: 14, flexShrink: 0 }}>{renderLiveKitIcon(isMuted ? resolvedIcons.audioMuted : resolvedIcons.audioOn)}</span>
             {isHost && !p.isLocal && (
               <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                 {onMute && (

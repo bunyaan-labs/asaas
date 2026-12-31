@@ -8,11 +8,19 @@ import { MicToggle } from '../primitives/MicToggle'
 import { LeaveButton } from '../primitives/LeaveButton'
 import { HandRaiseButton } from '../primitives/HandRaiseButton'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
-import { lkTheme } from '../theme'
+import { lkTheme, themeToCssVars } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
+import { renderLiveKitIcon } from '../icons'
+import {
+  LiveKitUIProvider,
+  useLiveKitComponents,
+  useLiveKitIcons,
+  useLiveKitUI,
+  type LiveKitUICustomizationProps,
+} from '../LiveKitUIProvider'
 import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
 
-export interface LiveAudioRoomProps {
+export interface LiveAudioRoomProps extends LiveKitUICustomizationProps {
   slug: string
   token?: string
   serverUrl?: string
@@ -29,19 +37,54 @@ function AudioRoomInner({
   onLeave,
   onRoomEnded,
   locale: explicitLocale,
-}: Pick<LiveAudioRoomProps, 'isHost' | 'onLeaveUrl' | 'onLeave' | 'onRoomEnded' | 'locale'>) {
+  className,
+  style,
+}: Pick<LiveAudioRoomProps, 'isHost' | 'onLeaveUrl' | 'onLeave' | 'onRoomEnded' | 'locale' | 'className' | 'style'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
+  const uiCtx = useLiveKitUI()
+  const resolvedIcons = useLiveKitIcons()
+  const slots = useLiveKitComponents()
+  const Bar = slots.ControlBar ?? ControlBar
+  const Mic = slots.MicToggle ?? MicToggle
+  const HandRaise = slots.HandRaiseButton ?? HandRaiseButton
+  const Leave = slots.LeaveButton ?? LeaveButton
+  const Visualizer = slots.AudioVisualizer ?? AudioVisualizer
+  const RoomEnded = slots.RoomEndedView
+  const RoomLeft = slots.RoomLeftView
+  const themeVars = themeToCssVars(uiCtx.theme)
   const { participants } = useLiveParticipants()
   const [handRaised, setHandRaised] = useState(false)
   const { connectionState, error, mediaError, setMediaError, roomEnded, leftRoom, rejoin } =
     useLiveRoomContext()
 
   if (roomEnded) {
+    if (RoomEnded) {
+      return (
+        <div className={className} style={{ ...themeVars, height: '100%', width: '100%', ...style }}>
+          <RoomEnded
+            title={t.roomEndedTitle}
+            message={t.roomEndedMsg}
+            returnLabel={t.returnHome}
+            dir={dir}
+            onReturn={
+              onLeaveUrl || onRoomEnded
+                ? () => {
+                    if (onLeaveUrl) window.location.href = onLeaveUrl
+                    else onRoomEnded?.()
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )
+    }
     return (
       <div
         dir={dir}
         data-testid="lk-room-ended"
+        className={className}
         style={{
+          ...themeVars,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -57,6 +100,7 @@ function AudioRoomInner({
           borderRadius: 16,
           textAlign: 'center',
           gap: 14,
+          ...style,
         }}
       >
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.roomEndedTitle}</h2>
@@ -89,11 +133,35 @@ function AudioRoomInner({
   }
 
   if (leftRoom) {
+    if (RoomLeft) {
+      return (
+        <div className={className} style={{ ...themeVars, height: '100%', width: '100%', ...style }}>
+          <RoomLeft
+            title={t.youLeftTitle}
+            message={isHost ? t.youLeftHostMsg : t.youLeftParticipantMsg}
+            rejoinLabel={t.rejoinRoom}
+            returnLabel={t.returnHome}
+            isHost={isHost}
+            dir={dir}
+            onRejoin={() => void rejoin?.()}
+            onReturn={
+              onLeaveUrl
+                ? () => {
+                    window.location.href = onLeaveUrl
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )
+    }
     return (
       <div
         dir={dir}
         data-testid="lk-room-left"
+        className={className}
         style={{
+          ...themeVars,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -109,6 +177,7 @@ function AudioRoomInner({
           borderRadius: 16,
           textAlign: 'center',
           gap: 14,
+          ...style,
         }}
       >
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.youLeftTitle}</h2>
@@ -174,8 +243,9 @@ function AudioRoomInner({
   return (
     <div
       dir={dir}
-      className="lk-audio-room"
+      className={className ? `lk-audio-room ${className}` : 'lk-audio-room'}
       style={{
+        ...themeVars,
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
@@ -186,6 +256,7 @@ function AudioRoomInner({
         borderRadius: 16,
         color: lkTheme.surfaceText,
         fontFamily: lkTheme.fontSans,
+        ...style,
       }}
     >
       <style>{LIVEKIT_RESPONSIVE_CSS}</style>
@@ -230,7 +301,7 @@ function AudioRoomInner({
                 touchAction: 'manipulation',
               }}
             >
-              ✕
+              {renderLiveKitIcon(resolvedIcons.close)}
             </button>
           )}
         </div>
@@ -271,7 +342,7 @@ function AudioRoomInner({
               >
                 {(p.name ?? p.identity)?.[0]?.toUpperCase()}
               </div>
-              {audioTrack && <AudioVisualizer track={audioTrack as any} barCount={10} style={{ width: 60 }} />}
+              {audioTrack && <Visualizer track={audioTrack as any} barCount={10} style={{ width: 60 }} />}
               <span
                 style={{
                   fontSize: 11,
@@ -290,10 +361,10 @@ function AudioRoomInner({
         })}
       </div>
       <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0, position: 'relative', zIndex: 20, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-        <ControlBar variant="floating">
-          <MicToggle locale={locale} />
-          <HandRaiseButton isRaised={handRaised} onToggle={() => setHandRaised(!handRaised)} locale={locale} />
-          <LeaveButton
+        <Bar variant="floating">
+          <Mic locale={locale} />
+          <HandRaise isRaised={handRaised} onToggle={() => setHandRaised(!handRaised)} locale={locale} />
+          <Leave
             isHost={isHost}
             locale={locale}
             onLeave={() => {
@@ -305,7 +376,7 @@ function AudioRoomInner({
               if (onLeaveUrl) window.location.href = onLeaveUrl
             }}
           />
-        </ControlBar>
+        </Bar>
       </div>
     </div>
   )
@@ -316,11 +387,24 @@ export function LiveAudioRoom({
   token,
   serverUrl,
   onRoomEnded,
+  theme,
+  icons,
+  strings,
+  components,
+  locale,
   ...rest
 }: LiveAudioRoomProps) {
   return (
-    <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl} onRoomEnded={onRoomEnded}>
-      <AudioRoomInner onRoomEnded={onRoomEnded} {...rest} />
-    </LiveRoomProvider>
+    <LiveKitUIProvider
+      theme={theme}
+      icons={icons}
+      strings={strings}
+      components={components}
+      locale={locale}
+    >
+      <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl} onRoomEnded={onRoomEnded}>
+        <AudioRoomInner onRoomEnded={onRoomEnded} locale={locale} {...rest} />
+      </LiveRoomProvider>
+    </LiveKitUIProvider>
   )
 }

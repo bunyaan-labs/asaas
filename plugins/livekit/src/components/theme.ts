@@ -42,3 +42,54 @@ export const lkTheme = {
 } as const
 
 export type LiveKitTheme = typeof lkTheme
+
+export type LiveKitThemeOverrides = Partial<Record<keyof LiveKitTheme, string>>
+
+export const LK_THEME_CSS_VAR_MAP: Record<keyof LiveKitTheme, `--lk-${string}`> = {
+  bg: '--lk-bg',
+  surface: '--lk-surface',
+  surfaceText: '--lk-surface-fg',
+  surfaceElevated: '--lk-surface-elevated',
+  surfaceElevatedText: '--lk-surface-elevated-fg',
+  surfaceSubtle: '--lk-surface-subtle',
+  text: '--lk-text',
+  textMuted: '--lk-text-muted',
+  primary: '--lk-primary',
+  primaryText: '--lk-primary-fg',
+  secondary: '--lk-secondary',
+  secondaryText: '--lk-secondary-fg',
+  accent: '--lk-accent',
+  accentText: '--lk-accent-fg',
+  border: '--lk-border',
+  input: '--lk-input',
+  radius: '--lk-radius',
+  fontSans: '--lk-font-sans',
+  danger: '--lk-danger',
+  dangerText: '--lk-danger-fg',
+  success: '--lk-success',
+  successText: '--lk-success-fg',
+  warning: '--lk-warning',
+  warningText: '--lk-warning-fg',
+  overlay: '--lk-overlay',
+  overlayText: '--lk-overlay-fg',
+  overlayTextMuted: '--lk-overlay-muted',
+}
+
+/**
+ * Converts camelCase theme token overrides into `--lk-*` inline CSS custom properties.
+ * Safe to spread onto any React element `style` prop (including during SSR).
+ */
+export function themeToCssVars(
+  overrides?: LiveKitThemeOverrides,
+): Record<string, string> {
+  if (!overrides) return {}
+  const vars: Record<string, string> = {}
+  for (const key of Object.keys(overrides) as Array<keyof LiveKitTheme>) {
+    const cssVar = LK_THEME_CSS_VAR_MAP[key]
+    const value = overrides[key]
+    if (cssVar && typeof value === 'string' && value.trim().length > 0) {
+      vars[cssVar] = value
+    }
+  }
+  return vars
+}

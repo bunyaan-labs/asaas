@@ -3,16 +3,21 @@ import React from 'react'
 import { useLiveKitLocale } from '../i18n'
 import type { LiveKitLocale } from '../i18n'
 import { lkTheme } from '../theme'
+import { renderLiveKitIcon, type LiveKitIconSlot } from '../icons'
+import { useLiveKitIcons } from '../LiveKitUIProvider'
 
 export interface HandRaiseButtonProps {
   isRaised: boolean
   onToggle: () => void
   className?: string
+  style?: React.CSSProperties
+  icon?: LiveKitIconSlot
   locale?: LiveKitLocale
 }
 
-export function HandRaiseButton({ isRaised, onToggle, className, locale }: HandRaiseButtonProps) {
+export function HandRaiseButton({ isRaised, onToggle, className, style, icon, locale }: HandRaiseButtonProps) {
   const { t } = useLiveKitLocale(locale)
+  const resolvedIcons = useLiveKitIcons()
   const label = isRaised ? t.lowerHand : t.raiseHand
   return (
     <button
@@ -28,9 +33,10 @@ export function HandRaiseButton({ isRaised, onToggle, className, locale }: HandR
         backgroundColor: isRaised ? lkTheme.accent : lkTheme.secondary,
         color: isRaised ? lkTheme.accentText : lkTheme.secondaryText, cursor: 'pointer', fontSize: 20,
         transition: 'background-color 0.15s',
+        ...style,
       }}
     >
-      <span aria-hidden="true">✋</span>
+      {renderLiveKitIcon(icon ?? resolvedIcons.handRaise)}
     </button>
   )
 }

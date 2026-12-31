@@ -7,11 +7,19 @@ import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveChat } from '../../hooks/useLiveChat'
 import { LIVEKIT_REACTIONS, useLiveReactions } from '../../hooks/useLiveReactions'
-import { lkTheme } from '../theme'
+import { lkTheme, themeToCssVars } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
+import { renderLiveKitIcon } from '../icons'
+import {
+  LiveKitUIProvider,
+  useLiveKitComponents,
+  useLiveKitIcons,
+  useLiveKitUI,
+  type LiveKitUICustomizationProps,
+} from '../LiveKitUIProvider'
 import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
 
-export interface LiveStreamPlayerProps {
+export interface LiveStreamPlayerProps extends LiveKitUICustomizationProps {
   slug: string
   token?: string
   serverUrl?: string
@@ -22,8 +30,6 @@ export interface LiveStreamPlayerProps {
   onLeaveUrl?: string
   onRoomEnded?: () => void
   locale?: LiveKitLocale
-  className?: string
-  style?: React.CSSProperties
 }
 
 function PlayerInner({
@@ -33,8 +39,18 @@ function PlayerInner({
   onLeaveUrl,
   onRoomEnded,
   locale: explicitLocale,
-}: Omit<LiveStreamPlayerProps, 'slug' | 'token' | 'serverUrl' | 'className' | 'style'>) {
+  className,
+  style,
+}: Omit<LiveStreamPlayerProps, 'slug' | 'token' | 'serverUrl' | 'theme' | 'icons' | 'strings' | 'components'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
+  const uiCtx = useLiveKitUI()
+  const resolvedIcons = useLiveKitIcons()
+  const slots = useLiveKitComponents()
+  const Tile = slots.ParticipantTile ?? ParticipantTile
+  const ChatBox = slots.LiveChatBox ?? LiveChatBox
+  const ReactionsLayer = slots.ReactionOverlay ?? ReactionOverlay
+  const RoomEnded = slots.RoomEndedView
+  const themeVars = themeToCssVars(uiCtx.theme)
   const { roomEnded } = useLiveRoomContext()
   const { participants, remoteParticipants } = useLiveParticipants()
   const { unreadCount } = useLiveChat()
@@ -49,11 +65,33 @@ function PlayerInner({
   const viewerCount = participants.length
 
   if (roomEnded) {
+    if (RoomEnded) {
+      return (
+        <div className={className} style={{ ...themeVars, height: '100%', width: '100%', ...style }}>
+          <RoomEnded
+            title={t.roomEndedTitle}
+            message={t.roomEndedMsg}
+            returnLabel={t.returnHome}
+            dir={dir}
+            onReturn={
+              onLeaveUrl || onRoomEnded
+                ? () => {
+                    if (onLeaveUrl) window.location.href = onLeaveUrl
+                    else onRoomEnded?.()
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )
+    }
     return (
       <div
         dir={dir}
         data-testid="lk-room-ended"
+        className={className}
         style={{
+          ...themeVars,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -67,6 +105,7 @@ function PlayerInner({
           fontFamily: lkTheme.fontSans,
           textAlign: 'center',
           gap: 14,
+          ...style,
         }}
       >
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.roomEndedTitle}</h2>
@@ -101,7 +140,9 @@ function PlayerInner({
   return (
     <div
       dir={dir}
+      className={className}
       style={{
+        ...themeVars,
         display: 'flex',
         height: '100%',
         width: '100%',
@@ -110,13 +151,14 @@ function PlayerInner({
         fontFamily: lkTheme.fontSans,
         position: 'relative',
         overflow: 'hidden',
+        ...style,
       }}
     >
       <style>{LIVEKIT_RESPONSIVE_CSS}</style>
       {/* Video */}
       <div style={{ flex: 1, minWidth: 0, minHeight: 0, position: 'relative' }}>
         {broadcaster ? (
-          <ParticipantTile
+          <Tile
             participant={broadcaster}
             activeReaction={activeByParticipant[broadcaster.identity] ?? null}
             showNameTag={false}
@@ -182,7 +224,7 @@ function PlayerInner({
 
         {enableReactions && (
           <>
-            <ReactionOverlay
+            <ReactionsLayer
               reactions={reactions.map((r) => ({
                 id: r.id,
                 emoji: r.emoji,
@@ -235,7 +277,14 @@ function PlayerInner({
               fontSize: 13,
             }}
           >
-            <span>{showChat ? t.hideChat : `💬 ${t.chat}`}</span>
+            <span>
+              {showChat ? t.hideChat : (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  {renderLiveKitIcon(resolvedIcons.chat)}
+                  <span>{t.chat}</span>
+                </span>
+              )}
+            </span>
             {showUnreadBadge && (
               <span
                 data-testid="lk-chat-unread-badge"
@@ -302,11 +351,11 @@ function PlayerInner({
                 fontSize: 18,
               }}
             >
-              ✕
+              {renderLiveKitIcon(resolvedIcons.close)}
             </button>
           </div>
           <div style={{ flex: 1, minHeight: 0 }}>
-            <LiveChatBox locale={locale} style={{ height: '100%' }} />
+            <ChatBox locale={locale} style={{ height: '100%' }} />
           </div>
         </aside>
       )}
@@ -319,11 +368,24 @@ export function LiveStreamPlayer({
   token,
   serverUrl,
   onRoomEnded,
+  theme,
+  icons,
+  strings,
+  components,
+  locale,
   ...rest
 }: LiveStreamPlayerProps) {
   return (
-    <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl} onRoomEnded={onRoomEnded}>
-      <PlayerInner onRoomEnded={onRoomEnded} {...rest} />
-    </LiveRoomProvider>
+    <LiveKitUIProvider
+      theme={theme}
+      icons={icons}
+      strings={strings}
+      components={components}
+      locale={locale}
+    >
+      <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl} onRoomEnded={onRoomEnded}>
+        <PlayerInner onRoomEnded={onRoomEnded} locale={locale} {...rest} />
+      </LiveRoomProvider>
+    </LiveKitUIProvider>
   )
 }
