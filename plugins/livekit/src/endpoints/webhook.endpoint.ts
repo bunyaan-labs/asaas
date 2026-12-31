@@ -42,8 +42,7 @@ export function createWebhookEndpoint(basePath: string): Endpoint[] {
           const eventName = event.event ?? ''
 
           // ── room_started / room_finished ─────────────────────────────────
-          const newStatus = resolveRoomStatusFromEvent(eventName)
-          if (newStatus && event.room?.name) {
+          if ((eventName === 'room_started' || eventName === 'room_finished') && event.room?.name) {
             const matchedRooms = await req.payload.find({
               collection: 'live-rooms' as any,
               where: { livekitRoomName: { equals: event.room.name } },
@@ -52,21 +51,24 @@ export function createWebhookEndpoint(basePath: string): Endpoint[] {
               overrideAccess: true,
             })
             const roomDoc = matchedRooms.docs[0] as any
+            const newStatus = resolveRoomStatusFromEvent(eventName, roomDoc)
 
-            await req.payload.update({
-              collection: 'live-rooms' as any,
-              where: { livekitRoomName: { equals: event.room.name } },
-              data: { status: newStatus } as any,
-              overrideAccess: true,
-              context: { internalLiveKitRead: true },
-            })
+            if (roomDoc && newStatus && roomDoc.status !== newStatus) {
+              await req.payload.update({
+                collection: 'live-rooms' as any,
+                id: String(roomDoc.id),
+                data: { status: newStatus } as any,
+                overrideAccess: true,
+                context: { internalLiveKitRead: true },
+              })
 
-            await writeLiveAuditLog({
-              payload: req.payload,
-              eventType: newStatus === 'live' ? 'session_started' : 'session_ended',
-              roomId: roomDoc?.id,
-              metadata: { livekitRoomName: event.room.name, event: eventName },
-            })
+              await writeLiveAuditLog({
+                payload: req.payload,
+                eventType: newStatus === 'live' ? 'session_started' : 'session_ended',
+                roomId: roomDoc.id,
+                metadata: { livekitRoomName: event.room.name, event: eventName },
+              })
+            }
           }
 
           // ── participant_joined ────────────────────────────────────────────

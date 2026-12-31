@@ -34,9 +34,11 @@ export interface LiveRoomContextValue {
   error: Error | null
   disconnectReason?: DisconnectReason | null
   roomEnded?: boolean
+  leftRoom?: boolean
   connect: (token: string, serverUrl: string) => Promise<void>
-  disconnect: () => Promise<void>
+  disconnect: (options?: { endedForAll?: boolean }) => Promise<void>
   reconnect?: () => Promise<void>
+  rejoin?: () => Promise<void>
   /** Session-scoped in-memory chat history (persists across sidebar/tab switches). */
   chatMessages?: ChatMessage[]
   chatUnreadCount?: number
@@ -112,6 +114,7 @@ export function LiveRoomProvider({
   const [error, setError] = useState<Error | null>(null)
   const [disconnectReason, setDisconnectReason] = useState<DisconnectReason | null>(null)
   const [roomEnded, setRoomEnded] = useState(false)
+  const [leftRoom, setLeftRoom] = useState(false)
   const [mediaError, setMediaError] = useState<string | null>(null)
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
   const [chatUnreadCount, setChatUnreadCount] = useState(0)
@@ -143,6 +146,7 @@ export function LiveRoomProvider({
     setChatMessages([])
     setChatUnreadCount(0)
     setRoomEnded(false)
+    setLeftRoom(false)
     setDisconnectReason(null)
     roomEndedRef.current = false
     manualDisconnectRef.current = false
@@ -248,6 +252,7 @@ export function LiveRoomProvider({
       if (!mountedRef.current) return
       setError(null)
       setRoomEnded(false)
+      setLeftRoom(false)
       setDisconnectReason(null)
       roomEndedRef.current = false
       manualDisconnectRef.current = false
@@ -343,6 +348,7 @@ export function LiveRoomProvider({
       try {
         setError(null)
         setMediaError(null)
+        setLeftRoom(false)
         if (e2ee?.passphrase && keyProviderRef.current) {
           await keyProviderRef.current.setKey(e2ee.passphrase)
           await (room as E2EERoom).setE2EEEnabled?.(true)
@@ -363,11 +369,24 @@ export function LiveRoomProvider({
     [room, e2ee?.passphrase],
   )
 
-  const disconnect = useCallback(async () => {
-    manualDisconnectRef.current = true
-    connectAttemptRef.current += 1
-    await room.disconnect()
-  }, [room])
+  const disconnect = useCallback(
+    async (options?: { endedForAll?: boolean }) => {
+      manualDisconnectRef.current = true
+      connectAttemptRef.current += 1
+      if (options?.endedForAll) {
+        roomEndedRef.current = true
+        if (mountedRef.current) {
+          setRoomEnded(true)
+          setLeftRoom(false)
+        }
+      }
+      await room.disconnect()
+      if (mountedRef.current && !roomEndedRef.current && !options?.endedForAll) {
+        setLeftRoom(true)
+      }
+    },
+    [room],
+  )
 
   const reconnect = useCallback(async () => {
     if (roomEndedRef.current || manualDisconnectRef.current) return
@@ -376,6 +395,37 @@ export function LiveRoomProvider({
     if (!creds) return
     await connect(creds.token, creds.serverUrl)
   }, [connect, room])
+
+  const rejoin = useCallback(async () => {
+    if (roomEndedRef.current) return
+    manualDisconnectRef.current = false
+    if (mountedRef.current) setLeftRoom(false)
+    const creds = lastCredentialsRef.current
+    if (creds) {
+      await connect(creds.token, creds.serverUrl)
+      return
+    }
+    try {
+      const d = await client.getToken({
+        roomSlug: slug,
+        participantName: 'Guest',
+        ...(password ? { password } : {}),
+      })
+      if (!mountedRef.current) return
+      if (!d.token || !d.serverUrl) {
+        throw new Error(
+          'LiveKit server URL or token missing. Configure your server in Admin → Settings → LiveKit Settings.',
+        )
+      }
+      setInWaitingRoom(Boolean(d.inWaitingRoom))
+      await connect(d.token, d.serverUrl)
+    } catch (err) {
+      if (!mountedRef.current) return
+      const e = err instanceof Error ? err : new Error('Token fetch failed')
+      setError(e)
+      onErrorRef.current?.(e)
+    }
+  }, [client, connect, password, slug])
 
   // Recover dropped WebSocket after long mobile phone calls / app backgrounding
   useEffect(() => {
@@ -444,9 +494,11 @@ export function LiveRoomProvider({
     error,
     disconnectReason,
     roomEnded,
+    leftRoom,
     connect,
     disconnect,
     reconnect,
+    rejoin,
     chatMessages,
     chatUnreadCount,
     sendChatMessage,

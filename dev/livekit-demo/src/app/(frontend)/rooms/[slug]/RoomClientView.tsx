@@ -80,8 +80,52 @@ export function RoomClientView({
   const [showPassword, setShowPassword] = useState(false)
   const [joining, setJoining] = useState(false)
   const [ending, setEnding] = useState(false)
+  const [confirmingEnd, setConfirmingEnd] = useState(false)
+  const [leftWhileLive, setLeftWhileLive] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [joined, setJoined] = useState<InitialJoinedSession | null>(initialJoined ?? null)
+
+  const handleLeaveOnly = () => {
+    setConfirmingEnd(false)
+    setError(null)
+    setJoined(null)
+    setLeftWhileLive(true)
+  }
+
+  const handleRejoin = async () => {
+    const nameToUse =
+      displayName.trim() || defaultDisplayName.trim() || (canEndRoom ? 'Host' : '')
+    if (!nameToUse) {
+      setLeftWhileLive(false)
+      return
+    }
+    setJoining(true)
+    setError(null)
+    try {
+      const trimmedPassword = password.trim()
+      const res = await livekitClient.getToken({
+        roomSlug: slug,
+        participantName: nameToUse,
+        ...(trimmedPassword ? { password: trimmedPassword } : {}),
+      })
+      if (!res.token || !res.serverUrl) {
+        throw new Error(
+          'LiveKit credentials are missing. Configure Admin → Settings → LiveKit Settings.',
+        )
+      }
+      setLeftWhileLive(false)
+      setJoined({
+        token: res.token,
+        serverUrl: res.serverUrl,
+        role: res.role,
+        inWaitingRoom: res.inWaitingRoom,
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to rejoin room.')
+    } finally {
+      setJoining(false)
+    }
+  }
 
   const handleJoin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -103,6 +147,7 @@ export function RoomClientView({
           'LiveKit credentials are missing. Configure Admin → Settings → LiveKit Settings.',
         )
       }
+      setLeftWhileLive(false)
       setJoined({
         token: res.token,
         serverUrl: res.serverUrl,
@@ -177,14 +222,49 @@ export function RoomClientView({
             </>
           )}
           {canEndRoom && status !== 'ended' && status !== 'cancelled' && (
-            <button
-              type="button"
-              disabled={ending}
-              onClick={() => void handleEndRoom()}
-              className="rounded-lg bg-destructive px-2.5 py-1.5 text-xs font-medium text-destructive-foreground hover:opacity-90 disabled:opacity-60 sm:px-3 sm:text-sm"
-            >
-              {ending ? 'Ending…' : 'End Room'}
-            </button>
+            confirmingEnd ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  data-testid="lk-header-end-for-all"
+                  disabled={ending}
+                  onClick={() => void handleEndRoom()}
+                  className="rounded-lg bg-destructive px-2.5 py-1.5 text-xs font-medium text-destructive-foreground hover:opacity-90 disabled:opacity-60 sm:px-3 sm:text-sm"
+                >
+                  {ending ? 'Ending…' : 'End for All'}
+                </button>
+                {joined && (
+                  <button
+                    type="button"
+                    data-testid="lk-header-leave-only"
+                    disabled={ending}
+                    onClick={handleLeaveOnly}
+                    className="rounded-lg bg-secondary px-2.5 py-1.5 text-xs font-medium text-secondary-foreground hover:opacity-90 disabled:opacity-60 sm:px-3 sm:text-sm"
+                  >
+                    Leave Only
+                  </button>
+                )}
+                <button
+                  type="button"
+                  data-testid="lk-header-end-cancel"
+                  disabled={ending}
+                  onClick={() => setConfirmingEnd(false)}
+                  className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-card-foreground hover:bg-muted disabled:opacity-60 sm:px-3 sm:text-sm"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                data-testid="lk-header-end-room-btn"
+                disabled={ending}
+                onClick={() => setConfirmingEnd(true)}
+                className="rounded-lg bg-destructive px-2.5 py-1.5 text-xs font-medium text-destructive-foreground hover:opacity-90 disabled:opacity-60 sm:px-3 sm:text-sm"
+              >
+                {ending ? 'Ending…' : 'End Room'}
+              </button>
+            )
           )}
         </div>
       </div>
@@ -235,6 +315,43 @@ export function RoomClientView({
               className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
             >
               Check Again
+            </button>
+            <Link
+              href="/"
+              className="rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-muted"
+            >
+              Back to Hub
+            </Link>
+          </div>
+        </div>
+      ) : leftWhileLive && !joined && status !== 'ended' && status !== 'cancelled' ? (
+        <div
+          data-testid="lk-left-room-card"
+          className="mx-auto flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm sm:p-10"
+        >
+          <p className="text-base font-semibold text-card-foreground">You left the room</p>
+          <p>
+            {canEndRoom
+              ? 'This room is still live for other participants. You can rejoin anytime or end it for everyone.'
+              : 'You have disconnected from this room.'}
+          </p>
+          {error && (
+            <div
+              role="alert"
+              className="w-full rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+            >
+              {error}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              data-testid="lk-demo-rejoin-btn"
+              disabled={joining || !hasCredentials}
+              onClick={() => void handleRejoin()}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
+            >
+              {joining ? 'Rejoining…' : 'Rejoin Room'}
             </button>
             <Link
               href="/"
@@ -332,8 +449,11 @@ export function RoomClientView({
               slug={slug}
               token={joined.token}
               serverUrl={joined.serverUrl}
+              isHost={joined.role === 'host' || canEndRoom}
               allowMultistream
               onLeaveUrl="/"
+              onLeave={handleLeaveOnly}
+              onRoomEnded={() => router.refresh()}
             />
           )}
           {roomType === 'stream' && !isStudio && (
@@ -353,7 +473,9 @@ export function RoomClientView({
               slug={slug}
               token={joined.token}
               serverUrl={joined.serverUrl}
+              isHost={joined.role === 'host' || canEndRoom}
               onLeaveUrl="/"
+              onLeave={handleLeaveOnly}
               onRoomEnded={() => router.refresh()}
             />
           )}
@@ -372,6 +494,7 @@ export function RoomClientView({
               enableReactions
               layout="grid"
               onLeaveUrl="/"
+              onLeave={handleLeaveOnly}
               onRoomEnded={() => router.refresh()}
             />
           )}

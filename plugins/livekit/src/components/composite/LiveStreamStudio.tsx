@@ -20,24 +20,149 @@ export interface LiveStreamStudioProps {
   slug: string
   token?: string
   serverUrl?: string
+  isHost?: boolean
   allowMultistream?: boolean
   onLeaveUrl?: string
+  onLeave?: () => void
+  onRoomEnded?: () => void
   locale?: LiveKitLocale
 }
 
 function StudioInner({
   slug,
+  isHost = false,
   onLeaveUrl,
+  onLeave,
+  onRoomEnded,
   locale: explicitLocale,
 }: Omit<LiveStreamStudioProps, 'token' | 'serverUrl'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
-  const { connectionState, error, mediaError, setMediaError } = useLiveRoomContext()
+  const { connectionState, error, mediaError, setMediaError, roomEnded, leftRoom, rejoin } =
+    useLiveRoomContext()
   const { participants } = useLiveParticipants()
   const { unreadCount } = useLiveChat()
   const { isRecording, startRecording, stopRecording } = useLiveEgress()
   const [showChat, setShowChat] = useState(false)
   const showUnreadBadge = !showChat && unreadCount > 0
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
+
+  if (roomEnded) {
+    return (
+      <div
+        dir={dir}
+        data-testid="lk-room-ended"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100%',
+          width: '100%',
+          padding: 24,
+          boxSizing: 'border-box',
+          backgroundColor: lkTheme.bg,
+          color: lkTheme.text,
+          fontFamily: lkTheme.fontSans,
+          textAlign: 'center',
+          gap: 14,
+        }}
+      >
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.roomEndedTitle}</h2>
+        <p style={{ margin: 0, color: lkTheme.textMuted, fontSize: 15, maxWidth: 360 }}>
+          {t.roomEndedMsg}
+        </p>
+        {(onLeaveUrl || onRoomEnded) && (
+          <button
+            type="button"
+            onClick={() => {
+              if (onLeaveUrl) window.location.href = onLeaveUrl
+              else onRoomEnded?.()
+            }}
+            style={{
+              padding: '10px 18px',
+              borderRadius: lkTheme.radius,
+              border: 'none',
+              backgroundColor: lkTheme.primary,
+              color: lkTheme.primaryText,
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {t.returnHome}
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  if (leftRoom) {
+    return (
+      <div
+        dir={dir}
+        data-testid="lk-room-left"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100%',
+          width: '100%',
+          padding: 24,
+          boxSizing: 'border-box',
+          backgroundColor: lkTheme.bg,
+          color: lkTheme.text,
+          fontFamily: lkTheme.fontSans,
+          textAlign: 'center',
+          gap: 14,
+        }}
+      >
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.youLeftTitle}</h2>
+        <p style={{ margin: 0, color: lkTheme.textMuted, fontSize: 15, maxWidth: 380 }}>
+          {isHost ? t.youLeftHostMsg : t.youLeftParticipantMsg}
+        </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
+          <button
+            type="button"
+            data-testid="lk-rejoin-btn"
+            onClick={() => void rejoin?.()}
+            style={{
+              padding: '10px 18px',
+              borderRadius: lkTheme.radius,
+              border: 'none',
+              backgroundColor: lkTheme.primary,
+              color: lkTheme.primaryText,
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {t.rejoinRoom}
+          </button>
+          {onLeaveUrl && (
+            <button
+              type="button"
+              onClick={() => {
+                window.location.href = onLeaveUrl
+              }}
+              style={{
+                padding: '10px 18px',
+                borderRadius: lkTheme.radius,
+                border: 'none',
+                backgroundColor: lkTheme.secondary,
+                color: lkTheme.secondaryText,
+                fontSize: 14,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {t.returnHome}
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
 
   const statusText = error
     ? error.message
@@ -199,8 +324,14 @@ function StudioInner({
             </button>
 
             <LeaveButton
+              isHost={isHost}
               locale={locale}
               onLeave={() => {
+                if (onLeave) onLeave()
+                else if (onLeaveUrl) window.location.href = onLeaveUrl
+              }}
+              onAfterEndForAll={() => {
+                onRoomEnded?.()
                 if (onLeaveUrl) window.location.href = onLeaveUrl
               }}
             />
@@ -259,10 +390,16 @@ function StudioInner({
   )
 }
 
-export function LiveStreamStudio({ slug, token, serverUrl, ...rest }: LiveStreamStudioProps) {
+export function LiveStreamStudio({
+  slug,
+  token,
+  serverUrl,
+  onRoomEnded,
+  ...rest
+}: LiveStreamStudioProps) {
   return (
-    <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl}>
-      <StudioInner slug={slug} {...rest} />
+    <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl} onRoomEnded={onRoomEnded}>
+      <StudioInner slug={slug} onRoomEnded={onRoomEnded} {...rest} />
     </LiveRoomProvider>
   )
 }

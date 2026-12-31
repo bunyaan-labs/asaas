@@ -16,20 +16,25 @@ export interface LiveAudioRoomProps {
   slug: string
   token?: string
   serverUrl?: string
+  isHost?: boolean
   onLeaveUrl?: string
+  onLeave?: () => void
   onRoomEnded?: () => void
   locale?: LiveKitLocale
 }
 
 function AudioRoomInner({
+  isHost = false,
   onLeaveUrl,
+  onLeave,
   onRoomEnded,
   locale: explicitLocale,
-}: Pick<LiveAudioRoomProps, 'onLeaveUrl' | 'onRoomEnded' | 'locale'>) {
+}: Pick<LiveAudioRoomProps, 'isHost' | 'onLeaveUrl' | 'onLeave' | 'onRoomEnded' | 'locale'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
   const { participants } = useLiveParticipants()
   const [handRaised, setHandRaised] = useState(false)
-  const { connectionState, error, mediaError, setMediaError, roomEnded } = useLiveRoomContext()
+  const { connectionState, error, mediaError, setMediaError, roomEnded, leftRoom, rejoin } =
+    useLiveRoomContext()
 
   if (roomEnded) {
     return (
@@ -79,6 +84,76 @@ function AudioRoomInner({
             {t.returnHome}
           </button>
         )}
+      </div>
+    )
+  }
+
+  if (leftRoom) {
+    return (
+      <div
+        dir={dir}
+        data-testid="lk-room-left"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100%',
+          minHeight: 320,
+          width: '100%',
+          padding: 24,
+          boxSizing: 'border-box',
+          backgroundColor: lkTheme.bg,
+          color: lkTheme.text,
+          fontFamily: lkTheme.fontSans,
+          borderRadius: 16,
+          textAlign: 'center',
+          gap: 14,
+        }}
+      >
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.youLeftTitle}</h2>
+        <p style={{ margin: 0, color: lkTheme.textMuted, fontSize: 15, maxWidth: 380 }}>
+          {isHost ? t.youLeftHostMsg : t.youLeftParticipantMsg}
+        </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
+          <button
+            type="button"
+            data-testid="lk-rejoin-btn"
+            onClick={() => void rejoin?.()}
+            style={{
+              padding: '10px 18px',
+              borderRadius: lkTheme.radius,
+              border: 'none',
+              backgroundColor: lkTheme.primary,
+              color: lkTheme.primaryText,
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {t.rejoinRoom}
+          </button>
+          {onLeaveUrl && (
+            <button
+              type="button"
+              onClick={() => {
+                window.location.href = onLeaveUrl
+              }}
+              style={{
+                padding: '10px 18px',
+                borderRadius: lkTheme.radius,
+                border: 'none',
+                backgroundColor: lkTheme.secondary,
+                color: lkTheme.secondaryText,
+                fontSize: 14,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {t.returnHome}
+            </button>
+          )}
+        </div>
       </div>
     )
   }
@@ -219,8 +294,14 @@ function AudioRoomInner({
           <MicToggle locale={locale} />
           <HandRaiseButton isRaised={handRaised} onToggle={() => setHandRaised(!handRaised)} locale={locale} />
           <LeaveButton
+            isHost={isHost}
             locale={locale}
             onLeave={() => {
+              if (onLeave) onLeave()
+              else if (onLeaveUrl) window.location.href = onLeaveUrl
+            }}
+            onAfterEndForAll={() => {
+              onRoomEnded?.()
               if (onLeaveUrl) window.location.href = onLeaveUrl
             }}
           />

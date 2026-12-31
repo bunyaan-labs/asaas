@@ -78,6 +78,12 @@ export const LIVEKIT_STRINGS = {
     roomEndedTitle: 'Meeting Ended',
     roomEndedMsg: 'The host has ended this room for all participants.',
     returnHome: 'Back to Hub',
+    endForAll: 'End for All',
+    leaveOnly: 'Leave Only',
+    youLeftTitle: 'You left the room',
+    youLeftHostMsg: 'The room is still live for other participants. You can rejoin anytime.',
+    youLeftParticipantMsg: 'You have disconnected from this room.',
+    rejoinRoom: 'Rejoin Room',
   },
   ar: {
     send: 'إرسال',
@@ -153,6 +159,12 @@ export const LIVEKIT_STRINGS = {
     roomEndedTitle: 'انتهى الاجتماع',
     roomEndedMsg: 'أنهى المضيف هذه الغرفة لجميع المشاركين.',
     returnHome: 'العودة للرئيسية',
+    endForAll: 'إنهاء للجميع',
+    leaveOnly: 'مغادرة فقط',
+    youLeftTitle: 'لقد غادرت الغرفة',
+    youLeftHostMsg: 'لا تزال الغرفة مباشرة للمشاركين الآخرين. يمكنك إعادة الانضمام في أي وقت.',
+    youLeftParticipantMsg: 'تم قطع اتصالك بهذه الغرفة.',
+    rejoinRoom: 'إعادة الانضمام',
   },
 } as const
 

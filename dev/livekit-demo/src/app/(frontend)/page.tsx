@@ -20,6 +20,7 @@ interface LiveRoomSummary {
   status: 'scheduled' | 'live' | 'ended' | 'cancelled'
   access?: string
   password?: string
+  host?: string | { id?: string }
   settings?: {
     enableWaitingRoom?: boolean
   }
@@ -36,6 +37,7 @@ export default async function LiveKitDemoHomePage() {
   let dbError = false
   let isSignedIn = false
   let isAdmin = false
+  let currentUserId: string | null = null
   let connection: LiveKitConnectionStatus = {
     configured: false,
     serverUrl: '',
@@ -67,6 +69,7 @@ export default async function LiveKitDemoHomePage() {
 
     isSignedIn = Boolean(authResult.user)
     isAdmin = Boolean(authResult.user && defaultIsAdmin(authResult.user as any))
+    currentUserId = authResult.user?.id !== undefined ? String(authResult.user.id) : null
     rooms = (roomRes.docs ?? []) as unknown as LiveRoomSummary[]
     connection = connStatus
   } catch {
@@ -255,6 +258,14 @@ export default async function LiveKitDemoHomePage() {
               const title = resolveTitle(room.title, room.slug)
               const hasPassword = Boolean(room.password)
               const hasWaitingRoom = Boolean(room.settings?.enableWaitingRoom)
+              const hostId =
+                typeof room.host === 'string'
+                  ? room.host
+                  : room.host?.id
+                    ? String(room.host.id)
+                    : null
+              const isRoomHost =
+                isAdmin || Boolean(currentUserId && hostId && currentUserId === hostId)
               return (
                 <article
                   key={room.id}
@@ -304,7 +315,11 @@ export default async function LiveKitDemoHomePage() {
                       href={`/rooms/${encodeURIComponent(room.slug)}`}
                       className="flex-1 rounded-lg bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground hover:opacity-90 sm:flex-none sm:py-1.5"
                     >
-                      {isAdmin && room.status === 'scheduled' ? 'Start Conference' : 'Join Conference'}
+                      {isRoomHost && room.status === 'scheduled'
+                        ? 'Start Conference'
+                        : isRoomHost && room.status === 'live'
+                          ? 'Rejoin Conference'
+                          : 'Join Conference'}
                     </Link>
                     <CopyInviteButton slug={room.slug} label="Copy Link" />
                   </div>
