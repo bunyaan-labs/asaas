@@ -19,11 +19,25 @@ export { useLiveCall } from '../hooks/useLiveCall'
 export type { UseLiveCallReturn, CallParty } from '../hooks/useLiveCall'
 export { useLiveChat } from '../hooks/useLiveChat'
 export type { UseLiveChatReturn, ChatMessage } from '../hooks/useLiveChat'
-export { useLiveReactions, LIVEKIT_REACTIONS } from '../hooks/useLiveReactions'
+export {
+  useLiveReactions,
+  LIVEKIT_REACTIONS,
+  LIVEKIT_BROADCAST_REACTIONS,
+  LIVEKIT_FEATURED_REACTION_EMOJIS,
+  LIVEKIT_REACTION_POINTS,
+  LIVEKIT_BROADCAST_RANKS,
+  getReactionPoints,
+  getBroadcastRank,
+  buildReactionScoreSummary,
+} from '../hooks/useLiveReactions'
 export type {
   UseLiveReactionsReturn,
   UseLiveReactionsOptions,
   LiveReaction,
+  LiveKitReactionOption,
+  BroadcastRankTier,
+  ReactionTallyEntry,
+  ReactionScoreSummary,
 } from '../hooks/useLiveReactions'
 export { useLiveHandRaise, sortRaisedHands } from '../hooks/useLiveHandRaise'
 export type {
@@ -53,6 +67,8 @@ export type {
 // Part 2 — Advanced hooks
 export { useLiveLobby } from '../hooks/useLiveLobby'
 export type { UseLiveLobbyReturn, WaitingParticipant } from '../hooks/useLiveLobby'
+export { useLiveCoHosts } from '../hooks/useLiveCoHosts'
+export type { UseLiveCoHostsOptions, UseLiveCoHostsReturn } from '../hooks/useLiveCoHosts'
 export { useBreakoutRooms } from '../hooks/useBreakoutRooms'
 export type { UseBreakoutRoomsReturn, BreakoutRoom } from '../hooks/useBreakoutRooms'
 export { useLivePolls } from '../hooks/useLivePolls'

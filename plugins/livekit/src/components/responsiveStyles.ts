@@ -157,6 +157,10 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   line-height: 1;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
 }
+.lk-floating-reaction--featured .lk-floating-reaction-emoji {
+  font-size: 48px;
+  filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.7)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+}
 .lk-floating-reaction-sender {
   background: var(--lk-overlay, rgba(15, 23, 42, 0.78));
   color: var(--lk-overlay-fg, #ffffff);
@@ -265,6 +269,190 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   justify-content: flex-end;
   gap: 4px;
 }
+.lk-broadcast-overlay {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 28;
+  width: min(350px, calc(100% - 28px));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  pointer-events: none;
+}
+.lk-broadcast-overlay > * {
+  pointer-events: auto;
+}
+.lk-broadcast-chat-feed {
+  max-height: 210px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 2px 2px;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 100%);
+}
+.lk-broadcast-chat-feed::-webkit-scrollbar {
+  display: none;
+}
+.lk-broadcast-reaction-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  backdrop-filter: blur(10px);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.lk-broadcast-reaction-bar::-webkit-scrollbar {
+  display: none;
+}
+.lk-broadcast-reaction-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 140ms ease, background-color 140ms ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+.lk-broadcast-reaction-btn:hover {
+  transform: scale(1.2);
+  background: rgba(255, 255, 255, 0.14);
+}
+.lk-broadcast-reaction-btn:active {
+  transform: scale(0.92);
+}
+.lk-broadcast-reaction-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  max-height: 185px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.lk-broadcast-reaction-grid-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lk-broadcast-reaction-grid-btn:hover {
+  transform: scale(1.06);
+  background: rgba(255, 255, 255, 0.16);
+}
+.lk-broadcast-reaction-grid-btn:active {
+  transform: scale(0.95);
+}
+.lk-broadcast-reaction-pts {
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.85;
+}
+.lk-broadcast-scoreboard {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: min(280px, calc(100% - 140px));
+}
+.lk-broadcast-points-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lk-broadcast-tally-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  pointer-events: none;
+}
+.lk-broadcast-points-panel {
+  width: min(270px, calc(100vw - 24px));
+  max-height: 260px;
+  overflow-y: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  padding: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  box-sizing: border-box;
+}
+.lk-cohosts-panel {
+  position: absolute;
+  bottom: 14px;
+  inset-inline-start: 14px;
+  z-index: 32;
+  width: min(320px, calc(100% - 28px));
+  max-height: min(360px, calc(100% - 68px));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  box-sizing: border-box;
+}
+.lk-broadcast-viewers-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 35;
+  width: min(240px, calc(100vw - 28px));
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  padding: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  box-sizing: border-box;
+}
 .lk-studio-grid {
   display: grid;
   grid-template-columns: repeat(var(--lk-cols-desktop, 2), minmax(0, 1fr));
@@ -335,6 +523,9 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   .lk-floating-reaction-emoji {
     font-size: 26px;
   }
+  .lk-floating-reaction--featured .lk-floating-reaction-emoji {
+    font-size: 38px;
+  }
   .lk-control-bar {
     gap: 6px !important;
     padding: 6px 8px !important;
@@ -364,6 +555,32 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   .lk-stream-reactions {
     bottom: 62px;
     inset-inline-end: 8px;
+  }
+  .lk-broadcast-overlay {
+    bottom: 10px;
+    right: 10px;
+    width: min(310px, calc(100% - 20px));
+    gap: 6px;
+  }
+  .lk-broadcast-chat-feed {
+    max-height: 150px;
+  }
+  .lk-broadcast-scoreboard {
+    top: 10px;
+    inset-inline-end: 10px;
+    max-width: calc(100% - 115px);
+  }
+  .lk-broadcast-points-pill {
+    padding: 4px 9px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .lk-cohosts-panel {
+    inset-inline-start: 10px;
+    inset-inline-end: 10px;
+    bottom: 10px;
+    width: auto;
+    max-height: min(320px, calc(100% - 60px));
   }
   .lk-audio-room {
     padding: 16px;

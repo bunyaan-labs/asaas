@@ -6,7 +6,7 @@ import { VideoTrackView } from './VideoTrackView'
 import { useLiveKitLocale } from '../i18n'
 import type { LiveKitLocale } from '../i18n'
 import { lkTheme } from '../theme'
-import { isHostParticipant } from '../../utils/participantRole'
+import { isCoHostParticipant, isHostParticipant } from '../../utils/participantRole'
 import { renderLiveKitIcon, type LiveKitIconOverrides } from '../icons'
 import { useLiveKitIcons } from '../LiveKitUIProvider'
 
@@ -18,6 +18,8 @@ export interface ParticipantTileProps {
   isActiveSpeaker?: boolean
   /** Explicitly force the Host badge (otherwise derived from hostId / server metadata). */
   isHost?: boolean
+  /** Explicitly force the Co-Host badge (otherwise derived from presenter metadata / publish grants). */
+  isCoHost?: boolean
   /** Room host user ID (`user_${hostId}`) for deterministic Host badge detection. */
   hostId?: string
   /** When true, displays a quick mute button on unmuted remote participant tiles. */
@@ -78,6 +80,7 @@ export function ParticipantTile({
   showNameTag = true,
   isActiveSpeaker = false,
   isHost,
+  isCoHost,
   hostId,
   canMute = false,
   onMute,
@@ -140,6 +143,7 @@ export function ParticipantTile({
   const { videoTrack, videoTrackKey, audioTrackSid, isAudioMuted } = snapshot
   const displayName = participant.name ?? participant.identity
   const showHostBadge = isHost ?? isHostParticipant(participant, { hostId })
+  const showCoHostBadge = !showHostBadge && (isCoHost ?? isCoHostParticipant(participant, { hostId }))
   const showQuickMute = Boolean(canMute && !participant.isLocal && onMute && audioTrackSid && !isAudioMuted)
 
   return (
@@ -210,7 +214,7 @@ export function ParticipantTile({
         </div>
       )}
 
-      {(showHostBadge || isHandRaised) && (
+      {(showHostBadge || showCoHostBadge || isHandRaised) && (
         <div
           style={{
             position: 'absolute',
@@ -244,6 +248,28 @@ export function ParticipantTile({
             >
               {renderLiveKitIcon(resolvedIcons.hostBadge)}
               <span>{t.host}</span>
+            </div>
+          )}
+
+          {showCoHostBadge && (
+            <div
+              className="lk-host-badge"
+              data-testid="lk-cohost-badge"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                backgroundColor: lkTheme.secondary,
+                color: lkTheme.secondaryText,
+                borderRadius: 999,
+                padding: '2px 8px',
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.02em',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.35)',
+              }}
+            >
+              <span>{t.coHost}</span>
             </div>
           )}
 
@@ -360,7 +386,12 @@ export function ParticipantTile({
           {showAudioIndicator && (
             <span
               aria-hidden="true"
-              style={{ color: isAudioMuted ? lkTheme.danger : lkTheme.success }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: isAudioMuted ? lkTheme.danger : lkTheme.success,
+              }}
             >
               {renderLiveKitIcon(isAudioMuted ? resolvedIcons.audioMuted : resolvedIcons.audioOn)}
             </span>

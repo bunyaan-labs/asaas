@@ -85,6 +85,15 @@ export { LiveChatBox } from '../components/primitives/LiveChatBox'
 export type { LiveChatBoxProps } from '../components/primitives/LiveChatBox'
 export { ReactionOverlay } from '../components/primitives/ReactionOverlay'
 export type { ReactionOverlayProps, Reaction } from '../components/primitives/ReactionOverlay'
+export { BroadcastScoreboard } from '../components/primitives/BroadcastScoreboard'
+export type { BroadcastScoreboardProps } from '../components/primitives/BroadcastScoreboard'
+export { BroadcastCoHostsPanel } from '../components/primitives/BroadcastCoHostsPanel'
+export type { BroadcastCoHostsPanelProps } from '../components/primitives/BroadcastCoHostsPanel'
+export { BroadcastViewersList } from '../components/primitives/BroadcastViewersList'
+export type {
+  BroadcastViewersListProps,
+  BroadcastViewerEntry,
+} from '../components/primitives/BroadcastViewersList'
 export { ParticipantListSheet } from '../components/primitives/ParticipantListSheet'
 export type { ParticipantListSheetProps } from '../components/primitives/ParticipantListSheet'
 export { NetworkQualityBadge } from '../components/primitives/NetworkQualityBadge'

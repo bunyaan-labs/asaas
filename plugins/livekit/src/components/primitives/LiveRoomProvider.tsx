@@ -35,6 +35,7 @@ export interface LiveRoomContextValue {
   disconnectReason?: DisconnectReason | null
   roomEnded?: boolean
   leftRoom?: boolean
+  removedFromRoom?: boolean
   connect: (token: string, serverUrl: string) => Promise<void>
   disconnect: (options?: { endedForAll?: boolean }) => Promise<void>
   reconnect?: () => Promise<void>
@@ -120,15 +121,18 @@ export function LiveRoomProvider({
   const [disconnectReason, setDisconnectReason] = useState<DisconnectReason | null>(null)
   const [roomEnded, setRoomEnded] = useState(false)
   const [leftRoom, setLeftRoom] = useState(false)
+  const [removedFromRoom, setRemovedFromRoom] = useState(false)
   const [mediaError, setMediaError] = useState<string | null>(null)
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
   const [chatUnreadCount, setChatUnreadCount] = useState(0)
   const mountedRef = useRef(true)
   const roomEndedRef = useRef(false)
+  const removedFromRoomRef = useRef(false)
   const manualDisconnectRef = useRef(false)
   const lastCredentialsRef = useRef<{ token: string; serverUrl: string } | null>(null)
   const chatSeqRef = useRef(0)
   const connectAttemptRef = useRef(0)
+  const admitSubscribeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Keep inWaitingRoom synchronized when caller passes it from pre-fetched token
   useEffect(() => {
@@ -152,8 +156,10 @@ export function LiveRoomProvider({
     setChatUnreadCount(0)
     setRoomEnded(false)
     setLeftRoom(false)
+    setRemovedFromRoom(false)
     setDisconnectReason(null)
     roomEndedRef.current = false
+    removedFromRoomRef.current = false
     manualDisconnectRef.current = false
   }, [slug])
 
@@ -229,6 +235,46 @@ export function LiveRoomProvider({
     )
   }, [room])
 
+  const subscribeToRemoteTracks = useCallback(() => {
+    for (const rp of room.remoteParticipants.values()) {
+      for (const pub of rp.trackPublications.values()) {
+        if (
+          pub.isSubscribed === false &&
+          typeof (pub as { setSubscribed?: (s: boolean) => void }).setSubscribed === 'function'
+        ) {
+          try {
+            ;(pub as { setSubscribed: (s: boolean) => void }).setSubscribed(true)
+          } catch {
+            // Ignore if SFU denies subscription temporarily
+          }
+        }
+      }
+    }
+    if (typeof room.startAudio === 'function') {
+      void room.startAudio().catch(() => {})
+    }
+  }, [room])
+
+  const handleSetInWaitingRoom = useCallback(
+    (val: boolean) => {
+      setInWaitingRoom(val)
+      if (!val) {
+        updateRemote()
+        subscribeToRemoteTracks()
+        if (admitSubscribeTimerRef.current) {
+          clearTimeout(admitSubscribeTimerRef.current)
+        }
+        admitSubscribeTimerRef.current = setTimeout(() => {
+          admitSubscribeTimerRef.current = null
+          if (!mountedRef.current) return
+          updateRemote()
+          subscribeToRemoteTracks()
+        }, 500)
+      }
+    },
+    [subscribeToRemoteTracks, updateRemote],
+  )
+
   useEffect(() => {
     mountedRef.current = true
     const onStateChanged = (s: ConnectionState) => {
@@ -250,23 +296,7 @@ export function LiveRoomProvider({
       if (perm.canPublish === false && perm.canSubscribe === false) {
         setInWaitingRoom(true)
       } else if (perm.canPublish === true || perm.canSubscribe === true) {
-        setInWaitingRoom(false)
-        if (perm.canSubscribe === true) {
-          for (const rp of room.remoteParticipants.values()) {
-            for (const pub of rp.trackPublications.values()) {
-              if (
-                pub.isSubscribed === false &&
-                typeof (pub as { setSubscribed?: (s: boolean) => void }).setSubscribed === 'function'
-              ) {
-                try {
-                  ;(pub as { setSubscribed: (s: boolean) => void }).setSubscribed(true)
-                } catch {
-                  // Ignore if SFU denies subscription temporarily
-                }
-              }
-            }
-          }
-        }
+        handleSetInWaitingRoom(false)
       }
     }
     const onRoomConnected = () => {
@@ -274,8 +304,10 @@ export function LiveRoomProvider({
       setError(null)
       setRoomEnded(false)
       setLeftRoom(false)
+      setRemovedFromRoom(false)
       setDisconnectReason(null)
       roomEndedRef.current = false
+      removedFromRoomRef.current = false
       manualDisconnectRef.current = false
       syncLocalPermissions()
       updateRemote()
@@ -299,6 +331,11 @@ export function LiveRoomProvider({
         roomEndedRef.current = true
         if (mountedRef.current) setRoomEnded(true)
         onRoomEndedRef.current?.()
+      }
+      const wasRemoved = reason === DisconnectReason.PARTICIPANT_REMOVED
+      if (wasRemoved) {
+        removedFromRoomRef.current = true
+        if (mountedRef.current) setRemovedFromRoom(true)
       }
       onDisconnectedRef.current?.()
     }
@@ -343,6 +380,10 @@ export function LiveRoomProvider({
 
     return () => {
       mountedRef.current = false
+      if (admitSubscribeTimerRef.current) {
+        clearTimeout(admitSubscribeTimerRef.current)
+        admitSubscribeTimerRef.current = null
+      }
       // Invalidate any in-flight connect attempt so stale rejections are ignored
       connectAttemptRef.current += 1
       // Remove ONLY this provider's listeners — never call room.removeAllListeners(),
@@ -363,7 +404,7 @@ export function LiveRoomProvider({
         .off(RoomEvent.ActiveSpeakersChanged, onActiveSpeakers)
       void room.disconnect()
     }
-  }, [room, updateRemote])
+  }, [handleSetInWaitingRoom, room, updateRemote])
 
   const connect = useCallback(
     async (token: string, serverUrl: string) => {
@@ -374,6 +415,8 @@ export function LiveRoomProvider({
         setError(null)
         setMediaError(null)
         setLeftRoom(false)
+        setRemovedFromRoom(false)
+        removedFromRoomRef.current = false
         if (e2ee?.passphrase && keyProviderRef.current) {
           await keyProviderRef.current.setKey(e2ee.passphrase)
           await (room as E2EERoom).setE2EEEnabled?.(true)
@@ -414,7 +457,7 @@ export function LiveRoomProvider({
   )
 
   const reconnect = useCallback(async () => {
-    if (roomEndedRef.current || manualDisconnectRef.current) return
+    if (roomEndedRef.current || removedFromRoomRef.current || manualDisconnectRef.current) return
     if (room.state !== ConnectionState.Disconnected) return
     const creds = lastCredentialsRef.current
     if (!creds) return
@@ -422,7 +465,7 @@ export function LiveRoomProvider({
   }, [connect, room])
 
   const rejoin = useCallback(async () => {
-    if (roomEndedRef.current) return
+    if (roomEndedRef.current || removedFromRoomRef.current) return
     manualDisconnectRef.current = false
     if (mountedRef.current) setLeftRoom(false)
     const creds = lastCredentialsRef.current
@@ -457,7 +500,7 @@ export function LiveRoomProvider({
     if (typeof window === 'undefined' || typeof document === 'undefined') return
     const handleReturn = () => {
       if (document.visibilityState !== 'visible') return
-      if (roomEndedRef.current || manualDisconnectRef.current) return
+      if (roomEndedRef.current || removedFromRoomRef.current || manualDisconnectRef.current) return
       if (room.state === ConnectionState.Disconnected && lastCredentialsRef.current) {
         void reconnect()
       }
@@ -511,7 +554,7 @@ export function LiveRoomProvider({
     room,
     roomSlug: slug,
     inWaitingRoom,
-    setInWaitingRoom,
+    setInWaitingRoom: handleSetInWaitingRoom,
     connectionState,
     localParticipant: room.localParticipant,
     remoteParticipants,
@@ -520,6 +563,7 @@ export function LiveRoomProvider({
     disconnectReason,
     roomEnded,
     leftRoom,
+    removedFromRoom,
     connect,
     disconnect,
     reconnect,

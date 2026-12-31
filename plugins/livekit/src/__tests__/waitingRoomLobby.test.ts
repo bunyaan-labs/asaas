@@ -213,4 +213,71 @@ describe('LiveKit waiting room / lobby flow', () => {
     expect(LIVEKIT_STRINGS.ar.joinRequestDeclined).toBeTruthy()
     expect(Object.keys(LIVEKIT_STRINGS.ar).sort()).toEqual(Object.keys(LIVEKIT_STRINGS.en).sort())
   })
+
+  it('calls no React hooks after early returns in LiveConference.ConferenceInner (prevents Error #310 on admit)', () => {
+    const confSrc = readSrc('components/composite/LiveConference.tsx')
+    const startIdx = confSrc.indexOf('function ConferenceInner(')
+    const endIdx = confSrc.indexOf('export function LiveConference(', startIdx)
+    expect(startIdx).toBeGreaterThan(-1)
+    expect(endIdx).toBeGreaterThan(startIdx)
+    const body = confSrc.slice(startIdx, endIdx)
+    const firstReturnIdx = body.indexOf('if (roomEnded)')
+    expect(firstReturnIdx).toBeGreaterThan(-1)
+    const afterFirstReturn = body.slice(firstReturnIdx)
+    expect(afterFirstReturn).not.toMatch(/\buse(State|Effect|Ref|Memo|Callback|Context|Live[A-Za-z]+)\s*\(/)
+  })
+
+  it('returns 200 on /lobby/admit even if sendData fails after SFU permission upgrade, and hardens client resync', async () => {
+    const pluginCfg = await livekitPlugin({
+      serverUrl: 'wss://lobby.livekit.cloud',
+      apiKey: 'lk_key',
+      apiSecret: 'lk_secret_0123456789abcdef',
+      globals: { liveKitSettings: false },
+    })({ collections: [], globals: [], endpoints: [] } as any)
+
+    const endpoints = createRoomEndpoints('/livekit')
+    const admitEp = findEndpoint(endpoints, 'post', '/livekit/rooms/:roomName/lobby/admit')
+
+    updateParticipantMock.mockResolvedValueOnce({})
+    sendDataMock.mockRejectedValueOnce(new Error('transient data channel error'))
+
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const res = await admitEp.handler({
+        payload: {
+          config: pluginCfg,
+          find: vi.fn().mockResolvedValue({
+            docs: [
+              {
+                id: 'room_1',
+                slug: 'asaas-planning',
+                livekitRoomName: 'lk_asaas-planning',
+                host: 'admin_1',
+              },
+            ],
+          }),
+        },
+        user: { id: 'admin_1', role: 'admin' },
+        routeParams: { roomName: 'asaas-planning' },
+        headers: new Headers(),
+        json: async () => ({ identity: 'guest_mobile' }),
+      } as any)
+
+      expect(res.status).toBe(200)
+      const json = await res.json()
+      expect(json).toEqual({ success: true, identity: 'guest_mobile' })
+      expect(updateParticipantMock).toHaveBeenCalledTimes(1)
+    } finally {
+      warnSpy.mockRestore()
+    }
+
+    const provider = readSrc('components/primitives/LiveRoomProvider.tsx')
+    expect(provider).toContain('subscribeToRemoteTracks')
+    expect(provider).toContain('handleSetInWaitingRoom')
+    expect(provider).toContain('room.startAudio')
+    expect(provider).toContain('admitSubscribeTimerRef')
+
+    const lobbyHook = readSrc('hooks/useLiveLobby.ts')
+    expect(lobbyHook).toContain('lpPerm.canPublish === true || lpPerm.canSubscribe === true')
+  })
 })

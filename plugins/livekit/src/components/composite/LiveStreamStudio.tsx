@@ -1,7 +1,8 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { ConnectionState } from 'livekit-client'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
+import { useLiveKitClient } from '../primitives/LiveKitClientProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
 import { ScreenShareView } from '../primitives/ScreenShareView'
 import { ControlBar } from '../primitives/ControlBar'
@@ -11,15 +12,24 @@ import { ScreenShareToggle } from '../primitives/ScreenShareToggle'
 import { LeaveButton } from '../primitives/LeaveButton'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
+import { BroadcastScoreboard } from '../primitives/BroadcastScoreboard'
+import { BroadcastCoHostsPanel } from '../primitives/BroadcastCoHostsPanel'
+import { BroadcastViewersList } from '../primitives/BroadcastViewersList'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveMedia } from '../../hooks/useLiveMedia'
-import { useLiveChat } from '../../hooks/useLiveChat'
 import { useLiveEgress } from '../../hooks/useLiveEgress'
-import { useLiveReactions } from '../../hooks/useLiveReactions'
+import { useLiveCoHosts } from '../../hooks/useLiveCoHosts'
+import {
+  useLiveReactions,
+  type LiveKitReactionOption,
+} from '../../hooks/useLiveReactions'
 import { findActiveScreenSharer } from '../../utils/screenShare'
 import {
   countBroadcastViewers,
+  getBroadcastPublishers,
+  getBroadcastViewers,
   getStreamStageParticipants,
+  isCoHostParticipant,
   isHostParticipant,
 } from '../../utils/participantRole'
 import { lkTheme, themeToCssVars } from '../theme'
@@ -41,7 +51,10 @@ export interface LiveStreamStudioProps extends LiveKitUICustomizationProps {
   isHost?: boolean
   hostId?: string
   showViewerCount?: boolean
+  showScoreboard?: boolean
   enableReactions?: boolean
+  reactionOptions?: readonly LiveKitReactionOption[]
+  enableChat?: boolean
   allowMultistream?: boolean
   onLeaveUrl?: string
   onLeave?: () => void
@@ -54,7 +67,10 @@ function StudioInner({
   isHost = false,
   hostId,
   showViewerCount = true,
+  showScoreboard = true,
   enableReactions = true,
+  reactionOptions,
+  enableChat = true,
   onLeaveUrl,
   onLeave,
   onRoomEnded,
@@ -88,10 +104,24 @@ function StudioInner({
     leftRoom,
     rejoin,
   } = useLiveRoomContext()
+  const client = useLiveKitClient()
+  const [kickingIdentity, setKickingIdentity] = useState<string | null>(null)
+  const [kickError, setKickError] = useState<string | null>(null)
   const { participants, remoteParticipants } = useLiveParticipants()
   const { toggleScreenShare } = useLiveMedia()
   const screenSharer = findActiveScreenSharer(remoteParticipants, localParticipant)
-  const stageParticipants = getStreamStageParticipants(participants, {
+  const stageParticipants = getBroadcastPublishers(
+    getStreamStageParticipants(participants, {
+      hostId,
+      isLocalHost: isHost,
+    }),
+    { hostId, isLocalHost: isHost },
+  )
+  const coHostCtrl = useLiveCoHosts({ isHost, hostId })
+  const [showCoHosts, setShowCoHosts] = useState(false)
+  const [showViewers, setShowViewers] = useState(false)
+  const viewersContainerRef = useRef<HTMLDivElement | null>(null)
+  const broadcastViewers = getBroadcastViewers(participants, {
     hostId,
     isLocalHost: isHost,
   })
@@ -99,14 +129,54 @@ function StudioInner({
     hostId,
     isLocalHost: isHost,
   })
-  const { unreadCount } = useLiveChat()
-  const { reactions, activeByParticipant } = useLiveReactions({
+
+  const handleKickViewer = async (identity: string) => {
+    if (!isHost || !slug || !identity) return
+    setKickingIdentity(identity)
+    setKickError(null)
+    try {
+      await client.removeParticipant(slug, identity)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to remove viewer.'
+      setKickError(msg)
+      setMediaError?.(msg)
+    } finally {
+      setKickingIdentity((prev) => (prev === identity ? null : prev))
+    }
+  }
+
+  useEffect(() => {
+    if (!showViewers) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowViewers(false)
+    }
+    const handlePointerDown = (e: PointerEvent) => {
+      const container = viewersContainerRef.current
+      if (container && e.target instanceof Node && !container.contains(e.target)) {
+        setShowViewers(false)
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [showViewers])
+  const {
+    reactions,
+    activeByParticipant,
+    totalPoints,
+    totalReactions,
+    reactionBreakdown,
+    broadcastRank,
+  } = useLiveReactions({
     enabled: enableReactions,
+    isHost,
+    hostId,
+    reactionOptions,
   })
   const { isRecording, startRecording, stopRecording } = useLiveEgress()
-  const [showChat, setShowChat] = useState(false)
-  const showUnreadBadge = !showChat && unreadCount > 0
-  const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
 
   if (roomEnded) {
     if (RoomEnded) {
@@ -375,6 +445,7 @@ function StudioInner({
                     key={p.identity}
                     participant={p}
                     isHost={isHostParticipant(p, { hostId, isLocalHost: isHost })}
+                    isCoHost={isCoHostParticipant(p, { hostId, isLocalHost: isHost })}
                     activeReaction={activeByParticipant[p.identity] ?? null}
                     locale={locale}
                     style={{ aspectRatio: '4/3' }}
@@ -389,7 +460,7 @@ function StudioInner({
                 {
                   flex: 1,
                   minHeight: 0,
-                  '--lk-cols-desktop': String(Math.min(stageParticipants.length || 1, 2)),
+                  '--lk-cols-desktop': String(Math.min(stageParticipants.length || 1, 3)),
                 } as React.CSSProperties
               }
             >
@@ -398,6 +469,7 @@ function StudioInner({
                   key={p.identity}
                   participant={p}
                   isHost={isHostParticipant(p, { hostId, isLocalHost: isHost })}
+                  isCoHost={isCoHostParticipant(p, { hostId, isLocalHost: isHost })}
                   activeReaction={activeByParticipant[p.identity] ?? null}
                   locale={locale}
                 />
@@ -430,22 +502,58 @@ function StudioInner({
               {t.live}
             </span>
             {showViewerCount && (
-              <span
-                data-testid="lk-stream-viewer-count"
-                aria-label={`${viewerCount} ${t.viewers}`}
-                style={{
-                  backgroundColor: lkTheme.overlay,
-                  color: lkTheme.overlayText,
-                  padding: '2px 8px',
-                  borderRadius: 4,
-                  fontSize: 12,
-                }}
-              >
-                <span aria-hidden="true">👁 </span>
-                {viewerCount}
-              </span>
+              <div ref={viewersContainerRef} style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  data-testid="lk-stream-viewer-count"
+                  aria-expanded={showViewers}
+                  aria-label={`${viewerCount} ${t.viewers}`}
+                  onClick={() => setShowViewers((prev) => !prev)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    backgroundColor: lkTheme.overlay,
+                    color: lkTheme.overlayText,
+                    border: '1px solid rgba(255, 255, 255, 0.16)',
+                    padding: '2px 8px',
+                    borderRadius: 4,
+                    fontSize: 12,
+                    cursor: 'pointer',
+                    touchAction: 'manipulation',
+                  }}
+                >
+                  <span aria-hidden="true">👁</span>
+                  <span>{viewerCount}</span>
+                </button>
+                {showViewers && (
+                  <BroadcastViewersList
+                    viewers={broadcastViewers.map((v) => ({
+                      identity: v.identity,
+                      name: v.name ?? v.identity,
+                      isLocal: v.isLocal,
+                    }))}
+                    onKick={isHost ? (id) => void handleKickViewer(id) : undefined}
+                    pendingKickIdentity={kickingIdentity}
+                    error={kickError}
+                    onClose={() => setShowViewers(false)}
+                    locale={locale}
+                  />
+                )}
+              </div>
             )}
           </div>
+
+          {enableReactions && showScoreboard && (
+            <BroadcastScoreboard
+              totalPoints={totalPoints}
+              totalReactions={totalReactions}
+              breakdown={reactionBreakdown}
+              rank={broadcastRank}
+              reactionOptions={reactionOptions}
+              locale={locale}
+            />
+          )}
 
           {enableReactions && (
             <ReactionsLayer
@@ -453,9 +561,36 @@ function StudioInner({
                 id: r.id,
                 emoji: r.emoji,
                 sender: r.senderName,
+                points: r.points,
                 lanePercent: r.lanePercent,
                 swayPx: r.swayPx,
               }))}
+            />
+          )}
+
+          {enableChat && (
+            <div className="lk-broadcast-overlay" data-testid="lk-broadcast-overlay">
+              <ChatBox variant="overlay" locale={locale} />
+            </div>
+          )}
+
+          {isHost && showCoHosts && (
+            <BroadcastCoHostsPanel
+              coHosts={coHostCtrl.coHosts.map((p) => ({
+                identity: p.identity,
+                name: p.name ?? p.identity,
+              }))}
+              viewers={coHostCtrl.viewers.map((p) => ({
+                identity: p.identity,
+                name: p.name ?? p.identity,
+              }))}
+              pendingIdentity={coHostCtrl.pendingIdentity ?? kickingIdentity}
+              error={coHostCtrl.error ?? kickError}
+              onPromote={(id) => void coHostCtrl.promoteCoHost(id)}
+              onDemote={(id) => void coHostCtrl.demoteCoHost(id)}
+              onKick={isHost ? (id) => void handleKickViewer(id) : undefined}
+              onClose={() => setShowCoHosts(false)}
+              locale={locale}
             />
           )}
         </div>
@@ -466,6 +601,55 @@ function StudioInner({
             <Mic locale={locale} />
             <Camera locale={locale} />
             <ScreenShareBtn locale={locale} />
+
+            {isHost && (
+              <button
+                type="button"
+                data-testid="lk-cohosts-btn"
+                aria-pressed={showCoHosts}
+                aria-label={`${t.coHosts} (${coHostCtrl.coHosts.length})`}
+                onClick={() => setShowCoHosts((prev) => !prev)}
+                style={{
+                  position: 'relative',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  backgroundColor: showCoHosts ? lkTheme.primary : lkTheme.secondary,
+                  color: showCoHosts ? lkTheme.primaryText : lkTheme.secondaryText,
+                  whiteSpace: 'nowrap',
+                  touchAction: 'manipulation',
+                }}
+              >
+                {renderLiveKitIcon(resolvedIcons.people)}
+                <span>{t.coHosts}</span>
+                {coHostCtrl.coHosts.length > 0 && (
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      minWidth: 18,
+                      height: 18,
+                      padding: '0 5px',
+                      borderRadius: 999,
+                      backgroundColor: showCoHosts ? lkTheme.overlay : lkTheme.primary,
+                      color: showCoHosts ? lkTheme.overlayText : lkTheme.primaryText,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      lineHeight: 1,
+                    }}
+                  >
+                    {coHostCtrl.coHosts.length}
+                  </span>
+                )}
+              </button>
+            )}
 
             {/* Recording */}
             <button
@@ -490,50 +674,6 @@ function StudioInner({
               <span>{isRecording ? t.stopRecording : t.record}</span>
             </button>
 
-            <button
-              type="button"
-              className="lk-control-btn"
-              aria-label={showUnreadBadge ? `${t.chat} (${unreadLabel})` : t.chat}
-              aria-pressed={showChat}
-              onClick={() => setShowChat(!showChat)}
-              style={{
-                position: 'relative',
-                borderRadius: '50%',
-                border: 'none',
-                backgroundColor: showChat ? lkTheme.primary : lkTheme.secondary,
-                color: showChat ? lkTheme.primaryText : lkTheme.secondaryText,
-                cursor: 'pointer',
-                fontSize: 18,
-              }}
-            >
-              {renderLiveKitIcon(resolvedIcons.chat)}
-              {showUnreadBadge && (
-                <span
-                  data-testid="lk-chat-unread-badge"
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    top: -2,
-                    insetInlineEnd: -2,
-                    minWidth: 18,
-                    height: 18,
-                    padding: '0 5px',
-                    borderRadius: 999,
-                    backgroundColor: lkTheme.danger,
-                    color: lkTheme.dangerText,
-                    fontSize: 10,
-                    fontWeight: 700,
-                    lineHeight: '18px',
-                    textAlign: 'center',
-                    boxSizing: 'border-box',
-                    pointerEvents: 'none',
-                  }}
-                >
-                  {unreadLabel}
-                </span>
-              )}
-            </button>
-
             <Leave
               isHost={isHost}
               locale={locale}
@@ -549,54 +689,6 @@ function StudioInner({
           </Bar>
         </div>
       </div>
-
-      {/* Sidebar / mobile overlay */}
-      {showChat && (
-        <aside
-          className="lk-sidebar"
-          aria-label={t.liveChat}
-          style={{
-            borderInlineStart: `1px solid ${lkTheme.border}`,
-            backgroundColor: lkTheme.surface,
-            color: lkTheme.surfaceText,
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '8px 12px',
-              borderBottom: `1px solid ${lkTheme.border}`,
-              fontWeight: 700,
-              fontSize: 14,
-              flexShrink: 0,
-            }}
-          >
-            <span>{t.liveChat}</span>
-            <button
-              type="button"
-              className="lk-sidebar-close"
-              aria-label={t.close}
-              onClick={() => setShowChat(false)}
-              style={{
-                width: 36,
-                height: 36,
-                border: 'none',
-                background: 'transparent',
-                color: lkTheme.textMuted,
-                cursor: 'pointer',
-                fontSize: 18,
-              }}
-            >
-              {renderLiveKitIcon(resolvedIcons.close)}
-            </button>
-          </div>
-          <div style={{ flex: 1, minHeight: 0 }}>
-            <ChatBox locale={locale} style={{ height: '100%' }} />
-          </div>
-        </aside>
-      )}
     </div>
   )
 }

@@ -9,9 +9,20 @@ export interface LiveChatBoxProps {
   style?: React.CSSProperties
   placeholder?: string
   locale?: LiveKitLocale
+  /** Display style: standard sidebar `panel` or floating video-bottom `overlay`. */
+  variant?: 'panel' | 'overlay'
+  /** Optional node rendered between stacked messages and input (used in `overlay` mode). */
+  aboveInput?: React.ReactNode
 }
 
-export function LiveChatBox({ className, style, placeholder, locale: explicitLocale }: LiveChatBoxProps) {
+export function LiveChatBox({
+  className,
+  style,
+  placeholder,
+  locale: explicitLocale,
+  variant = 'panel',
+  aboveInput,
+}: LiveChatBoxProps) {
   const { dir, t } = useLiveKitLocale(explicitLocale)
   const { messages, sendMessage, clearUnread } = useLiveChat()
   const [input, setInput] = useState('')
@@ -26,6 +37,126 @@ export function LiveChatBox({ className, style, placeholder, locale: explicitLoc
     if (!input.trim()) return
     sendMessage(input.trim())
     setInput('')
+  }
+
+  if (variant === 'overlay') {
+    return (
+      <div
+        dir={dir}
+        data-testid="lk-broadcast-chat-overlay"
+        className={className}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 8,
+          width: '100%',
+          ...style,
+        }}
+      >
+        {messages.length > 0 && (
+          <div
+            role="log"
+            aria-live="polite"
+            aria-label={t.broadcastChat}
+            className="lk-broadcast-chat-feed"
+            data-testid="lk-broadcast-chat-messages"
+          >
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                data-testid="lk-broadcast-chat-msg"
+                style={{
+                  alignSelf: 'flex-end',
+                  maxWidth: '92%',
+                  padding: '6px 11px',
+                  borderRadius: 14,
+                  backgroundColor: msg.isLocal ? lkTheme.primary : lkTheme.overlay,
+                  color: msg.isLocal ? lkTheme.primaryText : lkTheme.overlayText,
+                  border: '1px solid rgba(255, 255, 255, 0.14)',
+                  backdropFilter: 'blur(8px)',
+                  fontSize: 13,
+                  lineHeight: 1.35,
+                  wordBreak: 'break-word',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)',
+                }}
+              >
+                <span
+                  style={{
+                    fontWeight: 700,
+                    marginInlineEnd: 6,
+                    color: msg.isLocal ? lkTheme.primaryText : lkTheme.overlayTextMuted,
+                  }}
+                >
+                  {msg.name}:
+                </span>
+                <span>{msg.text}</span>
+              </div>
+            ))}
+            <div ref={bottomRef} />
+          </div>
+        )}
+
+        {aboveInput}
+
+        <form
+          data-testid="lk-broadcast-chat-form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            handleSend()
+          }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '4px 4px 4px 12px',
+            borderRadius: 999,
+            backgroundColor: lkTheme.overlay,
+            border: '1px solid rgba(255, 255, 255, 0.2)',
+            backdropFilter: 'blur(10px)',
+            boxShadow: '0 6px 20px rgba(0, 0, 0, 0.3)',
+          }}
+        >
+          <input
+            type="text"
+            data-testid="lk-broadcast-chat-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={placeholder ?? t.sendMessage}
+            aria-label={placeholder ?? t.sendMessage}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              background: 'transparent',
+              border: 'none',
+              color: lkTheme.overlayText,
+              fontSize: 13,
+              outline: 'none',
+              padding: '5px 0',
+            }}
+          />
+          <button
+            type="submit"
+            data-testid="lk-broadcast-chat-send"
+            disabled={!input.trim()}
+            style={{
+              flexShrink: 0,
+              padding: '6px 14px',
+              borderRadius: 999,
+              border: 'none',
+              backgroundColor: lkTheme.primary,
+              color: lkTheme.primaryText,
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: input.trim() ? 'pointer' : 'default',
+              opacity: input.trim() ? 1 : 0.6,
+              touchAction: 'manipulation',
+            }}
+          >
+            {t.send}
+          </button>
+        </form>
+      </div>
+    )
   }
 
   return (
