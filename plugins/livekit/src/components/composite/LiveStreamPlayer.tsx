@@ -6,7 +6,13 @@ import { ScreenShareView } from '../primitives/ScreenShareView'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { BroadcastScoreboard } from '../primitives/BroadcastScoreboard'
+import { ControlBar } from '../primitives/ControlBar'
+import { MicToggle } from '../primitives/MicToggle'
+import { CameraToggle } from '../primitives/CameraToggle'
+import { ScreenShareToggle } from '../primitives/ScreenShareToggle'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
+import { useLiveMedia } from '../../hooks/useLiveMedia'
+import { useLiveCoHosts } from '../../hooks/useLiveCoHosts'
 import {
   LIVEKIT_BROADCAST_REACTIONS,
   LIVEKIT_REACTIONS,
@@ -17,6 +23,8 @@ import {
 import { findActiveScreenSharer } from '../../utils/screenShare'
 import {
   countBroadcastViewers,
+  getBroadcastPublishers,
+  isCoHostParticipant,
   isHostParticipant,
   selectPrimaryBroadcaster,
 } from '../../utils/participantRole'
@@ -67,12 +75,18 @@ function PlayerInner({
   const slots = useLiveKitComponents()
   const Tile = slots.ParticipantTile ?? ParticipantTile
   const ScreenShare = slots.ScreenShareView ?? ScreenShareView
+  const Bar = slots.ControlBar ?? ControlBar
+  const Mic = slots.MicToggle ?? MicToggle
+  const Camera = slots.CameraToggle ?? CameraToggle
+  const ScreenShareBtn = slots.ScreenShareToggle ?? ScreenShareToggle
   const ChatBox = slots.LiveChatBox ?? LiveChatBox
   const ReactionsLayer = slots.ReactionOverlay ?? ReactionOverlay
   const RoomEnded = slots.RoomEndedView
   const themeVars = themeToCssVars(uiCtx.theme)
-  const { roomEnded } = useLiveRoomContext()
+  const { roomEnded, localParticipant } = useLiveRoomContext()
   const { participants, remoteParticipants } = useLiveParticipants()
+  const { toggleScreenShare } = useLiveMedia()
+  const coHostCtrl = useLiveCoHosts({ isHost: false, hostId })
   const [showAllReactions, setShowAllReactions] = useState(false)
 
   useEffect(() => {
@@ -109,8 +123,16 @@ function PlayerInner({
   const quickReactions = allReactions.slice(0, 7)
   const hasMoreReactions = allReactions.length > quickReactions.length
 
-  const screenSharer = findActiveScreenSharer(remoteParticipants)
+  const isLocalCoHost = coHostCtrl.isLocalCoHost
+  const screenSharer = findActiveScreenSharer(
+    remoteParticipants,
+    isLocalCoHost ? localParticipant : null,
+  )
   const broadcaster = selectPrimaryBroadcaster(remoteParticipants, { hostId })
+  const broadcastPublishers = getBroadcastPublishers(
+    isLocalCoHost ? participants : remoteParticipants,
+    { hostId },
+  )
   const viewerCount = countBroadcastViewers(participants, { hostId })
 
   const reactionDock = enableReactions ? (
@@ -307,6 +329,7 @@ function PlayerInner({
       style={{
         ...themeVars,
         display: 'flex',
+        flexDirection: 'column',
         height: '100%',
         width: '100%',
         backgroundColor: lkTheme.bg,
@@ -328,30 +351,71 @@ function PlayerInner({
             <ScreenShare
               participant={screenSharer}
               locale={locale}
+              onStopSharing={screenSharer.isLocal ? () => void toggleScreenShare() : undefined}
               className="lk-conference-split-main"
             />
-            {broadcaster && (
+            {(broadcastPublishers.length > 0 || broadcaster) && (
               <div className="lk-conference-filmstrip">
-                <Tile
-                  participant={broadcaster}
-                  isHost={isHostParticipant(broadcaster, { hostId })}
-                  activeReaction={activeByParticipant[broadcaster.identity] ?? null}
-                  showNameTag
-                  locale={locale}
-                  style={{ aspectRatio: '4/3' }}
-                />
+                {(broadcastPublishers.length > 0
+                  ? broadcastPublishers
+                  : broadcaster
+                    ? [broadcaster]
+                    : []
+                ).map((pub) => (
+                  <Tile
+                    key={pub.identity}
+                    participant={pub}
+                    isHost={isHostParticipant(pub, { hostId })}
+                    isCoHost={isCoHostParticipant(pub, { hostId })}
+                    activeReaction={activeByParticipant[pub.identity] ?? null}
+                    showNameTag
+                    locale={locale}
+                    style={{ aspectRatio: '4/3' }}
+                  />
+                ))}
               </div>
             )}
           </div>
-        ) : broadcaster ? (
-          <Tile
-            participant={broadcaster}
-            isHost={isHostParticipant(broadcaster, { hostId })}
-            activeReaction={activeByParticipant[broadcaster.identity] ?? null}
-            showNameTag
-            locale={locale}
-            style={{ width: '100%', height: '100%', borderRadius: 0 }}
-          />
+        ) : broadcastPublishers.length > 1 ? (
+          <div
+            className="lk-conference-stage lk-studio-grid"
+            data-testid="lk-broadcast-stage-grid"
+            style={
+              {
+                width: '100%',
+                height: '100%',
+                boxSizing: 'border-box',
+                '--lk-cols-desktop': String(Math.min(broadcastPublishers.length, 3)),
+              } as React.CSSProperties
+            }
+          >
+            {broadcastPublishers.map((pub) => (
+              <Tile
+                key={pub.identity}
+                participant={pub}
+                isHost={isHostParticipant(pub, { hostId })}
+                isCoHost={isCoHostParticipant(pub, { hostId })}
+                activeReaction={activeByParticipant[pub.identity] ?? null}
+                showNameTag
+                locale={locale}
+              />
+            ))}
+          </div>
+        ) : broadcastPublishers.length === 1 || broadcaster ? (
+          (() => {
+            const solo = broadcastPublishers[0] ?? broadcaster!
+            return (
+              <Tile
+                participant={solo}
+                isHost={isHostParticipant(solo, { hostId })}
+                isCoHost={isCoHostParticipant(solo, { hostId })}
+                activeReaction={activeByParticipant[solo.identity] ?? null}
+                showNameTag
+                locale={locale}
+                style={{ width: '100%', height: '100%', borderRadius: 0 }}
+              />
+            )
+          })()
         ) : (
           <div
             style={{
@@ -369,13 +433,14 @@ function PlayerInner({
           </div>
         )}
 
-        {/* Live badge + viewer count */}
+        {/* Live badge + viewer count + co-host status */}
         <div
           style={{
             position: 'absolute',
             top: 12,
             insetInlineStart: 12,
             display: 'flex',
+            flexWrap: 'wrap',
             gap: 8,
             alignItems: 'center',
             zIndex: 25,
@@ -407,6 +472,21 @@ function PlayerInner({
             >
               <span aria-hidden="true">👁 </span>
               {viewerCount}
+            </span>
+          )}
+          {isLocalCoHost && (
+            <span
+              data-testid="lk-cohost-active-banner"
+              style={{
+                backgroundColor: lkTheme.primary,
+                color: lkTheme.primaryText,
+                padding: '2px 9px',
+                borderRadius: 999,
+                fontWeight: 700,
+                fontSize: 11,
+              }}
+            >
+              {t.coHostLiveBanner}
             </span>
           )}
         </div>
@@ -449,6 +529,44 @@ function PlayerInner({
           </div>
         )}
       </div>
+
+      {isLocalCoHost && (
+        <div
+          data-testid="lk-cohost-controls"
+          style={{
+            borderTop: `1px solid ${lkTheme.border}`,
+            flexShrink: 0,
+            position: 'relative',
+            zIndex: 20,
+            paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+          }}
+        >
+          <Bar variant="docked" style={{ width: '100%', borderRadius: 0 }}>
+            <Mic locale={locale} />
+            <Camera locale={locale} />
+            <ScreenShareBtn locale={locale} />
+            <button
+              type="button"
+              data-testid="lk-cohost-stepdown-btn"
+              onClick={() => void coHostCtrl.stepDown()}
+              style={{
+                padding: '8px 14px',
+                borderRadius: 8,
+                border: 'none',
+                backgroundColor: lkTheme.danger,
+                color: lkTheme.dangerText,
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                touchAction: 'manipulation',
+              }}
+            >
+              {t.stepDownCoHost}
+            </button>
+          </Bar>
+        </div>
+      )}
     </div>
   )
 }

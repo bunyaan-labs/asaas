@@ -422,6 +422,22 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
   box-sizing: border-box;
 }
+.lk-cohosts-panel {
+  position: absolute;
+  bottom: 14px;
+  inset-inline-start: 14px;
+  z-index: 32;
+  width: min(320px, calc(100% - 28px));
+  max-height: min(360px, calc(100% - 68px));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  box-sizing: border-box;
+}
 .lk-studio-grid {
   display: grid;
   grid-template-columns: repeat(var(--lk-cols-desktop, 2), minmax(0, 1fr));
@@ -543,6 +559,13 @@ export const LIVEKIT_RESPONSIVE_CSS = `
     padding: 4px 9px;
     font-size: 11px;
     gap: 5px;
+  }
+  .lk-cohosts-panel {
+    inset-inline-start: 10px;
+    inset-inline-end: 10px;
+    bottom: 10px;
+    width: auto;
+    max-height: min(320px, calc(100% - 60px));
   }
   .lk-audio-room {
     padding: 16px;

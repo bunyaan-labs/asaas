@@ -64,8 +64,24 @@ export function isWaitingRoomParticipant(
 }
 
 /**
- * Determines whether a participant is a broadcast publisher (host/presenter/publishing speaker)
+ * Determines whether a participant is a co-host / partner publisher (not the primary host).
+ */
+export function isCoHostParticipant(
+  participant: BroadcastParticipantLike | null | undefined,
+  options?: { hostId?: string; isLocalHost?: boolean },
+): boolean {
+  if (!participant) return false
+  if (isHostParticipant(participant, options)) return false
+  if (participant.permissions?.canPublish === true) return true
+  if (participant.permissions?.canPublish === false) return false
+  return getParticipantRoleFromMetadata(participant.metadata) === 'presenter'
+}
+
+/**
+ * Determines whether a participant is a broadcast publisher (host/co-host/presenter)
  * rather than a passive stream viewer.
+ * Live SFU `permissions.canPublish` takes precedence over stale metadata so live
+ * promote/demote transitions reflect immediately.
  */
 export function isBroadcastPublisher(
   participant: BroadcastParticipantLike | null | undefined,
@@ -73,11 +89,11 @@ export function isBroadcastPublisher(
 ): boolean {
   if (!participant) return false
   if (isHostParticipant(participant, options)) return true
+  if (participant.permissions?.canPublish === true) return true
+  if (participant.permissions?.canPublish === false) return false
   const role = getParticipantRoleFromMetadata(participant.metadata)
   if (role === 'presenter') return true
   if (role === 'viewer') return false
-  if (participant.permissions?.canPublish === true) return true
-  if (participant.permissions?.canPublish === false) return false
   if (typeof participant.getTrackPublication === 'function') {
     return Boolean(
       participant.getTrackPublication(Track.Source.Camera) ||
@@ -86,6 +102,20 @@ export function isBroadcastPublisher(
     )
   }
   return false
+}
+
+/**
+ * Returns all active broadcast publishers ordered with primary host(s) first,
+ * followed by co-hosts/partners in their existing order.
+ */
+export function getBroadcastPublishers<P extends BroadcastParticipantLike>(
+  participants: P[],
+  options?: { hostId?: string; isLocalHost?: boolean },
+): P[] {
+  const publishers = participants.filter((p) => isBroadcastPublisher(p, options))
+  const hosts = publishers.filter((p) => isHostParticipant(p, options))
+  const coHosts = publishers.filter((p) => !isHostParticipant(p, options))
+  return [...hosts, ...coHosts]
 }
 
 function hasVisualTrack(participant: BroadcastParticipantLike): boolean {

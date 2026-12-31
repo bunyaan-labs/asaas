@@ -57,4 +57,5 @@ export type {
   HandRaiseDataPacket,
   RecordingDataPacket,
   RoomLifecycleDataPacket,
+  CoHostDataPacket,
 } from '../sdk/protocol'

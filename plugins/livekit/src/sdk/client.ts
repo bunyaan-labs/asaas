@@ -287,6 +287,14 @@ export interface LiveKitApiClient {
     roomSlugOrName: string,
     identity: string,
   ): Promise<{ success: boolean; identity: string }>
+  promoteCoHost(
+    roomSlugOrName: string,
+    identity: string,
+  ): Promise<{ success: boolean; identity: string; role: 'presenter' }>
+  demoteCoHost(
+    roomSlugOrName: string,
+    identity: string,
+  ): Promise<{ success: boolean; identity: string; role: 'viewer' }>
   broadcastData(
     roomSlugOrName: string,
     input: { topic: string; data: Record<string, unknown>; destinationIdentities?: string[] },
@@ -439,6 +447,10 @@ export function createLiveKitClient(config: LiveKitClientConfig = {}): LiveKitAp
       request('POST', `/rooms/${enc(room)}/lobby/admit`, { identity }),
     declineLobbyParticipant: (room, identity) =>
       request('POST', `/rooms/${enc(room)}/lobby/decline`, { identity }),
+    promoteCoHost: (room, identity) =>
+      request('POST', `/rooms/${enc(room)}/cohosts/promote`, { identity }),
+    demoteCoHost: (room, identity) =>
+      request('POST', `/rooms/${enc(room)}/cohosts/demote`, { identity }),
     broadcastData: (room, input) =>
       request('POST', `/rooms/${enc(room)}/data`, input),
     sendSuperChat: (room, input) =>

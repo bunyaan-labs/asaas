@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Endpoint } from 'payload'
 import { resolveRuntimeLiveKitConfig } from '../config'
-import { encodeDataPacket } from '../sdk/protocol'
+import { encodeDataPacket, LIVEKIT_DATA_TOPICS } from '../sdk/protocol'
 import {
   createAndProvisionLiveRoom,
   endLiveRoom,
@@ -12,6 +12,7 @@ import {
   removeParticipant,
   muteParticipantTrack,
   updateParticipantPermissions,
+  updateParticipantRoleAndPermissions,
   sendRoomData,
   sanitizePublicRoom,
   LiveKitServiceError,
@@ -465,6 +466,123 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
           return Response.json({ success: true, identity })
         } catch {
           return Response.json({ error: 'Failed to decline participant' }, { status: 500 })
+        }
+      },
+    },
+
+    /**
+     * POST /api/livekit/rooms/:roomName/cohosts/promote (host/admin only)
+     * Upgrades a viewer's SFU permissions and metadata to co-host (`presenter`)
+     * so multiple partners can broadcast live together.
+     */
+    {
+      path: `${basePath}/rooms/:roomName/cohosts/promote`,
+      method: 'post',
+      handler: async (req) => {
+        const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const roomName = String(req.routeParams?.roomName ?? '')
+        const body = ((await req.json?.()) as { identity?: string }) ?? {}
+        const identity = typeof body.identity === 'string' ? body.identity.trim() : ''
+        if (!identity) {
+          return Response.json({ error: 'identity is required' }, { status: 400 })
+        }
+        const room = await resolveRoomBySlugOrName(req.payload, roomName, { internalRead: true })
+        if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
+        if (!isRoomHostOrAdmin(user, room, config)) {
+          return Response.json({ error: 'Forbidden' }, { status: 403 })
+        }
+        if (!room.livekitRoomName) {
+          return Response.json({ error: 'Room is not provisioned yet.' }, { status: 409 })
+        }
+        try {
+          const lkRoom = room.livekitRoomName as string
+          await updateParticipantRoleAndPermissions(lkRoom, identity, {
+            metadata: JSON.stringify({ role: 'presenter' }),
+            permission: {
+              canSubscribe: true,
+              canPublish: true,
+              canPublishData: true,
+              canUpdateMetadata: false,
+            },
+            payload: req.payload,
+          })
+          try {
+            const encoded = encodeDataPacket({
+              type: 'cohost',
+              action: 'promoted',
+              identity,
+            })
+            await sendRoomData(lkRoom, encoded, undefined, {
+              topic: LIVEKIT_DATA_TOPICS.cohost,
+              payload: req.payload,
+            })
+          } catch (dataErr) {
+            console.warn('[@bunyaan/payload-livekit] /cohosts/promote sendData warning:', dataErr)
+          }
+          return Response.json({ success: true, identity, role: 'presenter' })
+        } catch (err) {
+          console.error('[@bunyaan/payload-livekit] /cohosts/promote error:', err)
+          return Response.json({ error: 'Failed to promote co-host' }, { status: 500 })
+        }
+      },
+    },
+
+    /**
+     * POST /api/livekit/rooms/:roomName/cohosts/demote (host/admin only)
+     * Revokes a co-host's publishing permission and returns them to `viewer`.
+     */
+    {
+      path: `${basePath}/rooms/:roomName/cohosts/demote`,
+      method: 'post',
+      handler: async (req) => {
+        const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const roomName = String(req.routeParams?.roomName ?? '')
+        const body = ((await req.json?.()) as { identity?: string }) ?? {}
+        const identity = typeof body.identity === 'string' ? body.identity.trim() : ''
+        if (!identity) {
+          return Response.json({ error: 'identity is required' }, { status: 400 })
+        }
+        const room = await resolveRoomBySlugOrName(req.payload, roomName, { internalRead: true })
+        if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
+        if (!isRoomHostOrAdmin(user, room, config)) {
+          return Response.json({ error: 'Forbidden' }, { status: 403 })
+        }
+        if (!room.livekitRoomName) {
+          return Response.json({ error: 'Room is not provisioned yet.' }, { status: 409 })
+        }
+        try {
+          const lkRoom = room.livekitRoomName as string
+          await updateParticipantRoleAndPermissions(lkRoom, identity, {
+            metadata: JSON.stringify({ role: 'viewer' }),
+            permission: {
+              canSubscribe: true,
+              canPublish: false,
+              canPublishData: true,
+              canUpdateMetadata: false,
+            },
+            payload: req.payload,
+          })
+          try {
+            const encoded = encodeDataPacket({
+              type: 'cohost',
+              action: 'demoted',
+              identity,
+            })
+            await sendRoomData(lkRoom, encoded, undefined, {
+              topic: LIVEKIT_DATA_TOPICS.cohost,
+              payload: req.payload,
+            })
+          } catch (dataErr) {
+            console.warn('[@bunyaan/payload-livekit] /cohosts/demote sendData warning:', dataErr)
+          }
+          return Response.json({ success: true, identity, role: 'viewer' })
+        } catch (err) {
+          console.error('[@bunyaan/payload-livekit] /cohosts/demote error:', err)
+          return Response.json({ error: 'Failed to demote co-host' }, { status: 500 })
         }
       },
     },

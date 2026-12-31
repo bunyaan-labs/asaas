@@ -67,6 +67,8 @@ export type {
 // Part 2 — Advanced hooks
 export { useLiveLobby } from '../hooks/useLiveLobby'
 export type { UseLiveLobbyReturn, WaitingParticipant } from '../hooks/useLiveLobby'
+export { useLiveCoHosts } from '../hooks/useLiveCoHosts'
+export type { UseLiveCoHostsOptions, UseLiveCoHostsReturn } from '../hooks/useLiveCoHosts'
 export { useBreakoutRooms } from '../hooks/useBreakoutRooms'
 export type { UseBreakoutRoomsReturn, BreakoutRoom } from '../hooks/useBreakoutRooms'
 export { useLivePolls } from '../hooks/useLivePolls'

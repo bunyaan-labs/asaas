@@ -38,6 +38,8 @@ export type {
 } from '../hooks/useLiveReactions'
 export { BroadcastScoreboard } from '../components/primitives/BroadcastScoreboard'
 export type { BroadcastScoreboardProps } from '../components/primitives/BroadcastScoreboard'
+export { BroadcastCoHostsPanel } from '../components/primitives/BroadcastCoHostsPanel'
+export type { BroadcastCoHostsPanelProps } from '../components/primitives/BroadcastCoHostsPanel'
 export {
   LiveKitUIProvider,
   useLiveKitUI,

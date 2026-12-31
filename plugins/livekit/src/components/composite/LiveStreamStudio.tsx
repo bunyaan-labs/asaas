@@ -1,5 +1,5 @@
 'use client'
-import React from 'react'
+import React, { useState } from 'react'
 import { ConnectionState } from 'livekit-client'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
@@ -12,9 +12,11 @@ import { LeaveButton } from '../primitives/LeaveButton'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { BroadcastScoreboard } from '../primitives/BroadcastScoreboard'
+import { BroadcastCoHostsPanel } from '../primitives/BroadcastCoHostsPanel'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveMedia } from '../../hooks/useLiveMedia'
 import { useLiveEgress } from '../../hooks/useLiveEgress'
+import { useLiveCoHosts } from '../../hooks/useLiveCoHosts'
 import {
   useLiveReactions,
   type LiveKitReactionOption,
@@ -22,7 +24,9 @@ import {
 import { findActiveScreenSharer } from '../../utils/screenShare'
 import {
   countBroadcastViewers,
+  getBroadcastPublishers,
   getStreamStageParticipants,
+  isCoHostParticipant,
   isHostParticipant,
 } from '../../utils/participantRole'
 import { lkTheme, themeToCssVars } from '../theme'
@@ -100,10 +104,15 @@ function StudioInner({
   const { participants, remoteParticipants } = useLiveParticipants()
   const { toggleScreenShare } = useLiveMedia()
   const screenSharer = findActiveScreenSharer(remoteParticipants, localParticipant)
-  const stageParticipants = getStreamStageParticipants(participants, {
-    hostId,
-    isLocalHost: isHost,
-  })
+  const stageParticipants = getBroadcastPublishers(
+    getStreamStageParticipants(participants, {
+      hostId,
+      isLocalHost: isHost,
+    }),
+    { hostId, isLocalHost: isHost },
+  )
+  const coHostCtrl = useLiveCoHosts({ isHost, hostId })
+  const [showCoHosts, setShowCoHosts] = useState(false)
   const viewerCount = countBroadcastViewers(participants, {
     hostId,
     isLocalHost: isHost,
@@ -390,6 +399,7 @@ function StudioInner({
                     key={p.identity}
                     participant={p}
                     isHost={isHostParticipant(p, { hostId, isLocalHost: isHost })}
+                    isCoHost={isCoHostParticipant(p, { hostId, isLocalHost: isHost })}
                     activeReaction={activeByParticipant[p.identity] ?? null}
                     locale={locale}
                     style={{ aspectRatio: '4/3' }}
@@ -404,7 +414,7 @@ function StudioInner({
                 {
                   flex: 1,
                   minHeight: 0,
-                  '--lk-cols-desktop': String(Math.min(stageParticipants.length || 1, 2)),
+                  '--lk-cols-desktop': String(Math.min(stageParticipants.length || 1, 3)),
                 } as React.CSSProperties
               }
             >
@@ -413,6 +423,7 @@ function StudioInner({
                   key={p.identity}
                   participant={p}
                   isHost={isHostParticipant(p, { hostId, isLocalHost: isHost })}
+                  isCoHost={isCoHostParticipant(p, { hostId, isLocalHost: isHost })}
                   activeReaction={activeByParticipant[p.identity] ?? null}
                   locale={locale}
                 />
@@ -491,6 +502,25 @@ function StudioInner({
               <ChatBox variant="overlay" locale={locale} />
             </div>
           )}
+
+          {isHost && showCoHosts && (
+            <BroadcastCoHostsPanel
+              coHosts={coHostCtrl.coHosts.map((p) => ({
+                identity: p.identity,
+                name: p.name ?? p.identity,
+              }))}
+              viewers={coHostCtrl.viewers.map((p) => ({
+                identity: p.identity,
+                name: p.name ?? p.identity,
+              }))}
+              pendingIdentity={coHostCtrl.pendingIdentity}
+              error={coHostCtrl.error}
+              onPromote={(id) => void coHostCtrl.promoteCoHost(id)}
+              onDemote={(id) => void coHostCtrl.demoteCoHost(id)}
+              onClose={() => setShowCoHosts(false)}
+              locale={locale}
+            />
+          )}
         </div>
 
         {/* Controls */}
@@ -499,6 +529,55 @@ function StudioInner({
             <Mic locale={locale} />
             <Camera locale={locale} />
             <ScreenShareBtn locale={locale} />
+
+            {isHost && (
+              <button
+                type="button"
+                data-testid="lk-cohosts-btn"
+                aria-pressed={showCoHosts}
+                aria-label={`${t.coHosts} (${coHostCtrl.coHosts.length})`}
+                onClick={() => setShowCoHosts((prev) => !prev)}
+                style={{
+                  position: 'relative',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  backgroundColor: showCoHosts ? lkTheme.primary : lkTheme.secondary,
+                  color: showCoHosts ? lkTheme.primaryText : lkTheme.secondaryText,
+                  whiteSpace: 'nowrap',
+                  touchAction: 'manipulation',
+                }}
+              >
+                {renderLiveKitIcon(resolvedIcons.people)}
+                <span>{t.coHosts}</span>
+                {coHostCtrl.coHosts.length > 0 && (
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      minWidth: 18,
+                      height: 18,
+                      padding: '0 5px',
+                      borderRadius: 999,
+                      backgroundColor: showCoHosts ? lkTheme.overlay : lkTheme.primary,
+                      color: showCoHosts ? lkTheme.overlayText : lkTheme.primaryText,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      lineHeight: 1,
+                    }}
+                  >
+                    {coHostCtrl.coHosts.length}
+                  </span>
+                )}
+              </button>
+            )}
 
             {/* Recording */}
             <button

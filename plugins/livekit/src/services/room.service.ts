@@ -95,6 +95,22 @@ export async function updateParticipantPermissions(
   await client.updateParticipant(roomName, identity, { permission })
 }
 
+export async function updateParticipantRoleAndPermissions(
+  roomName: string,
+  identity: string,
+  options: {
+    permission: Partial<ParticipantPermission>
+    metadata?: string
+    payload?: BasePayload
+  },
+): Promise<void> {
+  const { client } = await getClient(options.payload)
+  await client.updateParticipant(roomName, identity, {
+    permission: options.permission,
+    ...(options.metadata !== undefined ? { metadata: options.metadata } : {}),
+  })
+}
+
 export async function updateRoomMetadata(
   roomName: string,
   metadata: string,

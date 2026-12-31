@@ -18,6 +18,7 @@ export const LIVEKIT_DATA_TOPICS = {
   handRaise: 'hand_raise',
   recording: 'recording',
   room: 'room',
+  cohost: 'cohost',
 } as const
 
 export type LiveKitDataTopic = (typeof LIVEKIT_DATA_TOPICS)[keyof typeof LIVEKIT_DATA_TOPICS]
@@ -126,6 +127,12 @@ export interface RoomLifecycleDataPacket {
   reason?: string
 }
 
+export interface CoHostDataPacket {
+  type: 'cohost'
+  action: 'promoted' | 'demoted' | 'step_down'
+  identity: string
+}
+
 export type LiveKitDataPacket =
   | ChatDataPacket
   | LobbyDataPacket
@@ -139,6 +146,7 @@ export type LiveKitDataPacket =
   | HandRaiseDataPacket
   | RecordingDataPacket
   | RoomLifecycleDataPacket
+  | CoHostDataPacket
 
 const textEncoder = new TextEncoder()
 const textDecoder = new TextDecoder()
