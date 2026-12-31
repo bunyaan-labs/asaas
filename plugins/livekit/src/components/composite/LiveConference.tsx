@@ -862,6 +862,7 @@ function ConferenceInner({
                 isActiveSpeaker={activeSpeaker?.identity === expandedParticipant.identity}
                 hostId={hostId}
                 isHost={expandedParticipant.isLocal && isHost ? true : undefined}
+                isCoHost={false}
                 canMute={isHost}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                 activeReaction={activeByParticipant[expandedParticipant.identity] ?? null}
@@ -884,6 +885,7 @@ function ConferenceInner({
                         participant={p}
                         hostId={hostId}
                         isHost={p.isLocal && isHost ? true : undefined}
+                        isCoHost={false}
                         canMute={isHost}
                         onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                         activeReaction={activeByParticipant[p.identity] ?? null}
@@ -914,6 +916,7 @@ function ConferenceInner({
                     participant={p}
                     hostId={hostId}
                     isHost={p.isLocal && isHost ? true : undefined}
+                    isCoHost={false}
                     canMute={isHost}
                     onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                     activeReaction={activeByParticipant[p.identity] ?? null}
@@ -935,6 +938,7 @@ function ConferenceInner({
                 isActiveSpeaker
                 hostId={hostId}
                 isHost={activeSpeakerOrFirst.isLocal && isHost ? true : undefined}
+                isCoHost={false}
                 canMute={isHost}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                 activeReaction={activeByParticipant[activeSpeakerOrFirst.identity] ?? null}
@@ -956,6 +960,7 @@ function ConferenceInner({
                       participant={p}
                       hostId={hostId}
                       isHost={p.isLocal && isHost ? true : undefined}
+                      isCoHost={false}
                       canMute={isHost}
                       onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                       activeReaction={activeByParticipant[p.identity] ?? null}
@@ -986,6 +991,7 @@ function ConferenceInner({
                   participant={p}
                   hostId={hostId}
                   isHost={p.isLocal && isHost ? true : undefined}
+                  isCoHost={false}
                   canMute={isHost}
                   onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                   activeReaction={activeByParticipant[p.identity] ?? null}
