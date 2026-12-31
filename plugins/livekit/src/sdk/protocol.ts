@@ -129,8 +129,15 @@ export interface RoomLifecycleDataPacket {
 
 export interface CoHostDataPacket {
   type: 'cohost'
-  action: 'promoted' | 'demoted' | 'step_down'
+  action: 'invited' | 'invite_accepted' | 'invite_declined' | 'promoted' | 'demoted' | 'step_down'
   identity: string
+  hostName?: string
+}
+
+export interface ChatControlDataPacket {
+  type: 'chat_control'
+  chatHidden: boolean
+  timestamp: number
 }
 
 export type LiveKitDataPacket =
@@ -147,6 +154,7 @@ export type LiveKitDataPacket =
   | RecordingDataPacket
   | RoomLifecycleDataPacket
   | CoHostDataPacket
+  | ChatControlDataPacket
 
 const textEncoder = new TextEncoder()
 const textDecoder = new TextDecoder()

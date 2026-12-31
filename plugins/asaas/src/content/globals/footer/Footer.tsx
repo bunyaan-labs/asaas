@@ -5,6 +5,10 @@ import type { Footer as FooterType } from '@/payload-types'
 export async function AsaasFooter() {
   const { footer, logoURL, darkLogoURL, siteName, socialLinks, contactInfo } = await getFooterData()
 
+  if ((footer as any)?.hideFooter === true) {
+    return null
+  }
+
   return (
     <FooterClient
       footerData={footer || ({} as FooterType)}

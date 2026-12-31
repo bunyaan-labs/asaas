@@ -80,10 +80,28 @@ const footerSocialBlock: Block = {
 
 export const footerFields: Field[] = [
   {
-    name: 'showSiteName',
-    label: footerLocales.labelShowSiteName,
-    type: 'checkbox',
-    defaultValue: true,
+    type: 'row',
+    fields: [
+      {
+        name: 'hideFooter',
+        label: footerLocales.labelHideFooter,
+        type: 'checkbox',
+        defaultValue: false,
+        admin: {
+          width: '50%',
+          description: footerLocales.descriptionHideFooter,
+        },
+      },
+      {
+        name: 'showSiteName',
+        label: footerLocales.labelShowSiteName,
+        type: 'checkbox',
+        defaultValue: true,
+        admin: {
+          width: '50%',
+        },
+      },
+    ],
   },
   {
     type: 'row',

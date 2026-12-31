@@ -6,7 +6,7 @@ import { VideoTrackView } from './VideoTrackView'
 import { useLiveKitLocale } from '../i18n'
 import type { LiveKitLocale } from '../i18n'
 import { lkTheme } from '../theme'
-import { isCoHostParticipant, isHostParticipant } from '../../utils/participantRole'
+import { isHostParticipant } from '../../utils/participantRole'
 import { renderLiveKitIcon, type LiveKitIconOverrides } from '../icons'
 import { useLiveKitIcons } from '../LiveKitUIProvider'
 
@@ -143,7 +143,9 @@ export function ParticipantTile({
   const { videoTrack, videoTrackKey, audioTrackSid, isAudioMuted } = snapshot
   const displayName = participant.name ?? participant.identity
   const showHostBadge = isHost ?? isHostParticipant(participant, { hostId })
-  const showCoHostBadge = !showHostBadge && (isCoHost ?? isCoHostParticipant(participant, { hostId }))
+  // Co-host badges are broadcast-only and must be explicitly opted into by broadcast views
+  // (conference participants also have permissions.canPublish === true).
+  const showCoHostBadge = !showHostBadge && Boolean(isCoHost)
   const showQuickMute = Boolean(canMute && !participant.isLocal && onMute && audioTrackSid && !isAudioMuted)
 
   return (

@@ -58,4 +58,5 @@ export type {
   RecordingDataPacket,
   RoomLifecycleDataPacket,
   CoHostDataPacket,
+  ChatControlDataPacket,
 } from '../sdk/protocol'

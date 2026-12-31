@@ -11,7 +11,7 @@ import {
   loadConversationForModel,
 } from '../agent/conversation.service'
 import type { AuthenticatedUser } from '../agent/types'
-import { AIConfigError } from '../errors'
+import { formatChatError } from './chatError'
 
 const chatBodySchema = z.object({
   id: z.string().optional(), // AI SDK v5 sends the useChat id as 'id'
@@ -84,17 +84,20 @@ const handler = async (req: PayloadRequest): Promise<Response> => {
     // Load existing history first to check for duplicates
     const existingHistory = await loadConversationForModel(req.payload, conversationId)
 
-    // Store the new user message to DB if it differs from the last stored one.
+    // Store the new user message to DB if it differs from the very last stored message.
+    // Only compare against the tail so repeating a previous question after an assistant
+    // reply is preserved instead of leaving the conversation ending on an assistant turn.
     if (lastUserMsg) {
-      const lastStored = [...existingHistory].reverse().find((m) => m.role === 'user')
+      const lastStored = existingHistory[existingHistory.length - 1]
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const newText =
         ((lastUserMsg as any).parts ?? []).find((p: any) => p.type === 'text')?.text ?? ''
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const storedText = lastStored
-        ? (((lastStored as any).parts ?? []).find((p: any) => p.type === 'text')?.text ?? '')
-        : ''
-      if (newText && newText !== storedText) {
+      const storedText =
+        lastStored?.role === 'user'
+          ? (((lastStored as any).parts ?? []).find((p: any) => p.type === 'text')?.text ?? '')
+          : ''
+      if (newText && (lastStored?.role !== 'user' || newText !== storedText)) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         await appendUserMessage(req.payload, conversationId, (lastUserMsg as any).parts ?? [])
       }
@@ -103,13 +106,20 @@ const handler = async (req: PayloadRequest): Promise<Response> => {
     // Reload history after potentially adding the new user message
     const history = await loadConversationForModel(req.payload, conversationId)
 
+    const effectivePageContext =
+      body.pageContext ??
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ((lastUserMsg as any)?.metadata?.pageContext as
+        | { collection?: string; documentId?: string; global?: string }
+        | undefined)
+
     const ctx = await createAgentContext(req.payload, {
       user,
       channel: 'admin',
       conversationId,
       locale,
       timezone,
-      pageContext: body.pageContext,
+      pageContext: effectivePageContext,
       req, // Pass request for access control
     })
 
@@ -126,95 +136,44 @@ const handler = async (req: PayloadRequest): Promise<Response> => {
       })
     }
 
-    // Create the stream response with error handling
-    // The AI SDK's toUIMessageStreamResponse() returns a Response with a ReadableStream
-    // If the underlying stream fails, we need to ensure errors propagate to the client
+    // Create the stream response with explicit error forwarding and message timestamps.
+    // Without `onError`, AI SDK v5 masks every mid-stream failure as "An error occurred.".
     try {
-      const streamResponse = result.toUIMessageStreamResponse()
+      const streamResponse = result.toUIMessageStreamResponse({
+        onError: (streamErr) => {
+          console.error('[AI Chat Stream Error]', streamErr)
+          const formatted = formatChatError(streamErr)
+          return JSON.stringify({ error: formatted.error, errorType: formatted.errorType })
+        },
+        messageMetadata: ({ part }) =>
+          part.type === 'start' ? { createdAt: new Date().toISOString() } : undefined,
+      })
       console.log('[AI Chat] Stream response created')
       return streamResponse
     } catch (streamErr) {
       console.error('[AI Chat] Error creating stream response:', streamErr)
-      const errorMessage = streamErr instanceof Error ? streamErr.message : 'Stream creation failed'
-      return new Response(JSON.stringify({ error: errorMessage }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      })
+      const formatted = formatChatError(streamErr)
+      return new Response(
+        JSON.stringify({ error: formatted.error, errorType: formatted.errorType }),
+        {
+          status: formatted.status,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      )
     }
   } catch (err) {
     console.error('[AI Chat Endpoint Error]', err)
     const errorStack = err instanceof Error ? err.stack : undefined
     console.error('[AI Chat Endpoint Error Stack]', errorStack)
 
-    // Configuration errors get a 503 with a user-friendly message and a typed
-    // errorType so the client can render actionable guidance instead of a
-    // generic "something went wrong" message.
-    if (err instanceof AIConfigError) {
-      let userMsg = 'The AI plugin is not fully configured.'
-      if (err.message.includes("No model configured for slot 'chat'")) {
-        userMsg =
-          'No chat model has been selected. Go to AI Settings → Slots and assign a model to the Chat slot.'
-      } else if (err.message.includes('not configured or is disabled')) {
-        userMsg =
-          'The selected AI provider is disabled. Go to AI Settings → Providers and enable it.'
-      } else if (err.message.includes('does not support')) {
-        userMsg = 'The configured AI provider does not support this feature. Check AI Settings.'
-      }
-      return new Response(JSON.stringify({ error: userMsg, errorType: 'config' }), {
-        status: 503,
+    const formatted = formatChatError(err)
+    return new Response(
+      JSON.stringify({ error: formatted.error, errorType: formatted.errorType }),
+      {
+        status: formatted.status,
         headers: { 'Content-Type': 'application/json' },
-      })
-    }
-
-    // Network and connection errors - provide user-friendly messages
-    const rawError = err instanceof Error ? err.message : String(err)
-    let userFriendlyError = rawError
-    let errorType: string | undefined = undefined
-
-    if (rawError.includes('ECONNRESET') || rawError.includes('ECONNREFUSED')) {
-      userFriendlyError =
-        'Connection to the AI provider failed. The server may be unreachable or there may be a network issue. Please try again.'
-      errorType = 'network'
-    } else if (rawError.includes('ETIMEDOUT') || rawError.includes('timeout')) {
-      userFriendlyError = 'The AI provider took too long to respond. Please try again.'
-      errorType = 'network'
-    } else if (rawError.includes('ENOTFOUND') || rawError.includes('getaddrinfo')) {
-      userFriendlyError = 'Could not reach the AI provider. Please check your network connection.'
-      errorType = 'network'
-    } else if (rawError.includes('401') || rawError.includes('Unauthorized')) {
-      userFriendlyError =
-        'AI provider authentication failed. Your API key may be invalid or expired. Check AI Settings → Providers.'
-      errorType = 'config'
-    } else if (rawError.includes('403') || rawError.includes('Forbidden')) {
-      userFriendlyError =
-        'Access denied by the AI provider. Your API key may not have permission for this model.'
-      errorType = 'config'
-    } else if (rawError.includes('429') || rawError.includes('rate limit')) {
-      userFriendlyError = 'Rate limit exceeded. Please wait a moment and try again.'
-      errorType = 'rate_limit'
-    } else if (
-      rawError.includes('500') ||
-      rawError.includes('502') ||
-      rawError.includes('503') ||
-      rawError.includes('504')
-    ) {
-      userFriendlyError =
-        'The AI provider is experiencing issues. Please try again in a few moments.'
-      errorType = 'provider'
-    } else if (
-      rawError.includes('certificate') ||
-      rawError.includes('SSL') ||
-      rawError.includes('TLS')
-    ) {
-      userFriendlyError =
-        'Secure connection to the AI provider failed. There may be a certificate issue.'
-      errorType = 'network'
-    }
-
-    return new Response(JSON.stringify({ error: userFriendlyError, errorType }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    })
+      },
+    )
   }
 }
 

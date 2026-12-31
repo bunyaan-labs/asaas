@@ -25,6 +25,15 @@ export function isGlobalConfig(value: unknown): value is GlobalConfig {
 
 export const headerFields: Field[] = [
   {
+    name: 'hideHeader',
+    label: headerLocales.labelHideHeader,
+    type: 'checkbox',
+    defaultValue: false,
+    admin: {
+      description: headerLocales.descriptionHideHeader,
+    },
+  },
+  {
     type: 'row',
     fields: [
       {
@@ -91,66 +100,92 @@ export const headerFields: Field[] = [
     ],
   },
   {
-    type: 'row',
+    name: 'navItems',
+    label: headerLocales.labelNavItems,
+    type: 'array',
     fields: [
+      link({
+        appearances: false,
+      }),
       {
-        name: 'navItems',
-        label: headerLocales.labelNavItems,
+        name: 'children',
+        label: headerLocales.labelSubmenuItems,
         type: 'array',
+        maxRows: 12,
         fields: [
           link({
             appearances: false,
           }),
-        ],
-        maxRows: 6,
-        admin: {
-          width: '50%',
-          initCollapsed: true,
-          components: {
-            RowLabel: '@bunyaan/asaas/admin/HeaderRowLabel#RowLabel',
-          },
-        },
-      },
-      {
-        name: 'ctas',
-        label: headerLocales.labelCtas,
-        type: 'array',
-        fields: [
-          buttonField(),
           {
-            name: 'visibility',
-            label: headerLocales.labelVisibility,
-            type: 'select',
-            defaultValue: 'all',
-            options: [
-              {
-                label: headerLocales.labelAll,
-                value: 'all',
-              },
-              {
-                label: headerLocales.labelLoggedIn,
-                value: 'loggedIn',
-              },
-              {
-                label: headerLocales.labelLoggedOut,
-                value: 'loggedOut',
-              },
-            ],
+            name: 'description',
+            label: headerLocales.labelItemDescription,
+            type: 'text',
+            localized: true,
             admin: {
-              description: headerLocales.descriptionControlsWhichUsers,
+              description: headerLocales.descriptionItemDescription,
             },
           },
         ],
-        maxRows: 6,
         admin: {
-          width: '50%',
           initCollapsed: true,
+          isSortable: true,
+          description: headerLocales.descriptionSubmenuItems,
           components: {
             RowLabel: '@bunyaan/asaas/admin/HeaderRowLabel#RowLabel',
           },
         },
       },
     ],
+    maxRows: 12,
+    admin: {
+      width: '100%',
+      initCollapsed: true,
+      isSortable: true,
+      description: headerLocales.descriptionNavItems,
+      components: {
+        RowLabel: '@bunyaan/asaas/admin/HeaderRowLabel#RowLabel',
+      },
+    },
+  },
+  {
+    name: 'ctas',
+    label: headerLocales.labelCtas,
+    type: 'array',
+    fields: [
+      buttonField(),
+      {
+        name: 'visibility',
+        label: headerLocales.labelVisibility,
+        type: 'select',
+        defaultValue: 'all',
+        options: [
+          {
+            label: headerLocales.labelAll,
+            value: 'all',
+          },
+          {
+            label: headerLocales.labelLoggedIn,
+            value: 'loggedIn',
+          },
+          {
+            label: headerLocales.labelLoggedOut,
+            value: 'loggedOut',
+          },
+        ],
+        admin: {
+          description: headerLocales.descriptionControlsWhichUsers,
+        },
+      },
+    ],
+    maxRows: 6,
+    admin: {
+      width: '100%',
+      initCollapsed: true,
+      isSortable: true,
+      components: {
+        RowLabel: '@bunyaan/asaas/admin/HeaderRowLabel#RowLabel',
+      },
+    },
   },
 ]
 

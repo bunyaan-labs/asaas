@@ -161,6 +161,24 @@ function ConferenceInner({
   })
   const showRecordingIndicator =
     localRecording.isRecording || localRecording.isRemoteRecording
+  const [recordingStartedBannerDismissed, setRecordingStartedBannerDismissed] = useState(false)
+  const prevShowRecordingRef = useRef(false)
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    if (showRecordingIndicator && !prevShowRecordingRef.current) {
+      setRecordingStartedBannerDismissed(false)
+      timer = setTimeout(() => {
+        setRecordingStartedBannerDismissed(true)
+      }, 8000)
+    } else if (!showRecordingIndicator) {
+      setRecordingStartedBannerDismissed(false)
+    }
+    prevShowRecordingRef.current = showRecordingIndicator
+    return () => {
+      if (timer) clearTimeout(timer)
+    }
+  }, [showRecordingIndicator])
 
   useEffect(() => {
     if (!showReactions) return
@@ -660,6 +678,7 @@ function ConferenceInner({
             aria-live="polite"
             style={{
               display: 'flex',
+              flexWrap: 'wrap',
               alignItems: 'center',
               justifyContent: 'center',
               gap: 8,
@@ -684,8 +703,66 @@ function ConferenceInner({
               {formatRecordingDuration(localRecording.durationSeconds)}
             </span>
             <span style={{ color: lkTheme.textMuted, fontWeight: 500 }}>
-              {t.recordingActive}
+              {localRecording.isRemoteRecording && localRecording.recordingHostName
+                ? `${localRecording.recordingHostName} ${t.recordingStartedBy} — ${t.recordingActive}`
+                : `${t.recordingStartedTitle} — ${t.recordingActive}`}
             </span>
+            {localRecording.isRecording && localRecording.isStreamingToDisk && (
+              <span style={{ color: lkTheme.textMuted, fontSize: 11, fontWeight: 500 }}>
+                ({t.recordingStreamingToDisk})
+              </span>
+            )}
+          </div>
+        )}
+        {showRecordingIndicator && !recordingStartedBannerDismissed && (
+          <div
+            data-testid="lk-recording-started-notice"
+            role="alert"
+            aria-live="assertive"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
+              padding: '8px 14px',
+              backgroundColor: lkTheme.danger,
+              color: lkTheme.dangerText,
+              fontSize: 13,
+              fontWeight: 600,
+              flexShrink: 0,
+              position: 'relative',
+              zIndex: 32,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+              <span
+                className="lk-rec-dot"
+                aria-hidden="true"
+                style={{ backgroundColor: lkTheme.dangerText, flexShrink: 0 }}
+              />
+              <span style={{ minWidth: 0 }}>
+                {t.recordingStartedTitle}:{' '}
+                {localRecording.isRemoteRecording && localRecording.recordingHostName
+                  ? `${localRecording.recordingHostName} ${t.recordingStartedBy}`
+                  : t.recordingStartedMsg}
+              </span>
+            </div>
+            <button
+              type="button"
+              aria-label={t.close}
+              onClick={() => setRecordingStartedBannerDismissed(true)}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                color: lkTheme.dangerText,
+                cursor: 'pointer',
+                fontSize: 14,
+                padding: '0 4px',
+                flexShrink: 0,
+              }}
+            >
+              {renderLiveKitIcon(resolvedIcons.close)}
+            </button>
           </div>
         )}
         {isHost && !localRecording.isRecording && localRecording.lastRecording && (
@@ -708,21 +785,25 @@ function ConferenceInner({
               zIndex: 31,
             }}
           >
-            <span>{t.recordingSaved}</span>
-            <a
-              href={localRecording.lastRecording.downloadUrl}
-              download={localRecording.lastRecording.filename}
-              style={{
-                padding: '3px 10px',
-                borderRadius: 6,
-                backgroundColor: lkTheme.primary,
-                color: lkTheme.primaryText,
-                fontWeight: 600,
-                textDecoration: 'none',
-              }}
-            >
-              {t.downloadRecording}
-            </a>
+            <span>
+              {t.recordingSaved} ({localRecording.lastRecording.filename})
+            </span>
+            {Boolean(localRecording.lastRecording.downloadUrl) && (
+              <a
+                href={localRecording.lastRecording.downloadUrl}
+                download={localRecording.lastRecording.filename}
+                style={{
+                  padding: '3px 10px',
+                  borderRadius: 6,
+                  backgroundColor: lkTheme.primary,
+                  color: lkTheme.primaryText,
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                }}
+              >
+                {t.downloadRecording}
+              </a>
+            )}
             <button
               type="button"
               aria-label={t.close}
@@ -781,6 +862,7 @@ function ConferenceInner({
                 isActiveSpeaker={activeSpeaker?.identity === expandedParticipant.identity}
                 hostId={hostId}
                 isHost={expandedParticipant.isLocal && isHost ? true : undefined}
+                isCoHost={false}
                 canMute={isHost}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                 activeReaction={activeByParticipant[expandedParticipant.identity] ?? null}
@@ -803,6 +885,7 @@ function ConferenceInner({
                         participant={p}
                         hostId={hostId}
                         isHost={p.isLocal && isHost ? true : undefined}
+                        isCoHost={false}
                         canMute={isHost}
                         onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                         activeReaction={activeByParticipant[p.identity] ?? null}
@@ -833,6 +916,7 @@ function ConferenceInner({
                     participant={p}
                     hostId={hostId}
                     isHost={p.isLocal && isHost ? true : undefined}
+                    isCoHost={false}
                     canMute={isHost}
                     onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                     activeReaction={activeByParticipant[p.identity] ?? null}
@@ -854,6 +938,7 @@ function ConferenceInner({
                 isActiveSpeaker
                 hostId={hostId}
                 isHost={activeSpeakerOrFirst.isLocal && isHost ? true : undefined}
+                isCoHost={false}
                 canMute={isHost}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                 activeReaction={activeByParticipant[activeSpeakerOrFirst.identity] ?? null}
@@ -875,6 +960,7 @@ function ConferenceInner({
                       participant={p}
                       hostId={hostId}
                       isHost={p.isLocal && isHost ? true : undefined}
+                      isCoHost={false}
                       canMute={isHost}
                       onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                       activeReaction={activeByParticipant[p.identity] ?? null}
@@ -905,6 +991,7 @@ function ConferenceInner({
                   participant={p}
                   hostId={hostId}
                   isHost={p.isLocal && isHost ? true : undefined}
+                  isCoHost={false}
                   canMute={isHost}
                   onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                   activeReaction={activeByParticipant[p.identity] ?? null}

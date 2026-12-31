@@ -1,5 +1,5 @@
 'use client'
-import React, { useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useLiveDevices } from '../../hooks/useLiveDevices'
 import { useLiveRoomContext } from './LiveRoomProvider'
 import { lkTheme } from '../theme'
@@ -29,7 +29,12 @@ export function DeviceSettingsModal({
     setMicrophone,
     setCamera,
     setSpeaker,
+    refresh,
   } = useLiveDevices(ctx.room)
+
+  useEffect(() => {
+    if (open) void refresh()
+  }, [open, refresh])
 
   const dialogRef = useRef<HTMLDivElement>(null)
   useEscapeKey(open, () => onOpenChange(false))

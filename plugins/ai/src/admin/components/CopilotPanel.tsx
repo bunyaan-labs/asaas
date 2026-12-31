@@ -19,6 +19,128 @@ import { MarkdownContent } from './MarkdownContent'
 import { partitionAssistantParts } from './messageParts'
 import { emitProposalUpdated } from './proposalEvents'
 import { ChartCard } from './insights/ChartCard'
+import { useAIDateFormat } from '../hooks/useAIDateFormat'
+
+const GENERIC_ERROR_FALLBACK = 'The AI request failed. Please check your AI Settings or try again.'
+
+/**
+ * Reads an ISO timestamp from a UIMessage's metadata (or legacy createdAt field).
+ */
+export function getMessageTimestamp(message: UIMessage): string | null {
+  const rec = message as unknown as {
+    metadata?: { createdAt?: unknown }
+    createdAt?: unknown
+  }
+  const candidate = rec?.metadata?.createdAt ?? rec?.createdAt
+  if (typeof candidate === 'string' && candidate.trim()) {
+    const parsed = new Date(candidate)
+    if (!Number.isNaN(parsed.getTime())) {
+      return candidate
+    }
+  }
+  if (candidate instanceof Date && !Number.isNaN(candidate.getTime())) {
+    return candidate.toISOString()
+  }
+  return null
+}
+
+/**
+ * Parses an error surfaced by AI SDK useChat (JSON body or plain message) into
+ * an actionable admin-facing message and optional errorType.
+ */
+export function parseChatErrorDisplay(error: unknown): {
+  message: string
+  errorType?: string
+} {
+  const rawMsg =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+        ? error
+        : error != null
+          ? String(error)
+          : ''
+
+  if (rawMsg) {
+    try {
+      const parsed = JSON.parse(rawMsg) as { error?: unknown; errorType?: unknown }
+      if (typeof parsed.error === 'string' && parsed.error.trim()) {
+        return {
+          message:
+            parsed.error.trim() === 'An error occurred.'
+              ? GENERIC_ERROR_FALLBACK
+              : parsed.error.trim(),
+          errorType: typeof parsed.errorType === 'string' ? parsed.errorType : undefined,
+        }
+      }
+    } catch {
+      // Not JSON — inspect raw error text below
+    }
+  }
+
+  const lower = rawMsg.toLowerCase()
+  if (lower.includes('econnreset') || lower.includes('econnrefused')) {
+    return {
+      message: 'Connection to the AI provider failed. Please try again.',
+      errorType: 'network',
+    }
+  }
+  if (lower.includes('etimedout') || lower.includes('timeout')) {
+    return {
+      message: 'Request timed out. Please try again.',
+      errorType: 'network',
+    }
+  }
+  if (lower.includes('failed to fetch') || lower.includes('networkerror')) {
+    return {
+      message: 'Network error. Please check your connection and try again.',
+      errorType: 'network',
+    }
+  }
+  if (lower.includes('aborted')) {
+    return {
+      message: 'Request was cancelled.',
+      errorType: 'cancelled',
+    }
+  }
+  if (!rawMsg || rawMsg.trim() === 'An error occurred.') {
+    return { message: GENERIC_ERROR_FALLBACK }
+  }
+  return { message: rawMsg.trim() }
+}
+
+/**
+ * Copies text to the clipboard using the async Clipboard API with a fallback
+ * hidden textarea for restricted contexts.
+ */
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (!text) return false
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+  } catch {
+    // Fall through to execCommand fallback
+  }
+  try {
+    if (typeof document !== 'undefined') {
+      const el = document.createElement('textarea')
+      el.value = text
+      el.setAttribute('readonly', '')
+      el.style.position = 'fixed'
+      el.style.opacity = '0'
+      document.body.appendChild(el)
+      el.select()
+      const ok = document.execCommand('copy')
+      document.body.removeChild(el)
+      return ok
+    }
+  } catch {
+    // Ignore fallback failure
+  }
+  return false
+}
 
 interface CopilotPanelProps {
   onClose: () => void
@@ -260,19 +382,38 @@ function ChatBody({
   const [chatError, setChatError] = useState<string | null>(null)
   const [configChatError, setConfigChatError] = useState<string | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
+  const [pasted, setPasted] = useState(false)
+  const [pasteNotice, setPasteNotice] = useState<string | null>(null)
   const messagesContainerRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
   const topSentinelRef = useRef<HTMLDivElement>(null)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const lastFailedPromptRef = useRef<string | null>(null)
+  const fallbackTimestampsRef = useRef<Map<string, string>>(new Map())
+  const pasteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pasteNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const initialScrollDone = useRef(false)
   const { setIsStreaming } = useCopilotActions()
+  const { config } = useConfig()
+  const { formatDateTime } = useAIDateFormat()
+  const adminRoute = (config?.routes?.admin ?? '/admin').replace(/\/+$/, '')
+
+  useEffect(() => {
+    return () => {
+      if (pasteTimerRef.current) clearTimeout(pasteTimerRef.current)
+      if (pasteNoticeTimerRef.current) clearTimeout(pasteNoticeTimerRef.current)
+    }
+  }, [])
 
   const transport = useMemo(() => new DefaultChatTransport({ api: '/api/ai/chat' }), [])
 
   const {
     messages: liveMsgs,
     status,
+    error: chatSdkError,
     sendMessage,
     stop,
+    clearError,
   } = useChat({
     id: conversationId,
     messages: storedMessages,
@@ -281,56 +422,47 @@ function ChatBody({
     // Without this, every streaming token triggers a full re-render of the
     // entire message tree, which saturates the main thread and freezes the UI.
     experimental_throttle: 50,
-    onFinish: ({ message }) => {
+    onFinish: () => {
       setChatError(null)
+      setConfigChatError(null)
+      lastFailedPromptRef.current = null
       setIsStreaming(false)
     },
     onError: (error) => {
       console.error('[CopilotPanel] Chat error:', error)
-
-      let errorMsg = 'An error occurred. Please try again.'
-      let errorType: string | undefined
-
-      // The AI SDK surfaces the raw HTTP response body as error.message on
-      // non-2xx responses. Try JSON first; fall back to plain text.
-      try {
-        const parsed = JSON.parse(error.message) as { error?: string; errorType?: string }
-        if (typeof parsed.error === 'string') {
-          errorMsg = parsed.error
-          errorType = parsed.errorType
-        }
-      } catch {
-        // Not JSON - check for common network error patterns in raw message
-        const rawMsg = error.message || ''
-        if (rawMsg.includes('ECONNRESET') || rawMsg.includes('ECONNREFUSED')) {
-          errorMsg = 'Connection to the AI provider failed. Please try again.'
-          errorType = 'network'
-        } else if (rawMsg.includes('ETIMEDOUT') || rawMsg.includes('timeout')) {
-          errorMsg = 'Request timed out. Please try again.'
-          errorType = 'network'
-        } else if (rawMsg.includes('Failed to fetch') || rawMsg.includes('NetworkError')) {
-          errorMsg = 'Network error. Please check your connection and try again.'
-          errorType = 'network'
-        } else if (rawMsg.includes('aborted')) {
-          errorMsg = 'Request was cancelled.'
-          errorType = 'cancelled'
-        } else if (rawMsg) {
-          errorMsg = rawMsg
-        }
-      }
-
-      if (errorType === 'config') {
-        // Config errors get a dedicated banner with a settings link
-        setConfigChatError(errorMsg)
+      const parsed = parseChatErrorDisplay(error)
+      if (parsed.errorType === 'config') {
+        setConfigChatError(parsed.message)
       } else {
-        setChatError(errorMsg)
+        setChatError(parsed.message)
       }
       setIsStreaming(false)
     },
   })
 
+  // Keep local banner synchronized if useChat enters an error state without firing onError
+  useEffect(() => {
+    if (!chatSdkError) return
+    if (chatError || configChatError) return
+    const parsed = parseChatErrorDisplay(chatSdkError)
+    if (parsed.errorType === 'config') {
+      setConfigChatError(parsed.message)
+    } else {
+      setChatError(parsed.message)
+    }
+  }, [chatSdkError, chatError, configChatError])
+
   const allMessages = liveMsgs as UIMessage[]
   const isStreaming = status === 'streaming' || status === 'submitted'
+
+  // Assign a stable fallback ISO timestamp for newly received messages lacking metadata.createdAt
+  useEffect(() => {
+    for (const msg of allMessages) {
+      if (!getMessageTimestamp(msg) && !fallbackTimestampsRef.current.has(msg.id)) {
+        fallbackTimestampsRef.current.set(msg.id, new Date().toISOString())
+      }
+    }
+  }, [allMessages])
   const notifiedRevisionsRef = useRef<Set<string>>(new Set())
   // Track IDs of messages whose tool results have already been fully scanned,
   // so we don't re-run partitionAssistantParts on them on every token arrival.
@@ -441,12 +573,16 @@ function ChatBody({
     return () => observer.disconnect()
   }, [hasMore, loadingMore, onLoadMore])
 
-  const handleSend = () => {
-    const text = input.trim()
+  const handleSend = (overrideText?: string) => {
+    const text = (overrideText ?? input).trim()
     if (!text || isStreaming) return
-    setInput('')
+    if (overrideText === undefined) {
+      setInput('')
+    }
     setChatError(null)
     setConfigChatError(null)
+    clearError?.()
+    lastFailedPromptRef.current = text
 
     if (process.env.NODE_ENV === 'development') {
       console.log('[CopilotPanel] Sending message', {
@@ -456,10 +592,11 @@ function ChatBody({
       })
     }
 
-    // Include page context with the message
+    // Include timestamp and page context with the message
     void sendMessage({
       text,
       metadata: {
+        createdAt: new Date().toISOString(),
         pageContext: {
           collection: pageContext.collection,
           documentId: pageContext.documentId,
@@ -467,6 +604,54 @@ function ChatBody({
         },
       },
     })
+  }
+
+  const handleRetry = () => {
+    const prompt = lastFailedPromptRef.current
+    if (!prompt || isStreaming) return
+    handleSend(prompt)
+  }
+
+  const handlePasteFromClipboard = async () => {
+    if (isStreaming) return
+    setPasteNotice(null)
+    try {
+      if (typeof navigator === 'undefined' || !navigator.clipboard?.readText) {
+        throw new Error('Clipboard read API unavailable')
+      }
+      const clipText = await navigator.clipboard.readText()
+      if (!clipText) {
+        setPasteNotice('Clipboard is empty.')
+        if (pasteNoticeTimerRef.current) clearTimeout(pasteNoticeTimerRef.current)
+        pasteNoticeTimerRef.current = setTimeout(() => setPasteNotice(null), 3000)
+        return
+      }
+      const ta = textareaRef.current
+      if (ta && typeof ta.selectionStart === 'number' && typeof ta.selectionEnd === 'number') {
+        const start = ta.selectionStart
+        const end = ta.selectionEnd
+        const nextValue = input.slice(0, start) + clipText + input.slice(end)
+        setInput(nextValue)
+        const nextCaret = start + clipText.length
+        requestAnimationFrame(() => {
+          textareaRef.current?.focus()
+          textareaRef.current?.setSelectionRange(nextCaret, nextCaret)
+        })
+      } else {
+        setInput((prev) => (prev ? `${prev}${clipText}` : clipText))
+        requestAnimationFrame(() => {
+          textareaRef.current?.focus()
+        })
+      }
+      setPasted(true)
+      if (pasteTimerRef.current) clearTimeout(pasteTimerRef.current)
+      pasteTimerRef.current = setTimeout(() => setPasted(false), 1500)
+    } catch {
+      setPasteNotice('Clipboard access was blocked — press Ctrl+V / Cmd+V to paste.')
+      if (pasteNoticeTimerRef.current) clearTimeout(pasteNoticeTimerRef.current)
+      pasteNoticeTimerRef.current = setTimeout(() => setPasteNotice(null), 4000)
+      textareaRef.current?.focus()
+    }
   }
 
   return (
@@ -547,58 +732,13 @@ function ChatBody({
           </div>
         )}
 
-        {chatError && (
-          <div
-            style={{
-              fontSize: '12px',
-              color: 'var(--theme-error-500, #dc2626)',
-              textAlign: 'center',
-              padding: '8px',
-              background: 'var(--theme-error-50, #fef2f2)',
-              borderRadius: '6px',
-              border: '1px solid var(--theme-error-200, #fecaca)',
-            }}
-          >
-            ⚠️ {chatError}
-          </div>
-        )}
-
-        {configChatError && (
-          <div
-            style={{
-              fontSize: '12.5px',
-              lineHeight: 1.55,
-              padding: '10px 12px',
-              background: 'var(--theme-warning-50, #fffbeb)',
-              border: '1px solid var(--theme-warning-300, #fcd34d)',
-              borderRadius: '8px',
-              color: 'var(--theme-elevation-700, #374151)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-            }}
-          >
-            <div>
-              ⚙️ <strong>Configuration issue:</strong> {configChatError}
-            </div>
-            <a
-              href="/admin/globals/ai-settings"
-              style={{
-                alignSelf: 'flex-start',
-                fontSize: '12px',
-                fontWeight: 600,
-                color: 'var(--theme-success-700, #15803d)',
-                textDecoration: 'underline',
-                textUnderlineOffset: '2px',
-              }}
-            >
-              Open AI Settings →
-            </a>
-          </div>
-        )}
-
         {allMessages.map((msg) => (
-          <MessageBubble key={msg.id} message={msg} />
+          <MessageBubble
+            key={msg.id}
+            message={msg}
+            timestamp={getMessageTimestamp(msg) ?? fallbackTimestampsRef.current.get(msg.id) ?? null}
+            formatDateTime={formatDateTime}
+          />
         ))}
 
         {isStreaming && (
@@ -621,6 +761,136 @@ function ChatBody({
         )}
         <div ref={bottomRef} />
       </div>
+
+      {/* ── Pinned Error Banner (always visible above input, never scrolled off-screen) ── */}
+      {chatError && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          data-testid="ai-chat-error"
+          style={{
+            margin: '0 12px 8px',
+            padding: '10px 12px',
+            fontSize: '12.5px',
+            lineHeight: 1.5,
+            color: 'var(--theme-error-700, #b91c1c)',
+            background: 'var(--theme-error-50, #fef2f2)',
+            border: '1px solid var(--theme-error-200, #fecaca)',
+            borderRadius: '8px',
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: '8px',
+            flexShrink: 0,
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0, flex: 1 }}>
+            <div style={{ wordBreak: 'break-word' }}>⚠️ {chatError}</div>
+            {lastFailedPromptRef.current && !isStreaming && (
+              <button
+                type="button"
+                data-testid="ai-chat-retry-btn"
+                onClick={handleRetry}
+                style={{
+                  alignSelf: 'flex-start',
+                  padding: '3px 10px',
+                  borderRadius: '5px',
+                  border: '1px solid var(--theme-error-300, #fca5a5)',
+                  background: 'var(--theme-elevation-0, #fff)',
+                  color: 'var(--theme-error-700, #b91c1c)',
+                  fontSize: '11.5px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                ↻ Retry
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            aria-label="Dismiss error"
+            onClick={() => {
+              setChatError(null)
+              clearError?.()
+            }}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              color: 'var(--theme-error-500, #dc2626)',
+              cursor: 'pointer',
+              fontSize: '14px',
+              lineHeight: 1,
+              padding: '2px',
+              flexShrink: 0,
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {configChatError && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          data-testid="ai-config-error"
+          style={{
+            margin: '0 12px 8px',
+            fontSize: '12.5px',
+            lineHeight: 1.55,
+            padding: '10px 12px',
+            background: 'var(--theme-warning-50, #fffbeb)',
+            border: '1px solid var(--theme-warning-300, #fcd34d)',
+            borderRadius: '8px',
+            color: 'var(--theme-elevation-700, #374151)',
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: '8px',
+            flexShrink: 0,
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0, flex: 1 }}>
+            <div style={{ wordBreak: 'break-word' }}>
+              ⚙️ <strong>Configuration issue:</strong> {configChatError}
+            </div>
+            <a
+              href={`${adminRoute}/globals/ai-settings`}
+              style={{
+                alignSelf: 'flex-start',
+                fontSize: '12px',
+                fontWeight: 600,
+                color: 'var(--theme-success-700, #15803d)',
+                textDecoration: 'underline',
+                textUnderlineOffset: '2px',
+              }}
+            >
+              Open AI Settings →
+            </a>
+          </div>
+          <button
+            type="button"
+            aria-label="Dismiss configuration error"
+            onClick={() => {
+              setConfigChatError(null)
+              clearError?.()
+            }}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              color: 'var(--theme-elevation-500, #6b7280)',
+              cursor: 'pointer',
+              fontSize: '14px',
+              lineHeight: 1,
+              padding: '2px',
+              flexShrink: 0,
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* ── Page Context Indicator ── */}
       {(pageContext.collection || pageContext.global) && (
@@ -665,6 +935,7 @@ function ChatBody({
         }}
       >
         <textarea
+          ref={textareaRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
@@ -691,25 +962,72 @@ function ChatBody({
             boxSizing: 'border-box',
           }}
         />
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-          {isStreaming ? (
-            <button type="button" onClick={() => void stop()} style={secondaryBtnStyle}>
-              ⏹ Stop
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleSend}
-              disabled={!input.trim()}
-              style={{
-                ...primaryBtnStyle,
-                opacity: input.trim() ? 1 : 0.4,
-                cursor: input.trim() ? 'pointer' : 'not-allowed',
-              }}
-            >
-              Send ↵
-            </button>
-          )}
+        {pasteNotice && (
+          <div
+            role="status"
+            style={{
+              fontSize: '11.5px',
+              color: 'var(--theme-warning-700, #b45309)',
+              background: 'var(--theme-warning-50, #fffbeb)',
+              border: '1px solid var(--theme-warning-200, #fde68a)',
+              borderRadius: '6px',
+              padding: '5px 8px',
+            }}
+          >
+            {pasteNotice}
+          </div>
+        )}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+          <button
+            type="button"
+            data-testid="ai-paste-input-btn"
+            onClick={() => void handlePasteFromClipboard()}
+            disabled={isStreaming}
+            title="Paste from clipboard"
+            aria-label="Paste from clipboard"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '6px 10px',
+              borderRadius: '6px',
+              border: '1px solid var(--theme-elevation-200, #e5e7eb)',
+              background: pasted
+                ? 'var(--theme-success-100, #dcfce7)'
+                : 'var(--theme-elevation-50, #f9fafb)',
+              color: pasted
+                ? 'var(--theme-success-700, #15803d)'
+                : 'var(--theme-elevation-600, #4b5563)',
+              fontSize: '12px',
+              fontWeight: 500,
+              cursor: isStreaming ? 'not-allowed' : 'pointer',
+              opacity: isStreaming ? 0.5 : 1,
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <span aria-hidden="true">{pasted ? '✓' : '📋'}</span>
+            <span>{pasted ? 'Pasted' : 'Paste'}</span>
+          </button>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+            {isStreaming ? (
+              <button type="button" onClick={() => void stop()} style={secondaryBtnStyle}>
+                ⏹ Stop
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleSend()}
+                disabled={!input.trim()}
+                style={{
+                  ...primaryBtnStyle,
+                  opacity: input.trim() ? 1 : 0.4,
+                  cursor: input.trim() ? 'pointer' : 'not-allowed',
+                }}
+              >
+                Send ↵
+              </button>
+            )}
+          </div>
         </div>
         <div
           style={{
@@ -862,7 +1180,15 @@ const secondaryBtnStyle: React.CSSProperties = {
 const PROPOSAL_ID_REGEX = /\b([a-f0-9]{24})\b/gi
 
 const MessageBubble = memo(
-  function MessageBubble({ message }: { message: UIMessage }) {
+  function MessageBubble({
+    message,
+    timestamp,
+    formatDateTime,
+  }: {
+    message: UIMessage
+    timestamp: string | null
+    formatDateTime: (input: Date | string | number | null | undefined) => string
+  }) {
     const isUser = message.role === 'user'
     const [copied, setCopied] = useState(false)
     const [stepsExpanded, setStepsExpanded] = useState(false)
@@ -926,12 +1252,10 @@ const MessageBubble = memo(
 
     const handleCopy = async () => {
       if (!hasCopyableText) return
-      try {
-        await navigator.clipboard.writeText(copyableText)
+      const ok = await copyTextToClipboard(copyableText)
+      if (ok) {
         setCopied(true)
         setTimeout(() => setCopied(false), 2000)
-      } catch (err) {
-        console.error('Failed to copy:', err)
       }
     }
 
@@ -1098,14 +1422,30 @@ const MessageBubble = memo(
             fontSize: '11px',
             color: 'var(--theme-elevation-400, #9ca3af)',
             paddingInline: '4px',
+            flexWrap: 'wrap',
           }}
         >
           <span>{isUser ? 'You' : 'AI'}</span>
-          {!isUser && hasCopyableText && (
+          {timestamp && (
+            <time
+              dateTime={timestamp}
+              title={timestamp}
+              data-testid="ai-message-timestamp"
+              style={{
+                fontSize: '10.5px',
+                color: 'var(--theme-elevation-400, #9ca3af)',
+              }}
+            >
+              {formatDateTime(timestamp)}
+            </time>
+          )}
+          {hasCopyableText && (
             <button
               type="button"
+              data-testid={isUser ? 'ai-copy-user-msg' : 'ai-copy-assistant-msg'}
               onClick={() => void handleCopy()}
-              title={copied ? 'Copied!' : 'Copy response'}
+              title={copied ? 'Copied!' : isUser ? 'Copy message' : 'Copy response'}
+              aria-label={isUser ? 'Copy message' : 'Copy response'}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',

@@ -105,6 +105,8 @@ export interface ReactionScoreSummary {
   totalPoints: number
   totalReactions: number
   breakdown: ReactionTallyEntry[]
+  /** Same entries sorted by count descending (top most-awarded emojis first). */
+  topAwarded: ReactionTallyEntry[]
   rank: BroadcastRankTier
 }
 
@@ -155,10 +157,18 @@ export function buildReactionScoreSummary(
     return a.key.localeCompare(b.key)
   })
 
+  const topAwarded = [...breakdown].sort((a, b) => {
+    if (b.count !== a.count) return b.count - a.count
+    if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints
+    if (b.pointsEach !== a.pointsEach) return b.pointsEach - a.pointsEach
+    return a.key.localeCompare(b.key)
+  })
+
   return {
     totalPoints,
     totalReactions,
     breakdown,
+    topAwarded,
     rank: getBroadcastRank(totalPoints),
   }
 }
@@ -197,6 +207,7 @@ export interface UseLiveReactionsReturn {
   totalPoints: number
   totalReactions: number
   reactionBreakdown: ReactionTallyEntry[]
+  topAwardedReactions: ReactionTallyEntry[]
   broadcastRank: BroadcastRankTier
   sendReaction: (emoji: string) => void
 }
@@ -473,6 +484,7 @@ export function useLiveReactions(
     totalPoints: summary.totalPoints,
     totalReactions: summary.totalReactions,
     reactionBreakdown: summary.breakdown,
+    topAwardedReactions: summary.topAwarded,
     broadcastRank: summary.rank,
     sendReaction,
   }

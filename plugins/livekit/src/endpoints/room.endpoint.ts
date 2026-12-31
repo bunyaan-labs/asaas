@@ -475,6 +475,56 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
     },
 
     /**
+     * POST /api/livekit/rooms/:roomName/cohosts/invite (host/admin only)
+     * Sends a server-originated invitation prompt to a viewer so they must
+     * explicitly accept before starting to broadcast live to the audience.
+     */
+    {
+      path: `${basePath}/rooms/:roomName/cohosts/invite`,
+      method: 'post',
+      handler: async (req) => {
+        const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const roomName = String(req.routeParams?.roomName ?? '')
+        const body = ((await req.json?.()) as { identity?: string }) ?? {}
+        const identity = typeof body.identity === 'string' ? body.identity.trim() : ''
+        if (!identity) {
+          return Response.json({ error: 'identity is required' }, { status: 400 })
+        }
+        const room = await resolveRoomBySlugOrName(req.payload, roomName, { internalRead: true })
+        if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
+        if (!isRoomHostOrAdmin(user, room, config)) {
+          return Response.json({ error: 'Forbidden' }, { status: 403 })
+        }
+        if (!room.livekitRoomName) {
+          return Response.json({ error: 'Room is not provisioned yet.' }, { status: 409 })
+        }
+        try {
+          const lkRoom = room.livekitRoomName as string
+          const hostName =
+            (user as { name?: string; email?: string })?.name ||
+            (user as { name?: string; email?: string })?.email ||
+            'Host'
+          const encoded = encodeDataPacket({
+            type: 'cohost',
+            action: 'invited',
+            identity,
+            hostName,
+          })
+          await sendRoomData(lkRoom, encoded, undefined, {
+            topic: LIVEKIT_DATA_TOPICS.cohost,
+            payload: req.payload,
+          })
+          return Response.json({ success: true, identity, invited: true })
+        } catch (err) {
+          console.error('[@bunyaan/payload-livekit] /cohosts/invite error:', err)
+          return Response.json({ error: 'Failed to invite co-host' }, { status: 500 })
+        }
+      },
+    },
+
+    /**
      * POST /api/livekit/rooms/:roomName/cohosts/promote (host/admin only)
      * Upgrades a viewer's SFU permissions and metadata to co-host (`presenter`)
      * so multiple partners can broadcast live together.

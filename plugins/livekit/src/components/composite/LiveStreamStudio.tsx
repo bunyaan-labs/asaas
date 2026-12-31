@@ -1,6 +1,6 @@
 'use client'
-import React, { useEffect, useRef, useState } from 'react'
-import { ConnectionState } from 'livekit-client'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { ConnectionState, RoomEvent } from 'livekit-client'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { useLiveKitClient } from '../primitives/LiveKitClientProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
@@ -9,6 +9,8 @@ import { ControlBar } from '../primitives/ControlBar'
 import { MicToggle } from '../primitives/MicToggle'
 import { CameraToggle } from '../primitives/CameraToggle'
 import { ScreenShareToggle } from '../primitives/ScreenShareToggle'
+import { RecordButton } from '../primitives/RecordButton'
+import { DeviceSettingsModal } from '../primitives/DeviceSettingsModal'
 import { LeaveButton } from '../primitives/LeaveButton'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
@@ -17,12 +19,17 @@ import { BroadcastCoHostsPanel } from '../primitives/BroadcastCoHostsPanel'
 import { BroadcastViewersList } from '../primitives/BroadcastViewersList'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveMedia } from '../../hooks/useLiveMedia'
-import { useLiveEgress } from '../../hooks/useLiveEgress'
+import { formatRecordingDuration, useLocalRecording } from '../../hooks/useLocalRecording'
 import { useLiveCoHosts } from '../../hooks/useLiveCoHosts'
 import {
   useLiveReactions,
   type LiveKitReactionOption,
 } from '../../hooks/useLiveReactions'
+import {
+  encodeDataPacket,
+  LIVEKIT_DATA_TOPICS,
+  type ChatControlDataPacket,
+} from '../../sdk/protocol'
 import { findActiveScreenSharer } from '../../utils/screenShare'
 import {
   countBroadcastViewers,
@@ -55,6 +62,7 @@ export interface LiveStreamStudioProps extends LiveKitUICustomizationProps {
   enableReactions?: boolean
   reactionOptions?: readonly LiveKitReactionOption[]
   enableChat?: boolean
+  enableRecording?: boolean
   allowMultistream?: boolean
   onLeaveUrl?: string
   onLeave?: () => void
@@ -71,6 +79,7 @@ function StudioInner({
   enableReactions = true,
   reactionOptions,
   enableChat = true,
+  enableRecording = true,
   onLeaveUrl,
   onLeave,
   onRoomEnded,
@@ -88,6 +97,8 @@ function StudioInner({
   const Mic = slots.MicToggle ?? MicToggle
   const Camera = slots.CameraToggle ?? CameraToggle
   const ScreenShareBtn = slots.ScreenShareToggle ?? ScreenShareToggle
+  const RecordBtn = slots.RecordButton ?? RecordButton
+  const SettingsModal = slots.DeviceSettingsModal ?? DeviceSettingsModal
   const Leave = slots.LeaveButton ?? LeaveButton
   const ChatBox = slots.LiveChatBox ?? LiveChatBox
   const ReactionsLayer = slots.ReactionOverlay ?? ReactionOverlay
@@ -95,6 +106,7 @@ function StudioInner({
   const RoomLeft = slots.RoomLeftView
   const themeVars = themeToCssVars(uiCtx.theme)
   const {
+    room,
     connectionState,
     localParticipant,
     error,
@@ -107,6 +119,11 @@ function StudioInner({
   const client = useLiveKitClient()
   const [kickingIdentity, setKickingIdentity] = useState<string | null>(null)
   const [kickError, setKickError] = useState<string | null>(null)
+  const [showSettings, setShowSettings] = useState(false)
+  const [chatHidden, setChatHidden] = useState(false)
+  const chatHiddenRef = useRef(false)
+  chatHiddenRef.current = chatHidden
+  const endedByHostRef = useRef(false)
   const { participants, remoteParticipants } = useLiveParticipants()
   const { toggleScreenShare } = useLiveMedia()
   const screenSharer = findActiveScreenSharer(remoteParticipants, localParticipant)
@@ -169,6 +186,7 @@ function StudioInner({
     totalPoints,
     totalReactions,
     reactionBreakdown,
+    topAwardedReactions,
     broadcastRank,
   } = useLiveReactions({
     enabled: enableReactions,
@@ -176,7 +194,85 @@ function StudioInner({
     hostId,
     reactionOptions,
   })
-  const { isRecording, startRecording, stopRecording } = useLiveEgress()
+  const localRecording = useLocalRecording({
+    enabled: enableRecording,
+    isHost,
+    hostId,
+    roomSlug: slug,
+    publishersOnly: true,
+  })
+
+  const publishChatVisibility = useCallback(
+    (hidden: boolean) => {
+      if (!room || room.state !== ConnectionState.Connected || !room.localParticipant) return
+      const packet: ChatControlDataPacket = {
+        type: 'chat_control',
+        chatHidden: hidden,
+        timestamp: Date.now(),
+      }
+      void room.localParticipant
+        .publishData(encodeDataPacket(packet), {
+          reliable: true,
+          topic: LIVEKIT_DATA_TOPICS.chat,
+        })
+        .catch(() => {
+          // Ignore transient publish failure
+        })
+    },
+    [room],
+  )
+
+  const handleToggleChatVisibility = () => {
+    setChatHidden((prev) => {
+      const next = !prev
+      publishChatVisibility(next)
+      return next
+    })
+  }
+
+  // Re-sync hidden chat state to newly connected viewers
+  useEffect(() => {
+    if (!isHost || !room) return
+    const onParticipantConnected = () => {
+      if (chatHiddenRef.current) {
+        publishChatVisibility(true)
+      }
+    }
+    room.on(RoomEvent.ParticipantConnected, onParticipantConnected)
+    return () => {
+      room.off(RoomEvent.ParticipantConnected, onParticipantConnected)
+    }
+  }, [isHost, publishChatVisibility, room])
+
+  // If the primary host closes the tab or leaves the broadcast in any way,
+  // end the broadcast immediately for all remaining participants and co-hosts.
+  useEffect(() => {
+    if (roomEnded) endedByHostRef.current = true
+  }, [roomEnded])
+
+  useEffect(() => {
+    if (!isHost || !slug || typeof window === 'undefined') return
+    const endUrl = `${client.baseUrl}${client.apiBasePath}/rooms/${encodeURIComponent(slug)}/end`
+    const triggerEndOnUnload = () => {
+      if (endedByHostRef.current) return
+      endedByHostRef.current = true
+      try {
+        void fetch(endUrl, {
+          method: 'POST',
+          credentials: 'include',
+          keepalive: true,
+        }).catch(() => {})
+      } catch {
+        // Best-effort unload teardown
+      }
+    }
+    window.addEventListener('pagehide', triggerEndOnUnload)
+    window.addEventListener('beforeunload', triggerEndOnUnload)
+    return () => {
+      window.removeEventListener('pagehide', triggerEndOnUnload)
+      window.removeEventListener('beforeunload', triggerEndOnUnload)
+    }
+  }, [client.apiBasePath, client.baseUrl, isHost, slug])
 
   if (roomEnded) {
     if (RoomEnded) {
@@ -348,14 +444,16 @@ function StudioInner({
     ? error.message
     : mediaError
       ? mediaError
-      : connectionState === ConnectionState.Connecting
-        ? t.connecting
-        : connectionState === ConnectionState.Reconnecting
-          ? t.reconnecting
-          : connectionState === ConnectionState.Disconnected
-            ? t.disconnected
-            : null
-  const isErrorBanner = Boolean(error || mediaError)
+      : localRecording.error
+        ? localRecording.error
+        : connectionState === ConnectionState.Connecting
+          ? t.connecting
+          : connectionState === ConnectionState.Reconnecting
+            ? t.reconnecting
+            : connectionState === ConnectionState.Disconnected
+              ? t.disconnected
+              : null
+  const isErrorBanner = Boolean(error || mediaError || localRecording.error)
 
   return (
     <div
@@ -421,74 +519,9 @@ function StudioInner({
             )}
           </div>
         )}
-        <div
-          style={{
-            flex: 1,
-            minHeight: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
-          {screenSharer ? (
-            <div className="lk-conference-stage lk-conference-split" style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-              <ScreenShare
-                participant={screenSharer}
-                locale={locale}
-                onStopSharing={screenSharer.isLocal ? () => void toggleScreenShare() : undefined}
-                className="lk-conference-split-main"
-              />
-              <div className="lk-conference-filmstrip">
-                {stageParticipants.map((p) => (
-                  <Tile
-                    key={p.identity}
-                    participant={p}
-                    isHost={isHostParticipant(p, { hostId, isLocalHost: isHost })}
-                    isCoHost={isCoHostParticipant(p, { hostId, isLocalHost: isHost })}
-                    activeReaction={activeByParticipant[p.identity] ?? null}
-                    locale={locale}
-                    style={{ aspectRatio: '4/3' }}
-                  />
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div
-              className="lk-conference-stage lk-studio-grid"
-              style={
-                {
-                  flex: 1,
-                  minHeight: 0,
-                  '--lk-cols-desktop': String(Math.min(stageParticipants.length || 1, 3)),
-                } as React.CSSProperties
-              }
-            >
-              {stageParticipants.map((p) => (
-                <Tile
-                  key={p.identity}
-                  participant={p}
-                  isHost={isHostParticipant(p, { hostId, isLocalHost: isHost })}
-                  isCoHost={isCoHostParticipant(p, { hostId, isLocalHost: isHost })}
-                  activeReaction={activeByParticipant[p.identity] ?? null}
-                  locale={locale}
-                />
-              ))}
-            </div>
-          )}
-
-          {/* Live badge + viewer count */}
-          <div
-            style={{
-              position: 'absolute',
-              top: 12,
-              insetInlineStart: 12,
-              display: 'flex',
-              gap: 8,
-              alignItems: 'center',
-              zIndex: 25,
-            }}
-          >
+        {/* Dedicated top bar separating LIVE / Viewers / REC / Scoreboard from Host tile badges */}
+        <div className="lk-broadcast-topbar" data-testid="lk-broadcast-topbar">
+          <div className="lk-broadcast-topbar-left">
             <span
               style={{
                 backgroundColor: lkTheme.danger,
@@ -542,17 +575,157 @@ function StudioInner({
                 )}
               </div>
             )}
+            {localRecording.isRecording && (
+              <span
+                data-testid="lk-recording-indicator"
+                role="status"
+                aria-live="polite"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  backgroundColor: lkTheme.danger,
+                  color: lkTheme.dangerText,
+                  padding: '2px 8px',
+                  borderRadius: 999,
+                  fontSize: 11,
+                  fontWeight: 700,
+                }}
+              >
+                <span
+                  className="lk-rec-dot"
+                  aria-hidden="true"
+                  style={{ backgroundColor: lkTheme.dangerText }}
+                />
+                <span>{t.recording}</span>
+                <span>{formatRecordingDuration(localRecording.durationSeconds)}</span>
+              </span>
+            )}
           </div>
 
           {enableReactions && showScoreboard && (
             <BroadcastScoreboard
+              inline
               totalPoints={totalPoints}
               totalReactions={totalReactions}
               breakdown={reactionBreakdown}
+              topAwarded={topAwardedReactions}
               rank={broadcastRank}
               reactionOptions={reactionOptions}
               locale={locale}
             />
+          )}
+        </div>
+
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'relative',
+            overflow: 'hidden',
+          }}
+        >
+          {screenSharer ? (
+            <div className="lk-conference-stage lk-conference-split" style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <ScreenShare
+                participant={screenSharer}
+                locale={locale}
+                onStopSharing={screenSharer.isLocal ? () => void toggleScreenShare() : undefined}
+                className="lk-conference-split-main"
+              />
+              <div className="lk-conference-filmstrip">
+                {stageParticipants.map((p) => (
+                  <Tile
+                    key={p.identity}
+                    participant={p}
+                    isHost={isHostParticipant(p, { hostId, isLocalHost: isHost })}
+                    isCoHost={isCoHostParticipant(p, { hostId, isLocalHost: isHost })}
+                    activeReaction={activeByParticipant[p.identity] ?? null}
+                    locale={locale}
+                    style={{ aspectRatio: '4/3' }}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div
+              className={
+                stageParticipants.length > 1
+                  ? 'lk-conference-stage lk-studio-grid lk-studio-grid--multi'
+                  : 'lk-conference-stage lk-studio-grid'
+              }
+              style={
+                {
+                  flex: 1,
+                  minHeight: 0,
+                  '--lk-cols-desktop': String(Math.min(stageParticipants.length || 1, 3)),
+                } as React.CSSProperties
+              }
+            >
+              {stageParticipants.map((p) => (
+                <Tile
+                  key={p.identity}
+                  participant={p}
+                  isHost={isHostParticipant(p, { hostId, isLocalHost: isHost })}
+                  isCoHost={isCoHostParticipant(p, { hostId, isLocalHost: isHost })}
+                  activeReaction={activeByParticipant[p.identity] ?? null}
+                  locale={locale}
+                />
+              ))}
+            </div>
+          )}
+
+          {localRecording.lastRecording && (
+            <div
+              data-testid="lk-recording-saved-toast"
+              role="status"
+              style={{
+                position: 'absolute',
+                top: 10,
+                insetInlineStart: 10,
+                zIndex: 31,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '6px 12px',
+                borderRadius: 999,
+                backgroundColor: lkTheme.surfaceElevated,
+                color: lkTheme.surfaceElevatedText,
+                border: `1px solid ${lkTheme.border}`,
+                fontSize: 12,
+                boxShadow: '0 6px 18px rgba(0, 0, 0, 0.35)',
+              }}
+            >
+              <span>
+                {t.recordingSaved} ({localRecording.lastRecording.filename})
+              </span>
+              {Boolean(localRecording.lastRecording.downloadUrl) && (
+                <a
+                  href={localRecording.lastRecording.downloadUrl}
+                  download={localRecording.lastRecording.filename}
+                  style={{ color: lkTheme.primary, fontWeight: 700, textDecoration: 'underline' }}
+                >
+                  {t.downloadRecording}
+                </a>
+              )}
+              <button
+                type="button"
+                aria-label={t.close}
+                onClick={() => localRecording.clearLastRecording()}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  color: lkTheme.textMuted,
+                  cursor: 'pointer',
+                  fontSize: 13,
+                  padding: 0,
+                }}
+              >
+                {renderLiveKitIcon(resolvedIcons.close)}
+              </button>
+            </div>
           )}
 
           {enableReactions && (
@@ -568,7 +741,7 @@ function StudioInner({
             />
           )}
 
-          {enableChat && (
+          {enableChat && !chatHidden && (
             <div className="lk-broadcast-overlay" data-testid="lk-broadcast-overlay">
               <ChatBox variant="overlay" locale={locale} />
             </div>
@@ -584,9 +757,10 @@ function StudioInner({
                 identity: p.identity,
                 name: p.name ?? p.identity,
               }))}
+              invitedIdentities={coHostCtrl.invitedIdentities}
               pendingIdentity={coHostCtrl.pendingIdentity ?? kickingIdentity}
               error={coHostCtrl.error ?? kickError}
-              onPromote={(id) => void coHostCtrl.promoteCoHost(id)}
+              onPromote={(id) => void coHostCtrl.inviteCoHost(id)}
               onDemote={(id) => void coHostCtrl.demoteCoHost(id)}
               onKick={isHost ? (id) => void handleKickViewer(id) : undefined}
               onClose={() => setShowCoHosts(false)}
@@ -601,6 +775,55 @@ function StudioInner({
             <Mic locale={locale} />
             <Camera locale={locale} />
             <ScreenShareBtn locale={locale} />
+
+            {/* Camera & microphone source selector */}
+            <button
+              type="button"
+              data-testid="lk-settings-btn"
+              className="lk-control-btn"
+              aria-label={t.deviceSettings}
+              title={t.deviceSettings}
+              onClick={() => setShowSettings(true)}
+              style={{
+                borderRadius: '50%',
+                border: 'none',
+                backgroundColor: lkTheme.secondary,
+                color: lkTheme.secondaryText,
+                cursor: 'pointer',
+                fontSize: 16,
+              }}
+            >
+              {renderLiveKitIcon(resolvedIcons.settings)}
+            </button>
+
+            {isHost && enableChat && (
+              <button
+                type="button"
+                data-testid="lk-toggle-chat-visibility-btn"
+                aria-pressed={chatHidden}
+                aria-label={chatHidden ? t.showChatForAll : t.hideChatForAll}
+                title={chatHidden ? t.showChatForAll : t.hideChatForAll}
+                onClick={handleToggleChatVisibility}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  backgroundColor: chatHidden ? lkTheme.primary : lkTheme.secondary,
+                  color: chatHidden ? lkTheme.primaryText : lkTheme.secondaryText,
+                  whiteSpace: 'nowrap',
+                  touchAction: 'manipulation',
+                }}
+              >
+                {renderLiveKitIcon(resolvedIcons.chat)}
+                <span>{chatHidden ? t.showChatForAll : t.hideChatForAll}</span>
+              </button>
+            )}
 
             {isHost && (
               <button
@@ -651,37 +874,27 @@ function StudioInner({
               </button>
             )}
 
-            {/* Recording */}
-            <button
-              type="button"
-              onClick={isRecording ? () => void stopRecording() : () => void startRecording(slug)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '8px 12px',
-                borderRadius: 8,
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: 13,
-                fontWeight: 600,
-                backgroundColor: isRecording ? lkTheme.danger : lkTheme.success,
-                color: isRecording ? lkTheme.dangerText : lkTheme.successText,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {renderLiveKitIcon(isRecording ? resolvedIcons.stopRecord : resolvedIcons.record)}
-              <span>{isRecording ? t.stopRecording : t.record}</span>
-            </button>
+            {/* Local Broadcast Recording (works without S3 Egress) */}
+            {isHost && enableRecording && (
+              <RecordBtn
+                isRecording={localRecording.isRecording}
+                durationSeconds={localRecording.durationSeconds}
+                disabled={!localRecording.isSupported}
+                onToggle={() => void localRecording.toggleRecording()}
+                locale={locale}
+              />
+            )}
 
             <Leave
               isHost={isHost}
+              endOnHostLeave={isHost}
               locale={locale}
               onLeave={() => {
                 if (onLeave) onLeave()
                 else if (onLeaveUrl) window.location.href = onLeaveUrl
               }}
               onAfterEndForAll={() => {
+                endedByHostRef.current = true
                 onRoomEnded?.()
                 if (onLeaveUrl) window.location.href = onLeaveUrl
               }}
@@ -689,6 +902,8 @@ function StudioInner({
           </Bar>
         </div>
       </div>
+
+      <SettingsModal open={showSettings} onOpenChange={setShowSettings} locale={locale} />
     </div>
   )
 }

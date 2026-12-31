@@ -13,6 +13,7 @@ import { useLiveKitClient } from './LiveKitClientProvider'
 import type { LiveKitApiClient } from '../../sdk/client'
 import type { ChatMessage } from '../../hooks/useLiveChat'
 import { isWaitingRoomParticipant } from '../../utils/participantRole'
+import { truncateMessageToMaxWords } from '../../utils/chatMessage'
 import {
   decodeDataPacket,
   LIVEKIT_DATA_TOPICS,
@@ -177,13 +178,15 @@ export function LiveRoomProvider({
         const decoded = new TextDecoder().decode(payload)
         const parsed = JSON.parse(decoded) as { type?: string; text?: string }
         if (parsed.type !== 'chat' || typeof parsed.text !== 'string' || !parsed.text.trim()) return
+        const sanitizedText = truncateMessageToMaxWords(parsed.text)
+        if (!sanitizedText) return
 
         chatSeqRef.current += 1
         const msg: ChatMessage = {
           id: `${Date.now()}_${chatSeqRef.current}_remote`,
           identity: participant?.identity ?? 'unknown',
           name: participant?.name ?? participant?.identity ?? 'Unknown',
-          text: parsed.text,
+          text: sanitizedText,
           timestamp: Date.now(),
           isLocal: false,
         }
@@ -204,7 +207,7 @@ export function LiveRoomProvider({
 
   const sendChatMessage = useCallback(
     (text: string) => {
-      const trimmed = text.trim()
+      const trimmed = truncateMessageToMaxWords(text)
       if (!trimmed) return
       const local = room.localParticipant
       const payload = new TextEncoder().encode(JSON.stringify({ type: 'chat', text: trimmed }))

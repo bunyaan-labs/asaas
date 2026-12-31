@@ -7,6 +7,7 @@ import { useAppSettings } from '@/essentials/providers/AppSettings.provider'
 import { HeaderNavVariantA } from './VariantA'
 import { HeaderNavVariantB } from './VariantB'
 import { HeaderNavVariantC } from './VariantC'
+import { normalizeHeaderNavItems } from './shared'
 import { useSession } from '@/auth/client'
 
 type HeaderNavProps = {
@@ -24,9 +25,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
   siteTitle,
   isLoggedIn,
 }) => {
-  const navItems = (data?.navItems || []).filter(
-    (item): item is typeof item & { link: NonNullable<typeof item.link> } => Boolean(item?.link),
-  )
+  const navItems = normalizeHeaderNavItems(data?.navItems)
   const ctas = data?.ctas || []
 
   const { settings } = useAppSettings()
@@ -54,10 +53,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
   const showSearch = data.showSearch ?? false
   const showSiteTitle = data.showSiteName ?? false
   const showLanguage = data.showLanguage ?? false
-  const showCurrency =
-    data.showCurrency === true ||
-    currencies.length > 1 ||
-    (data.showCurrency !== false && currencies.length > 0)
+  const showCurrency = data.showCurrency === false ? false : currencies.length > 0
   const showCart = enableEcommerce && ((data as any).showCart ?? true)
   const showThemeModes = (data as any).showThemeModes ?? true
   const showNotifications = (data as any).showNotifications ?? true

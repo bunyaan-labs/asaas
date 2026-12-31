@@ -69,6 +69,12 @@ vi.mock('@/search/components/SiteSearch', () => ({
 import { HeaderClient } from './HeaderClient'
 import { HeaderCartButton } from '@/ecommerce/components/cart/HeaderCartButton'
 import { ThemeSwitcher } from './ThemeSwitcher'
+import {
+  hasHeaderDrawerContent,
+  isHeaderDropdownItem,
+  isHeaderNavItemActive,
+  normalizeHeaderNavItems,
+} from './nav/shared'
 
 const baseHeaderData = {
   variant: 'A',
@@ -175,5 +181,223 @@ describe('HeaderClient theme alignment and contrast', () => {
     expect(html).toContain('h-8')
     expect(html).not.toContain('text-foreground')
     expect(html).not.toContain('hover:bg-muted')
+  })
+
+  it.each(['A', 'B', 'C'] as const)(
+    'returns empty markup when hideHeader is true for variant %s',
+    (variant) => {
+      const html = renderToStaticMarkup(
+        <HeaderClient
+          data={{ ...baseHeaderData, variant, hideHeader: true }}
+          logoURL={null}
+          darkLogoURL={null}
+          siteName="Asaas"
+          isLoggedIn={false}
+        />,
+      )
+      expect(html).toBe('')
+    },
+  )
+
+  it.each(['A', 'B', 'C'] as const)(
+    'hides mobile hamburger menu and disables drawer when drawer has no content for variant %s',
+    (variant) => {
+      const emptyHeaderData = {
+        variant,
+        showSiteName: true,
+        showSearch: false,
+        showLanguage: false,
+        showCurrency: false,
+        showCart: false,
+        showThemeModes: false,
+        showNotifications: false,
+        navItems: [],
+        ctas: [],
+      } as any
+
+      const html = renderToStaticMarkup(
+        <HeaderClient
+          data={emptyHeaderData}
+          logoURL={null}
+          darkLogoURL={null}
+          siteName="Asaas"
+          isLoggedIn={false}
+        />,
+      )
+
+      expect(html).toContain('<header')
+      expect(html).not.toContain('data-testid="header-mobile-menu-trigger"')
+      expect(html).not.toContain('lucide-menu')
+    },
+  )
+
+  it('shows mobile hamburger trigger when at least one drawer item exists', () => {
+    const html = renderToStaticMarkup(
+      <HeaderClient
+        data={
+          {
+            variant: 'A',
+            showSiteName: true,
+            showSearch: false,
+            showLanguage: false,
+            showCurrency: false,
+            showCart: false,
+            showThemeModes: false,
+            showNotifications: false,
+            navItems: [{ link: { type: 'custom', label: 'About', url: '/about' } }],
+            ctas: [],
+          } as any
+        }
+        logoURL={null}
+        darkLogoURL={null}
+        siteName="Asaas"
+        isLoggedIn={false}
+      />,
+    )
+
+    expect(html).toContain('data-testid="header-mobile-menu-trigger"')
+  })
+
+  it.each(['A', 'B', 'C'] as const)(
+    'distinguishes 1-level dropdown menu items from direct links in variant %s',
+    (variant) => {
+      const menuHeaderData = {
+        ...baseHeaderData,
+        variant,
+        navItems: [
+          {
+            id: 'direct-home',
+            link: { type: 'custom', label: 'Home', url: '/' },
+          },
+          {
+            id: 'products-menu',
+            link: { type: 'custom', label: 'Products' },
+            children: [
+              {
+                id: 'child-all',
+                link: { type: 'custom', label: 'All Products', url: '/products' },
+                description: 'Browse our catalog',
+              },
+              {
+                id: 'child-new',
+                link: { type: 'custom', label: 'New Arrivals', url: '/products/new' },
+              },
+            ],
+          },
+        ],
+      } as any
+
+      const html = renderToStaticMarkup(
+        <HeaderClient
+          data={menuHeaderData}
+          logoURL={null}
+          darkLogoURL={null}
+          siteName="Asaas"
+          isLoggedIn={false}
+        />,
+      )
+
+      expect(html).toContain('data-nav-item-type="link"')
+      expect(html).toContain('data-nav-item-type="menu"')
+      expect(html).toContain('aria-haspopup="menu"')
+      expect(html).toContain('lucide-chevron-down')
+      expect(html).toContain('text-header-foreground')
+      expect(html).toContain('bg-header-foreground/10')
+      expect(html).toContain('border-header-foreground/20')
+    },
+  )
+
+  it('uses header theme tokens (not generic popover/muted tokens) in HeaderNavItems and theme tokens in HeaderMenuDrawer', async () => {
+    const fs = await import('node:fs')
+    const path = await import('node:path')
+    const navItemsSrc = fs.readFileSync(
+      path.join(__dirname, 'nav/HeaderNavItems.tsx'),
+      'utf8',
+    )
+    expect(navItemsSrc).toContain('useHeaderTheme')
+    expect(navItemsSrc).toContain('var(--header-bg, var(--primary))')
+    expect(navItemsSrc).toContain('var(--header-foreground, var(--primary-foreground))')
+    expect(navItemsSrc).toContain('bg-header-bg/95')
+    expect(navItemsSrc).toContain('text-header-foreground')
+    expect(navItemsSrc).toContain('bg-header-foreground/15')
+    expect(navItemsSrc).toContain("'data-theme': headerTheme")
+    expect(navItemsSrc).not.toContain('bg-popover')
+    expect(navItemsSrc).not.toContain('text-muted-foreground')
+
+    const drawerSrc = fs.readFileSync(
+      path.join(__dirname, 'nav/HeaderMenuDrawer.tsx'),
+      'utf8',
+    )
+    expect(drawerSrc).toContain('bg-background text-foreground border-border')
+    expect(drawerSrc).toContain('bg-surface/70')
+    expect(drawerSrc).toContain('bg-primary/10 text-primary')
+    expect(drawerSrc).toContain('text-muted-foreground')
+    expect(drawerSrc).toContain('text-header-foreground')
+    expect(drawerSrc).not.toContain('border-current/10')
+  })
+
+  it('normalizes nav items, detects dropdown active state, and evaluates empty drawer accurately', () => {
+    const normalized = normalizeHeaderNavItems([
+      {
+        id: 'm1',
+        link: { type: 'custom', label: 'Services' },
+        children: [
+          {
+            id: 'c1',
+            link: { type: 'custom', label: 'Consulting', url: '/services/consulting' },
+            description: 'Expert advice',
+          },
+        ],
+      },
+      {
+        id: 'l1',
+        link: { type: 'custom', label: 'Contact', url: '/contact' },
+      },
+    ] as any)
+
+    expect(normalized).toHaveLength(2)
+    expect(isHeaderDropdownItem(normalized[0])).toBe(true)
+    expect(isHeaderDropdownItem(normalized[1])).toBe(false)
+    expect(isHeaderNavItemActive('/services/consulting', normalized[0])).toBe(true)
+    expect(isHeaderNavItemActive('/about', normalized[0])).toBe(false)
+
+    expect(
+      hasHeaderDrawerContent({
+        navItems: [],
+        ctas: [],
+        showSearch: false,
+        showLanguage: false,
+        showCurrency: false,
+        showThemeModes: false,
+        languages: ['en'],
+        currencies: ['USD'],
+      }),
+    ).toBe(false)
+
+    expect(
+      hasHeaderDrawerContent({
+        navItems: [],
+        ctas: [],
+        showSearch: false,
+        showLanguage: false,
+        showCurrency: true,
+        showThemeModes: false,
+        languages: [],
+        currencies: [],
+      }),
+    ).toBe(false)
+
+    expect(
+      hasHeaderDrawerContent({
+        navItems: normalized,
+        ctas: [],
+        showSearch: false,
+        showLanguage: false,
+        showCurrency: false,
+        showThemeModes: false,
+        languages: [],
+        currencies: [],
+      }),
+    ).toBe(true)
   })
 })

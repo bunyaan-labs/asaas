@@ -8,21 +8,45 @@ import {
   LIVEKIT_DATA_TOPICS,
   type RecordingDataPacket,
 } from '../sdk/protocol'
-import { isHostParticipant, isWaitingRoomParticipant } from '../utils/participantRole'
+import { isBroadcastPublisher, isHostParticipant, isWaitingRoomParticipant } from '../utils/participantRole'
 import { findActiveScreenSharer } from '../utils/screenShare'
 
 const CANVAS_WIDTH = 1280
 const CANVAS_HEIGHT = 720
-const CANVAS_FPS = 20
-const VIDEO_BITRATE = 2_500_000
+export const DEFAULT_RECORDING_FPS = 15
+export const DEFAULT_RECORDING_VIDEO_BITRATE = 1_000_000
+export const DEFAULT_RECORDING_AUDIO_BITRATE = 64_000
 
-const CANDIDATE_MIME_TYPES = [
+export const CANDIDATE_MIME_TYPES = [
+  'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+  'video/mp4;codecs=avc1.4D401E,mp4a.40.2',
+  'video/mp4;codecs=avc1,mp4a',
+  'video/mp4;codecs=h264,aac',
+  'video/mp4;codecs=avc1',
+  'video/mp4',
   'video/webm;codecs=vp9,opus',
   'video/webm;codecs=vp8,opus',
   'video/webm',
-  'video/mp4;codecs=avc1,mp4a',
-  'video/mp4',
 ] as const
+
+interface FileSystemWritableLike {
+  write: (data: Blob | BufferSource | string) => Promise<void>
+  close: () => Promise<void>
+  abort?: () => Promise<void>
+}
+
+interface FileSystemFileHandleLike {
+  name?: string
+  createWritable: () => Promise<FileSystemWritableLike>
+}
+
+type SaveFilePickerFn = (options?: {
+  suggestedName?: string
+  types?: Array<{
+    description?: string
+    accept: Record<string, string[]>
+  }>
+}) => Promise<FileSystemFileHandleLike>
 
 export interface SavedLocalRecording {
   filename: string
@@ -30,6 +54,7 @@ export interface SavedLocalRecording {
   durationSeconds: number
   mimeType: string
   downloadUrl: string
+  savedDirectlyToDisk?: boolean
 }
 
 export interface UseLocalRecordingOptions {
@@ -37,6 +62,11 @@ export interface UseLocalRecordingOptions {
   isHost?: boolean
   hostId?: string
   roomSlug?: string
+  /** When true (broadcast mode), record only publishers (host + co-hosts), excluding passive viewers. */
+  publishersOnly?: boolean
+  videoBitsPerSecond?: number
+  audioBitsPerSecond?: number
+  fps?: number
 }
 
 export interface UseLocalRecordingReturn {
@@ -44,6 +74,7 @@ export interface UseLocalRecordingReturn {
   isRemoteRecording: boolean
   recordingHostName: string | null
   isSupported: boolean
+  isStreamingToDisk: boolean
   durationSeconds: number
   error: string | null
   lastRecording: SavedLocalRecording | null
@@ -191,7 +222,16 @@ function getParticipantVideoTrack(
 export function useLocalRecording(
   options: UseLocalRecordingOptions = {},
 ): UseLocalRecordingReturn {
-  const { enabled = true, isHost = false, hostId, roomSlug = 'conference' } = options
+  const {
+    enabled = true,
+    isHost = false,
+    hostId,
+    roomSlug = 'conference',
+    publishersOnly = false,
+    videoBitsPerSecond = DEFAULT_RECORDING_VIDEO_BITRATE,
+    audioBitsPerSecond = DEFAULT_RECORDING_AUDIO_BITRATE,
+    fps = DEFAULT_RECORDING_FPS,
+  } = options
   const ctx = useContext(LiveRoomContext)
   const room = ctx?.room ?? null
   const inWaitingRoom = Boolean(ctx?.inWaitingRoom)
@@ -199,7 +239,7 @@ export function useLocalRecording(
   const [isRecording, setIsRecording] = useState(false)
   const [isRemoteRecording, setIsRemoteRecording] = useState(false)
   const [recordingHostName, setRecordingHostName] = useState<string | null>(null)
-  const [recordingHostId, setRecordingHostId] = useState<string | null>(null)
+  const [isStreamingToDisk, setIsStreamingToDisk] = useState(false)
   const [durationSeconds, setDurationSeconds] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [lastRecording, setLastRecording] = useState<SavedLocalRecording | null>(null)
@@ -212,6 +252,7 @@ export function useLocalRecording(
   const recorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
   const startedAtRef = useRef<number | null>(null)
+  const recordingHostIdRef = useRef<string | null>(null)
   const drawTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const durationTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
@@ -223,6 +264,11 @@ export function useLocalRecording(
   const isRecordingRef = useRef(false)
   const stoppingRef = useRef(false)
   const lastDownloadUrlRef = useRef<string | null>(null)
+  const fileWritableRef = useRef<FileSystemWritableLike | null>(null)
+  const writeQueueRef = useRef<Promise<void>>(Promise.resolve())
+  const writtenBytesRef = useRef<number>(0)
+  const directFilenameRef = useRef<string | null>(null)
+  const diskWriteFailedRef = useRef<boolean>(false)
 
   isRecordingRef.current = isRecording
 
@@ -368,13 +414,26 @@ export function useLocalRecording(
   }, [])
 
   const finalizeAndDownload = useCallback(
-    (mimeType: string) => {
+    async (mimeType: string) => {
       const duration =
         startedAtRef.current !== null
           ? Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000))
           : durationSeconds
       const chunks = chunksRef.current
       chunksRef.current = []
+
+      const writable = fileWritableRef.current
+      const pendingWriteQueue = writeQueueRef.current
+      const writtenBytes = writtenBytesRef.current
+      const directName = directFilenameRef.current
+      const diskFailed = diskWriteFailedRef.current
+
+      fileWritableRef.current = null
+      writeQueueRef.current = Promise.resolve()
+      writtenBytesRef.current = 0
+      directFilenameRef.current = null
+      diskWriteFailedRef.current = false
+      setIsStreamingToDisk(false)
 
       cleanupMediaPipeline()
       stopDurationTimer()
@@ -392,9 +451,44 @@ export function useLocalRecording(
         })
       }
 
+      const effectiveMime = mimeType || chunks[0]?.type || 'video/mp4'
+
+      if (writable) {
+        try {
+          await pendingWriteQueue
+        } catch {
+          // Handled via diskFailed
+        }
+        if (!diskFailed && writtenBytes > 0) {
+          try {
+            await writable.close()
+            if (lastDownloadUrlRef.current) {
+              try {
+                URL.revokeObjectURL(lastDownloadUrlRef.current)
+              } catch {
+                // ignore
+              }
+              lastDownloadUrlRef.current = null
+            }
+            setLastRecording({
+              filename: directName || buildRecordingFilename(roomSlug, effectiveMime),
+              sizeBytes: writtenBytes,
+              durationSeconds: duration,
+              mimeType: effectiveMime,
+              downloadUrl: '',
+              savedDirectlyToDisk: true,
+            })
+            return
+          } catch {
+            await writable.abort?.().catch(() => {})
+          }
+        } else {
+          await writable.abort?.().catch(() => {})
+        }
+      }
+
       if (chunks.length === 0) return
 
-      const effectiveMime = mimeType || chunks[0]?.type || 'video/webm'
       const blob = new Blob(chunks, { type: effectiveMime })
       if (blob.size === 0) return
 
@@ -416,6 +510,7 @@ export function useLocalRecording(
         durationSeconds: duration,
         mimeType: effectiveMime,
         downloadUrl,
+        savedDirectlyToDisk: false,
       })
 
       try {
@@ -441,10 +536,10 @@ export function useLocalRecording(
       if (recorder.state !== 'inactive') {
         recorder.stop()
       } else {
-        finalizeAndDownload(recorder.mimeType || 'video/webm')
+        await finalizeAndDownload(recorder.mimeType || 'video/mp4')
       }
     } catch {
-      finalizeAndDownload(recorder.mimeType || 'video/webm')
+      await finalizeAndDownload(recorder.mimeType || 'video/mp4')
     }
   }, [finalizeAndDownload])
 
@@ -457,11 +552,60 @@ export function useLocalRecording(
       return
     }
 
+    const mimeType = pickSupportedRecordingMimeType()
+    const isMp4 = (mimeType || 'video/mp4').toLowerCase().includes('mp4')
+    const suggestedFilename = buildRecordingFilename(roomSlug, mimeType || 'video/mp4')
+
+    // Prompt direct-to-disk save picker FIRST inside the click gesture so chunks stream straight to disk
+    const abortOpenedWritable = async () => {
+      const opened = fileWritableRef.current
+      fileWritableRef.current = null
+      directFilenameRef.current = null
+      writtenBytesRef.current = 0
+      diskWriteFailedRef.current = false
+      writeQueueRef.current = Promise.resolve()
+      setIsStreamingToDisk(false)
+      if (opened) {
+        await opened.abort?.().catch(() => {})
+      }
+    }
+
+    const picker =
+      typeof window !== 'undefined'
+        ? (window as unknown as { showSaveFilePicker?: SaveFilePickerFn }).showSaveFilePicker
+        : undefined
+    if (typeof picker === 'function') {
+      try {
+        const fileHandle = await picker({
+          suggestedName: suggestedFilename,
+          types: [
+            isMp4
+              ? { description: 'MP4 Video', accept: { 'video/mp4': ['.mp4'] } }
+              : { description: 'WebM Video', accept: { 'video/webm': ['.webm'] } },
+          ],
+        })
+        const writable = await fileHandle.createWritable()
+        fileWritableRef.current = writable
+        directFilenameRef.current = fileHandle.name || suggestedFilename
+        writtenBytesRef.current = 0
+        diskWriteFailedRef.current = false
+        writeQueueRef.current = Promise.resolve()
+        setIsStreamingToDisk(true)
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') {
+          return
+        }
+        // Gracefully fall back to client-side Blob download (e.g. iframe SecurityError)
+        await abortOpenedWritable()
+      }
+    }
+
     const canvas = document.createElement('canvas')
     canvas.width = CANVAS_WIDTH
     canvas.height = CANVAS_HEIGHT
     const canvasCtx = canvas.getContext('2d')
     if (!canvasCtx || typeof (canvas as { captureStream?: (fps?: number) => MediaStream }).captureStream !== 'function') {
+      await abortOpenedWritable()
       setError('Local recording is not supported in this browser.')
       return
     }
@@ -571,7 +715,7 @@ export function useLocalRecording(
       canvasCtx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
 
       const remotes = Array.from(room.remoteParticipants.values()).filter(
-        (p) => !isWaitingRoomParticipant(p),
+        (p) => !isWaitingRoomParticipant(p) && (!publishersOnly || isBroadcastPublisher(p, { hostId })),
       )
       const participants: Participant[] = room.localParticipant
         ? [room.localParticipant, ...remotes]
@@ -642,30 +786,40 @@ export function useLocalRecording(
     }
 
     drawFrame()
-    drawTimerRef.current = setInterval(drawFrame, Math.round(1000 / CANVAS_FPS))
+    drawTimerRef.current = setInterval(drawFrame, Math.round(1000 / fps))
 
-    const canvasStream = (canvas as unknown as { captureStream: (fps: number) => MediaStream }).captureStream(CANVAS_FPS)
+    const canvasStream = (canvas as unknown as { captureStream: (fps: number) => MediaStream }).captureStream(fps)
     const combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks])
     combinedStreamRef.current = combined
 
-    const mimeType = pickSupportedRecordingMimeType()
     try {
-      const recorder = new MediaRecorder(
-        combined,
-        mimeType ? { mimeType, videoBitsPerSecond: VIDEO_BITRATE } : undefined,
-      )
+      const recorderOptions: MediaRecorderOptions = mimeType
+        ? { mimeType, videoBitsPerSecond, audioBitsPerSecond }
+        : { videoBitsPerSecond, audioBitsPerSecond }
+      const recorder = new MediaRecorder(combined, recorderOptions)
       chunksRef.current = []
       recorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) {
+        if (!ev.data || ev.data.size === 0) return
+        const writable = fileWritableRef.current
+        if (writable && !diskWriteFailedRef.current) {
+          writtenBytesRef.current += ev.data.size
+          const chunk = ev.data
+          writeQueueRef.current = writeQueueRef.current
+            .then(() => writable.write(chunk))
+            .catch(() => {
+              diskWriteFailedRef.current = true
+              chunksRef.current.push(chunk)
+            })
+        } else {
           chunksRef.current.push(ev.data)
         }
       }
       recorder.onstop = () => {
-        finalizeAndDownload(recorder.mimeType || mimeType || 'video/webm')
+        void finalizeAndDownload(recorder.mimeType || mimeType || 'video/mp4')
       }
       recorder.onerror = () => {
         setError('Recording encountered an error and was stopped.')
-        finalizeAndDownload(recorder.mimeType || mimeType || 'video/webm')
+        void finalizeAndDownload(recorder.mimeType || mimeType || 'video/mp4')
       }
 
       recorderRef.current = recorder
@@ -688,19 +842,26 @@ export function useLocalRecording(
       }
     } catch (err) {
       cleanupMediaPipeline()
+      await abortOpenedWritable()
       setError(err instanceof Error ? err.message : 'Failed to start local recording.')
     }
   }, [
+    audioBitsPerSecond,
     cleanupMediaPipeline,
     enabled,
     finalizeAndDownload,
+    fps,
+    hostId,
     inWaitingRoom,
     isHost,
     isSupported,
     publishPacket,
+    publishersOnly,
     room,
+    roomSlug,
     startDurationTimer,
     syncAudioMix,
+    videoBitsPerSecond,
   ])
 
   const toggleRecording = useCallback(async () => {
@@ -775,7 +936,7 @@ export function useLocalRecording(
       if (data.action === 'started' || (data.action === 'sync_state' && data.isRecording)) {
         if (isRecordingRef.current) return
         setIsRemoteRecording(true)
-        setRecordingHostId(participant?.identity ?? data.hostIdentity)
+        recordingHostIdRef.current = participant?.identity ?? data.hostIdentity
         setRecordingHostName(participant?.name || data.hostName || 'Host')
         startDurationTimer(
           typeof data.startedAt === 'number' && Number.isFinite(data.startedAt)
@@ -787,7 +948,7 @@ export function useLocalRecording(
 
       if (data.action === 'stopped' || (data.action === 'sync_state' && data.isRecording === false)) {
         setIsRemoteRecording(false)
-        setRecordingHostId(null)
+        recordingHostIdRef.current = null
         setRecordingHostName(null)
         if (!isRecordingRef.current) {
           stopDurationTimer()
@@ -797,15 +958,36 @@ export function useLocalRecording(
       }
     }
 
+    const syncTimers: Array<ReturnType<typeof setTimeout>> = []
+
     const handleAudioSync = () => {
       if (isRecordingRef.current) syncAudioMix()
     }
 
+    const handleParticipantConnected = () => {
+      if (!isRecordingRef.current) return
+      syncAudioMix()
+      const emitSyncState = () => {
+        if (!isRecordingRef.current || !room.localParticipant) return
+        publishPacket({
+          type: 'recording',
+          action: 'sync_state',
+          hostIdentity: room.localParticipant.identity,
+          hostName: room.localParticipant.name || room.localParticipant.identity,
+          startedAt: startedAtRef.current ?? Date.now(),
+          isRecording: true,
+        })
+      }
+      emitSyncState()
+      const timer = setTimeout(emitSyncState, 350)
+      syncTimers.push(timer)
+    }
+
     const handleParticipantDisconnected = (participant: { identity?: string }) => {
       if (isRecordingRef.current) syncAudioMix()
-      if (participant?.identity && participant.identity === recordingHostId) {
+      if (participant?.identity && participant.identity === recordingHostIdRef.current) {
         setIsRemoteRecording(false)
-        setRecordingHostId(null)
+        recordingHostIdRef.current = null
         setRecordingHostName(null)
         if (!isRecordingRef.current) {
           stopDurationTimer()
@@ -820,7 +1002,7 @@ export function useLocalRecording(
         void stopRecording()
       }
       setIsRemoteRecording(false)
-      setRecordingHostId(null)
+      recordingHostIdRef.current = null
       setRecordingHostName(null)
     }
 
@@ -839,10 +1021,11 @@ export function useLocalRecording(
       .on(RoomEvent.TrackUnsubscribed, handleAudioSync)
       .on(RoomEvent.TrackMuted, handleAudioSync)
       .on(RoomEvent.TrackUnmuted, handleAudioSync)
-      .on(RoomEvent.ParticipantConnected, handleAudioSync)
+      .on(RoomEvent.ParticipantConnected, handleParticipantConnected)
       .on(RoomEvent.ParticipantDisconnected, handleParticipantDisconnected as any)
 
     return () => {
+      for (const timer of syncTimers) clearTimeout(timer)
       room
         .off(RoomEvent.DataReceived, handleData as any)
         .off(RoomEvent.Connected, sendSyncRequest)
@@ -854,7 +1037,7 @@ export function useLocalRecording(
         .off(RoomEvent.TrackUnsubscribed, handleAudioSync)
         .off(RoomEvent.TrackMuted, handleAudioSync)
         .off(RoomEvent.TrackUnmuted, handleAudioSync)
-        .off(RoomEvent.ParticipantConnected, handleAudioSync)
+        .off(RoomEvent.ParticipantConnected, handleParticipantConnected)
         .off(RoomEvent.ParticipantDisconnected, handleParticipantDisconnected as any)
     }
   }, [
@@ -862,7 +1045,6 @@ export function useLocalRecording(
     hostId,
     inWaitingRoom,
     publishPacket,
-    recordingHostId,
     room,
     startDurationTimer,
     stopDurationTimer,
@@ -876,6 +1058,11 @@ export function useLocalRecording(
       stopDurationTimer()
       if (isRecordingRef.current) {
         cleanupMediaPipeline()
+        const writable = fileWritableRef.current
+        fileWritableRef.current = null
+        if (writable) {
+          void writable.abort?.().catch(() => {})
+        }
       }
       if (lastDownloadUrlRef.current) {
         try {
@@ -893,6 +1080,7 @@ export function useLocalRecording(
     isRemoteRecording,
     recordingHostName,
     isSupported,
+    isStreamingToDisk,
     durationSeconds,
     error,
     lastRecording,

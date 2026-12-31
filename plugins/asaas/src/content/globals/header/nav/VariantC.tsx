@@ -9,9 +9,9 @@ import { BrandLogo } from '@/content/globals/shared/BrandLogo'
 import { CurrencyMenu } from './CurrencyMenu'
 import { LanguageMenu } from './LanguageMenu'
 import { HeaderMenuDrawer } from './HeaderMenuDrawer'
+import { HeaderNavItems } from './HeaderNavItems'
 import {
   getHrefFromLink,
-  isActiveHref,
   getLocalizedLabel,
   resolveHeaderCtaButtonProps,
 } from './shared'
@@ -78,35 +78,12 @@ export const HeaderNavVariantC: React.FC<HeaderNavVariantProps> = ({
 
         <div className="hidden xl:flex h-16 items-center gap-4 relative">
           <div className="flex flex-1 items-center gap-6">
-            {navItems.map(({ link }, i) => {
-              const href = getHrefFromLink(link)
-              const active = href ? isActiveHref(pathname, href) : false
-
-              return (
-                <span key={i} className="relative group">
-                  {href ? (
-                    <CMSLink
-                      {...link}
-                      appearance="inline"
-                      className={`text-[14px] text-current transition-opacity ${
-                        active ? 'opacity-100 font-semibold' : 'font-medium opacity-85 hover:opacity-100'
-                      }`}
-                    />
-                  ) : (
-                    <span className="text-[14px] font-medium text-current opacity-80">
-                      {link?.label}
-                    </span>
-                  )}
-                  {href ? (
-                    <span
-                      className={`absolute -bottom-1 left-0 h-0.5 rounded-full bg-current transition-all duration-200 ${
-                        active ? 'w-full' : 'w-0 group-hover:w-full'
-                      }`}
-                    />
-                  ) : null}
-                </span>
-              )
-            })}
+            <HeaderNavItems
+              navItems={navItems}
+              pathname={pathname}
+              locale={locale}
+              dir={dir}
+            />
           </div>
 
           <div className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center">
