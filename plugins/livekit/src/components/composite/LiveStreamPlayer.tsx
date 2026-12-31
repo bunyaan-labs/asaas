@@ -5,10 +5,12 @@ import { ParticipantTile } from '../primitives/ParticipantTile'
 import { ScreenShareView } from '../primitives/ScreenShareView'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
+import { BroadcastScoreboard } from '../primitives/BroadcastScoreboard'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import {
   LIVEKIT_BROADCAST_REACTIONS,
   LIVEKIT_REACTIONS,
+  getReactionPoints,
   useLiveReactions,
   type LiveKitReactionOption,
 } from '../../hooks/useLiveReactions'
@@ -37,6 +39,7 @@ export interface LiveStreamPlayerProps extends LiveKitUICustomizationProps {
   enableChat?: boolean
   enableReactions?: boolean
   showViewerCount?: boolean
+  showScoreboard?: boolean
   showFeaturedProducts?: boolean
   hostId?: string
   reactionOptions?: readonly LiveKitReactionOption[]
@@ -49,6 +52,7 @@ function PlayerInner({
   enableChat,
   enableReactions,
   showViewerCount,
+  showScoreboard = true,
   hostId,
   reactionOptions,
   onLeaveUrl,
@@ -69,9 +73,6 @@ function PlayerInner({
   const themeVars = themeToCssVars(uiCtx.theme)
   const { roomEnded } = useLiveRoomContext()
   const { participants, remoteParticipants } = useLiveParticipants()
-  const { reactions, activeByParticipant, sendReaction } = useLiveReactions({
-    enabled: enableReactions,
-  })
   const [showAllReactions, setShowAllReactions] = useState(false)
 
   useEffect(() => {
@@ -83,12 +84,28 @@ function PlayerInner({
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [showAllReactions])
 
-  const allReactions =
+  const allReactions: readonly LiveKitReactionOption[] =
     reactionOptions && reactionOptions.length > 0
       ? reactionOptions
       : LIVEKIT_BROADCAST_REACTIONS.length > 0
         ? LIVEKIT_BROADCAST_REACTIONS
-        : LIVEKIT_REACTIONS
+        : LIVEKIT_REACTIONS.map((item) => ({
+            ...item,
+            points: getReactionPoints(item.emoji),
+          }))
+  const {
+    reactions,
+    activeByParticipant,
+    totalPoints,
+    totalReactions,
+    reactionBreakdown,
+    broadcastRank,
+    sendReaction,
+  } = useLiveReactions({
+    enabled: enableReactions,
+    hostId,
+    reactionOptions: allReactions,
+  })
   const quickReactions = allReactions.slice(0, 7)
   const hasMoreReactions = allReactions.length > quickReactions.length
 
@@ -118,8 +135,8 @@ function PlayerInner({
                 key={item.key}
                 type="button"
                 className="lk-broadcast-reaction-grid-btn"
-                aria-label={`${t.reactWith} ${label}`}
-                title={label}
+                aria-label={`${t.reactWith} ${label} (+${item.points} ${t.points})`}
+                title={`${label} (+${item.points} ${t.points})`}
                 onClick={() => {
                   sendReaction(item.emoji)
                   setShowAllReactions(false)
@@ -139,6 +156,12 @@ function PlayerInner({
                   }}
                 >
                   {label}
+                </span>
+                <span
+                  className="lk-broadcast-reaction-pts"
+                  style={{ color: lkTheme.overlayTextMuted }}
+                >
+                  {item.points} {t.points}
                 </span>
               </button>
             )
@@ -164,11 +187,18 @@ function PlayerInner({
               key={item.key}
               type="button"
               className="lk-broadcast-reaction-btn"
-              aria-label={`${t.reactWith} ${label}`}
-              title={label}
+              aria-label={`${t.reactWith} ${label} (+${item.points} ${t.points})`}
+              title={`${label} (+${item.points} ${t.points})`}
               onClick={() => sendReaction(item.emoji)}
+              style={{ flexDirection: 'column', gap: 1, height: 'auto', minHeight: 34, padding: '2px 3px' }}
             >
-              {item.emoji}
+              <span aria-hidden="true">{item.emoji}</span>
+              <span
+                className="lk-broadcast-reaction-pts"
+                style={{ color: lkTheme.overlayTextMuted }}
+              >
+                {item.points}
+              </span>
             </button>
           )
         })}
@@ -381,12 +411,24 @@ function PlayerInner({
           )}
         </div>
 
+        {enableReactions && showScoreboard && (
+          <BroadcastScoreboard
+            totalPoints={totalPoints}
+            totalReactions={totalReactions}
+            breakdown={reactionBreakdown}
+            rank={broadcastRank}
+            reactionOptions={allReactions}
+            locale={locale}
+          />
+        )}
+
         {enableReactions && (
           <ReactionsLayer
             reactions={reactions.map((r) => ({
               id: r.id,
               emoji: r.emoji,
               sender: r.senderName,
+              points: r.points,
               lanePercent: r.lanePercent,
               swayPx: r.swayPx,
             }))}

@@ -11,10 +11,14 @@ import { ScreenShareToggle } from '../primitives/ScreenShareToggle'
 import { LeaveButton } from '../primitives/LeaveButton'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
+import { BroadcastScoreboard } from '../primitives/BroadcastScoreboard'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveMedia } from '../../hooks/useLiveMedia'
 import { useLiveEgress } from '../../hooks/useLiveEgress'
-import { useLiveReactions } from '../../hooks/useLiveReactions'
+import {
+  useLiveReactions,
+  type LiveKitReactionOption,
+} from '../../hooks/useLiveReactions'
 import { findActiveScreenSharer } from '../../utils/screenShare'
 import {
   countBroadcastViewers,
@@ -40,7 +44,9 @@ export interface LiveStreamStudioProps extends LiveKitUICustomizationProps {
   isHost?: boolean
   hostId?: string
   showViewerCount?: boolean
+  showScoreboard?: boolean
   enableReactions?: boolean
+  reactionOptions?: readonly LiveKitReactionOption[]
   enableChat?: boolean
   allowMultistream?: boolean
   onLeaveUrl?: string
@@ -54,7 +60,9 @@ function StudioInner({
   isHost = false,
   hostId,
   showViewerCount = true,
+  showScoreboard = true,
   enableReactions = true,
+  reactionOptions,
   enableChat = true,
   onLeaveUrl,
   onLeave,
@@ -100,8 +108,18 @@ function StudioInner({
     hostId,
     isLocalHost: isHost,
   })
-  const { reactions, activeByParticipant } = useLiveReactions({
+  const {
+    reactions,
+    activeByParticipant,
+    totalPoints,
+    totalReactions,
+    reactionBreakdown,
+    broadcastRank,
+  } = useLiveReactions({
     enabled: enableReactions,
+    isHost,
+    hostId,
+    reactionOptions,
   })
   const { isRecording, startRecording, stopRecording } = useLiveEgress()
 
@@ -444,12 +462,24 @@ function StudioInner({
             )}
           </div>
 
+          {enableReactions && showScoreboard && (
+            <BroadcastScoreboard
+              totalPoints={totalPoints}
+              totalReactions={totalReactions}
+              breakdown={reactionBreakdown}
+              rank={broadcastRank}
+              reactionOptions={reactionOptions}
+              locale={locale}
+            />
+          )}
+
           {enableReactions && (
             <ReactionsLayer
               reactions={reactions.map((r) => ({
                 id: r.id,
                 emoji: r.emoji,
                 sender: r.senderName,
+                points: r.points,
                 lanePercent: r.lanePercent,
                 swayPx: r.swayPx,
               }))}

@@ -24,8 +24,20 @@ export type { LiveKitLocale, LiveKitStrings } from '../components/i18n'
 export {
   LIVEKIT_BROADCAST_REACTIONS,
   LIVEKIT_FEATURED_REACTION_EMOJIS,
+  LIVEKIT_REACTION_POINTS,
+  LIVEKIT_BROADCAST_RANKS,
+  getReactionPoints,
+  getBroadcastRank,
+  buildReactionScoreSummary,
 } from '../hooks/useLiveReactions'
-export type { LiveKitReactionOption } from '../hooks/useLiveReactions'
+export type {
+  LiveKitReactionOption,
+  BroadcastRankTier,
+  ReactionTallyEntry,
+  ReactionScoreSummary,
+} from '../hooks/useLiveReactions'
+export { BroadcastScoreboard } from '../components/primitives/BroadcastScoreboard'
+export type { BroadcastScoreboardProps } from '../components/primitives/BroadcastScoreboard'
 export {
   LiveKitUIProvider,
   useLiveKitUI,

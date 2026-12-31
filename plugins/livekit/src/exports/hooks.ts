@@ -24,12 +24,20 @@ export {
   LIVEKIT_REACTIONS,
   LIVEKIT_BROADCAST_REACTIONS,
   LIVEKIT_FEATURED_REACTION_EMOJIS,
+  LIVEKIT_REACTION_POINTS,
+  LIVEKIT_BROADCAST_RANKS,
+  getReactionPoints,
+  getBroadcastRank,
+  buildReactionScoreSummary,
 } from '../hooks/useLiveReactions'
 export type {
   UseLiveReactionsReturn,
   UseLiveReactionsOptions,
   LiveReaction,
   LiveKitReactionOption,
+  BroadcastRankTier,
+  ReactionTallyEntry,
+  ReactionScoreSummary,
 } from '../hooks/useLiveReactions'
 export { useLiveHandRaise, sortRaisedHands } from '../hooks/useLiveHandRaise'
 export type {

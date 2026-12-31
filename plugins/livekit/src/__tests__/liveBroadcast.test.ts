@@ -17,10 +17,20 @@ import {
 import { LIVEKIT_STRINGS } from '../components/i18n'
 import {
   LIVEKIT_BROADCAST_REACTIONS,
+  LIVEKIT_BROADCAST_RANKS,
   LIVEKIT_FEATURED_REACTION_EMOJIS,
   LIVEKIT_REACTIONS,
+  buildReactionScoreSummary,
+  getBroadcastRank,
+  getReactionPoints,
 } from '../hooks/useLiveReactions'
+import {
+  decodeDataPacket,
+  encodeDataPacket,
+  type ReactionStatsDataPacket,
+} from '../sdk/protocol'
 import { ReactionOverlay } from '../components/primitives/ReactionOverlay'
+import { BroadcastScoreboard } from '../components/primitives/BroadcastScoreboard'
 import { LiveChatBox } from '../components/primitives/LiveChatBox'
 import {
   playReactionSound,
@@ -419,5 +429,108 @@ describe('Live Broadcast creation, audience gating, publisher selection & studio
     expect(studioSrc).not.toContain('hideChat')
     expect(studioSrc).toContain('variant="overlay"')
     expect(studioSrc).toContain('data-testid="lk-broadcast-overlay"')
+  })
+
+  it('tracks per-emoji counts, ranks Lion highest at 100 pts, computes total points & renders BroadcastScoreboard', () => {
+    // Explicit point ranks with Lion strictly the highest
+    expect(getReactionPoints('👍')).toBe(1)
+    expect(getReactionPoints('❤️')).toBe(5)
+    expect(getReactionPoints('🦁')).toBe(100)
+    const maxPts = Math.max(...LIVEKIT_BROADCAST_REACTIONS.map((r) => r.points))
+    expect(maxPts).toBe(100)
+    const highestItems = LIVEKIT_BROADCAST_REACTIONS.filter((r) => r.points === maxPts)
+    expect(highestItems).toHaveLength(1)
+    expect(highestItems[0]?.emoji).toBe('🦁')
+
+    // Pure tally & ranking summary sorted highest point value first
+    const summary = buildReactionScoreSummary({
+      '👍': 2,
+      '❤️': 3,
+      '🦁': 1,
+    })
+    expect(summary.totalPoints).toBe(117)
+    expect(summary.totalReactions).toBe(6)
+    expect(summary.breakdown.map((entry) => entry.emoji)).toEqual(['🦁', '❤️', '👍'])
+    expect(summary.breakdown[0]).toMatchObject({
+      emoji: '🦁',
+      count: 1,
+      pointsEach: 100,
+      totalPoints: 100,
+    })
+    expect(summary.rank.key).toBe('fire')
+
+    // Rank progression thresholds
+    expect(LIVEKIT_BROADCAST_RANKS.length).toBeGreaterThanOrEqual(6)
+    expect(getBroadcastRank(0).key).toBe('starter')
+    expect(getBroadcastRank(25).key).toBe('rising')
+    expect(getBroadcastRank(100).key).toBe('fire')
+    expect(getBroadcastRank(250).key).toBe('vip')
+    expect(getBroadcastRank(500).key).toBe('royal')
+    expect(getBroadcastRank(1000).key).toBe('lion_king')
+
+    // Late-joiner stats snapshot round-trip
+    const statsPacket: ReactionStatsDataPacket = {
+      type: 'reaction_stats',
+      counts: { '🦁': 2, '❤️': 4, '👍': 10 },
+      timestamp: 1735600000000,
+    }
+    expect(decodeDataPacket<ReactionStatsDataPacket>(encodeDataPacket(statsPacket))).toEqual(
+      statsPacket,
+    )
+
+    // BroadcastScoreboard collapsed view shows total points, rank & compact emoji chips
+    const collapsedHtml = renderToStaticMarkup(
+      React.createElement(BroadcastScoreboard, {
+        totalPoints: summary.totalPoints,
+        totalReactions: summary.totalReactions,
+        breakdown: summary.breakdown,
+        rank: summary.rank,
+        locale: 'en',
+      }),
+    )
+    expect(collapsedHtml).toContain('data-testid="lk-broadcast-scoreboard"')
+    expect(collapsedHtml).toContain('data-testid="lk-broadcast-points-pill"')
+    expect(collapsedHtml).toContain('data-testid="lk-broadcast-total-points"')
+    expect(collapsedHtml).toContain('117 pts')
+    expect(collapsedHtml).toContain('On Fire')
+    expect(collapsedHtml).toContain('data-testid="lk-broadcast-tally-chips"')
+    expect(collapsedHtml).toContain('🦁')
+    expect(collapsedHtml).toContain('×1')
+
+    // BroadcastScoreboard expanded view lists every emoji ranked by point value
+    const expandedHtml = renderToStaticMarkup(
+      React.createElement(BroadcastScoreboard, {
+        totalPoints: summary.totalPoints,
+        totalReactions: summary.totalReactions,
+        breakdown: summary.breakdown,
+        rank: summary.rank,
+        defaultExpanded: true,
+        locale: 'en',
+      }),
+    )
+    expect(expandedHtml).toContain('data-testid="lk-broadcast-points-breakdown"')
+    expect(expandedHtml.match(/data-testid="lk-broadcast-tally-row"/g)?.length).toBe(3)
+    expect(expandedHtml.indexOf('Lion')).toBeLessThan(expandedHtml.indexOf('Love'))
+    expect(expandedHtml.indexOf('Love')).toBeLessThan(expandedHtml.indexOf('Like'))
+
+    // Both composites wire BroadcastScoreboard & points
+    const playerSrc = readSrc('components/composite/LiveStreamPlayer.tsx')
+    expect(playerSrc).toContain('BroadcastScoreboard')
+    expect(playerSrc).toContain('totalPoints={totalPoints}')
+    expect(playerSrc).toContain('breakdown={reactionBreakdown}')
+    expect(playerSrc).toContain('rank={broadcastRank}')
+    expect(playerSrc).toContain('points: r.points')
+
+    const studioSrc = readSrc('components/composite/LiveStreamStudio.tsx')
+    expect(studioSrc).toContain('BroadcastScoreboard')
+    expect(studioSrc).toContain('totalPoints={totalPoints}')
+    expect(studioSrc).toContain('breakdown={reactionBreakdown}')
+    expect(studioSrc).toContain('rank={broadcastRank}')
+    expect(studioSrc).toContain('points: r.points')
+
+    // EN/AR i18n parity for points & rank strings
+    expect(LIVEKIT_STRINGS.en.points).toBe('pts')
+    expect(LIVEKIT_STRINGS.ar.points).toBe('نقطة')
+    expect(Object.keys(LIVEKIT_STRINGS.ar).sort()).toEqual(Object.keys(LIVEKIT_STRINGS.en).sort())
   })
 })

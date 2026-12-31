@@ -96,6 +96,12 @@ export interface ReactionDataPacket {
   timestamp: number
 }
 
+export interface ReactionStatsDataPacket {
+  type: 'reaction_stats'
+  counts: Record<string, number>
+  timestamp: number
+}
+
 export interface HandRaiseDataPacket {
   type: 'hand_raise'
   action: 'raise' | 'lower' | 'sync_request' | 'sync_state'
@@ -129,6 +135,7 @@ export type LiveKitDataPacket =
   | SubtitleDataPacket
   | BreakoutDataPacket
   | ReactionDataPacket
+  | ReactionStatsDataPacket
   | HandRaiseDataPacket
   | RecordingDataPacket
   | RoomLifecycleDataPacket

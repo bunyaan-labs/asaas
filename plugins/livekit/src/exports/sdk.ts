@@ -53,6 +53,7 @@ export type {
   SubtitleDataPacket,
   BreakoutDataPacket,
   ReactionDataPacket,
+  ReactionStatsDataPacket,
   HandRaiseDataPacket,
   RecordingDataPacket,
   RoomLifecycleDataPacket,

@@ -370,6 +370,58 @@ export const LIVEKIT_RESPONSIVE_CSS = `
 .lk-broadcast-reaction-grid-btn:active {
   transform: scale(0.95);
 }
+.lk-broadcast-reaction-pts {
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.85;
+}
+.lk-broadcast-scoreboard {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: min(280px, calc(100% - 140px));
+}
+.lk-broadcast-points-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lk-broadcast-tally-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  pointer-events: none;
+}
+.lk-broadcast-points-panel {
+  width: min(270px, calc(100vw - 24px));
+  max-height: 260px;
+  overflow-y: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  padding: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  box-sizing: border-box;
+}
 .lk-studio-grid {
   display: grid;
   grid-template-columns: repeat(var(--lk-cols-desktop, 2), minmax(0, 1fr));
@@ -481,6 +533,16 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   }
   .lk-broadcast-chat-feed {
     max-height: 150px;
+  }
+  .lk-broadcast-scoreboard {
+    top: 10px;
+    inset-inline-end: 10px;
+    max-width: calc(100% - 115px);
+  }
+  .lk-broadcast-points-pill {
+    padding: 4px 9px;
+    font-size: 11px;
+    gap: 5px;
   }
   .lk-audio-room {
     padding: 16px;

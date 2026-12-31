@@ -104,6 +104,10 @@ export const LIVEKIT_STRINGS = {
     viewers: 'viewers',
     moreReactions: 'More reactions',
     broadcastChat: 'Live chat',
+    points: 'pts',
+    totalPoints: 'Total points',
+    reactionRankings: 'Reaction Points',
+    noReactionsYet: 'No reactions received yet',
   },
   ar: {
     send: 'إرسال',
@@ -204,6 +208,10 @@ export const LIVEKIT_STRINGS = {
     viewers: 'مشاهد',
     moreReactions: 'المزيد من التفاعلات',
     broadcastChat: 'الدردشة المباشرة',
+    points: 'نقطة',
+    totalPoints: 'مجموع النقاط',
+    reactionRankings: 'نقاط التفاعلات',
+    noReactionsYet: 'لا توجد تفاعلات بعد',
   },
 } as const
 
