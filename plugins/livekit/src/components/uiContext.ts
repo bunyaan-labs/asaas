@@ -10,6 +10,7 @@ import type { CameraToggleProps } from './primitives/CameraToggle'
 import type { ScreenShareToggleProps } from './primitives/ScreenShareToggle'
 import type { LeaveButtonProps } from './primitives/LeaveButton'
 import type { HandRaiseButtonProps } from './primitives/HandRaiseButton'
+import type { RecordButtonProps } from './primitives/RecordButton'
 import type { LiveChatBoxProps } from './primitives/LiveChatBox'
 import type { ParticipantListSheetProps } from './primitives/ParticipantListSheet'
 import type { DeviceSettingsModalProps } from './primitives/DeviceSettingsModal'
@@ -46,6 +47,7 @@ export type LiveKitComponentOverrides = Partial<{
   ScreenShareToggle: React.ComponentType<ScreenShareToggleProps>
   LeaveButton: React.ComponentType<LeaveButtonProps>
   HandRaiseButton: React.ComponentType<HandRaiseButtonProps>
+  RecordButton: React.ComponentType<RecordButtonProps>
   LiveChatBox: React.ComponentType<LiveChatBoxProps>
   ParticipantListSheet: React.ComponentType<ParticipantListSheetProps>
   DeviceSettingsModal: React.ComponentType<DeviceSettingsModalProps>

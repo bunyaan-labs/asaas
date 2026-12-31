@@ -210,7 +210,21 @@ export const LIVEKIT_RESPONSIVE_CSS = `
 .lk-reaction-picker-btn:active {
   transform: scale(0.92);
 }
+@keyframes lk-rec-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.88); }
+}
+.lk-rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: lk-rec-pulse 1.4s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
+  .lk-rec-dot {
+    animation: none;
+  }
   .lk-floating-reaction {
     animation: lk-reduced-fade 2.2s ease forwards;
   }

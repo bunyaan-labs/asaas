@@ -54,5 +54,6 @@ export type {
   BreakoutDataPacket,
   ReactionDataPacket,
   HandRaiseDataPacket,
+  RecordingDataPacket,
   RoomLifecycleDataPacket,
 } from '../sdk/protocol'

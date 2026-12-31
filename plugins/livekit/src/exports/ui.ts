@@ -76,6 +76,8 @@ export { LeaveButton } from '../components/primitives/LeaveButton'
 export type { LeaveButtonProps } from '../components/primitives/LeaveButton'
 export { HandRaiseButton } from '../components/primitives/HandRaiseButton'
 export type { HandRaiseButtonProps } from '../components/primitives/HandRaiseButton'
+export { RecordButton } from '../components/primitives/RecordButton'
+export type { RecordButtonProps } from '../components/primitives/RecordButton'
 export { DeviceSettingsModal } from '../components/primitives/DeviceSettingsModal'
 export type { DeviceSettingsModalProps } from '../components/primitives/DeviceSettingsModal'
 // Interaction

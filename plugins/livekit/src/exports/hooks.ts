@@ -38,6 +38,17 @@ export { useLiveShopping } from '../hooks/useLiveShopping'
 export type { UseLiveShoppingReturn, PinnedProduct, FlashDeal } from '../hooks/useLiveShopping'
 export { useLiveEgress } from '../hooks/useLiveEgress'
 export type { UseLiveEgressReturn, ActiveEgress } from '../hooks/useLiveEgress'
+export {
+  useLocalRecording,
+  pickSupportedRecordingMimeType,
+  buildRecordingFilename,
+  formatRecordingDuration,
+} from '../hooks/useLocalRecording'
+export type {
+  SavedLocalRecording,
+  UseLocalRecordingOptions,
+  UseLocalRecordingReturn,
+} from '../hooks/useLocalRecording'
 
 // Part 2 — Advanced hooks
 export { useLiveLobby } from '../hooks/useLiveLobby'

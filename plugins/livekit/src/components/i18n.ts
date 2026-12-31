@@ -96,6 +96,11 @@ export const LIVEKIT_STRINGS = {
     handRaised: 'Hand raised',
     raisedHands: 'Raised hands',
     lowerParticipantHand: 'Lower hand',
+    recording: 'Recording',
+    recordingActive: 'Recording in progress',
+    recordingSaved: 'Recording saved to your device',
+    recordingUnsupported: 'Local recording is not supported in this browser.',
+    downloadRecording: 'Download',
   },
   ar: {
     send: 'إرسال',
@@ -188,6 +193,11 @@ export const LIVEKIT_STRINGS = {
     handRaised: 'يد مرفوعة',
     raisedHands: 'الأيدي المرفوعة',
     lowerParticipantHand: 'خفض اليد',
+    recording: 'جارٍ التسجيل',
+    recordingActive: 'التسجيل قيد التشغيل',
+    recordingSaved: 'تم حفظ التسجيل على جهازك',
+    recordingUnsupported: 'التسجيل المحلي غير مدعوم في هذا المتصفح.',
+    downloadRecording: 'تنزيل',
   },
 } as const
 

@@ -10,6 +10,7 @@ import { MicToggle } from '../primitives/MicToggle'
 import { CameraToggle } from '../primitives/CameraToggle'
 import { ScreenShareToggle } from '../primitives/ScreenShareToggle'
 import { HandRaiseButton } from '../primitives/HandRaiseButton'
+import { RecordButton } from '../primitives/RecordButton'
 import { LeaveButton } from '../primitives/LeaveButton'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ParticipantListSheet } from '../primitives/ParticipantListSheet'
@@ -23,6 +24,7 @@ import { useLiveChat } from '../../hooks/useLiveChat'
 import { useLiveLobby } from '../../hooks/useLiveLobby'
 import { LIVEKIT_REACTIONS, useLiveReactions } from '../../hooks/useLiveReactions'
 import { useLiveHandRaise } from '../../hooks/useLiveHandRaise'
+import { formatRecordingDuration, useLocalRecording } from '../../hooks/useLocalRecording'
 import { lkTheme, themeToCssVars } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 import { renderLiveKitIcon } from '../icons'
@@ -55,6 +57,7 @@ export interface LiveConferenceProps extends LiveKitUICustomizationProps {
   enableParticipantList?: boolean
   enableReactions?: boolean
   enableHandRaise?: boolean
+  enableRecording?: boolean
   layout?: 'grid' | 'speaker'
   onLeaveUrl?: string
   onLeave?: () => void
@@ -71,6 +74,7 @@ function ConferenceInner({
   enableParticipantList,
   enableReactions = true,
   enableHandRaise = true,
+  enableRecording = true,
   layout,
   onLeaveUrl,
   onLeave,
@@ -90,6 +94,7 @@ function ConferenceInner({
   const Camera = slots.CameraToggle ?? CameraToggle
   const ScreenShareBtn = slots.ScreenShareToggle ?? ScreenShareToggle
   const HandRaise = slots.HandRaiseButton ?? HandRaiseButton
+  const RecordBtn = slots.RecordButton ?? RecordButton
   const Leave = slots.LeaveButton ?? LeaveButton
   const ChatBox = slots.LiveChatBox ?? LiveChatBox
   const ParticipantsSheet = slots.ParticipantListSheet ?? ParticipantListSheet
@@ -148,6 +153,14 @@ function ConferenceInner({
     hostId,
   })
   const showHandRaiseOrder = totalRaisedHands > 1
+  const localRecording = useLocalRecording({
+    enabled: enableRecording && !isInWaitingRoom,
+    isHost,
+    hostId,
+    roomSlug,
+  })
+  const showRecordingIndicator =
+    localRecording.isRecording || localRecording.isRemoteRecording
 
   useEffect(() => {
     if (!showReactions) return
@@ -516,14 +529,16 @@ function ConferenceInner({
     ? error.message
     : mediaError
       ? mediaError
-      : connectionState === ConnectionState.Connecting
-        ? t.connecting
-        : connectionState === ConnectionState.Reconnecting
-          ? t.reconnecting
-          : connectionState === ConnectionState.Disconnected
-            ? t.disconnected
-            : null
-  const isErrorBanner = Boolean(error || mediaError)
+      : localRecording.error
+        ? localRecording.error
+        : connectionState === ConnectionState.Connecting
+          ? t.connecting
+          : connectionState === ConnectionState.Reconnecting
+            ? t.reconnecting
+            : connectionState === ConnectionState.Disconnected
+              ? t.disconnected
+              : null
+  const isErrorBanner = Boolean(error || mediaError || localRecording.error)
 
   const screenSharer = findActiveScreenSharer(visibleRemoteParticipants, localParticipant)
   const prevScreenSharerIdRef = useRef<string | null>(null)
@@ -635,6 +650,93 @@ function ConferenceInner({
                 {renderLiveKitIcon(resolvedIcons.close)}
               </button>
             )}
+          </div>
+        )}
+        {showRecordingIndicator && (
+          <div
+            data-testid="lk-recording-indicator"
+            role="status"
+            aria-live="polite"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              padding: '6px 12px',
+              backgroundColor: lkTheme.surfaceElevated,
+              color: lkTheme.surfaceElevatedText,
+              borderBottom: `1px solid ${lkTheme.border}`,
+              fontSize: 12,
+              fontWeight: 600,
+              flexShrink: 0,
+              position: 'relative',
+              zIndex: 31,
+            }}
+          >
+            <span
+              className="lk-rec-dot"
+              aria-hidden="true"
+              style={{ backgroundColor: lkTheme.danger }}
+            />
+            <span>REC</span>
+            <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+              {formatRecordingDuration(localRecording.durationSeconds)}
+            </span>
+            <span style={{ color: lkTheme.textMuted, fontWeight: 500 }}>
+              {t.recordingActive}
+            </span>
+          </div>
+        )}
+        {isHost && !localRecording.isRecording && localRecording.lastRecording && (
+          <div
+            data-testid="lk-recording-saved"
+            role="status"
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 10,
+              padding: '6px 12px',
+              backgroundColor: lkTheme.surfaceElevated,
+              color: lkTheme.surfaceElevatedText,
+              borderBottom: `1px solid ${lkTheme.border}`,
+              fontSize: 12,
+              flexShrink: 0,
+              position: 'relative',
+              zIndex: 31,
+            }}
+          >
+            <span>{t.recordingSaved}</span>
+            <a
+              href={localRecording.lastRecording.downloadUrl}
+              download={localRecording.lastRecording.filename}
+              style={{
+                padding: '3px 10px',
+                borderRadius: 6,
+                backgroundColor: lkTheme.primary,
+                color: lkTheme.primaryText,
+                fontWeight: 600,
+                textDecoration: 'none',
+              }}
+            >
+              {t.downloadRecording}
+            </a>
+            <button
+              type="button"
+              aria-label={t.close}
+              onClick={localRecording.clearLastRecording}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                color: lkTheme.textMuted,
+                cursor: 'pointer',
+                fontSize: 14,
+                padding: '0 4px',
+              }}
+            >
+              {renderLiveKitIcon(resolvedIcons.close)}
+            </button>
           </div>
         )}
         {isHost && lobby.waitingParticipants.length > 0 && (
@@ -872,6 +974,15 @@ function ConferenceInner({
                 locale={locale}
               />
             )}
+            {isHost && enableRecording && (
+              <RecordBtn
+                isRecording={localRecording.isRecording}
+                durationSeconds={localRecording.durationSeconds}
+                disabled={!localRecording.isSupported}
+                onToggle={() => void localRecording.toggleRecording()}
+                locale={locale}
+              />
+            )}
             {enableReactions && (
               <button
                 type="button"
@@ -1007,10 +1118,16 @@ function ConferenceInner({
               isHost={isHost}
               locale={locale}
               onLeave={() => {
+                if (localRecording.isRecording) {
+                  void localRecording.stopRecording()
+                }
                 if (onLeave) onLeave()
                 else if (onLeaveUrl) window.location.href = onLeaveUrl
               }}
               onAfterEndForAll={() => {
+                if (localRecording.isRecording) {
+                  void localRecording.stopRecording()
+                }
                 onRoomEnded?.()
                 if (onLeaveUrl) window.location.href = onLeaveUrl
               }}
