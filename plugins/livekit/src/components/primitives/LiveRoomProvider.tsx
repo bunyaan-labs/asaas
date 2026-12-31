@@ -6,6 +6,7 @@ import { RoomAudioRenderer } from './RoomAudioRenderer'
 import { useLiveKitClient } from './LiveKitClientProvider'
 import type { LiveKitApiClient } from '../../sdk/client'
 import type { ChatMessage } from '../../hooks/useLiveChat'
+import { isWaitingRoomParticipant } from '../../utils/participantRole'
 
 const MAX_CHAT_MESSAGES = 500
 const CHAT_TOPIC = 'chat'
@@ -184,7 +185,11 @@ export function LiveRoomProvider({
 
   const updateRemote = useCallback(() => {
     if (!mountedRef.current) return
-    setRemoteParticipants(Array.from(room.remoteParticipants.values()))
+    setRemoteParticipants(
+      Array.from(room.remoteParticipants.values()).filter(
+        (p) => !isWaitingRoomParticipant(p),
+      ),
+    )
   }, [room])
 
   useEffect(() => {
@@ -197,6 +202,7 @@ export function LiveRoomProvider({
       participant?: { isLocal?: boolean; identity?: string; permissions?: { canPublish?: boolean; canSubscribe?: boolean } },
     ) => {
       if (!mountedRef.current) return
+      updateRemote()
       const target = participant ?? room.localParticipant
       if (!target) return
       if (participant && !participant.isLocal && participant.identity !== room.localParticipant?.identity) {

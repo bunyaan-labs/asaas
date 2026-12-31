@@ -3,13 +3,14 @@ import { useState, useEffect, useCallback, useContext } from 'react'
 import { RoomEvent } from 'livekit-client'
 import type { RemoteParticipant, LocalParticipant } from 'livekit-client'
 import { LiveRoomContext } from '../components/primitives/LiveRoomProvider'
+import { isWaitingRoomParticipant } from '../utils/participantRole'
 
 export interface UseLiveParticipantsReturn {
   participants: (LocalParticipant | RemoteParticipant)[]
   remoteParticipants: RemoteParticipant[]
   activeSpeaker: RemoteParticipant | null
   dominantSpeaker: RemoteParticipant | null
-  pinnedParticipant: RemoteParticipant | null
+  pinnedParticipant: (LocalParticipant | RemoteParticipant) | null
   pinParticipant: (identity: string | null) => void
 }
 
@@ -27,12 +28,18 @@ export function useLiveParticipants(): UseLiveParticipantsReturn {
     if (!room) return
 
     const update = () => {
-      setRemoteParticipants(Array.from(room.remoteParticipants.values()))
+      setRemoteParticipants(
+        Array.from(room.remoteParticipants.values()).filter(
+          (p) => !isWaitingRoomParticipant(p),
+        ),
+      )
       setTrackRevision((n) => n + 1)
     }
 
     const handleActiveSpeakers = (speakers: Array<{ isLocal: boolean }>) => {
-      const remotes = speakers.filter((s) => !s.isLocal) as RemoteParticipant[]
+      const remotes = speakers.filter(
+        (s) => !s.isLocal && !isWaitingRoomParticipant(s as RemoteParticipant),
+      ) as RemoteParticipant[]
       setActiveSpeaker(remotes[0] ?? null)
       setDominantSpeaker(remotes[0] ?? null)
     }
@@ -44,6 +51,7 @@ export function useLiveParticipants(): UseLiveParticipantsReturn {
       .on(RoomEvent.Reconnected, update)
       .on(RoomEvent.ParticipantConnected, update)
       .on(RoomEvent.ParticipantDisconnected, update)
+      .on(RoomEvent.ParticipantPermissionsChanged, update)
       .on(RoomEvent.TrackPublished, update)
       .on(RoomEvent.TrackUnpublished, update)
       .on(RoomEvent.TrackSubscribed, update)
@@ -60,6 +68,7 @@ export function useLiveParticipants(): UseLiveParticipantsReturn {
         .off(RoomEvent.Reconnected, update)
         .off(RoomEvent.ParticipantConnected, update)
         .off(RoomEvent.ParticipantDisconnected, update)
+        .off(RoomEvent.ParticipantPermissionsChanged, update)
         .off(RoomEvent.TrackPublished, update)
         .off(RoomEvent.TrackUnpublished, update)
         .off(RoomEvent.TrackSubscribed, update)
@@ -79,8 +88,14 @@ export function useLiveParticipants(): UseLiveParticipantsReturn {
   const local = room?.localParticipant
   const participants = local ? [local, ...remoteParticipants] : remoteParticipants
 
+  useEffect(() => {
+    if (pinnedIdentity && !participants.some((p) => p.identity === pinnedIdentity)) {
+      setPinnedIdentity(null)
+    }
+  }, [participants, pinnedIdentity])
+
   const pinnedParticipant = pinnedIdentity
-    ? remoteParticipants.find((p) => p.identity === pinnedIdentity) ?? null
+    ? participants.find((p) => p.identity === pinnedIdentity) ?? null
     : null
 
   return {

@@ -22,6 +22,10 @@ export interface ParticipantTileProps {
   canMute?: boolean
   /** Callback invoked when the host taps mute on a remote participant tile. */
   onMute?: (identity: string, trackSid: string, muted: boolean) => void
+  /** Whether this tile is currently expanded into spotlight layout. */
+  isExpanded?: boolean
+  /** Callback to toggle spotlight/fullscreen expansion for this tile. */
+  onToggleExpand?: (identity: string) => void
   onPin?: (identity: string) => void
   className?: string
   style?: React.CSSProperties
@@ -63,6 +67,8 @@ export function ParticipantTile({
   hostId,
   canMute = false,
   onMute,
+  isExpanded = false,
+  onToggleExpand,
   onPin,
   className,
   style,
@@ -273,6 +279,81 @@ export function ParticipantTile({
             <span style={{ color: lkTheme.textMuted, fontSize: 10 }}>({t.you})</span>
           )}
         </div>
+      )}
+
+      {onToggleExpand && (
+        <button
+          type="button"
+          data-testid="lk-tile-expand-btn"
+          aria-pressed={Boolean(isExpanded)}
+          title={isExpanded ? t.restoreLayout : t.expandTile}
+          aria-label={isExpanded ? t.restoreLayout : `${t.expandTile} (${displayName})`}
+          onClick={(e) => {
+            e.stopPropagation()
+            onToggleExpand(participant.identity)
+          }}
+          style={{
+            position: 'absolute',
+            bottom: 8,
+            insetInlineEnd: 8,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+            minWidth: 32,
+            height: 32,
+            padding: isExpanded ? '0 10px' : '0 8px',
+            borderRadius: 8,
+            border: `1px solid ${isExpanded ? lkTheme.primary : lkTheme.border}`,
+            backgroundColor: isExpanded ? lkTheme.primary : 'rgba(15, 23, 42, 0.8)',
+            color: isExpanded ? lkTheme.primaryText : '#fff',
+            fontSize: 12,
+            fontWeight: 600,
+            cursor: 'pointer',
+            touchAction: 'manipulation',
+            WebkitTapHighlightColor: 'transparent',
+            zIndex: 2,
+          }}
+        >
+          {isExpanded ? (
+            <>
+              <svg
+                aria-hidden="true"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="4 14 10 14 10 20" />
+                <polyline points="20 10 14 10 14 4" />
+                <line x1="14" y1="10" x2="21" y2="3" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+              <span>{t.restoreLayout}</span>
+            </>
+          ) : (
+            <svg
+              aria-hidden="true"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          )}
+        </button>
       )}
     </div>
   )

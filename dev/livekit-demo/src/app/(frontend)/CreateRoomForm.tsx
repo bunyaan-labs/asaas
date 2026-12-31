@@ -47,7 +47,7 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
   const [isSlugEdited, setIsSlugEdited] = useState(false)
   const [access, setAccess] = useState<'public' | 'members_only'>('public')
   const [password, setPassword] = useState('')
-  const [isPasswordReadOnly, setIsPasswordReadOnly] = useState(true)
+  const [showPassword, setShowPassword] = useState(false)
   const [enableWaitingRoom, setEnableWaitingRoom] = useState(false)
   const [enableChat, setEnableChat] = useState(true)
   const [enableScreenShare, setEnableScreenShare] = useState(true)
@@ -190,21 +190,34 @@ export function CreateRoomForm({ isSignedIn, isAdmin, hasCredentials }: CreateRo
 
         <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
           Room Password <span className="font-normal text-slate-500">(optional, scrypt hashed)</span>
-          <input
-            type="password"
-            name="livekit-room-password"
-            autoComplete="new-password"
-            data-lpignore="true"
-            data-1p-ignore="true"
-            data-form-type="other"
-            readOnly={isPasswordReadOnly}
-            onFocus={() => setIsPasswordReadOnly(false)}
-            onPointerDown={() => setIsPasswordReadOnly(false)}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Leave empty for no password"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-indigo-500"
-          />
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              name="livekit-room-passcode"
+              autoComplete="off"
+              spellCheck={false}
+              autoCapitalize="off"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-form-type="other"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Leave empty for no password"
+              style={
+                showPassword
+                  ? undefined
+                  : ({ WebkitTextSecurity: 'disc' } as React.CSSProperties)
+              }
+              className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-indigo-500"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="shrink-0 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              {showPassword ? 'Hide' : 'Show'}
+            </button>
+          </div>
         </label>
       </div>
 

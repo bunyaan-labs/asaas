@@ -71,6 +71,8 @@ export const LIVEKIT_STRINGS = {
     muted: 'Muted',
     muteParticipant: 'Mute participant',
     remove: 'Remove',
+    expandTile: 'Expand',
+    restoreLayout: 'Restore grid',
   },
   ar: {
     send: 'إرسال',
@@ -139,6 +141,8 @@ export const LIVEKIT_STRINGS = {
     muted: 'مكتوم',
     muteParticipant: 'كتم المشارك',
     remove: 'إزالة',
+    expandTile: 'تكبير',
+    restoreLayout: 'استعادة الشبكة',
   },
 } as const
 

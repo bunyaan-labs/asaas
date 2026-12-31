@@ -58,6 +58,8 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   flex: 1;
   min-width: 0;
   min-height: 0;
+  width: 100%;
+  height: 100%;
 }
 .lk-conference-filmstrip {
   width: 160px;
@@ -111,6 +113,11 @@ export const LIVEKIT_RESPONSIVE_CSS = `
 @media (max-width: 767px) {
   .lk-conference-split {
     flex-direction: column;
+  }
+  .lk-conference-split-main {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
   }
   .lk-conference-filmstrip {
     width: 100%;

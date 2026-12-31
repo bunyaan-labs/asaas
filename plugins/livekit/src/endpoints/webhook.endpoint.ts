@@ -58,6 +58,7 @@ export function createWebhookEndpoint(basePath: string): Endpoint[] {
               where: { livekitRoomName: { equals: event.room.name } },
               data: { status: newStatus } as any,
               overrideAccess: true,
+              context: { internalLiveKitRead: true },
             })
 
             await writeLiveAuditLog({

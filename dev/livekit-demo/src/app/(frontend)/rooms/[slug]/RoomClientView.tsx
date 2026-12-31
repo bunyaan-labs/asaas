@@ -24,6 +24,7 @@ export interface RoomClientViewProps {
   title: string
   roomType: 'conference' | 'stream' | 'call' | 'audio_room'
   status: 'scheduled' | 'live' | 'ended' | 'cancelled'
+  scheduledStart?: string
   access: string
   mode?: string
   enableChat?: boolean
@@ -58,6 +59,7 @@ export function RoomClientView({
   title,
   roomType,
   status,
+  scheduledStart,
   access,
   mode,
   enableChat = true,
@@ -75,6 +77,7 @@ export function RoomClientView({
 
   const [displayName, setDisplayName] = useState(defaultDisplayName)
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [joining, setJoining] = useState(false)
   const [ending, setEnding] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -89,10 +92,11 @@ export function RoomClientView({
     setJoining(true)
     setError(null)
     try {
+      const trimmedPassword = password.trim()
       const res = await livekitClient.getToken({
         roomSlug: slug,
         participantName: displayName.trim(),
-        ...(password ? { password } : {}),
+        ...(trimmedPassword ? { password: trimmedPassword } : {}),
       })
       if (!res.token || !res.serverUrl) {
         throw new Error(
@@ -208,6 +212,38 @@ export function RoomClientView({
             Back to Hub
           </Link>
         </div>
+      ) : status === 'scheduled' && !canEndRoom && !joined ? (
+        <div
+          data-testid="lk-scheduled-not-started"
+          className="mx-auto w-full max-w-md rounded-2xl border border-indigo-200 bg-indigo-50/70 p-8 text-center text-sm text-slate-700 shadow-sm sm:p-10"
+        >
+          <p className="text-base font-semibold text-slate-900">
+            This room is scheduled and has not started yet
+          </p>
+          <p className="mt-2 text-slate-600">
+            Please wait for the host to start the meeting, then check again.
+          </p>
+          {scheduledStart && (
+            <p className="mt-3 text-xs font-medium text-indigo-900" suppressHydrationWarning>
+              Scheduled start: {new Date(scheduledStart).toLocaleString()}
+            </p>
+          )}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => router.refresh()}
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+            >
+              Check Again
+            </button>
+            <Link
+              href="/"
+              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+            >
+              Back to Hub
+            </Link>
+          </div>
+        </div>
       ) : !joined ? (
         <form
           autoComplete="off"
@@ -226,6 +262,8 @@ export function RoomClientView({
             Display Name
             <input
               type="text"
+              name="livekit-participant-display-name"
+              autoComplete="off"
               required
               maxLength={40}
               value={displayName}
@@ -238,18 +276,35 @@ export function RoomClientView({
           {hasPassword && (
             <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
               Room Password
-              <input
-                type="password"
-                name="livekit-room-join-password"
-                autoComplete="new-password"
-                data-lpignore="true"
-                data-1p-ignore="true"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter room password"
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal outline-none focus:border-indigo-500"
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  name="livekit-room-join-passcode"
+                  autoComplete="off"
+                  spellCheck={false}
+                  autoCapitalize="off"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
+                  data-form-type="other"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter room password"
+                  style={
+                    showPassword
+                      ? undefined
+                      : ({ WebkitTextSecurity: 'disc' } as React.CSSProperties)
+                  }
+                  className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal outline-none focus:border-indigo-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="shrink-0 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
             </label>
           )}
 
@@ -305,6 +360,7 @@ export function RoomClientView({
               token={joined.token}
               serverUrl={joined.serverUrl}
               inWaitingRoom={Boolean(joined.inWaitingRoom)}
+              enableWaitingRoom={enableWaitingRoom}
               isHost={joined.role === 'host' || canEndRoom}
               hostId={hostId}
               enableChat={enableChat}

@@ -36,3 +36,19 @@ export function isHostParticipant(
   if (options?.hostId && participant.identity === `user_${options.hostId}`) return true
   return getParticipantRoleFromMetadata(participant.metadata) === 'host'
 }
+
+/**
+ * Returns true strictly when a participant holds waiting-room SFU grants
+ * (`canPublish: false` AND `canSubscribe: false`). Stream viewers have
+ * `canSubscribe: true`, so they are not treated as waiting-room guests.
+ */
+export function isWaitingRoomParticipant(
+  participant:
+    | { permissions?: { canPublish?: boolean; canSubscribe?: boolean } }
+    | null
+    | undefined,
+): boolean {
+  const perm = participant?.permissions
+  if (!perm) return false
+  return perm.canPublish === false && perm.canSubscribe === false
+}

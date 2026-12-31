@@ -8,6 +8,7 @@ import {
   authorizeRoomJoin,
   extractRelationId,
   generateToken,
+  markLiveRoomAsLiveIfScheduled,
 } from '@bunyaan/payload-livekit/server'
 import { getLiveKitConnectionStatus } from '@/lib/getLiveKitConnectionStatus'
 import { RoomClientView, type InitialJoinedSession } from './RoomClientView'
@@ -55,7 +56,7 @@ export default async function RoomPage({ params, searchParams }: RoomPageProps) 
   const canEndRoom = Boolean(
     user && (defaultIsAdmin(user as any) || (hostId && hostId === String(user.id))),
   )
-  const status = (room.status || 'scheduled') as 'scheduled' | 'live' | 'ended' | 'cancelled'
+  let status = (room.status || 'scheduled') as 'scheduled' | 'live' | 'ended' | 'cancelled'
 
   // Auto-join room hosts and admins immediately without a pre-join screen
   let initialJoined: InitialJoinedSession | undefined
@@ -86,6 +87,10 @@ export default async function RoomPage({ params, searchParams }: RoomPageProps) 
           restrictedToWaitingRoom: authz.inWaitingRoom,
         })
         if (tokenRes.token && tokenRes.serverUrl) {
+          if (status === 'scheduled') {
+            await markLiveRoomAsLiveIfScheduled({ payload, room })
+            status = 'live'
+          }
           initialJoined = {
             token: tokenRes.token,
             serverUrl: tokenRes.serverUrl,
@@ -105,6 +110,7 @@ export default async function RoomPage({ params, searchParams }: RoomPageProps) 
       title={title}
       roomType={room.roomType || 'conference'}
       status={status}
+      scheduledStart={typeof room.scheduledStart === 'string' ? room.scheduledStart : undefined}
       access={room.access || 'public'}
       mode={mode}
       enableChat={room.settings?.enableChat ?? true}

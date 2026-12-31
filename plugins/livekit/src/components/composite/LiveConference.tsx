@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ConnectionState, Track } from 'livekit-client'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { useLiveKitClient } from '../primitives/LiveKitClientProvider'
@@ -21,6 +21,8 @@ import { useLiveLobby } from '../../hooks/useLiveLobby'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
+import { isWaitingRoomParticipant } from '../../utils/participantRole'
+import { playLobbyJoinSound, playRoomJoinSound } from '../../utils/notificationSound'
 
 export interface LiveConferenceProps {
   slug: string
@@ -28,6 +30,8 @@ export interface LiveConferenceProps {
   serverUrl?: string
   /** Set true when the token was issued with restricted waiting-room grants. */
   inWaitingRoom?: boolean
+  /** Set true when the room has waiting room / lobby enabled (controls join sound). */
+  enableWaitingRoom?: boolean
   /** Set true for room hosts/admins to display and manage the lobby queue. */
   isHost?: boolean
   /** Room creator user ID so every participant can identify the host badge. */
@@ -44,6 +48,7 @@ export interface LiveConferenceProps {
 function ConferenceInner({
   isHost = false,
   hostId,
+  enableWaitingRoom = false,
   enableScreenShare,
   enableChat,
   enableParticipantList,
@@ -65,14 +70,96 @@ function ConferenceInner({
   const [showChat, setShowChat] = useState(false)
   const [showPeople, setShowPeople] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
-  const { participants, remoteParticipants, activeSpeaker } = useLiveParticipants()
+  const {
+    participants,
+    remoteParticipants,
+    activeSpeaker,
+    pinnedParticipant,
+    pinParticipant,
+  } = useLiveParticipants()
   const { unreadCount } = useLiveChat()
   const showUnreadBadge = !showChat && unreadCount > 0
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
 
+  const isInWaitingRoom = Boolean(lobby.inWaitingRoom || ctxInWaitingRoom)
+
+  // Belt-and-suspenders: exclude any waiting/lobby guests from conference tiles & People count
+  const waitingIdentitySet = useMemo(
+    () => new Set(lobby.waitingParticipants.map((w) => w.identity)),
+    [lobby.waitingParticipants],
+  )
+  const visibleRemoteParticipants = useMemo(
+    () =>
+      remoteParticipants.filter(
+        (p) => !waitingIdentitySet.has(p.identity) && !isWaitingRoomParticipant(p),
+      ),
+    [remoteParticipants, waitingIdentitySet],
+  )
+  const visibleParticipants = useMemo(
+    () =>
+      participants.filter(
+        (p) =>
+          p.isLocal ||
+          (!waitingIdentitySet.has(p.identity) && !isWaitingRoomParticipant(p)),
+      ),
+    [participants, waitingIdentitySet],
+  )
+
+  // Notification sound 1: soft doorbell knock when a new participant enters the lobby (host only)
+  const knownWaitingIdsRef = useRef<Set<string>>(new Set())
+  useEffect(() => {
+    const currentIds = new Set(lobby.waitingParticipants.map((w) => w.identity))
+    if (isHost && !isInWaitingRoom) {
+      let hasNewWaiting = false
+      for (const id of currentIds) {
+        if (!knownWaitingIdsRef.current.has(id)) {
+          hasNewWaiting = true
+          break
+        }
+      }
+      if (hasNewWaiting) {
+        playLobbyJoinSound()
+      }
+    }
+    knownWaitingIdsRef.current = currentIds
+  }, [isHost, isInWaitingRoom, lobby.waitingParticipants])
+
+  // Notification sound 2: distinct 3-note chime when someone joins the room directly (no lobby)
+  const knownRoomIdsRef = useRef<Set<string>>(new Set())
+  const roomJoinSeededRef = useRef(false)
+  useEffect(() => {
+    if (connectionState !== ConnectionState.Connected) {
+      roomJoinSeededRef.current = false
+      knownRoomIdsRef.current = new Set()
+      return
+    }
+    if (isInWaitingRoom) return
+
+    const currentIds = new Set(visibleRemoteParticipants.map((p) => p.identity))
+    if (!roomJoinSeededRef.current) {
+      knownRoomIdsRef.current = currentIds
+      roomJoinSeededRef.current = true
+      return
+    }
+
+    if (!enableWaitingRoom) {
+      let hasNewJoin = false
+      for (const id of currentIds) {
+        if (!knownRoomIdsRef.current.has(id)) {
+          hasNewJoin = true
+          break
+        }
+      }
+      if (hasNewJoin) {
+        playRoomJoinSound()
+      }
+    }
+    knownRoomIdsRef.current = currentIds
+  }, [connectionState, enableWaitingRoom, isInWaitingRoom, visibleRemoteParticipants])
+
   const handleMuteParticipant = async (identity: string, explicitTrackSid?: string) => {
     if (!isHost || !roomSlug) return
-    const target = remoteParticipants.find((p) => p.identity === identity)
+    const target = visibleRemoteParticipants.find((p) => p.identity === identity)
     const trackSid =
       explicitTrackSid || target?.getTrackPublication(Track.Source.Microphone)?.trackSid || ''
     if (!trackSid) return
@@ -177,14 +264,22 @@ function ConferenceInner({
             : null
   const isErrorBanner = Boolean(error || mediaError)
 
-  const screenSharer = remoteParticipants.find((p) =>
+  const screenSharer = visibleRemoteParticipants.find((p) =>
     p.getTrackPublication(Track.Source.ScreenShare),
   )
+  const expandedParticipant =
+    pinnedParticipant &&
+    visibleParticipants.some((p) => p.identity === pinnedParticipant.identity)
+      ? pinnedParticipant
+      : null
+  const handleToggleExpand = (identity: string) => {
+    pinParticipant(expandedParticipant?.identity === identity ? null : identity)
+  }
   const activeSpeakerOrFirst =
-    layout === 'speaker' ? (activeSpeaker ?? remoteParticipants[0] ?? null) : null
+    layout === 'speaker' ? (activeSpeaker ?? visibleRemoteParticipants[0] ?? null) : null
 
-  const desktopCols = Math.min(Math.max(participants.length, 1), 3)
-  const mobileCols = participants.length <= 2 ? 1 : 2
+  const desktopCols = Math.min(Math.max(visibleParticipants.length, 1), 3)
+  const mobileCols = visibleParticipants.length <= 2 ? 1 : 2
 
   const toggleChat = () => {
     setShowChat((prev) => {
@@ -294,14 +389,50 @@ function ConferenceInner({
           className="lk-conference-stage"
           style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}
         >
-          {screenSharer ? (
+          {expandedParticipant ? (
+            <div className="lk-conference-split" data-testid="lk-conference-spotlight">
+              <ParticipantTile
+                participant={expandedParticipant}
+                isActiveSpeaker={activeSpeaker?.identity === expandedParticipant.identity}
+                hostId={hostId}
+                isHost={expandedParticipant.isLocal && isHost ? true : undefined}
+                canMute={isHost}
+                onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
+                isExpanded
+                onToggleExpand={handleToggleExpand}
+                locale={locale}
+                className="lk-conference-split-main"
+                style={{ aspectRatio: undefined, height: '100%' }}
+              />
+              {visibleParticipants.length > 1 && (
+                <div className="lk-conference-filmstrip" data-testid="lk-conference-filmstrip">
+                  {visibleParticipants
+                    .filter((p) => p.identity !== expandedParticipant.identity)
+                    .map((p) => (
+                      <ParticipantTile
+                        key={p.identity}
+                        participant={p}
+                        hostId={hostId}
+                        isHost={p.isLocal && isHost ? true : undefined}
+                        canMute={isHost}
+                        onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
+                        isExpanded={false}
+                        onToggleExpand={handleToggleExpand}
+                        locale={locale}
+                        style={{ aspectRatio: '4/3' }}
+                      />
+                    ))}
+                </div>
+              )}
+            </div>
+          ) : screenSharer ? (
             <div className="lk-conference-split">
               <ScreenShareView
                 participant={screenSharer}
                 className="lk-conference-split-main"
               />
               <div className="lk-conference-filmstrip">
-                {participants.map((p) => (
+                {visibleParticipants.map((p) => (
                   <ParticipantTile
                     key={p.identity}
                     participant={p}
@@ -309,6 +440,8 @@ function ConferenceInner({
                     isHost={p.isLocal && isHost ? true : undefined}
                     canMute={isHost}
                     onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
+                    isExpanded={false}
+                    onToggleExpand={handleToggleExpand}
                     locale={locale}
                     style={{ aspectRatio: '4/3' }}
                   />
@@ -324,12 +457,14 @@ function ConferenceInner({
                 isHost={activeSpeakerOrFirst.isLocal && isHost ? true : undefined}
                 canMute={isHost}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
+                isExpanded={false}
+                onToggleExpand={handleToggleExpand}
                 locale={locale}
                 className="lk-conference-split-main"
                 style={{ aspectRatio: undefined, height: '100%' }}
               />
               <div className="lk-conference-filmstrip">
-                {participants
+                {visibleParticipants
                   .filter((p) => p.identity !== activeSpeakerOrFirst.identity)
                   .map((p) => (
                     <ParticipantTile
@@ -339,6 +474,8 @@ function ConferenceInner({
                       isHost={p.isLocal && isHost ? true : undefined}
                       canMute={isHost}
                       onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
+                      isExpanded={false}
+                      onToggleExpand={handleToggleExpand}
                       locale={locale}
                       style={{ aspectRatio: '4/3' }}
                     />
@@ -355,7 +492,7 @@ function ConferenceInner({
                 } as React.CSSProperties
               }
             >
-              {participants.map((p) => (
+              {visibleParticipants.map((p) => (
                 <ParticipantTile
                   key={p.identity}
                   participant={p}
@@ -363,6 +500,8 @@ function ConferenceInner({
                   isHost={p.isLocal && isHost ? true : undefined}
                   canMute={isHost}
                   onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
+                  isExpanded={false}
+                  onToggleExpand={handleToggleExpand}
                   locale={locale}
                   isActiveSpeaker={activeSpeaker?.identity === p.identity}
                 />
@@ -469,6 +608,7 @@ function ConferenceInner({
               <span aria-hidden="true">⚙️</span>
             </button>
             <LeaveButton
+              isHost={isHost}
               locale={locale}
               onLeave={() => {
                 if (onLeaveUrl) window.location.href = onLeaveUrl
@@ -561,7 +701,7 @@ function ConferenceInner({
                   fontSize: 13,
                 }}
               >
-                {t.people} ({participants.length})
+                {t.people} ({visibleParticipants.length})
               </button>
             )}
             <button
@@ -590,7 +730,7 @@ function ConferenceInner({
             {showChat && <LiveChatBox locale={locale} style={{ height: '100%' }} />}
             {showPeople && (
               <ParticipantListSheet
-                participants={participants}
+                participants={visibleParticipants}
                 isHost={isHost}
                 hostId={hostId}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
