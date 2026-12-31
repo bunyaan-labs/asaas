@@ -48,6 +48,7 @@ import {
 
 const createRoomMock = vi.fn().mockResolvedValue({ name: 'lk_broadcast' })
 const updateParticipantMock = vi.fn().mockResolvedValue({})
+const removeParticipantMock = vi.fn().mockResolvedValue(undefined)
 const sendDataMock = vi.fn().mockResolvedValue(undefined)
 
 vi.mock('livekit-server-sdk', async (importOriginal) => {
@@ -57,6 +58,7 @@ vi.mock('livekit-server-sdk', async (importOriginal) => {
     RoomServiceClient: vi.fn().mockImplementation(function (this: any) {
       this.createRoom = createRoomMock
       this.updateParticipant = updateParticipantMock
+      this.removeParticipant = removeParticipantMock
       this.sendData = sendDataMock
     }),
   }
@@ -810,6 +812,120 @@ describe('Live Broadcast creation, audience gating, publisher selection & studio
 
     expect(LIVEKIT_STRINGS.en.viewersList).toBe('Viewers')
     expect(LIVEKIT_STRINGS.ar.viewersList).toBe('المشاهدون')
+    expect(Object.keys(LIVEKIT_STRINGS.ar).sort()).toEqual(Object.keys(LIVEKIT_STRINGS.en).sort())
+  })
+
+  it('allows the broadcast host to kick a viewer and prevents auto-reconnection on removal', async () => {
+    const pluginCfg = await livekitPlugin({
+      serverUrl: 'wss://kick.livekit.cloud',
+      apiKey: 'lk_key',
+      apiSecret: 'lk_secret_0123456789abcdef',
+      globals: { liveKitSettings: false },
+    })({ collections: [], globals: [], endpoints: [] } as any)
+
+    const endpoints = createRoomEndpoints('/livekit')
+    const deleteEp = endpoints.find(
+      (e) => e.method === 'delete' && e.path === '/livekit/rooms/:roomName/participants/:identity',
+    )!
+    expect(deleteEp).toBeDefined()
+
+    const payload = {
+      config: pluginCfg,
+      find: vi.fn().mockResolvedValue({
+        docs: [
+          {
+            id: 'stream_1',
+            slug: 'keynote',
+            livekitRoomName: 'lk_keynote',
+            roomType: 'stream',
+            host: 'host_1',
+          },
+        ],
+      }),
+      create: vi.fn().mockResolvedValue({}),
+    }
+
+    // Reject unauthenticated & non-host callers
+    const unauth = await deleteEp.handler({
+      payload,
+      user: null,
+      routeParams: { roomName: 'keynote', identity: 'guest_trouble' },
+      headers: new Headers(),
+    } as any)
+    expect(unauth.status).toBe(401)
+
+    const forbidden = await deleteEp.handler({
+      payload,
+      user: { id: 'viewer_1', role: 'member' },
+      routeParams: { roomName: 'keynote', identity: 'guest_trouble' },
+      headers: new Headers(),
+    } as any)
+    expect(forbidden.status).toBe(403)
+    expect(removeParticipantMock).not.toHaveBeenCalled()
+
+    // Host kicks viewer
+    const okRes = await deleteEp.handler({
+      payload,
+      user: { id: 'host_1', role: 'admin' },
+      routeParams: { roomName: 'keynote', identity: 'guest_trouble' },
+      headers: new Headers(),
+    } as any)
+    expect(okRes.status).toBe(200)
+    expect(await okRes.json()).toEqual({ success: true })
+    expect(removeParticipantMock).toHaveBeenCalledWith('lk_keynote', 'guest_trouble')
+
+    // BroadcastViewersList shows Kick only when onKick is supplied and never for local viewer
+    const hostListHtml = renderToStaticMarkup(
+      React.createElement(BroadcastViewersList, {
+        viewers: [
+          { identity: 'guest_local', name: 'Me', isLocal: true },
+          { identity: 'guest_remote', name: 'Troublemaker', isLocal: false },
+        ],
+        onKick: vi.fn(),
+        locale: 'en',
+      }),
+    )
+    expect(hostListHtml.match(/data-testid="lk-kick-viewer-btn"/g)?.length).toBe(1)
+
+    const viewerListHtml = renderToStaticMarkup(
+      React.createElement(BroadcastViewersList, {
+        viewers: [{ identity: 'guest_remote', name: 'Other', isLocal: false }],
+        locale: 'en',
+      }),
+    )
+    expect(viewerListHtml).not.toContain('data-testid="lk-kick-viewer-btn"')
+
+    // BroadcastCoHostsPanel shows Kick button on viewers when onKick is provided
+    const coHostsHtml = renderToStaticMarkup(
+      React.createElement(BroadcastCoHostsPanel, {
+        coHosts: [],
+        viewers: [{ identity: 'guest_remote', name: 'Other' }],
+        onPromote: vi.fn(),
+        onDemote: vi.fn(),
+        onKick: vi.fn(),
+        locale: 'en',
+      }),
+    )
+    expect(coHostsHtml).toContain('data-testid="lk-kick-viewer-btn"')
+
+    // LiveRoomProvider blocks reconnect after PARTICIPANT_REMOVED
+    const providerSrc = readSrc('components/primitives/LiveRoomProvider.tsx')
+    expect(providerSrc).toContain('DisconnectReason.PARTICIPANT_REMOVED')
+    expect(providerSrc).toContain('removedFromRoomRef')
+    expect(providerSrc).toContain('removedFromRoom')
+
+    // Studio wires kick handler; Player renders removed state and never exposes kick button
+    const studioSrc = readSrc('components/composite/LiveStreamStudio.tsx')
+    expect(studioSrc).toContain('client.removeParticipant')
+    expect(studioSrc).toContain('onKick={isHost ?')
+
+    const playerSrc = readSrc('components/composite/LiveStreamPlayer.tsx')
+    expect(playerSrc).toContain('data-testid="lk-removed-from-room"')
+    expect(playerSrc).not.toContain('onKick=')
+
+    // EN/AR parity
+    expect(LIVEKIT_STRINGS.en.kickViewer).toBe('Kick')
+    expect(LIVEKIT_STRINGS.ar.kickViewer).toBe('طرد')
     expect(Object.keys(LIVEKIT_STRINGS.ar).sort()).toEqual(Object.keys(LIVEKIT_STRINGS.en).sort())
   })
 })

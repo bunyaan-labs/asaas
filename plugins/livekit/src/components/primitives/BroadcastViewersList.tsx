@@ -13,6 +13,9 @@ export interface BroadcastViewerEntry {
 
 export interface BroadcastViewersListProps {
   viewers: BroadcastViewerEntry[]
+  onKick?: (identity: string) => void
+  pendingKickIdentity?: string | null
+  error?: string | null
   onClose?: () => void
   locale?: LiveKitLocale
   className?: string
@@ -21,6 +24,9 @@ export interface BroadcastViewersListProps {
 
 export function BroadcastViewersList({
   viewers,
+  onKick,
+  pendingKickIdentity = null,
+  error = null,
   onClose,
   locale: explicitLocale,
   className,
@@ -93,6 +99,22 @@ export function BroadcastViewersList({
         )}
       </div>
 
+      {error && (
+        <div
+          role="alert"
+          style={{
+            marginBottom: 8,
+            padding: '5px 8px',
+            borderRadius: 6,
+            backgroundColor: lkTheme.danger,
+            color: lkTheme.dangerText,
+            fontSize: 11,
+          }}
+        >
+          {error}
+        </div>
+      )}
+
       {sortedViewers.length === 0 ? (
         <p style={{ margin: 0, fontSize: 12, color: lkTheme.overlayTextMuted, lineHeight: 1.4 }}>
           {t.noViewersYet}
@@ -149,6 +171,30 @@ export function BroadcastViewersList({
                     </span>
                   )}
                 </span>
+                {onKick && !viewer.isLocal && (
+                  <button
+                    type="button"
+                    data-testid="lk-kick-viewer-btn"
+                    disabled={pendingKickIdentity === viewer.identity}
+                    aria-label={`${t.kickViewer} ${label}`}
+                    onClick={() => onKick(viewer.identity)}
+                    style={{
+                      padding: '3px 8px',
+                      borderRadius: 6,
+                      border: 'none',
+                      backgroundColor: lkTheme.danger,
+                      color: lkTheme.dangerText,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      cursor: pendingKickIdentity === viewer.identity ? 'wait' : 'pointer',
+                      opacity: pendingKickIdentity === viewer.identity ? 0.6 : 1,
+                      flexShrink: 0,
+                      touchAction: 'manipulation',
+                    }}
+                  >
+                    {t.kickViewer}
+                  </button>
+                )}
               </div>
             )
           })}

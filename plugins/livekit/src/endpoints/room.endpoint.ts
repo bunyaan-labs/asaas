@@ -299,7 +299,7 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
         const user = await resolveRequestUser(req, config)
         if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
         const { roomName, identity } = req.routeParams as { roomName: string; identity: string }
-        const room = await resolveRoomBySlugOrName(req.payload, roomName)
+        const room = await resolveRoomBySlugOrName(req.payload, roomName, { internalRead: true })
         if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
         if (!isRoomHostOrAdmin(user, room, config)) {
           return Response.json({ error: 'Forbidden' }, { status: 403 })
@@ -320,7 +320,11 @@ export function createRoomEndpoints(basePath: string): Endpoint[] {
             userAgent: clientMeta.userAgent,
           })
           return Response.json({ success: true })
-        } catch {
+        } catch (err) {
+          console.error(
+            '[@bunyaan/payload-livekit] DELETE /rooms/:roomName/participants/:identity error:',
+            err,
+          )
           return Response.json({ error: 'Failed to remove participant' }, { status: 500 })
         }
       },

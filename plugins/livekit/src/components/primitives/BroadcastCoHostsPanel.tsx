@@ -17,6 +17,7 @@ export interface BroadcastCoHostsPanelProps {
   error?: string | null
   onPromote: (identity: string) => void
   onDemote: (identity: string) => void
+  onKick?: (identity: string) => void
   onClose?: () => void
   locale?: LiveKitLocale
   className?: string
@@ -30,6 +31,7 @@ export function BroadcastCoHostsPanel({
   error = null,
   onPromote,
   onDemote,
+  onKick,
   onClose,
   locale: explicitLocale,
   className,
@@ -247,29 +249,56 @@ export function BroadcastCoHostsPanel({
                   >
                     {label}
                   </span>
-                  <button
-                    type="button"
-                    data-testid="lk-promote-cohost-btn"
-                    disabled={busy}
-                    aria-label={`${t.addCoHost} ${label}`}
-                    onClick={() => onPromote(person.identity)}
-                    style={{
-                      padding: '5px 10px',
-                      minHeight: 30,
-                      borderRadius: 6,
-                      border: 'none',
-                      backgroundColor: lkTheme.primary,
-                      color: lkTheme.primaryText,
-                      fontSize: 11,
-                      fontWeight: 600,
-                      cursor: busy ? 'wait' : 'pointer',
-                      opacity: busy ? 0.6 : 1,
-                      flexShrink: 0,
-                      touchAction: 'manipulation',
-                    }}
-                  >
-                    {t.addCoHost}
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      data-testid="lk-promote-cohost-btn"
+                      disabled={busy}
+                      aria-label={`${t.addCoHost} ${label}`}
+                      onClick={() => onPromote(person.identity)}
+                      style={{
+                        padding: '5px 10px',
+                        minHeight: 30,
+                        borderRadius: 6,
+                        border: 'none',
+                        backgroundColor: lkTheme.primary,
+                        color: lkTheme.primaryText,
+                        fontSize: 11,
+                        fontWeight: 600,
+                        cursor: busy ? 'wait' : 'pointer',
+                        opacity: busy ? 0.6 : 1,
+                        flexShrink: 0,
+                        touchAction: 'manipulation',
+                      }}
+                    >
+                      {t.addCoHost}
+                    </button>
+                    {onKick && (
+                      <button
+                        type="button"
+                        data-testid="lk-kick-viewer-btn"
+                        disabled={busy}
+                        aria-label={`${t.kickViewer} ${label}`}
+                        onClick={() => onKick(person.identity)}
+                        style={{
+                          padding: '5px 8px',
+                          minHeight: 30,
+                          borderRadius: 6,
+                          border: 'none',
+                          backgroundColor: lkTheme.danger,
+                          color: lkTheme.dangerText,
+                          fontSize: 11,
+                          fontWeight: 600,
+                          cursor: busy ? 'wait' : 'pointer',
+                          opacity: busy ? 0.6 : 1,
+                          flexShrink: 0,
+                          touchAction: 'manipulation',
+                        }}
+                      >
+                        {t.kickViewer}
+                      </button>
+                    )}
+                  </div>
                 </div>
               )
             })}

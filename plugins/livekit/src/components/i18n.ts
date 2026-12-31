@@ -119,6 +119,9 @@ export const LIVEKIT_STRINGS = {
     noViewersToInvite: 'No viewers connected yet. Share the broadcast link to invite co-hosts.',
     viewersList: 'Viewers',
     noViewersYet: 'No viewers watching yet',
+    kickViewer: 'Kick',
+    removedFromRoomTitle: 'Removed from Session',
+    removedFromRoomMsg: 'The host has removed you from this broadcast.',
   },
   ar: {
     send: 'إرسال',
@@ -234,6 +237,9 @@ export const LIVEKIT_STRINGS = {
     noViewersToInvite: 'لا يوجد مشاهدون متصلون بعد. شارك رابط البث لدعوة مشاركين.',
     viewersList: 'المشاهدون',
     noViewersYet: 'لا يوجد مشاهدون بعد',
+    kickViewer: 'طرد',
+    removedFromRoomTitle: 'تم إخراجك من الجلسة',
+    removedFromRoomMsg: 'قام المضيف بإخراجك من هذا البث.',
   },
 } as const
 

@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { ConnectionState } from 'livekit-client'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
+import { useLiveKitClient } from '../primitives/LiveKitClientProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
 import { ScreenShareView } from '../primitives/ScreenShareView'
 import { ControlBar } from '../primitives/ControlBar'
@@ -103,6 +104,9 @@ function StudioInner({
     leftRoom,
     rejoin,
   } = useLiveRoomContext()
+  const client = useLiveKitClient()
+  const [kickingIdentity, setKickingIdentity] = useState<string | null>(null)
+  const [kickError, setKickError] = useState<string | null>(null)
   const { participants, remoteParticipants } = useLiveParticipants()
   const { toggleScreenShare } = useLiveMedia()
   const screenSharer = findActiveScreenSharer(remoteParticipants, localParticipant)
@@ -125,6 +129,21 @@ function StudioInner({
     hostId,
     isLocalHost: isHost,
   })
+
+  const handleKickViewer = async (identity: string) => {
+    if (!isHost || !slug || !identity) return
+    setKickingIdentity(identity)
+    setKickError(null)
+    try {
+      await client.removeParticipant(slug, identity)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to remove viewer.'
+      setKickError(msg)
+      setMediaError?.(msg)
+    } finally {
+      setKickingIdentity((prev) => (prev === identity ? null : prev))
+    }
+  }
 
   useEffect(() => {
     if (!showViewers) return
@@ -514,6 +533,9 @@ function StudioInner({
                       name: v.name ?? v.identity,
                       isLocal: v.isLocal,
                     }))}
+                    onKick={isHost ? (id) => void handleKickViewer(id) : undefined}
+                    pendingKickIdentity={kickingIdentity}
+                    error={kickError}
                     onClose={() => setShowViewers(false)}
                     locale={locale}
                   />
@@ -562,10 +584,11 @@ function StudioInner({
                 identity: p.identity,
                 name: p.name ?? p.identity,
               }))}
-              pendingIdentity={coHostCtrl.pendingIdentity}
-              error={coHostCtrl.error}
+              pendingIdentity={coHostCtrl.pendingIdentity ?? kickingIdentity}
+              error={coHostCtrl.error ?? kickError}
               onPromote={(id) => void coHostCtrl.promoteCoHost(id)}
               onDemote={(id) => void coHostCtrl.demoteCoHost(id)}
+              onKick={isHost ? (id) => void handleKickViewer(id) : undefined}
               onClose={() => setShowCoHosts(false)}
               locale={locale}
             />

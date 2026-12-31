@@ -85,7 +85,7 @@ function PlayerInner({
   const ReactionsLayer = slots.ReactionOverlay ?? ReactionOverlay
   const RoomEnded = slots.RoomEndedView
   const themeVars = themeToCssVars(uiCtx.theme)
-  const { roomEnded, localParticipant } = useLiveRoomContext()
+  const { roomEnded, removedFromRoom, localParticipant } = useLiveRoomContext()
   const { participants, remoteParticipants } = useLiveParticipants()
   const { toggleScreenShare } = useLiveMedia()
   const coHostCtrl = useLiveCoHosts({ isHost: false, hostId })
@@ -327,6 +327,58 @@ function PlayerInner({
             onClick={() => {
               if (onLeaveUrl) window.location.href = onLeaveUrl
               else onRoomEnded?.()
+            }}
+            style={{
+              padding: '10px 18px',
+              borderRadius: lkTheme.radius,
+              border: 'none',
+              backgroundColor: lkTheme.primary,
+              color: lkTheme.primaryText,
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {t.returnHome}
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  if (removedFromRoom) {
+    return (
+      <div
+        dir={dir}
+        data-testid="lk-removed-from-room"
+        className={className}
+        style={{
+          ...themeVars,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100%',
+          width: '100%',
+          padding: 24,
+          boxSizing: 'border-box',
+          backgroundColor: lkTheme.bg,
+          color: lkTheme.text,
+          fontFamily: lkTheme.fontSans,
+          textAlign: 'center',
+          gap: 14,
+          ...style,
+        }}
+      >
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.removedFromRoomTitle}</h2>
+        <p style={{ margin: 0, color: lkTheme.textMuted, fontSize: 15, maxWidth: 360 }}>
+          {t.removedFromRoomMsg}
+        </p>
+        {onLeaveUrl && (
+          <button
+            type="button"
+            onClick={() => {
+              window.location.href = onLeaveUrl
             }}
             style={{
               padding: '10px 18px',
