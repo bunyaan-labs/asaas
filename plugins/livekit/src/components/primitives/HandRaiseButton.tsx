@@ -25,8 +25,8 @@ export function HandRaiseButton({ isRaised, onToggle, className, locale }: HandR
       style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         width: 44, height: 44, borderRadius: '50%', border: 'none',
-        backgroundColor: isRaised ? '#f59e0b' : lkTheme.surfaceSubtle,
-        color: lkTheme.text, cursor: 'pointer', fontSize: 20,
+        backgroundColor: isRaised ? lkTheme.accent : lkTheme.secondary,
+        color: isRaised ? lkTheme.accentText : lkTheme.secondaryText, cursor: 'pointer', fontSize: 20,
         transition: 'background-color 0.15s',
       }}
     >

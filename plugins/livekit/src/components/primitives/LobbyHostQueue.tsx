@@ -39,7 +39,8 @@ export function LobbyHostQueue({
         backgroundColor: lkTheme.surfaceElevated,
         borderRadius: 12,
         padding: 14,
-        color: lkTheme.text,
+        color: lkTheme.surfaceElevatedText,
+        fontFamily: lkTheme.fontSans,
         border: `1px solid ${lkTheme.border}`,
         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
         ...style,
@@ -56,7 +57,7 @@ export function LobbyHostQueue({
           marginBlockEnd: 10,
         }}
       >
-        <span style={{ fontSize: 13, fontWeight: 700, color: lkTheme.text }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: lkTheme.surfaceElevatedText }}>
           {t.waitingRoom} ({waitingParticipants.length})
         </span>
         {waitingParticipants.length > 1 && (
@@ -153,11 +154,12 @@ export function LobbyHostQueue({
                   padding: '6px 12px',
                   minHeight: 34,
                   fontSize: 12,
-                  backgroundColor: 'rgba(239,68,68,0.15)',
-                  color: lkTheme.danger,
-                  border: `1px solid ${lkTheme.danger}`,
+                  backgroundColor: lkTheme.danger,
+                  color: lkTheme.dangerText,
+                  border: 'none',
                   borderRadius: 6,
                   cursor: 'pointer',
+                  fontWeight: 600,
                   touchAction: 'manipulation',
                   WebkitTapHighlightColor: 'transparent',
                 }}
@@ -173,7 +175,7 @@ export function LobbyHostQueue({
                   minHeight: 34,
                   fontSize: 12,
                   backgroundColor: lkTheme.success,
-                  color: '#fff',
+                  color: lkTheme.successText,
                   border: 'none',
                   borderRadius: 6,
                   cursor: 'pointer',

@@ -1,26 +1,62 @@
 'use client'
 import React, { useState } from 'react'
 import { useLiveRoomContext } from './LiveRoomProvider'
+import { useLiveKitClient } from './LiveKitClientProvider'
 import { useLiveKitLocale } from '../i18n'
 import type { LiveKitLocale } from '../i18n'
 import { lkTheme } from '../theme'
 
 export interface LeaveButtonProps {
   onLeave?: () => void
+  onEndForAll?: () => Promise<void> | void
+  onAfterEndForAll?: () => void
   confirmLeave?: boolean
   isHost?: boolean
   className?: string
   locale?: LiveKitLocale
 }
 
-export function LeaveButton({ onLeave, confirmLeave = true, isHost = false, className, locale }: LeaveButtonProps) {
+export function LeaveButton({
+  onLeave,
+  onEndForAll,
+  onAfterEndForAll,
+  confirmLeave = true,
+  isHost = false,
+  className,
+  locale,
+}: LeaveButtonProps) {
   const ctx = useLiveRoomContext()
-  const { t, locale: resolvedLocale } = useLiveKitLocale(locale)
+  const client = useLiveKitClient()
+  const { t } = useLiveKitLocale(locale)
   const [confirming, setConfirming] = useState(false)
+  const [ending, setEnding] = useState(false)
 
   const doLeave = async () => {
     await ctx.disconnect()
     onLeave?.()
+  }
+
+  const doEndForAll = async () => {
+    setEnding(true)
+    try {
+      if (onEndForAll) {
+        await onEndForAll()
+      } else if (ctx.roomSlug) {
+        try {
+          await client.endRoom(ctx.roomSlug)
+        } catch {
+          // Room may already be ended on the server; still disconnect cleanly
+        }
+      }
+      await ctx.disconnect({ endedForAll: true })
+      if (onAfterEndForAll) {
+        onAfterEndForAll()
+      } else {
+        onLeave?.()
+      }
+    } finally {
+      setEnding(false)
+    }
   }
 
   if (confirming) {
@@ -29,23 +65,29 @@ export function LeaveButton({ onLeave, confirmLeave = true, isHost = false, clas
         {isHost && (
           <button
             type="button"
-            onClick={() => void doLeave()}
-            style={{ padding: '6px 12px', backgroundColor: lkTheme.danger, color: lkTheme.text, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
+            data-testid="lk-leave-end-for-all"
+            disabled={ending}
+            onClick={() => void doEndForAll()}
+            style={{ padding: '6px 12px', backgroundColor: lkTheme.danger, color: lkTheme.dangerText, border: 'none', borderRadius: 8, cursor: ending ? 'wait' : 'pointer', opacity: ending ? 0.65 : 1, fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
           >
-            {resolvedLocale === 'ar' ? 'إنهاء للجميع' : 'End for All'}
+            {t.endForAll}
           </button>
         )}
         <button
           type="button"
+          data-testid="lk-leave-only"
+          disabled={ending}
           onClick={() => void doLeave()}
-          style={{ padding: '6px 12px', backgroundColor: '#f97316', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
+          style={{ padding: '6px 12px', backgroundColor: lkTheme.secondary, color: lkTheme.secondaryText, border: 'none', borderRadius: 8, cursor: ending ? 'wait' : 'pointer', opacity: ending ? 0.65 : 1, fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
         >
-          {resolvedLocale === 'ar' ? 'مغادرة فقط' : 'Just Me'}
+          {t.leaveOnly}
         </button>
         <button
           type="button"
+          data-testid="lk-leave-cancel"
+          disabled={ending}
           onClick={() => setConfirming(false)}
-          style={{ padding: '6px 12px', backgroundColor: lkTheme.surfaceSubtle, color: lkTheme.text, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
+          style={{ padding: '6px 12px', backgroundColor: lkTheme.surfaceSubtle, color: lkTheme.text, border: `1px solid ${lkTheme.border}`, borderRadius: 8, cursor: ending ? 'wait' : 'pointer', opacity: ending ? 0.65 : 1, fontSize: 12, whiteSpace: 'nowrap', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
         >
           {t.cancel}
         </button>
@@ -62,7 +104,7 @@ export function LeaveButton({ onLeave, confirmLeave = true, isHost = false, clas
       aria-label={t.leave}
       style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-        padding: '8px 14px', backgroundColor: lkTheme.danger, color: lkTheme.text,
+        padding: '8px 14px', backgroundColor: lkTheme.danger, color: lkTheme.dangerText,
         border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 13,
         touchAction: 'manipulation',
         WebkitTapHighlightColor: 'transparent',

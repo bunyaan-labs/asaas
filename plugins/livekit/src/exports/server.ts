@@ -16,6 +16,7 @@ export {
   sendRoomData,
   sanitizePublicRoom,
   createAndProvisionLiveRoom,
+  markLiveRoomAsLiveIfScheduled,
   endLiveRoom,
   LiveKitServiceError,
 } from '../services/room.service'
@@ -57,6 +58,8 @@ export {
   maskLiveKitSecret,
   isEncryptedSecret,
   isMaskedSecret,
+  isMaskedPasswordPlaceholder,
+  stripPasswordMaskPlaceholder,
   hashRoomPassword,
   verifyRoomPassword,
 } from '../security/secrets'

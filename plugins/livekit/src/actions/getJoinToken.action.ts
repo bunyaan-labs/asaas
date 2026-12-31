@@ -1,6 +1,11 @@
 'use server'
 import { generateToken } from '../services/token.service'
-import { authorizeRoomJoin, resolveRoomBySlugOrName } from '../services/authz.service'
+import {
+  authorizeRoomJoin,
+  isRoomHostOrAdmin,
+  resolveRoomBySlugOrName,
+} from '../services/authz.service'
+import { markLiveRoomAsLiveIfScheduled } from '../services/room.service'
 import { writeLiveAuditLog } from '../services/audit.service'
 import type { ParticipantRole, TokenResponse } from '../types'
 import { getAuthenticatedActionContext } from './_actionAuth'
@@ -46,6 +51,10 @@ export async function getJoinTokenAction(options: {
     userRecord?.name ||
     userRecord?.email ||
     'Guest'
+
+  if (room.status === 'scheduled' && isRoomHostOrAdmin(user, room, config)) {
+    await markLiveRoomAsLiveIfScheduled({ payload, room })
+  }
 
   return generateToken({
     roomSlug: room.livekitRoomName as string,

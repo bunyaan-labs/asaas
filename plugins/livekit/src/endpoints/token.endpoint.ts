@@ -3,9 +3,11 @@ import { resolveRuntimeLiveKitConfig } from '../config'
 import { generateToken } from '../services/token.service'
 import {
   authorizeRoomJoin,
+  isRoomHostOrAdmin,
   resolveRequestUser,
   resolveRoomBySlugOrName,
 } from '../services/authz.service'
+import { markLiveRoomAsLiveIfScheduled } from '../services/room.service'
 import { getRequestClientMeta, writeLiveAuditLog } from '../services/audit.service'
 import type { LiveKitHealthResponse, ParticipantRole } from '../types'
 
@@ -142,6 +144,10 @@ export function createTokenEndpoints(basePath: string): Endpoint[] {
               ? metadata
               : {}),
             role: authz.role,
+          }
+
+          if (room.status === 'scheduled' && isRoomHostOrAdmin(user, room, config)) {
+            await markLiveRoomAsLiveIfScheduled({ payload: req.payload, room })
           }
 
           const tokenResponse = await generateToken({

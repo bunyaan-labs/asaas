@@ -71,8 +71,8 @@ export function LiveQnAPanel({
           style={{
             flex: 1,
             padding: '8px 12px',
-            backgroundColor: lkTheme.surfaceSubtle,
-            border: `1px solid ${lkTheme.border}`,
+            backgroundColor: lkTheme.bg,
+            border: `1px solid ${lkTheme.input}`,
             borderRadius: 8,
             color: lkTheme.text,
             fontSize: 13,

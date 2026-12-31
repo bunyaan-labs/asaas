@@ -47,7 +47,7 @@ export function LiveRoomLobby({
       className={className}
       style={{
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-        minHeight: 300, padding: 32, gap: 16, backgroundColor: lkTheme.surface, borderRadius: 16, color: lkTheme.text,
+        minHeight: 300, padding: 32, gap: 16, backgroundColor: lkTheme.surface, border: `1px solid ${lkTheme.border}`, borderRadius: 16, color: lkTheme.surfaceText, fontFamily: lkTheme.fontSans,
       }}
     >
       <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.readyToJoin}</h2>
@@ -62,8 +62,8 @@ export function LiveRoomLobby({
         maxLength={40}
         style={{
           width: '100%', maxWidth: 320, padding: '10px 14px',
-          borderRadius: 10, border: `1px solid ${lkTheme.border}`,
-          backgroundColor: lkTheme.surfaceSubtle, color: lkTheme.text, fontSize: 15, outline: 'none',
+          borderRadius: 10, border: `1px solid ${lkTheme.input}`,
+          backgroundColor: lkTheme.bg, color: lkTheme.text, fontSize: 15, outline: 'none',
         }}
       />
       <button

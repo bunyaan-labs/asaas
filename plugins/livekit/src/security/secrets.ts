@@ -43,6 +43,16 @@ export function isMaskedSecret(value?: string | null): boolean {
   return value.includes('•') || value.includes('…')
 }
 
+export function isMaskedPasswordPlaceholder(value?: string | null): boolean {
+  if (typeof value !== 'string') return false
+  const trimmed = value.trim()
+  return trimmed.length > 0 && /^[•·]+$/.test(trimmed)
+}
+
+export function stripPasswordMaskPlaceholder(value: string): string {
+  return value.replace(/^[•·]+|[•·]+$/g, '')
+}
+
 export function encryptLiveKitSecret(plain: string, masterKeyOverride?: string): string {
   if (!plain) return ''
   if (isEncryptedSecret(plain)) return plain
@@ -104,7 +114,7 @@ export function hashRoomPassword(plain: string): string {
   return `${PASSWORD_PREFIX}:${salt}:${derived}`
 }
 
-export function verifyRoomPassword(candidate: string, stored: string): boolean {
+function verifySingleRoomPassword(candidate: string, stored: string): boolean {
   if (!candidate || !stored) return false
   if (isHashedRoomPassword(stored)) {
     const [, salt, hashHex] = stored.split(':')
@@ -117,4 +127,14 @@ export function verifyRoomPassword(candidate: string, stored: string): boolean {
   const expectedDigest = createHash('sha256').update(stored, 'utf8').digest()
   const actualDigest = createHash('sha256').update(candidate, 'utf8').digest()
   return timingSafeEqual(expectedDigest, actualDigest)
+}
+
+export function verifyRoomPassword(candidate: string, stored: string): boolean {
+  if (!candidate || !stored) return false
+  if (verifySingleRoomPassword(candidate, stored)) return true
+  const trimmed = candidate.trim()
+  if (trimmed.length > 0 && trimmed !== candidate) {
+    return verifySingleRoomPassword(trimmed, stored)
+  }
+  return false
 }

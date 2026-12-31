@@ -69,8 +69,9 @@ export function CallButton({
         fontWeight: 600,
         fontSize: 13,
         backgroundColor:
-          variant === 'secondary' ? lkTheme.surfaceSubtle : lkTheme.success,
-        color: variant === 'secondary' ? lkTheme.text : '#fff',
+          variant === 'secondary' ? lkTheme.secondary : lkTheme.primary,
+        color: variant === 'secondary' ? lkTheme.secondaryText : lkTheme.primaryText,
+        fontFamily: lkTheme.fontSans,
       }}
     >
       <span aria-hidden="true">{icon}</span>

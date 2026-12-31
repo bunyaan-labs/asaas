@@ -58,6 +58,7 @@ export function ParticipantListSheet({
                 {p.isLocal && <span style={{ color: lkTheme.textMuted, fontSize: 11 }}>({t.you})</span>}
                 {isParticipantHost && (
                   <span
+                    className="lk-host-badge-inline"
                     data-testid="lk-host-badge"
                     style={{
                       display: 'inline-flex',
@@ -65,8 +66,8 @@ export function ParticipantListSheet({
                       gap: 3,
                       padding: '1px 6px',
                       borderRadius: 999,
-                      backgroundColor: '#f59e0b',
-                      color: '#0f172a',
+                      backgroundColor: lkTheme.primary,
+                      color: lkTheme.primaryText,
                       fontSize: 10,
                       fontWeight: 700,
                       lineHeight: 1.4,
@@ -94,8 +95,8 @@ export function ParticipantListSheet({
                       minHeight: 30,
                       fontSize: 11,
                       fontWeight: 600,
-                      backgroundColor: lkTheme.surfaceSubtle,
-                      color: canMuteThis ? lkTheme.text : lkTheme.textMuted,
+                      backgroundColor: canMuteThis ? lkTheme.secondary : lkTheme.surfaceSubtle,
+                      color: canMuteThis ? lkTheme.secondaryText : lkTheme.textMuted,
                       border: 'none',
                       borderRadius: 6,
                       cursor: canMuteThis ? 'pointer' : 'not-allowed',
@@ -118,7 +119,7 @@ export function ParticipantListSheet({
                       minHeight: 30,
                       fontSize: 11,
                       backgroundColor: lkTheme.danger,
-                      color: lkTheme.text,
+                      color: lkTheme.dangerText,
                       border: 'none',
                       borderRadius: 6,
                       cursor: 'pointer',

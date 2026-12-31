@@ -67,7 +67,8 @@ export function DeviceSettingsModal({
           maxHeight: '90dvh',
           overflowY: 'auto',
           boxSizing: 'border-box',
-          color: lkTheme.text,
+          color: lkTheme.surfaceElevatedText,
+          fontFamily: lkTheme.fontSans,
           border: `1px solid ${lkTheme.border}`,
         }}
       >
@@ -113,15 +114,22 @@ export function DeviceSettingsModal({
               style={{
                 width: '100%',
                 padding: '8px 12px',
-                backgroundColor: lkTheme.surfaceSubtle,
-                border: `1px solid ${lkTheme.border}`,
+                backgroundColor: lkTheme.bg,
+                border: `1px solid ${lkTheme.input}`,
                 borderRadius: 8,
                 color: lkTheme.text,
                 fontSize: 13,
               }}
             >
               {devices.map((d) => (
-                <option key={d.deviceId} value={d.deviceId}>
+                <option
+                  key={d.deviceId}
+                  value={d.deviceId}
+                  style={{
+                    backgroundColor: lkTheme.surfaceElevated,
+                    color: lkTheme.surfaceElevatedText,
+                  }}
+                >
                   {d.label}
                 </option>
               ))}
