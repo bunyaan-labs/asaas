@@ -2,6 +2,18 @@ import type { Header as HeaderType } from '@/payload-types'
 
 export type HeaderNavItemLink = NonNullable<NonNullable<HeaderType['navItems']>[number]>['link']
 
+export type HeaderNavChildItem = {
+  id?: string | null
+  link?: HeaderNavItemLink
+  description?: string | null
+}
+
+export type HeaderNavItem = {
+  id?: string | null
+  link?: HeaderNavItemLink
+  children: HeaderNavChildItem[]
+}
+
 export const getHrefFromLink = (link?: HeaderNavItemLink | null): string | null => {
   if (!link) return null
 
@@ -29,6 +41,108 @@ export const getLocalizedLabel = (label: any, locale: string): string => {
     return label[locale] || label.en || label.ar || ''
   }
   return ''
+}
+
+export const normalizeHeaderNavItems = (rawItems?: HeaderType['navItems'] | null): HeaderNavItem[] => {
+  if (!Array.isArray(rawItems)) return []
+
+  const normalized: HeaderNavItem[] = []
+
+  for (const rawItem of rawItems) {
+    if (!rawItem) continue
+
+    const rawChildren = Array.isArray((rawItem as any).children)
+      ? ((rawItem as any).children as Array<Record<string, any>>)
+      : []
+
+    const children: HeaderNavChildItem[] = rawChildren
+      .filter((child) => {
+        if (!child?.link) return false
+        const href = getHrefFromLink(child.link)
+        const label = getLocalizedLabel(child.link?.label, 'en').trim()
+        return Boolean(href || label)
+      })
+      .map((child) => ({
+        id: child.id ?? null,
+        link: child.link as HeaderNavItemLink,
+        description: typeof child.description === 'string' ? child.description : null,
+      }))
+
+    const link = rawItem.link as HeaderNavItemLink | undefined
+    const href = getHrefFromLink(link)
+    const label = getLocalizedLabel(link?.label, 'en').trim()
+
+    if (href || label || children.length > 0) {
+      normalized.push({
+        id: (rawItem as any).id ?? null,
+        link,
+        children,
+      })
+    }
+  }
+
+  return normalized
+}
+
+export const isHeaderDropdownItem = (item: HeaderNavItem): boolean =>
+  Array.isArray(item.children) && item.children.length > 0
+
+export const isHeaderNavItemActive = (pathname: string, item: HeaderNavItem): boolean => {
+  const parentHref = getHrefFromLink(item.link)
+  if (parentHref && isActiveHref(pathname, parentHref)) return true
+
+  return item.children.some((child) => {
+    const childHref = getHrefFromLink(child.link)
+    return Boolean(childHref && isActiveHref(pathname, childHref))
+  })
+}
+
+export const hasHeaderDrawerContent = ({
+  navItems,
+  ctas,
+  showSearch,
+  showLanguage,
+  showCurrency,
+  showThemeModes,
+  languages,
+  currencies,
+}: {
+  navItems: HeaderNavItem[]
+  ctas: Array<any>
+  showSearch: boolean
+  showLanguage: boolean
+  showCurrency: boolean
+  showThemeModes: boolean
+  languages: string[]
+  currencies: string[]
+}): boolean => {
+  const hasVisibleNavItems = navItems.some((item) => {
+    if (isHeaderDropdownItem(item)) return true
+    const href = getHrefFromLink(item.link)
+    const label = getLocalizedLabel(item.link?.label, 'en').trim()
+    return Boolean(href || label)
+  })
+
+  const hasVisibleCtas =
+    Array.isArray(ctas) &&
+    ctas.some((cta) => Boolean(getHrefFromLink(cta?.button?.link) || cta?.button?.link?.onClick))
+
+  const hasLanguageControl = Boolean(showLanguage)
+  const hasCurrencyControl = Boolean(showCurrency && currencies.length > 0)
+  const hasThemeControl = Boolean(showThemeModes)
+  const hasSearchControl = Boolean(showSearch)
+
+  // Unused param retained in signature for explicit caller parity
+  void languages
+
+  return (
+    hasVisibleNavItems ||
+    hasVisibleCtas ||
+    hasSearchControl ||
+    hasLanguageControl ||
+    hasCurrencyControl ||
+    hasThemeControl
+  )
 }
 
 export interface HeaderCtaVisualProps {

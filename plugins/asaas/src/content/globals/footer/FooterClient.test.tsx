@@ -206,4 +206,15 @@ describe('FooterClient responsive layout and centering', () => {
     expect(html).toContain('--footer-logo-light-display')
     expect(html).toContain('--footer-logo-dark-display')
   })
+
+  it('returns empty markup when hideFooter is true', () => {
+    const html = renderToStaticMarkup(
+      <FooterClient
+        footerData={{ hideFooter: true, sections: [buildMenuSection('company', 'Company')] } as any}
+        logoURL={null}
+        siteName="Asaas"
+      />,
+    )
+    expect(html).toBe('')
+  })
 })

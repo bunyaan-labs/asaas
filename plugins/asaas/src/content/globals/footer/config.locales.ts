@@ -3,6 +3,14 @@ export const footerLocales = {
     en: 'Show Site Name',
     ar: 'عرض اسم الموقع',
   },
+  labelHideFooter: {
+    en: 'Hide Footer',
+    ar: 'إخفاء الفوتر',
+  },
+  descriptionHideFooter: {
+    en: 'When enabled, the footer will not be rendered on the frontend.',
+    ar: 'عند التفعيل، لن يتم عرض الفوتر في الواجهة الأمامية.',
+  },
   labelAbout: {
     en: 'About',
     ar: 'عن الشركة',

@@ -65,6 +65,10 @@ export function FooterClient({
   const { t, locale } = useLocale()
   const { settings } = useAppSettings()
 
+  if ((footerData as any)?.hideFooter === true) {
+    return null
+  }
+
   const about = footerData?.about || null
 
   // Both Contact Block and Footer strictly read contact details from Website Settings (Contact Info tab)

@@ -24,6 +24,10 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
   /* Storing the value in a useState to avoid hydration errors */
   const { headerTheme } = useHeaderTheme()
 
+  if ((data as any)?.hideHeader === true) {
+    return null
+  }
+
   const { variant, showSiteName } = data
 
   if (variant === 'A' || variant === 'B' || variant === 'C') {
