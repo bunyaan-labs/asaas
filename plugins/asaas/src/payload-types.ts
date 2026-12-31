@@ -11061,6 +11061,7 @@ export interface Theme {
  */
 export interface Header {
   id: string;
+  hideHeader?: boolean | null;
   variant?: ('A' | 'B' | 'C') | null;
   showSiteName?: boolean | null;
   showSearch?: boolean | null;
@@ -11068,6 +11069,7 @@ export interface Header {
   showCurrency?: boolean | null;
   showCart?: boolean | null;
   showThemeModes?: boolean | null;
+  showNotifications?: boolean | null;
   navItems?:
     | {
         link?: {
@@ -11085,6 +11087,27 @@ export interface Header {
           url?: string | null;
           label?: string | null;
         };
+        children?:
+          | {
+              link?: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: string | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: string | Post;
+                    } | null);
+                url?: string | null;
+                label?: string | null;
+              };
+              description?: string | null;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -11131,6 +11154,7 @@ export interface Header {
  */
 export interface Footer {
   id: string;
+  hideFooter?: boolean | null;
   showSiteName?: boolean | null;
   about?: string | null;
   copyright?: string | null;

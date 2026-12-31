@@ -9,9 +9,9 @@ import { BrandLogo } from '@/content/globals/shared/BrandLogo'
 import { CurrencyMenu } from './CurrencyMenu'
 import { LanguageMenu } from './LanguageMenu'
 import { HeaderMenuDrawer } from './HeaderMenuDrawer'
+import { HeaderNavItems } from './HeaderNavItems'
 import {
   getHrefFromLink,
-  isActiveHref,
   getLocalizedLabel,
   resolveHeaderCtaButtonProps,
 } from './shared'
@@ -77,28 +77,12 @@ export const HeaderNavVariantA: React.FC<HeaderNavVariantProps> = ({
           </div>
 
           <div className="hidden xl:flex items-center gap-8">
-            {navItems.map(({ link }, i) => {
-              const href = getHrefFromLink(link)
-              const active = href ? isActiveHref(pathname, href) : false
-              return (
-                <span key={i} className="relative group">
-                  {href ? (
-                    <CMSLink
-                      {...link}
-                      appearance="inline"
-                      className={`text-[14px] text-current transition-opacity ${
-                        active ? 'opacity-100 font-semibold' : 'font-medium opacity-85 hover:opacity-100'
-                      }`}
-                    />
-                  ) : null}
-                  <span
-                    className={`absolute -bottom-1 left-0 h-0.5 rounded-full bg-current transition-all duration-200 ${
-                      active ? 'w-full' : 'w-0 group-hover:w-full'
-                    }`}
-                  />
-                </span>
-              )
-            })}
+            <HeaderNavItems
+              navItems={navItems}
+              pathname={pathname}
+              locale={locale}
+              dir={dir}
+            />
           </div>
 
           <div className="hidden xl:flex items-center gap-2">

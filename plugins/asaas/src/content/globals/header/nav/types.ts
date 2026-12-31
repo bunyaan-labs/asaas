@@ -1,6 +1,6 @@
 import type React from 'react'
 
-import type { HeaderNavItemLink } from './shared'
+import type { HeaderNavItem } from './shared'
 import type { Header as HeaderType } from '@/payload-types'
 
 export type HeaderNavVariantProps = {
@@ -9,7 +9,7 @@ export type HeaderNavVariantProps = {
   siteTitle?: string | null
   showSiteTitle: boolean
   pathname: string
-  navItems: { link: HeaderNavItemLink }[]
+  navItems: HeaderNavItem[]
   ctas: NonNullable<HeaderType['ctas']>
   showSearch: boolean
   showLanguage: boolean

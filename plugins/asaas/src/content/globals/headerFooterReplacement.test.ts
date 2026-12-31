@@ -253,4 +253,29 @@ describe('Header & Footer Global Replacement (Reference API)', () => {
     expect(builtHeader.access?.read).toBe(customRead)
     expect(builtHeader.access?.update).toBeTypeOf('function')
   })
+
+  it('includes hideHeader/hideFooter defaults and 1-level sortable dropdown children in Header schema', () => {
+    const hideHeaderField = headerFields.find((f: any) => f.name === 'hideHeader') as any
+    expect(hideHeaderField).toBeDefined()
+    expect(hideHeaderField.type).toBe('checkbox')
+    expect(hideHeaderField.defaultValue).toBe(false)
+
+    const navItemsField = headerFields.find((f: any) => f.name === 'navItems') as any
+    expect(navItemsField).toBeDefined()
+    expect(navItemsField.type).toBe('array')
+    expect(navItemsField.admin?.isSortable).toBe(true)
+
+    const childrenField = navItemsField.fields.find((f: any) => f.name === 'children') as any
+    expect(childrenField).toBeDefined()
+    expect(childrenField.type).toBe('array')
+    expect(childrenField.admin?.isSortable).toBe(true)
+    // Strictly 1 level deep — no nested children inside children
+    expect(childrenField.fields.find((f: any) => f.name === 'children')).toBeUndefined()
+
+    const firstRow = footerFields[0] as any
+    const hideFooterField = firstRow?.fields?.find((f: any) => f.name === 'hideFooter') as any
+    expect(hideFooterField).toBeDefined()
+    expect(hideFooterField.type).toBe('checkbox')
+    expect(hideFooterField.defaultValue).toBe(false)
+  })
 })
