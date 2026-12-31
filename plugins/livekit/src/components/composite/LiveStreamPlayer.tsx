@@ -2,11 +2,18 @@
 import React, { useState } from 'react'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
+import { ScreenShareView } from '../primitives/ScreenShareView'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveChat } from '../../hooks/useLiveChat'
 import { LIVEKIT_REACTIONS, useLiveReactions } from '../../hooks/useLiveReactions'
+import { findActiveScreenSharer } from '../../utils/screenShare'
+import {
+  countBroadcastViewers,
+  isHostParticipant,
+  selectPrimaryBroadcaster,
+} from '../../utils/participantRole'
 import { lkTheme, themeToCssVars } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 import { renderLiveKitIcon } from '../icons'
@@ -27,6 +34,7 @@ export interface LiveStreamPlayerProps extends LiveKitUICustomizationProps {
   enableReactions?: boolean
   showViewerCount?: boolean
   showFeaturedProducts?: boolean
+  hostId?: string
   onLeaveUrl?: string
   onRoomEnded?: () => void
   locale?: LiveKitLocale
@@ -36,6 +44,7 @@ function PlayerInner({
   enableChat,
   enableReactions,
   showViewerCount,
+  hostId,
   onLeaveUrl,
   onRoomEnded,
   locale: explicitLocale,
@@ -47,6 +56,7 @@ function PlayerInner({
   const resolvedIcons = useLiveKitIcons()
   const slots = useLiveKitComponents()
   const Tile = slots.ParticipantTile ?? ParticipantTile
+  const ScreenShare = slots.ScreenShareView ?? ScreenShareView
   const ChatBox = slots.LiveChatBox ?? LiveChatBox
   const ReactionsLayer = slots.ReactionOverlay ?? ReactionOverlay
   const RoomEnded = slots.RoomEndedView
@@ -61,8 +71,9 @@ function PlayerInner({
   const showUnreadBadge = !showChat && unreadCount > 0
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
 
-  const broadcaster = remoteParticipants[0] ?? null
-  const viewerCount = participants.length
+  const screenSharer = findActiveScreenSharer(remoteParticipants)
+  const broadcaster = selectPrimaryBroadcaster(remoteParticipants, { hostId })
+  const viewerCount = countBroadcastViewers(participants, { hostId })
 
   if (roomEnded) {
     if (RoomEnded) {
@@ -157,11 +168,35 @@ function PlayerInner({
       <style>{LIVEKIT_RESPONSIVE_CSS}</style>
       {/* Video */}
       <div style={{ flex: 1, minWidth: 0, minHeight: 0, position: 'relative' }}>
-        {broadcaster ? (
+        {screenSharer ? (
+          <div
+            className="lk-conference-stage lk-conference-split"
+            style={{ width: '100%', height: '100%', overflow: 'hidden' }}
+          >
+            <ScreenShare
+              participant={screenSharer}
+              locale={locale}
+              className="lk-conference-split-main"
+            />
+            {broadcaster && (
+              <div className="lk-conference-filmstrip">
+                <Tile
+                  participant={broadcaster}
+                  isHost={isHostParticipant(broadcaster, { hostId })}
+                  activeReaction={activeByParticipant[broadcaster.identity] ?? null}
+                  showNameTag
+                  locale={locale}
+                  style={{ aspectRatio: '4/3' }}
+                />
+              </div>
+            )}
+          </div>
+        ) : broadcaster ? (
           <Tile
             participant={broadcaster}
+            isHost={isHostParticipant(broadcaster, { hostId })}
             activeReaction={activeByParticipant[broadcaster.identity] ?? null}
-            showNameTag={false}
+            showNameTag
             locale={locale}
             style={{ width: '100%', height: '100%', borderRadius: 0 }}
           />
@@ -191,6 +226,7 @@ function PlayerInner({
             display: 'flex',
             gap: 8,
             alignItems: 'center',
+            zIndex: 25,
           }}
         >
           <span
@@ -207,7 +243,8 @@ function PlayerInner({
           </span>
           {showViewerCount && (
             <span
-              aria-label={`${viewerCount} viewers`}
+              data-testid="lk-stream-viewer-count"
+              aria-label={`${viewerCount} ${t.viewers}`}
               style={{
                 backgroundColor: lkTheme.overlay,
                 color: lkTheme.overlayText,

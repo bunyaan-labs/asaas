@@ -119,6 +119,7 @@ export default async function RoomPage({ params, searchParams }: RoomPageProps) 
       hasPassword={typeof room.password === 'string' && room.password.length > 0}
       hasCredentials={connection.configured}
       serverUrl={connection.serverUrl}
+      isSignedIn={Boolean(user)}
       canEndRoom={canEndRoom}
       hostId={hostId ?? undefined}
       defaultDisplayName={user?.name || user?.email || ''}

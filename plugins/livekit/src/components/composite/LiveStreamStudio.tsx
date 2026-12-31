@@ -10,11 +10,18 @@ import { CameraToggle } from '../primitives/CameraToggle'
 import { ScreenShareToggle } from '../primitives/ScreenShareToggle'
 import { LeaveButton } from '../primitives/LeaveButton'
 import { LiveChatBox } from '../primitives/LiveChatBox'
+import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveMedia } from '../../hooks/useLiveMedia'
 import { useLiveChat } from '../../hooks/useLiveChat'
 import { useLiveEgress } from '../../hooks/useLiveEgress'
+import { useLiveReactions } from '../../hooks/useLiveReactions'
 import { findActiveScreenSharer } from '../../utils/screenShare'
+import {
+  countBroadcastViewers,
+  getStreamStageParticipants,
+  isHostParticipant,
+} from '../../utils/participantRole'
 import { lkTheme, themeToCssVars } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 import { renderLiveKitIcon } from '../icons'
@@ -32,6 +39,9 @@ export interface LiveStreamStudioProps extends LiveKitUICustomizationProps {
   token?: string
   serverUrl?: string
   isHost?: boolean
+  hostId?: string
+  showViewerCount?: boolean
+  enableReactions?: boolean
   allowMultistream?: boolean
   onLeaveUrl?: string
   onLeave?: () => void
@@ -42,6 +52,9 @@ export interface LiveStreamStudioProps extends LiveKitUICustomizationProps {
 function StudioInner({
   slug,
   isHost = false,
+  hostId,
+  showViewerCount = true,
+  enableReactions = true,
   onLeaveUrl,
   onLeave,
   onRoomEnded,
@@ -61,6 +74,7 @@ function StudioInner({
   const ScreenShareBtn = slots.ScreenShareToggle ?? ScreenShareToggle
   const Leave = slots.LeaveButton ?? LeaveButton
   const ChatBox = slots.LiveChatBox ?? LiveChatBox
+  const ReactionsLayer = slots.ReactionOverlay ?? ReactionOverlay
   const RoomEnded = slots.RoomEndedView
   const RoomLeft = slots.RoomLeftView
   const themeVars = themeToCssVars(uiCtx.theme)
@@ -77,7 +91,18 @@ function StudioInner({
   const { participants, remoteParticipants } = useLiveParticipants()
   const { toggleScreenShare } = useLiveMedia()
   const screenSharer = findActiveScreenSharer(remoteParticipants, localParticipant)
+  const stageParticipants = getStreamStageParticipants(participants, {
+    hostId,
+    isLocalHost: isHost,
+  })
+  const viewerCount = countBroadcastViewers(participants, {
+    hostId,
+    isLocalHost: isHost,
+  })
   const { unreadCount } = useLiveChat()
+  const { reactions, activeByParticipant } = useLiveReactions({
+    enabled: enableReactions,
+  })
   const { isRecording, startRecording, stopRecording } = useLiveEgress()
   const [showChat, setShowChat] = useState(false)
   const showUnreadBadge = !showChat && unreadCount > 0
@@ -326,36 +351,114 @@ function StudioInner({
             )}
           </div>
         )}
-        {screenSharer ? (
-          <div className="lk-conference-stage lk-conference-split" style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-            <ScreenShare
-              participant={screenSharer}
-              locale={locale}
-              onStopSharing={screenSharer.isLocal ? () => void toggleScreenShare() : undefined}
-              className="lk-conference-split-main"
-            />
-            <div className="lk-conference-filmstrip">
-              {participants.map((p) => (
-                <Tile key={p.identity} participant={p} locale={locale} style={{ aspectRatio: '4/3' }} />
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'relative',
+            overflow: 'hidden',
+          }}
+        >
+          {screenSharer ? (
+            <div className="lk-conference-stage lk-conference-split" style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <ScreenShare
+                participant={screenSharer}
+                locale={locale}
+                onStopSharing={screenSharer.isLocal ? () => void toggleScreenShare() : undefined}
+                className="lk-conference-split-main"
+              />
+              <div className="lk-conference-filmstrip">
+                {stageParticipants.map((p) => (
+                  <Tile
+                    key={p.identity}
+                    participant={p}
+                    isHost={isHostParticipant(p, { hostId, isLocalHost: isHost })}
+                    activeReaction={activeByParticipant[p.identity] ?? null}
+                    locale={locale}
+                    style={{ aspectRatio: '4/3' }}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div
+              className="lk-conference-stage lk-studio-grid"
+              style={
+                {
+                  flex: 1,
+                  minHeight: 0,
+                  '--lk-cols-desktop': String(Math.min(stageParticipants.length || 1, 2)),
+                } as React.CSSProperties
+              }
+            >
+              {stageParticipants.map((p) => (
+                <Tile
+                  key={p.identity}
+                  participant={p}
+                  isHost={isHostParticipant(p, { hostId, isLocalHost: isHost })}
+                  activeReaction={activeByParticipant[p.identity] ?? null}
+                  locale={locale}
+                />
               ))}
             </div>
-          </div>
-        ) : (
+          )}
+
+          {/* Live badge + viewer count */}
           <div
-            className="lk-conference-stage lk-studio-grid"
-            style={
-              {
-                flex: 1,
-                minHeight: 0,
-                '--lk-cols-desktop': String(Math.min(participants.length || 1, 2)),
-              } as React.CSSProperties
-            }
+            style={{
+              position: 'absolute',
+              top: 12,
+              insetInlineStart: 12,
+              display: 'flex',
+              gap: 8,
+              alignItems: 'center',
+              zIndex: 25,
+            }}
           >
-            {participants.map((p) => (
-              <Tile key={p.identity} participant={p} locale={locale} />
-            ))}
+            <span
+              style={{
+                backgroundColor: lkTheme.danger,
+                color: lkTheme.dangerText,
+                padding: '2px 8px',
+                borderRadius: 4,
+                fontWeight: 700,
+                fontSize: 12,
+              }}
+            >
+              {t.live}
+            </span>
+            {showViewerCount && (
+              <span
+                data-testid="lk-stream-viewer-count"
+                aria-label={`${viewerCount} ${t.viewers}`}
+                style={{
+                  backgroundColor: lkTheme.overlay,
+                  color: lkTheme.overlayText,
+                  padding: '2px 8px',
+                  borderRadius: 4,
+                  fontSize: 12,
+                }}
+              >
+                <span aria-hidden="true">👁 </span>
+                {viewerCount}
+              </span>
+            )}
           </div>
-        )}
+
+          {enableReactions && (
+            <ReactionsLayer
+              reactions={reactions.map((r) => ({
+                id: r.id,
+                emoji: r.emoji,
+                sender: r.senderName,
+                lanePercent: r.lanePercent,
+                swayPx: r.swayPx,
+              }))}
+            />
+          )}
+        </div>
 
         {/* Controls */}
         <div style={{ borderTop: `1px solid ${lkTheme.border}`, flexShrink: 0, position: 'relative', zIndex: 20, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>

@@ -101,11 +101,11 @@ export default async function LiveKitDemoHomePage() {
 
         <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">LiveKit Demo Hub</h1>
         <p className="max-w-2xl text-sm opacity-90 sm:text-base">
-          A minimal developer reference app for <strong>conference rooms</strong> and{' '}
-          <strong>1:1 audio/video calls</strong> powered by{' '}
+          A minimal developer reference app for <strong>conference rooms</strong>,{' '}
+          <strong>live broadcasts</strong>, and <strong>1:1 audio/video calls</strong> powered by{' '}
           <code className="rounded bg-primary-foreground/15 px-1.5 py-0.5 text-xs">@bunyaan/payload-livekit</code>{' '}
-          and its zero-dependency headless SDK. Admins can create rooms below, while members and
-          the public can join and test live media across browser tabs.
+          and its zero-dependency headless SDK. Admins can create rooms or start broadcasts below,
+          while members and the public can join and watch across browser tabs.
         </p>
 
         <div className="flex flex-wrap gap-2 pt-2 sm:gap-3">
@@ -201,14 +201,16 @@ export default async function LiveKitDemoHomePage() {
         </p>
       </section>
 
-      {/* ── Create Your Own Conference Room ─────────────────────────────────── */}
+      {/* ── Create Your Own Conference Room or Live Broadcast ──────────────── */}
       <section className="flex flex-col gap-3">
         <div>
-          <h2 className="text-xl font-bold text-foreground">Create a Conference Room</h2>
+          <h2 className="text-xl font-bold text-foreground">
+            Create a Conference Room or Live Broadcast
+          </h2>
           <p className="text-sm text-muted-foreground">
-            Room creation is restricted to administrators via{' '}
-            <code className="rounded bg-muted px-1">livekitClient.createRoom()</code>. Members
-            and public visitors can join existing rooms below.
+            Room and broadcast creation is restricted to administrators via{' '}
+            <code className="rounded bg-muted px-1">livekitClient.createRoom()</code>. Choose
+            Public or Members Only when launching a live broadcast.
           </p>
         </div>
         <CreateRoomForm
@@ -218,13 +220,13 @@ export default async function LiveKitDemoHomePage() {
         />
       </section>
 
-      {/* ── Existing Conference Rooms ───────────────────────────────────────── */}
+      {/* ── Existing Conference Rooms & Live Broadcasts ────────────────────── */}
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
           <div>
-            <h2 className="text-xl font-bold text-foreground">Conference Rooms</h2>
+            <h2 className="text-xl font-bold text-foreground">Active Rooms &amp; Live Broadcasts</h2>
             <p className="text-sm text-muted-foreground">
-              Active and scheduled rooms stored in{' '}
+              Active and scheduled sessions stored in{' '}
               <code className="rounded bg-muted px-1">live-rooms</code>.
             </p>
           </div>
@@ -243,9 +245,11 @@ export default async function LiveKitDemoHomePage() {
           </div>
         ) : rooms.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
-            <p className="font-semibold text-card-foreground">No active or scheduled conference rooms</p>
+            <p className="font-semibold text-card-foreground">
+              No active or scheduled rooms or live broadcasts
+            </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Sign in as an admin to create your first room above, or run{' '}
+              Sign in as an admin to create a conference room or start a live broadcast above, or run{' '}
               <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">
                 pnpm --filter @asaas/livekit-demo seed --pages
               </code>{' '}
@@ -258,6 +262,7 @@ export default async function LiveKitDemoHomePage() {
               const title = resolveTitle(room.title, room.slug)
               const hasPassword = Boolean(room.password)
               const hasWaitingRoom = Boolean(room.settings?.enableWaitingRoom)
+              const isBroadcast = room.roomType === 'stream'
               const hostId =
                 typeof room.host === 'string'
                   ? room.host
@@ -266,6 +271,34 @@ export default async function LiveKitDemoHomePage() {
                     : null
               const isRoomHost =
                 isAdmin || Boolean(currentUserId && hostId && currentUserId === hostId)
+              const typeLabel = isBroadcast
+                ? 'Live Broadcast'
+                : room.roomType === 'audio_room'
+                  ? 'Audio Room'
+                  : room.roomType === 'conference'
+                    ? 'Conference'
+                    : room.roomType
+              const accessLabel =
+                room.access === 'members_only'
+                  ? 'Members only'
+                  : room.access === 'public' || !room.access
+                    ? 'Public'
+                    : room.access
+              const roomHref =
+                isBroadcast && isRoomHost
+                  ? `/rooms/${encodeURIComponent(room.slug)}?mode=studio`
+                  : `/rooms/${encodeURIComponent(room.slug)}`
+              const ctaLabel = isBroadcast
+                ? isRoomHost && room.status === 'scheduled'
+                  ? 'Start Broadcast'
+                  : isRoomHost && room.status === 'live'
+                    ? 'Open Studio'
+                    : 'Watch Broadcast'
+                : isRoomHost && room.status === 'scheduled'
+                  ? 'Start Conference'
+                  : isRoomHost && room.status === 'live'
+                    ? 'Rejoin Conference'
+                    : 'Join Conference'
               return (
                 <article
                   key={room.id}
@@ -273,8 +306,14 @@ export default async function LiveKitDemoHomePage() {
                 >
                   <div className="flex min-w-0 flex-col gap-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="rounded-full bg-muted px-2.5 py-0.5 font-semibold text-foreground">
-                        {room.roomType === 'conference' ? 'Conference' : room.roomType}
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                          isBroadcast
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-muted text-foreground'
+                        }`}
+                      >
+                        {typeLabel}
                       </span>
                       <span
                         className={`rounded-full px-2.5 py-0.5 font-semibold uppercase ${
@@ -292,14 +331,14 @@ export default async function LiveKitDemoHomePage() {
                     <h3 className="break-words text-lg font-semibold text-card-foreground">{title}</h3>
                     <div className="flex flex-wrap gap-1.5 text-[11px] text-muted-foreground">
                       <span className="rounded bg-muted px-2 py-0.5 text-foreground">
-                        {room.access === 'members_only' ? 'Members only' : room.access || 'public'}
+                        {accessLabel}
                       </span>
                       {hasPassword && (
                         <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-900">
                           Password protected
                         </span>
                       )}
-                      {hasWaitingRoom && (
+                      {hasWaitingRoom && !isBroadcast && (
                         <span className="rounded bg-accent px-2 py-0.5 text-accent-foreground">
                           Waiting room
                         </span>
@@ -312,14 +351,10 @@ export default async function LiveKitDemoHomePage() {
 
                   <div className="flex flex-wrap gap-2">
                     <Link
-                      href={`/rooms/${encodeURIComponent(room.slug)}`}
+                      href={roomHref}
                       className="flex-1 rounded-lg bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground hover:opacity-90 sm:flex-none sm:py-1.5"
                     >
-                      {isRoomHost && room.status === 'scheduled'
-                        ? 'Start Conference'
-                        : isRoomHost && room.status === 'live'
-                          ? 'Rejoin Conference'
-                          : 'Join Conference'}
+                      {ctaLabel}
                     </Link>
                     <CopyInviteButton slug={room.slug} label="Copy Link" />
                   </div>

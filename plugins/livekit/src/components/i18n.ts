@@ -101,6 +101,7 @@ export const LIVEKIT_STRINGS = {
     recordingSaved: 'Recording saved to your device',
     recordingUnsupported: 'Local recording is not supported in this browser.',
     downloadRecording: 'Download',
+    viewers: 'viewers',
   },
   ar: {
     send: 'إرسال',
@@ -198,6 +199,7 @@ export const LIVEKIT_STRINGS = {
     recordingSaved: 'تم حفظ التسجيل على جهازك',
     recordingUnsupported: 'التسجيل المحلي غير مدعوم في هذا المتصفح.',
     downloadRecording: 'تنزيل',
+    viewers: 'مشاهد',
   },
 } as const
 
