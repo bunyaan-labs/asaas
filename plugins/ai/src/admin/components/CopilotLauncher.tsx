@@ -1,8 +1,30 @@
 'use client'
 
 import { createPortal } from 'react-dom'
-import { useEffect, useRef, useState } from 'react'
-import { useCopilotActions, useCopilotState } from './CopilotProvider'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import * as PayloadUI from '@payloadcms/ui'
+import {
+  COPILOT_WELCOME_SHOWN_KEY,
+  useCopilotActions,
+  useCopilotState,
+} from './CopilotProvider'
+
+/**
+ * Builds a non-sensitive per-login session key so the welcome popup shows once
+ * for every fresh admin login (never storing the full JWT token).
+ */
+export function buildLoginWelcomeKey(
+  userId: string | number | undefined,
+  token?: string | null,
+): string {
+  const idPart = userId != null && String(userId).trim() ? String(userId).trim() : 'admin'
+  if (typeof token === 'string' && token.trim().length > 0) {
+    return `${idPart}:${token.trim().slice(-24)}`
+  }
+  return `${idPart}:session`
+}
+
+const WELCOME_AUTO_DISMISS_MS = 15_000
 
 // ─── Styles ──────────────────────────────────────────────────────────────────
 
@@ -119,11 +141,50 @@ export function CopilotLauncher() {
   const [isReady, setIsReady] = useState(false)
   const [mounted, setMounted] = useState(false)
   const [showTooltip, setShowTooltip] = useState(false)
+  const [showWelcomePopup, setShowWelcomePopup] = useState(false)
+  const [isRtl, setIsRtl] = useState(false)
   const btnRef = useRef<HTMLButtonElement>(null)
+  const welcomeHoveredRef = useRef(false)
+  const welcomeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  let authUser: { id?: string | number } | null | undefined
+  let authToken: string | undefined
+  try {
+    const useAuthHook = (PayloadUI as Record<string, any>)?.useAuth
+    const auth = typeof useAuthHook === 'function' ? useAuthHook() : undefined
+    authUser = auth?.user
+    authToken = typeof auth?.token === 'string' ? auth.token : undefined
+  } catch {
+    authUser = undefined
+    authToken = undefined
+  }
+
+  const clearWelcomeTimer = useCallback(() => {
+    if (welcomeTimerRef.current) {
+      clearTimeout(welcomeTimerRef.current)
+      welcomeTimerRef.current = null
+    }
+  }, [])
+
+  const scheduleWelcomeDismiss = useCallback(() => {
+    clearWelcomeTimer()
+    welcomeTimerRef.current = setTimeout(() => {
+      if (!welcomeHoveredRef.current) {
+        setShowWelcomePopup(false)
+      }
+    }, WELCOME_AUTO_DISMISS_MS)
+  }, [clearWelcomeTimer])
 
   // Wait for document.body to be available (prevents SSR mismatch)
   useEffect(() => {
     setMounted(true)
+    if (typeof document !== 'undefined') {
+      const html = document.documentElement
+      setIsRtl(
+        html.getAttribute('dir')?.toLowerCase() === 'rtl' ||
+          Boolean(html.getAttribute('lang')?.toLowerCase().startsWith('ar')),
+      )
+    }
   }, [])
 
   // Check whether any AI provider is configured & enabled
@@ -142,6 +203,35 @@ export function CopilotLauncher() {
     }
   }, [])
 
+  // Show a compact welcome popup once per admin login when the AI icon is visible
+  useEffect(() => {
+    if (!mounted || !isReady || isOpen || typeof window === 'undefined') return
+    try {
+      const sessionKey = buildLoginWelcomeKey(authUser?.id, authToken)
+      if (sessionStorage.getItem(COPILOT_WELCOME_SHOWN_KEY) !== sessionKey) {
+        sessionStorage.setItem(COPILOT_WELCOME_SHOWN_KEY, sessionKey)
+        setShowWelcomePopup(true)
+        scheduleWelcomeDismiss()
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [mounted, isReady, isOpen, authUser?.id, authToken, scheduleWelcomeDismiss])
+
+  // Dismiss welcome popup immediately when the full panel opens
+  useEffect(() => {
+    if (isOpen) {
+      clearWelcomeTimer()
+      setShowWelcomePopup(false)
+    }
+  }, [isOpen, clearWelcomeTimer])
+
+  useEffect(() => {
+    return () => {
+      clearWelcomeTimer()
+    }
+  }, [clearWelcomeTimer])
+
   // Ctrl+K / Cmd+K keyboard shortcut
   useEffect(() => {
     if (!isReady) return
@@ -155,34 +245,185 @@ export function CopilotLauncher() {
     return () => window.removeEventListener('keydown', handler)
   }, [isReady, setIsOpen])
 
+  const handleDismissWelcome = () => {
+    clearWelcomeTimer()
+    setShowWelcomePopup(false)
+  }
+
+  const handleOpenFromWelcome = () => {
+    clearWelcomeTimer()
+    setShowWelcomePopup(false)
+    setIsOpen(true)
+  }
+
   // The component is placed in admin.components.actions (navbar) but renders
   // nothing there — all visible UI goes through the portal below.
   if (!mounted || !isReady) return null
 
-  return createPortal(
-    <button
-      ref={btnRef}
-      type="button"
-      aria-label={isOpen ? 'Close AI Copilot' : 'Open AI Copilot (Ctrl+K)'}
-      aria-expanded={isOpen}
-      className="ai-copilot-fab"
-      onClick={() => setIsOpen((v) => !v)}
-      onMouseEnter={() => setShowTooltip(true)}
-      onMouseLeave={() => setShowTooltip(false)}
-      onFocus={() => setShowTooltip(true)}
-      onBlur={() => setShowTooltip(false)}
-      style={fabStyle(isOpen)}
-    >
-      {isOpen ? <CloseIcon /> : <SparkleIcon />}
+  const horizontalAnchor: React.CSSProperties = isRtl ? { left: '28px' } : { right: '28px' }
 
-      {/* Tooltip */}
-      {showTooltip && !isOpen && (
-        <span role="tooltip" style={tooltipStyle}>
-          AI Copilot
-          <span aria-hidden="true" style={tooltipArrowStyle} />
-        </span>
+  return createPortal(
+    <>
+      {showWelcomePopup && !isOpen && (
+        <div
+          data-testid="ai-copilot-welcome-popup"
+          role="status"
+          aria-live="polite"
+          onMouseEnter={() => {
+            welcomeHoveredRef.current = true
+            clearWelcomeTimer()
+          }}
+          onMouseLeave={() => {
+            welcomeHoveredRef.current = false
+            scheduleWelcomeDismiss()
+          }}
+          onFocus={() => {
+            welcomeHoveredRef.current = true
+            clearWelcomeTimer()
+          }}
+          onBlur={() => {
+            welcomeHoveredRef.current = false
+            scheduleWelcomeDismiss()
+          }}
+          style={{
+            position: 'fixed',
+            bottom: '92px',
+            ...horizontalAnchor,
+            zIndex: 9998,
+            width: '300px',
+            maxWidth: 'calc(100vw - 40px)',
+            padding: '14px 16px',
+            borderRadius: '12px',
+            background: 'var(--theme-elevation-0, #ffffff)',
+            border: '1px solid var(--theme-elevation-200, #e5e7eb)',
+            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(99, 102, 241, 0.12)',
+            color: 'var(--theme-text, #111827)',
+            fontFamily: 'var(--font-body, system-ui, sans-serif)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, fontSize: '13.5px' }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '24px',
+                  height: '24px',
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                  color: '#ffffff',
+                  fontSize: '13px',
+                  flexShrink: 0,
+                }}
+              >
+                ✨
+              </span>
+              <span>AI Assistant is ready</span>
+            </div>
+            <button
+              type="button"
+              data-testid="ai-welcome-dismiss-btn"
+              aria-label="Dismiss AI assistant notice"
+              onClick={handleDismissWelcome}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                color: 'var(--theme-elevation-400, #9ca3af)',
+                cursor: 'pointer',
+                fontSize: '15px',
+                lineHeight: 1,
+                padding: '2px 4px',
+                borderRadius: '4px',
+              }}
+            >
+              ✕
+            </button>
+          </div>
+
+          <div
+            style={{
+              fontSize: '12.5px',
+              lineHeight: 1.5,
+              color: 'var(--theme-elevation-600, #4b5563)',
+            }}
+          >
+            AI Copilot is available on this dashboard and ready to help you search data, draft
+            content, or manage updates.
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginTop: '2px' }}>
+            <button
+              type="button"
+              data-testid="ai-welcome-open-btn"
+              onClick={handleOpenFromWelcome}
+              style={{
+                padding: '6px 12px',
+                borderRadius: '7px',
+                border: 'none',
+                background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                color: '#ffffff',
+                fontSize: '12.5px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Ask AI
+            </button>
+            <span style={{ fontSize: '11px', color: 'var(--theme-elevation-400, #9ca3af)' }}>
+              Ctrl+K
+            </span>
+          </div>
+
+          {/* Pointer arrow toward FAB */}
+          <span
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              bottom: '-6px',
+              ...(isRtl ? { left: '20px' } : { right: '20px' }),
+              width: '10px',
+              height: '10px',
+              background: 'var(--theme-elevation-0, #ffffff)',
+              borderRight: '1px solid var(--theme-elevation-200, #e5e7eb)',
+              borderBottom: '1px solid var(--theme-elevation-200, #e5e7eb)',
+              transform: 'rotate(45deg)',
+            }}
+          />
+        </div>
       )}
-    </button>,
+
+      <button
+        ref={btnRef}
+        type="button"
+        aria-label={isOpen ? 'Close AI Copilot' : 'Open AI Copilot (Ctrl+K)'}
+        aria-expanded={isOpen}
+        className="ai-copilot-fab"
+        onClick={() => {
+          handleDismissWelcome()
+          setIsOpen((v) => !v)
+        }}
+        onMouseEnter={() => setShowTooltip(true)}
+        onMouseLeave={() => setShowTooltip(false)}
+        onFocus={() => setShowTooltip(true)}
+        onBlur={() => setShowTooltip(false)}
+        style={fabStyle(isOpen)}
+      >
+        {isOpen ? <CloseIcon /> : <SparkleIcon />}
+
+        {/* Tooltip */}
+        {showTooltip && !isOpen && !showWelcomePopup && (
+          <span role="tooltip" style={tooltipStyle}>
+            AI Copilot
+            <span aria-hidden="true" style={tooltipArrowStyle} />
+          </span>
+        )}
+      </button>
+    </>,
     document.body,
   )
 }

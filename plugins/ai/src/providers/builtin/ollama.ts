@@ -3,7 +3,7 @@ import { resilientProviderFetch } from '../providerFetch'
 import type { AIProviderAdapter, ProviderCredentials } from '../types'
 
 function createClient(creds: ProviderCredentials) {
-  const baseURL = (creds.baseUrl ?? 'http://localhost:11434') + '/v1'
+  const baseURL = (creds.baseUrl?.trim() || 'http://localhost:11434').replace(/\/+$/, '') + '/v1'
   return createOpenAICompatible({
     name: 'ollama',
     baseURL,

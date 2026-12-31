@@ -25,8 +25,10 @@ function normalizeMessagesForModel(messages: UIMessage[]): UIMessage[] {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const parts = (msg.parts ?? []) as any[]
 
-      // Keep only text parts from all messages
-      const textParts = parts.filter((p) => p.type === 'text')
+      // Keep only non-empty text parts from all messages
+      const textParts = parts.filter(
+        (p) => p?.type === 'text' && typeof p.text === 'string' && p.text.trim().length > 0,
+      )
 
       // If no text parts, this message was tool-only (like a tool response message)
       // Skip it entirely
