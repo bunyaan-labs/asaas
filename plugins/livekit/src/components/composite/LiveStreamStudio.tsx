@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { ConnectionState } from 'livekit-client'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
@@ -13,6 +13,7 @@ import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { BroadcastScoreboard } from '../primitives/BroadcastScoreboard'
 import { BroadcastCoHostsPanel } from '../primitives/BroadcastCoHostsPanel'
+import { BroadcastViewersList } from '../primitives/BroadcastViewersList'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveMedia } from '../../hooks/useLiveMedia'
 import { useLiveEgress } from '../../hooks/useLiveEgress'
@@ -25,6 +26,7 @@ import { findActiveScreenSharer } from '../../utils/screenShare'
 import {
   countBroadcastViewers,
   getBroadcastPublishers,
+  getBroadcastViewers,
   getStreamStageParticipants,
   isCoHostParticipant,
   isHostParticipant,
@@ -113,10 +115,35 @@ function StudioInner({
   )
   const coHostCtrl = useLiveCoHosts({ isHost, hostId })
   const [showCoHosts, setShowCoHosts] = useState(false)
+  const [showViewers, setShowViewers] = useState(false)
+  const viewersContainerRef = useRef<HTMLDivElement | null>(null)
+  const broadcastViewers = getBroadcastViewers(participants, {
+    hostId,
+    isLocalHost: isHost,
+  })
   const viewerCount = countBroadcastViewers(participants, {
     hostId,
     isLocalHost: isHost,
   })
+
+  useEffect(() => {
+    if (!showViewers) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowViewers(false)
+    }
+    const handlePointerDown = (e: PointerEvent) => {
+      const container = viewersContainerRef.current
+      if (container && e.target instanceof Node && !container.contains(e.target)) {
+        setShowViewers(false)
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [showViewers])
   const {
     reactions,
     activeByParticipant,
@@ -456,20 +483,42 @@ function StudioInner({
               {t.live}
             </span>
             {showViewerCount && (
-              <span
-                data-testid="lk-stream-viewer-count"
-                aria-label={`${viewerCount} ${t.viewers}`}
-                style={{
-                  backgroundColor: lkTheme.overlay,
-                  color: lkTheme.overlayText,
-                  padding: '2px 8px',
-                  borderRadius: 4,
-                  fontSize: 12,
-                }}
-              >
-                <span aria-hidden="true">👁 </span>
-                {viewerCount}
-              </span>
+              <div ref={viewersContainerRef} style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  data-testid="lk-stream-viewer-count"
+                  aria-expanded={showViewers}
+                  aria-label={`${viewerCount} ${t.viewers}`}
+                  onClick={() => setShowViewers((prev) => !prev)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    backgroundColor: lkTheme.overlay,
+                    color: lkTheme.overlayText,
+                    border: '1px solid rgba(255, 255, 255, 0.16)',
+                    padding: '2px 8px',
+                    borderRadius: 4,
+                    fontSize: 12,
+                    cursor: 'pointer',
+                    touchAction: 'manipulation',
+                  }}
+                >
+                  <span aria-hidden="true">👁</span>
+                  <span>{viewerCount}</span>
+                </button>
+                {showViewers && (
+                  <BroadcastViewersList
+                    viewers={broadcastViewers.map((v) => ({
+                      identity: v.identity,
+                      name: v.name ?? v.identity,
+                      isLocal: v.isLocal,
+                    }))}
+                    onClose={() => setShowViewers(false)}
+                    locale={locale}
+                  />
+                )}
+              </div>
             )}
           </div>
 

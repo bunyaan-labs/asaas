@@ -11,6 +11,7 @@ import { createAndProvisionLiveRoom } from '../services/room.service'
 import {
   countBroadcastViewers,
   getBroadcastPublishers,
+  getBroadcastViewers,
   getStreamStageParticipants,
   isBroadcastPublisher,
   isCoHostParticipant,
@@ -18,6 +19,7 @@ import {
 } from '../utils/participantRole'
 import { createRoomEndpoints } from '../endpoints/room.endpoint'
 import { BroadcastCoHostsPanel } from '../components/primitives/BroadcastCoHostsPanel'
+import { BroadcastViewersList } from '../components/primitives/BroadcastViewersList'
 import { ParticipantTile } from '../components/primitives/ParticipantTile'
 import { LIVEKIT_STRINGS } from '../components/i18n'
 import {
@@ -760,6 +762,54 @@ describe('Live Broadcast creation, audience gating, publisher selection & studio
     // EN/AR i18n parity
     expect(LIVEKIT_STRINGS.en.coHosts).toBe('Co-Hosts')
     expect(LIVEKIT_STRINGS.ar.coHosts).toBe('المشاركون في البث')
+    expect(Object.keys(LIVEKIT_STRINGS.ar).sort()).toEqual(Object.keys(LIVEKIT_STRINGS.en).sort())
+  })
+
+  it('lets host and viewers click the viewer count eye button to inspect viewer display names', () => {
+    const host = makeParticipant({ identity: 'user_host', role: 'host', canPublish: true })
+    const coHost = makeParticipant({ identity: 'user_co', role: 'presenter', canPublish: true })
+    const viewerA = makeParticipant({ identity: 'guest_a', role: 'viewer', canPublish: false })
+    const viewerB = makeParticipant({ identity: 'guest_b', role: 'viewer', canPublish: false })
+
+    const viewers = getBroadcastViewers([host, viewerA, coHost, viewerB], { hostId: 'host' })
+    expect(viewers.map((v) => v.identity)).toEqual(['guest_a', 'guest_b'])
+
+    const listHtml = renderToStaticMarkup(
+      React.createElement(BroadcastViewersList, {
+        viewers: [
+          { identity: 'guest_b', name: 'Zaid', isLocal: false },
+          { identity: 'guest_a', name: 'Amina', isLocal: true },
+        ],
+        onClose: vi.fn(),
+        locale: 'en',
+      }),
+    )
+    expect(listHtml).toContain('data-testid="lk-stream-viewers-list"')
+    expect(listHtml).toContain('Viewers (2)')
+    expect(listHtml.match(/data-testid="lk-stream-viewer-item"/g)?.length).toBe(2)
+    expect(listHtml).toContain('Amina')
+    expect(listHtml).toContain('(You)')
+    expect(listHtml).toContain('Zaid')
+    expect(listHtml.indexOf('Amina')).toBeLessThan(listHtml.indexOf('Zaid'))
+
+    const emptyHtml = renderToStaticMarkup(
+      React.createElement(BroadcastViewersList, { viewers: [], locale: 'en' }),
+    )
+    expect(emptyHtml).toContain('No viewers watching yet')
+
+    for (const rel of [
+      'components/composite/LiveStreamPlayer.tsx',
+      'components/composite/LiveStreamStudio.tsx',
+    ]) {
+      const src = readSrc(rel)
+      expect(src, `${rel} should use BroadcastViewersList`).toContain('BroadcastViewersList')
+      expect(src, `${rel} should use getBroadcastViewers`).toContain('getBroadcastViewers')
+      expect(src, `${rel} should toggle showViewers`).toContain('setShowViewers')
+      expect(src, `${rel} should set aria-expanded on viewer count`).toContain('aria-expanded={showViewers}')
+    }
+
+    expect(LIVEKIT_STRINGS.en.viewersList).toBe('Viewers')
+    expect(LIVEKIT_STRINGS.ar.viewersList).toBe('المشاهدون')
     expect(Object.keys(LIVEKIT_STRINGS.ar).sort()).toEqual(Object.keys(LIVEKIT_STRINGS.en).sort())
   })
 })

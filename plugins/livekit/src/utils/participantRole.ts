@@ -159,6 +159,16 @@ export function getStreamStageParticipants<P extends BroadcastParticipantLike>(
 }
 
 /**
+ * Returns all passive viewers in a live broadcast (excludes hosts and co-hosts).
+ */
+export function getBroadcastViewers<P extends BroadcastParticipantLike>(
+  participants: P[],
+  options?: { hostId?: string; isLocalHost?: boolean },
+): P[] {
+  return participants.filter((p) => !isBroadcastPublisher(p, options))
+}
+
+/**
  * Counts passive viewers in a live broadcast (excludes hosts/presenters/publishers).
  */
 export function countBroadcastViewers(

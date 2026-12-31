@@ -117,6 +117,8 @@ export const LIVEKIT_STRINGS = {
     activeCoHosts: 'Active Co-Hosts',
     connectedViewers: 'Connected Viewers',
     noViewersToInvite: 'No viewers connected yet. Share the broadcast link to invite co-hosts.',
+    viewersList: 'Viewers',
+    noViewersYet: 'No viewers watching yet',
   },
   ar: {
     send: 'إرسال',
@@ -230,6 +232,8 @@ export const LIVEKIT_STRINGS = {
     activeCoHosts: 'المشاركون النشطون',
     connectedViewers: 'المشاهدون المتصلون',
     noViewersToInvite: 'لا يوجد مشاهدون متصلون بعد. شارك رابط البث لدعوة مشاركين.',
+    viewersList: 'المشاهدون',
+    noViewersYet: 'لا يوجد مشاهدون بعد',
   },
 } as const
 

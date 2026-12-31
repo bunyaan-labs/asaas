@@ -438,6 +438,21 @@ export const LIVEKIT_RESPONSIVE_CSS = `
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
   box-sizing: border-box;
 }
+.lk-broadcast-viewers-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 35;
+  width: min(240px, calc(100vw - 28px));
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  padding: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  box-sizing: border-box;
+}
 .lk-studio-grid {
   display: grid;
   grid-template-columns: repeat(var(--lk-cols-desktop, 2), minmax(0, 1fr));

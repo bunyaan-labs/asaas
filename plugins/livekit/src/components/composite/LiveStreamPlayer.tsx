@@ -1,11 +1,12 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
 import { ScreenShareView } from '../primitives/ScreenShareView'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { BroadcastScoreboard } from '../primitives/BroadcastScoreboard'
+import { BroadcastViewersList } from '../primitives/BroadcastViewersList'
 import { ControlBar } from '../primitives/ControlBar'
 import { MicToggle } from '../primitives/MicToggle'
 import { CameraToggle } from '../primitives/CameraToggle'
@@ -24,6 +25,7 @@ import { findActiveScreenSharer } from '../../utils/screenShare'
 import {
   countBroadcastViewers,
   getBroadcastPublishers,
+  getBroadcastViewers,
   isCoHostParticipant,
   isHostParticipant,
   selectPrimaryBroadcaster,
@@ -88,6 +90,8 @@ function PlayerInner({
   const { toggleScreenShare } = useLiveMedia()
   const coHostCtrl = useLiveCoHosts({ isHost: false, hostId })
   const [showAllReactions, setShowAllReactions] = useState(false)
+  const [showViewers, setShowViewers] = useState(false)
+  const viewersContainerRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     if (!showAllReactions) return
@@ -97,6 +101,25 @@ function PlayerInner({
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [showAllReactions])
+
+  useEffect(() => {
+    if (!showViewers) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowViewers(false)
+    }
+    const handlePointerDown = (e: PointerEvent) => {
+      const container = viewersContainerRef.current
+      if (container && e.target instanceof Node && !container.contains(e.target)) {
+        setShowViewers(false)
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [showViewers])
 
   const allReactions: readonly LiveKitReactionOption[] =
     reactionOptions && reactionOptions.length > 0
@@ -133,6 +156,7 @@ function PlayerInner({
     isLocalCoHost ? participants : remoteParticipants,
     { hostId },
   )
+  const broadcastViewers = getBroadcastViewers(participants, { hostId })
   const viewerCount = countBroadcastViewers(participants, { hostId })
 
   const reactionDock = enableReactions ? (
@@ -459,20 +483,42 @@ function PlayerInner({
             {t.live}
           </span>
           {showViewerCount && (
-            <span
-              data-testid="lk-stream-viewer-count"
-              aria-label={`${viewerCount} ${t.viewers}`}
-              style={{
-                backgroundColor: lkTheme.overlay,
-                color: lkTheme.overlayText,
-                padding: '2px 8px',
-                borderRadius: 4,
-                fontSize: 12,
-              }}
-            >
-              <span aria-hidden="true">👁 </span>
-              {viewerCount}
-            </span>
+            <div ref={viewersContainerRef} style={{ position: 'relative' }}>
+              <button
+                type="button"
+                data-testid="lk-stream-viewer-count"
+                aria-expanded={showViewers}
+                aria-label={`${viewerCount} ${t.viewers}`}
+                onClick={() => setShowViewers((prev) => !prev)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  backgroundColor: lkTheme.overlay,
+                  color: lkTheme.overlayText,
+                  border: '1px solid rgba(255, 255, 255, 0.16)',
+                  padding: '2px 8px',
+                  borderRadius: 4,
+                  fontSize: 12,
+                  cursor: 'pointer',
+                  touchAction: 'manipulation',
+                }}
+              >
+                <span aria-hidden="true">👁</span>
+                <span>{viewerCount}</span>
+              </button>
+              {showViewers && (
+                <BroadcastViewersList
+                  viewers={broadcastViewers.map((v) => ({
+                    identity: v.identity,
+                    name: v.name ?? v.identity,
+                    isLocal: v.isLocal,
+                  }))}
+                  onClose={() => setShowViewers(false)}
+                  locale={locale}
+                />
+              )}
+            </div>
           )}
           {isLocalCoHost && (
             <span
