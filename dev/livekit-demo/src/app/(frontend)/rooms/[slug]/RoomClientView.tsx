@@ -33,6 +33,7 @@ export interface RoomClientViewProps {
   hasPassword?: boolean
   hasCredentials: boolean
   serverUrl?: string
+  isSignedIn?: boolean
   canEndRoom?: boolean
   hostId?: string
   defaultDisplayName?: string
@@ -67,13 +68,15 @@ export function RoomClientView({
   enableWaitingRoom = false,
   hasPassword = false,
   hasCredentials,
+  isSignedIn = false,
   canEndRoom = false,
   hostId,
   defaultDisplayName = '',
   initialJoined,
 }: RoomClientViewProps) {
   const router = useRouter()
-  const isStudio = roomType === 'stream' && mode === 'studio'
+  const isBroadcast = roomType === 'stream'
+  const isStudio = isBroadcast && canEndRoom && mode !== 'viewer'
 
   const [displayName, setDisplayName] = useState(defaultDisplayName)
   const [password, setPassword] = useState('')
@@ -197,10 +200,10 @@ export function RoomClientView({
 
         <div className="flex flex-wrap items-center gap-2">
           <CopyInviteButton slug={slug} />
-          {roomType === 'stream' && (
+          {isBroadcast && canEndRoom && (
             <>
               <Link
-                href={`/rooms/${encodeURIComponent(slug)}`}
+                href={`/rooms/${encodeURIComponent(slug)}?mode=viewer`}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-medium sm:px-3 sm:text-sm ${
                   !isStudio
                     ? 'bg-primary text-primary-foreground'
@@ -262,7 +265,7 @@ export function RoomClientView({
                 onClick={() => setConfirmingEnd(true)}
                 className="rounded-lg bg-destructive px-2.5 py-1.5 text-xs font-medium text-destructive-foreground hover:opacity-90 disabled:opacity-60 sm:px-3 sm:text-sm"
               >
-                {ending ? 'Ending…' : 'End Room'}
+                {ending ? 'Ending…' : isBroadcast ? 'End Broadcast' : 'End Room'}
               </button>
             )
           )}
@@ -282,15 +285,50 @@ export function RoomClientView({
       {(status === 'ended' || status === 'cancelled') && !joined ? (
         <div className="rounded-2xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
           <p className="text-base font-semibold text-card-foreground">
-            {status === 'cancelled' ? 'This room has been cancelled' : 'This room has ended'}
+            {status === 'cancelled'
+              ? isBroadcast
+                ? 'This broadcast has been cancelled'
+                : 'This room has been cancelled'
+              : isBroadcast
+                ? 'This broadcast has ended'
+                : 'This room has ended'}
           </p>
-          <p className="mt-1">Choose an active room from the demo hub.</p>
+          <p className="mt-1">Choose an active room or broadcast from the demo hub.</p>
           <Link
             href="/"
             className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
           >
             Back to Hub
           </Link>
+        </div>
+      ) : access === 'members_only' && !isSignedIn && !canEndRoom && !joined ? (
+        <div
+          data-testid="lk-members-only-gate"
+          className="mx-auto w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm sm:p-10"
+        >
+          <p className="text-base font-semibold text-card-foreground">
+            {isBroadcast
+              ? 'This live broadcast is for members only'
+              : 'This room is for members only'}
+          </p>
+          <p className="mt-2">
+            Please sign in to your account to{' '}
+            {isBroadcast ? 'watch this live broadcast.' : 'join this room.'}
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/admin/login"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+            >
+              Sign in to Continue
+            </Link>
+            <Link
+              href="/"
+              className="rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-muted"
+            >
+              Back to Hub
+            </Link>
+          </div>
         </div>
       ) : status === 'scheduled' && !canEndRoom && !joined ? (
         <div
@@ -368,10 +406,12 @@ export function RoomClientView({
           className="mx-auto flex w-full max-w-md flex-col gap-4 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm sm:rounded-2xl sm:p-8"
         >
           <div>
-            <h2 className="text-lg font-bold text-card-foreground">Ready to join?</h2>
+            <h2 className="text-lg font-bold text-card-foreground">
+              {isBroadcast ? 'Join Live Broadcast' : 'Ready to join?'}
+            </h2>
             <p className="mt-1 text-xs text-muted-foreground">
               Requests a signed JWT via <code>livekitClient.getToken()</code> and mounts{' '}
-              <code>&lt;LiveConference /&gt;</code>.
+              <code>{isBroadcast ? '<LiveStreamPlayer />' : '<LiveConference />'}</code>.
             </p>
           </div>
 
@@ -439,7 +479,11 @@ export function RoomClientView({
             disabled={joining || !hasCredentials}
             className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
           >
-            {joining ? 'Requesting Token…' : 'Join Conference'}
+            {joining
+              ? 'Requesting Token…'
+              : isBroadcast
+                ? 'Watch Live Broadcast'
+                : 'Join Conference'}
           </button>
         </form>
       ) : (
@@ -450,6 +494,7 @@ export function RoomClientView({
               token={joined.token}
               serverUrl={joined.serverUrl}
               isHost={joined.role === 'host' || canEndRoom}
+              hostId={hostId}
               allowMultistream
               onLeaveUrl="/"
               onLeave={handleLeaveOnly}
@@ -461,6 +506,7 @@ export function RoomClientView({
               slug={slug}
               token={joined.token}
               serverUrl={joined.serverUrl}
+              hostId={hostId}
               enableChat={enableChat}
               enableReactions
               showViewerCount

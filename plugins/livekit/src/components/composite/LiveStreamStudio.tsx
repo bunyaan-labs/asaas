@@ -3,24 +3,45 @@ import React, { useState } from 'react'
 import { ConnectionState } from 'livekit-client'
 import { LiveRoomProvider, useLiveRoomContext } from '../primitives/LiveRoomProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
+import { ScreenShareView } from '../primitives/ScreenShareView'
 import { ControlBar } from '../primitives/ControlBar'
 import { MicToggle } from '../primitives/MicToggle'
 import { CameraToggle } from '../primitives/CameraToggle'
 import { ScreenShareToggle } from '../primitives/ScreenShareToggle'
 import { LeaveButton } from '../primitives/LeaveButton'
 import { LiveChatBox } from '../primitives/LiveChatBox'
+import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
+import { useLiveMedia } from '../../hooks/useLiveMedia'
 import { useLiveChat } from '../../hooks/useLiveChat'
 import { useLiveEgress } from '../../hooks/useLiveEgress'
-import { lkTheme } from '../theme'
+import { useLiveReactions } from '../../hooks/useLiveReactions'
+import { findActiveScreenSharer } from '../../utils/screenShare'
+import {
+  countBroadcastViewers,
+  getStreamStageParticipants,
+  isHostParticipant,
+} from '../../utils/participantRole'
+import { lkTheme, themeToCssVars } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
+import { renderLiveKitIcon } from '../icons'
+import {
+  LiveKitUIProvider,
+  useLiveKitComponents,
+  useLiveKitIcons,
+  useLiveKitUI,
+  type LiveKitUICustomizationProps,
+} from '../LiveKitUIProvider'
 import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
 
-export interface LiveStreamStudioProps {
+export interface LiveStreamStudioProps extends LiveKitUICustomizationProps {
   slug: string
   token?: string
   serverUrl?: string
   isHost?: boolean
+  hostId?: string
+  showViewerCount?: boolean
+  enableReactions?: boolean
   allowMultistream?: boolean
   onLeaveUrl?: string
   onLeave?: () => void
@@ -31,27 +52,90 @@ export interface LiveStreamStudioProps {
 function StudioInner({
   slug,
   isHost = false,
+  hostId,
+  showViewerCount = true,
+  enableReactions = true,
   onLeaveUrl,
   onLeave,
   onRoomEnded,
   locale: explicitLocale,
-}: Omit<LiveStreamStudioProps, 'token' | 'serverUrl'>) {
+  className,
+  style,
+}: Omit<LiveStreamStudioProps, 'token' | 'serverUrl' | 'theme' | 'icons' | 'strings' | 'components'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
-  const { connectionState, error, mediaError, setMediaError, roomEnded, leftRoom, rejoin } =
-    useLiveRoomContext()
-  const { participants } = useLiveParticipants()
+  const uiCtx = useLiveKitUI()
+  const resolvedIcons = useLiveKitIcons()
+  const slots = useLiveKitComponents()
+  const Tile = slots.ParticipantTile ?? ParticipantTile
+  const ScreenShare = slots.ScreenShareView ?? ScreenShareView
+  const Bar = slots.ControlBar ?? ControlBar
+  const Mic = slots.MicToggle ?? MicToggle
+  const Camera = slots.CameraToggle ?? CameraToggle
+  const ScreenShareBtn = slots.ScreenShareToggle ?? ScreenShareToggle
+  const Leave = slots.LeaveButton ?? LeaveButton
+  const ChatBox = slots.LiveChatBox ?? LiveChatBox
+  const ReactionsLayer = slots.ReactionOverlay ?? ReactionOverlay
+  const RoomEnded = slots.RoomEndedView
+  const RoomLeft = slots.RoomLeftView
+  const themeVars = themeToCssVars(uiCtx.theme)
+  const {
+    connectionState,
+    localParticipant,
+    error,
+    mediaError,
+    setMediaError,
+    roomEnded,
+    leftRoom,
+    rejoin,
+  } = useLiveRoomContext()
+  const { participants, remoteParticipants } = useLiveParticipants()
+  const { toggleScreenShare } = useLiveMedia()
+  const screenSharer = findActiveScreenSharer(remoteParticipants, localParticipant)
+  const stageParticipants = getStreamStageParticipants(participants, {
+    hostId,
+    isLocalHost: isHost,
+  })
+  const viewerCount = countBroadcastViewers(participants, {
+    hostId,
+    isLocalHost: isHost,
+  })
   const { unreadCount } = useLiveChat()
+  const { reactions, activeByParticipant } = useLiveReactions({
+    enabled: enableReactions,
+  })
   const { isRecording, startRecording, stopRecording } = useLiveEgress()
   const [showChat, setShowChat] = useState(false)
   const showUnreadBadge = !showChat && unreadCount > 0
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
 
   if (roomEnded) {
+    if (RoomEnded) {
+      return (
+        <div className={className} style={{ ...themeVars, height: '100%', width: '100%', ...style }}>
+          <RoomEnded
+            title={t.roomEndedTitle}
+            message={t.roomEndedMsg}
+            returnLabel={t.returnHome}
+            dir={dir}
+            onReturn={
+              onLeaveUrl || onRoomEnded
+                ? () => {
+                    if (onLeaveUrl) window.location.href = onLeaveUrl
+                    else onRoomEnded?.()
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )
+    }
     return (
       <div
         dir={dir}
         data-testid="lk-room-ended"
+        className={className}
         style={{
+          ...themeVars,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -65,6 +149,7 @@ function StudioInner({
           fontFamily: lkTheme.fontSans,
           textAlign: 'center',
           gap: 14,
+          ...style,
         }}
       >
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.roomEndedTitle}</h2>
@@ -97,11 +182,35 @@ function StudioInner({
   }
 
   if (leftRoom) {
+    if (RoomLeft) {
+      return (
+        <div className={className} style={{ ...themeVars, height: '100%', width: '100%', ...style }}>
+          <RoomLeft
+            title={t.youLeftTitle}
+            message={isHost ? t.youLeftHostMsg : t.youLeftParticipantMsg}
+            rejoinLabel={t.rejoinRoom}
+            returnLabel={t.returnHome}
+            isHost={isHost}
+            dir={dir}
+            onRejoin={() => void rejoin?.()}
+            onReturn={
+              onLeaveUrl
+                ? () => {
+                    window.location.href = onLeaveUrl
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )
+    }
     return (
       <div
         dir={dir}
         data-testid="lk-room-left"
+        className={className}
         style={{
+          ...themeVars,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -115,6 +224,7 @@ function StudioInner({
           fontFamily: lkTheme.fontSans,
           textAlign: 'center',
           gap: 14,
+          ...style,
         }}
       >
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.youLeftTitle}</h2>
@@ -180,7 +290,9 @@ function StudioInner({
   return (
     <div
       dir={dir}
+      className={className}
       style={{
+        ...themeVars,
         display: 'flex',
         height: '100%',
         width: '100%',
@@ -189,6 +301,7 @@ function StudioInner({
         fontFamily: lkTheme.fontSans,
         overflow: 'hidden',
         position: 'relative',
+        ...style,
       }}
     >
       <style>{LIVEKIT_RESPONSIVE_CSS}</style>
@@ -233,38 +346,135 @@ function StudioInner({
                   touchAction: 'manipulation',
                 }}
               >
-                ✕
+                {renderLiveKitIcon(resolvedIcons.close)}
               </button>
             )}
           </div>
         )}
         <div
-          className="lk-conference-stage lk-studio-grid"
-          style={
-            {
-              flex: 1,
-              minHeight: 0,
-              '--lk-cols-desktop': String(Math.min(participants.length || 1, 2)),
-            } as React.CSSProperties
-          }
+          style={{
+            flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'relative',
+            overflow: 'hidden',
+          }}
         >
-          {participants.map((p) => (
-            <ParticipantTile key={p.identity} participant={p} locale={locale} />
-          ))}
+          {screenSharer ? (
+            <div className="lk-conference-stage lk-conference-split" style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <ScreenShare
+                participant={screenSharer}
+                locale={locale}
+                onStopSharing={screenSharer.isLocal ? () => void toggleScreenShare() : undefined}
+                className="lk-conference-split-main"
+              />
+              <div className="lk-conference-filmstrip">
+                {stageParticipants.map((p) => (
+                  <Tile
+                    key={p.identity}
+                    participant={p}
+                    isHost={isHostParticipant(p, { hostId, isLocalHost: isHost })}
+                    activeReaction={activeByParticipant[p.identity] ?? null}
+                    locale={locale}
+                    style={{ aspectRatio: '4/3' }}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div
+              className="lk-conference-stage lk-studio-grid"
+              style={
+                {
+                  flex: 1,
+                  minHeight: 0,
+                  '--lk-cols-desktop': String(Math.min(stageParticipants.length || 1, 2)),
+                } as React.CSSProperties
+              }
+            >
+              {stageParticipants.map((p) => (
+                <Tile
+                  key={p.identity}
+                  participant={p}
+                  isHost={isHostParticipant(p, { hostId, isLocalHost: isHost })}
+                  activeReaction={activeByParticipant[p.identity] ?? null}
+                  locale={locale}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Live badge + viewer count */}
+          <div
+            style={{
+              position: 'absolute',
+              top: 12,
+              insetInlineStart: 12,
+              display: 'flex',
+              gap: 8,
+              alignItems: 'center',
+              zIndex: 25,
+            }}
+          >
+            <span
+              style={{
+                backgroundColor: lkTheme.danger,
+                color: lkTheme.dangerText,
+                padding: '2px 8px',
+                borderRadius: 4,
+                fontWeight: 700,
+                fontSize: 12,
+              }}
+            >
+              {t.live}
+            </span>
+            {showViewerCount && (
+              <span
+                data-testid="lk-stream-viewer-count"
+                aria-label={`${viewerCount} ${t.viewers}`}
+                style={{
+                  backgroundColor: lkTheme.overlay,
+                  color: lkTheme.overlayText,
+                  padding: '2px 8px',
+                  borderRadius: 4,
+                  fontSize: 12,
+                }}
+              >
+                <span aria-hidden="true">👁 </span>
+                {viewerCount}
+              </span>
+            )}
+          </div>
+
+          {enableReactions && (
+            <ReactionsLayer
+              reactions={reactions.map((r) => ({
+                id: r.id,
+                emoji: r.emoji,
+                sender: r.senderName,
+                lanePercent: r.lanePercent,
+                swayPx: r.swayPx,
+              }))}
+            />
+          )}
         </div>
 
         {/* Controls */}
         <div style={{ borderTop: `1px solid ${lkTheme.border}`, flexShrink: 0, position: 'relative', zIndex: 20, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-          <ControlBar variant="docked" style={{ width: '100%', borderRadius: 0 }}>
-            <MicToggle locale={locale} />
-            <CameraToggle locale={locale} />
-            <ScreenShareToggle locale={locale} />
+          <Bar variant="docked" style={{ width: '100%', borderRadius: 0 }}>
+            <Mic locale={locale} />
+            <Camera locale={locale} />
+            <ScreenShareBtn locale={locale} />
 
             {/* Recording */}
             <button
               type="button"
               onClick={isRecording ? () => void stopRecording() : () => void startRecording(slug)}
               style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
                 padding: '8px 12px',
                 borderRadius: 8,
                 border: 'none',
@@ -276,7 +486,8 @@ function StudioInner({
                 whiteSpace: 'nowrap',
               }}
             >
-              {isRecording ? `⏹ ${t.stopRecording}` : `⏺ ${t.record}`}
+              {renderLiveKitIcon(isRecording ? resolvedIcons.stopRecord : resolvedIcons.record)}
+              <span>{isRecording ? t.stopRecording : t.record}</span>
             </button>
 
             <button
@@ -295,7 +506,7 @@ function StudioInner({
                 fontSize: 18,
               }}
             >
-              <span aria-hidden="true">💬</span>
+              {renderLiveKitIcon(resolvedIcons.chat)}
               {showUnreadBadge && (
                 <span
                   data-testid="lk-chat-unread-badge"
@@ -323,7 +534,7 @@ function StudioInner({
               )}
             </button>
 
-            <LeaveButton
+            <Leave
               isHost={isHost}
               locale={locale}
               onLeave={() => {
@@ -335,7 +546,7 @@ function StudioInner({
                 if (onLeaveUrl) window.location.href = onLeaveUrl
               }}
             />
-          </ControlBar>
+          </Bar>
         </div>
       </div>
 
@@ -378,11 +589,11 @@ function StudioInner({
                 fontSize: 18,
               }}
             >
-              ✕
+              {renderLiveKitIcon(resolvedIcons.close)}
             </button>
           </div>
           <div style={{ flex: 1, minHeight: 0 }}>
-            <LiveChatBox locale={locale} style={{ height: '100%' }} />
+            <ChatBox locale={locale} style={{ height: '100%' }} />
           </div>
         </aside>
       )}
@@ -395,11 +606,24 @@ export function LiveStreamStudio({
   token,
   serverUrl,
   onRoomEnded,
+  theme,
+  icons,
+  strings,
+  components,
+  locale,
   ...rest
 }: LiveStreamStudioProps) {
   return (
-    <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl} onRoomEnded={onRoomEnded}>
-      <StudioInner slug={slug} onRoomEnded={onRoomEnded} {...rest} />
-    </LiveRoomProvider>
+    <LiveKitUIProvider
+      theme={theme}
+      icons={icons}
+      strings={strings}
+      components={components}
+      locale={locale}
+    >
+      <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl} onRoomEnded={onRoomEnded}>
+        <StudioInner slug={slug} onRoomEnded={onRoomEnded} locale={locale} {...rest} />
+      </LiveRoomProvider>
+    </LiveKitUIProvider>
   )
 }

@@ -47,6 +47,11 @@ export const livekitPlugin =
     const hasReservationsCollection = config.collections.some((c) => c.slug === 'reservations')
     const hasProductsCollection = config.collections.some((c) => c.slug === 'products')
 
+    const applyHidden = <T extends { admin?: Record<string, any> }>(entity: T): T =>
+      options.hidden
+        ? { ...entity, admin: { ...(entity.admin ?? {}), hidden: true } }
+        : entity
+
     // ── Collections ────────────────────────────────────────────────────────
     if (options.collections?.liveRooms !== false) {
       let col = createLiveRoomsCollection({
@@ -65,6 +70,7 @@ export const livekitPlugin =
           fields: [...col.fields, ...(options.collections.liveRooms.fields ?? [])],
         }
       }
+      col = applyHidden(col)
       if (!config.collections.some((c) => c.slug === col.slug)) config.collections.push(col)
     }
 
@@ -77,6 +83,7 @@ export const livekitPlugin =
       if (typeof options.collections?.liveRecordings === 'object') {
         col = { ...col, ...options.collections.liveRecordings }
       }
+      col = applyHidden(col)
       if (!config.collections.some((c) => c.slug === col.slug)) config.collections.push(col)
     }
 
@@ -89,6 +96,7 @@ export const livekitPlugin =
       if (typeof options.collections?.liveSessions === 'object') {
         col = { ...col, ...options.collections.liveSessions }
       }
+      col = applyHidden(col)
       if (!config.collections.some((c) => c.slug === col.slug)) config.collections.push(col)
     }
 
@@ -99,13 +107,27 @@ export const livekitPlugin =
         usersCollection: resolved.usersCollection,
         isAdmin: resolved.isAdmin,
       })
-      col = { ...col, ...options.collections.liveAuditLogs }
+      col = applyHidden({ ...col, ...options.collections.liveAuditLogs })
       if (!config.collections.some((c) => c.slug === col.slug)) config.collections.push(col)
     }
 
     // ── Globals ────────────────────────────────────────────────────────────
     if (options.globals?.liveKitSettings !== false) {
-      const settingsGlobal = createLiveKitSettingsGlobal({ isAdmin: resolved.isAdmin })
+      let settingsGlobal = createLiveKitSettingsGlobal({
+        adminGroup: resolved.adminGroup,
+        isAdmin: resolved.isAdmin,
+      })
+      if (typeof options.globals?.liveKitSettings === 'object') {
+        settingsGlobal = {
+          ...settingsGlobal,
+          ...options.globals.liveKitSettings,
+          admin: {
+            ...(settingsGlobal.admin ?? {}),
+            ...(options.globals.liveKitSettings.admin ?? {}),
+          },
+        }
+      }
+      settingsGlobal = applyHidden(settingsGlobal)
       if (!config.globals.some((g) => g.slug === settingsGlobal.slug)) {
         config.globals.push(settingsGlobal)
       }

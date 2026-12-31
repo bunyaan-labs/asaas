@@ -7,7 +7,7 @@
 
 export type SdkParticipantRole = 'host' | 'presenter' | 'participant' | 'viewer'
 export type SdkRoomType = 'conference' | 'stream' | 'call' | 'audio_room'
-export type SdkRoomStatus = 'scheduled' | 'live' | 'ended'
+export type SdkRoomStatus = 'scheduled' | 'live' | 'ended' | 'cancelled'
 export type SdkRoomAccess = 'public' | 'members_only' | 'roles_only' | 'ticketed'
 export type SdkCallType = 'audio' | 'video'
 export type SdkStreamType = 'whip' | 'rtmp'
@@ -120,10 +120,67 @@ export interface SdkCallRespondResponse {
   serverUrl?: string
 }
 
+export interface SdkParticipant {
+  sid: string
+  identity: string
+  name: string
+  state: number
+  metadata: string
+  joinedAt?: number
+  permission?: {
+    canSubscribe: boolean
+    canPublish: boolean
+    canPublishData: boolean
+    canUpdateMetadata: boolean
+    hidden: boolean
+    recorder: boolean
+  }
+}
+
+export interface SdkSfuRoom {
+  sid: string
+  name: string
+  numParticipants: number
+  maxParticipants: number
+  emptyTimeout: number
+  creationTime?: number
+  metadata: string
+}
+
+export interface SdkRoomDirectoryQuery {
+  status?: SdkRoomStatus[]
+  roomType?: Array<Exclude<SdkRoomType, 'call'>>
+  access?: SdkRoomAccess[]
+  search?: string
+  limit?: number
+  page?: number
+}
+
+export interface SdkRoomDirectoryResponse {
+  rooms: SdkPublicLiveRoom[]
+  totalDocs: number
+  page: number
+  totalPages: number
+  hasNextPage: boolean
+}
+
+export interface SdkLiveRecording {
+  id: string
+  egressId: string
+  status: 'starting' | 'active' | 'completed' | 'failed'
+  fileUrl?: string
+  thumbnailUrl?: string
+  durationSeconds?: number
+  sizeBytes?: number
+  recordedAt?: string
+}
+
 export interface SdkHealthResponse {
   ok: boolean
   enabled: boolean
   configured: boolean
+  mode?: 'self-hosted' | 'managed'
+  managedComingSoon?: boolean
   serverUrl: string
   capabilities: {
     recording: boolean
@@ -208,12 +265,15 @@ export interface LiveKitApiClient {
   readonly apiBasePath: string
 
   getHealth(): Promise<SdkHealthResponse>
+  listDirectory(query?: SdkRoomDirectoryQuery): Promise<SdkRoomDirectoryResponse>
   getRoom(roomSlugOrName: string): Promise<{ room: SdkPublicLiveRoom }>
-  listRooms(): Promise<{ rooms: unknown[] }>
+  listRooms(): Promise<{ rooms: SdkSfuRoom[] }>
   createRoom(input: SdkCreateRoomRequest): Promise<{ room: SdkPublicLiveRoom }>
+  startRoom(roomSlugOrId: string): Promise<{ started: boolean; room: SdkPublicLiveRoom }>
   endRoom(roomSlugOrId: string): Promise<{ ended: boolean; room: SdkPublicLiveRoom }>
   getToken(input: SdkTokenRequest): Promise<SdkTokenResponse>
-  getParticipants(roomSlugOrName: string): Promise<{ participants: unknown[] }>
+  getParticipants(roomSlugOrName: string): Promise<{ participants: SdkParticipant[] }>
+  listRecordings(roomSlugOrName: string): Promise<{ recordings: SdkLiveRecording[] }>
   removeParticipant(roomSlugOrName: string, identity: string): Promise<{ success: boolean }>
   muteParticipant(
     roomSlugOrName: string,
@@ -348,12 +408,29 @@ export function createLiveKitClient(config: LiveKitClientConfig = {}): LiveKitAp
     apiBasePath,
 
     getHealth: () => request('GET', '/health'),
+    listDirectory: (query) => {
+      const params = new URLSearchParams()
+      if (query?.status?.length) params.set('status', query.status.join(','))
+      if (query?.roomType?.length) params.set('roomType', query.roomType.join(','))
+      if (query?.access?.length) params.set('access', query.access.join(','))
+      if (query?.search?.trim()) params.set('search', query.search.trim())
+      if (typeof query?.limit === 'number' && Number.isFinite(query.limit)) {
+        params.set('limit', String(query.limit))
+      }
+      if (typeof query?.page === 'number' && Number.isFinite(query.page)) {
+        params.set('page', String(query.page))
+      }
+      const qs = params.toString()
+      return request('GET', qs ? `/directory?${qs}` : '/directory')
+    },
     getRoom: (room) => request('GET', `/rooms/${enc(room)}`),
     listRooms: () => request('GET', '/rooms'),
     createRoom: (input) => request('POST', '/rooms', input),
+    startRoom: (room) => request('POST', `/rooms/${enc(room)}/start`),
     endRoom: (room) => request('POST', `/rooms/${enc(room)}/end`),
     getToken: (input) => request('POST', '/token', input),
     getParticipants: (room) => request('GET', `/rooms/${enc(room)}/participants`),
+    listRecordings: (room) => request('GET', `/rooms/${enc(room)}/recordings`),
     removeParticipant: (room, identity) =>
       request('DELETE', `/rooms/${enc(room)}/participants/${enc(identity)}`),
     muteParticipant: (room, input) =>

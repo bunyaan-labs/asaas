@@ -8,6 +8,7 @@ export {
   createLiveKitRoom,
   deleteLiveKitRoom,
   listLiveKitRooms,
+  listPublicLiveRooms,
   getParticipants,
   removeParticipant,
   muteParticipantTrack,

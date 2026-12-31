@@ -19,6 +19,50 @@ import type { SimulcastPlatform } from '../types'
 export function createEgressEndpoints(basePath: string): Endpoint[] {
   return [
     /**
+     * GET /api/livekit/rooms/:roomName/recordings (host/admin only)
+     * Lists persisted cloud recordings for a room from `live-recordings`.
+     */
+    {
+      path: `${basePath}/rooms/:roomName/recordings`,
+      method: 'get',
+      handler: async (req) => {
+        const config = await resolveRuntimeLiveKitConfig(req.payload)
+        const user = await resolveRequestUser(req, config)
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        const roomName = String(req.routeParams?.roomName ?? '')
+        const room = await resolveRoomBySlugOrName(req.payload, roomName)
+        if (!room) return Response.json({ error: 'Room not found' }, { status: 404 })
+        if (!isRoomHostOrAdmin(user, room, config)) {
+          return Response.json({ error: 'Forbidden' }, { status: 403 })
+        }
+        try {
+          const result = await req.payload.find({
+            collection: 'live-recordings' as any,
+            where: { room: { equals: room.id } },
+            sort: '-recordedAt',
+            depth: 0,
+            overrideAccess: true,
+          })
+          const docs = Array.isArray(result.docs) ? result.docs : []
+          const recordings = docs.map((rec: any) => ({
+            id: String(rec.id ?? ''),
+            egressId: typeof rec.egressId === 'string' ? rec.egressId : '',
+            status: rec.status ?? 'starting',
+            ...(typeof rec.fileUrl === 'string' ? { fileUrl: rec.fileUrl } : {}),
+            ...(typeof rec.thumbnailUrl === 'string' ? { thumbnailUrl: rec.thumbnailUrl } : {}),
+            ...(typeof rec.durationSeconds === 'number' ? { durationSeconds: rec.durationSeconds } : {}),
+            ...(typeof rec.sizeBytes === 'number' ? { sizeBytes: rec.sizeBytes } : {}),
+            ...(typeof rec.recordedAt === 'string' ? { recordedAt: rec.recordedAt } : {}),
+          }))
+          return Response.json({ recordings })
+        } catch (err) {
+          console.error('[@bunyaan/payload-livekit] GET /rooms/:roomName/recordings error:', err)
+          return Response.json({ error: 'Failed to list recordings' }, { status: 500 })
+        }
+      },
+    },
+
+    /**
      * GET /api/livekit/egress/:roomName (host/admin only)
      * Lists active/recent LiveKit egress jobs for a room.
      */

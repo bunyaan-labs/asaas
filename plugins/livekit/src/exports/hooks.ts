@@ -25,12 +25,30 @@ export type {
   UseLiveReactionsOptions,
   LiveReaction,
 } from '../hooks/useLiveReactions'
+export { useLiveHandRaise, sortRaisedHands } from '../hooks/useLiveHandRaise'
+export type {
+  UseLiveHandRaiseReturn,
+  UseLiveHandRaiseOptions,
+  RaisedHandEntry,
+  RaisedHandRawEntry,
+} from '../hooks/useLiveHandRaise'
 export { useLiveDevices } from '../hooks/useLiveDevices'
 export type { UseLiveDevicesReturn, MediaDevice } from '../hooks/useLiveDevices'
 export { useLiveShopping } from '../hooks/useLiveShopping'
 export type { UseLiveShoppingReturn, PinnedProduct, FlashDeal } from '../hooks/useLiveShopping'
 export { useLiveEgress } from '../hooks/useLiveEgress'
 export type { UseLiveEgressReturn, ActiveEgress } from '../hooks/useLiveEgress'
+export {
+  useLocalRecording,
+  pickSupportedRecordingMimeType,
+  buildRecordingFilename,
+  formatRecordingDuration,
+} from '../hooks/useLocalRecording'
+export type {
+  SavedLocalRecording,
+  UseLocalRecordingOptions,
+  UseLocalRecordingReturn,
+} from '../hooks/useLocalRecording'
 
 // Part 2 — Advanced hooks
 export { useLiveLobby } from '../hooks/useLiveLobby'

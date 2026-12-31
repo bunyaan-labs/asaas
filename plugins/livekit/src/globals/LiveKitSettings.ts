@@ -38,6 +38,7 @@ function safeMask(value: unknown): string {
 }
 
 export interface CreateLiveKitSettingsOptions {
+  adminGroup?: string
   isAdmin?: LiveKitRoleCheck
 }
 
@@ -45,12 +46,13 @@ export function createLiveKitSettingsGlobal(
   options: CreateLiveKitSettingsOptions = {},
 ): GlobalConfig {
   const isAdmin = options.isAdmin ?? defaultIsAdmin
+  const adminGroup = options.adminGroup ?? 'LiveKit'
 
   return {
     slug: 'livekit-settings',
     label: 'LiveKit Settings',
     admin: {
-      group: 'LiveKit',
+      group: adminGroup,
       description:
         'Choose between your own LiveKit server (self-hosted or third-party such as LiveKit Cloud) or Bunyaan Managed Service (Coming Soon) and configure encrypted server & recording credentials.',
     },

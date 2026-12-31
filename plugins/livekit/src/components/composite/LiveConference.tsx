@@ -9,6 +9,8 @@ import { ControlBar } from '../primitives/ControlBar'
 import { MicToggle } from '../primitives/MicToggle'
 import { CameraToggle } from '../primitives/CameraToggle'
 import { ScreenShareToggle } from '../primitives/ScreenShareToggle'
+import { HandRaiseButton } from '../primitives/HandRaiseButton'
+import { RecordButton } from '../primitives/RecordButton'
 import { LeaveButton } from '../primitives/LeaveButton'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ParticipantListSheet } from '../primitives/ParticipantListSheet'
@@ -17,16 +19,28 @@ import { WaitingRoomView } from '../primitives/WaitingRoomView'
 import { LobbyHostQueue } from '../primitives/LobbyHostQueue'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
+import { useLiveMedia } from '../../hooks/useLiveMedia'
 import { useLiveChat } from '../../hooks/useLiveChat'
 import { useLiveLobby } from '../../hooks/useLiveLobby'
 import { LIVEKIT_REACTIONS, useLiveReactions } from '../../hooks/useLiveReactions'
-import { lkTheme } from '../theme'
+import { useLiveHandRaise } from '../../hooks/useLiveHandRaise'
+import { formatRecordingDuration, useLocalRecording } from '../../hooks/useLocalRecording'
+import { lkTheme, themeToCssVars } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
+import { renderLiveKitIcon } from '../icons'
+import {
+  LiveKitUIProvider,
+  useLiveKitComponents,
+  useLiveKitIcons,
+  useLiveKitUI,
+  type LiveKitUICustomizationProps,
+} from '../LiveKitUIProvider'
 import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
 import { isWaitingRoomParticipant } from '../../utils/participantRole'
+import { findActiveScreenSharer } from '../../utils/screenShare'
 import { playLobbyJoinSound, playRoomJoinSound } from '../../utils/notificationSound'
 
-export interface LiveConferenceProps {
+export interface LiveConferenceProps extends LiveKitUICustomizationProps {
   slug: string
   token?: string
   serverUrl?: string
@@ -42,12 +56,13 @@ export interface LiveConferenceProps {
   enableChat?: boolean
   enableParticipantList?: boolean
   enableReactions?: boolean
+  enableHandRaise?: boolean
+  enableRecording?: boolean
   layout?: 'grid' | 'speaker'
   onLeaveUrl?: string
   onLeave?: () => void
   onRoomEnded?: () => void
   locale?: LiveKitLocale
-  className?: string
 }
 
 function ConferenceInner({
@@ -58,17 +73,43 @@ function ConferenceInner({
   enableChat,
   enableParticipantList,
   enableReactions = true,
+  enableHandRaise = true,
+  enableRecording = true,
   layout,
   onLeaveUrl,
   onLeave,
   onRoomEnded,
   locale: explicitLocale,
-}: Omit<LiveConferenceProps, 'slug' | 'token' | 'serverUrl' | 'inWaitingRoom' | 'className'>) {
+  className,
+  style,
+}: Omit<LiveConferenceProps, 'slug' | 'token' | 'serverUrl' | 'inWaitingRoom' | 'theme' | 'icons' | 'strings' | 'components'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
+  const uiCtx = useLiveKitUI()
+  const resolvedIcons = useLiveKitIcons()
+  const slots = useLiveKitComponents()
+  const Tile = slots.ParticipantTile ?? ParticipantTile
+  const ScreenShare = slots.ScreenShareView ?? ScreenShareView
+  const Bar = slots.ControlBar ?? ControlBar
+  const Mic = slots.MicToggle ?? MicToggle
+  const Camera = slots.CameraToggle ?? CameraToggle
+  const ScreenShareBtn = slots.ScreenShareToggle ?? ScreenShareToggle
+  const HandRaise = slots.HandRaiseButton ?? HandRaiseButton
+  const RecordBtn = slots.RecordButton ?? RecordButton
+  const Leave = slots.LeaveButton ?? LeaveButton
+  const ChatBox = slots.LiveChatBox ?? LiveChatBox
+  const ParticipantsSheet = slots.ParticipantListSheet ?? ParticipantListSheet
+  const SettingsModal = slots.DeviceSettingsModal ?? DeviceSettingsModal
+  const WaitingRoom = slots.WaitingRoomView ?? WaitingRoomView
+  const LobbyQueue = slots.LobbyHostQueue ?? LobbyHostQueue
+  const ReactionsLayer = slots.ReactionOverlay ?? ReactionOverlay
+  const RoomEnded = slots.RoomEndedView
+  const RoomLeft = slots.RoomLeftView
+  const themeVars = themeToCssVars(uiCtx.theme)
   const client = useLiveKitClient()
   const {
     roomSlug,
     connectionState,
+    localParticipant,
     error,
     mediaError,
     setMediaError,
@@ -77,6 +118,7 @@ function ConferenceInner({
     rejoin,
     inWaitingRoom: ctxInWaitingRoom,
   } = useLiveRoomContext()
+  const { toggleScreenShare } = useLiveMedia()
   const lobby = useLiveLobby({ isHost })
   const [showChat, setShowChat] = useState(false)
   const [showPeople, setShowPeople] = useState(false)
@@ -98,6 +140,27 @@ function ConferenceInner({
   const { reactions, activeByParticipant, sendReaction } = useLiveReactions({
     enabled: enableReactions && !isInWaitingRoom,
   })
+  const {
+    raisedByIdentity,
+    isLocalHandRaised,
+    localHandOrder,
+    totalRaisedHands,
+    toggleHandRaise,
+    lowerParticipantHand,
+  } = useLiveHandRaise({
+    enabled: enableHandRaise && !isInWaitingRoom,
+    isHost,
+    hostId,
+  })
+  const showHandRaiseOrder = totalRaisedHands > 1
+  const localRecording = useLocalRecording({
+    enabled: enableRecording && !isInWaitingRoom,
+    isHost,
+    hostId,
+    roomSlug,
+  })
+  const showRecordingIndicator =
+    localRecording.isRecording || localRecording.isRemoteRecording
 
   useEffect(() => {
     if (!showReactions) return
@@ -212,11 +275,33 @@ function ConferenceInner({
 
   // Host ended room for all participants (overrides waiting room & active stage)
   if (roomEnded) {
+    if (RoomEnded) {
+      return (
+        <div className={className} style={{ ...themeVars, height: '100%', width: '100%', ...style }}>
+          <RoomEnded
+            title={t.roomEndedTitle}
+            message={t.roomEndedMsg}
+            returnLabel={t.returnHome}
+            dir={dir}
+            onReturn={
+              onLeaveUrl || onRoomEnded
+                ? () => {
+                    if (onLeaveUrl) window.location.href = onLeaveUrl
+                    else onRoomEnded?.()
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )
+    }
     return (
       <div
         dir={dir}
         data-testid="lk-room-ended"
+        className={className}
         style={{
+          ...themeVars,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -230,6 +315,7 @@ function ConferenceInner({
           fontFamily: lkTheme.fontSans,
           textAlign: 'center',
           gap: 14,
+          ...style,
         }}
       >
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.roomEndedTitle}</h2>
@@ -262,11 +348,35 @@ function ConferenceInner({
   }
 
   if (leftRoom) {
+    if (RoomLeft) {
+      return (
+        <div className={className} style={{ ...themeVars, height: '100%', width: '100%', ...style }}>
+          <RoomLeft
+            title={t.youLeftTitle}
+            message={isHost ? t.youLeftHostMsg : t.youLeftParticipantMsg}
+            rejoinLabel={t.rejoinRoom}
+            returnLabel={t.returnHome}
+            isHost={isHost}
+            dir={dir}
+            onRejoin={() => void rejoin?.()}
+            onReturn={
+              onLeaveUrl
+                ? () => {
+                    window.location.href = onLeaveUrl
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )
+    }
     return (
       <div
         dir={dir}
         data-testid="lk-room-left"
+        className={className}
         style={{
+          ...themeVars,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -280,6 +390,7 @@ function ConferenceInner({
           fontFamily: lkTheme.fontSans,
           textAlign: 'center',
           gap: 14,
+          ...style,
         }}
       >
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.youLeftTitle}</h2>
@@ -335,7 +446,9 @@ function ConferenceInner({
       <div
         dir={dir}
         data-testid="lk-lobby-declined"
+        className={className}
         style={{
+          ...themeVars,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -349,13 +462,14 @@ function ConferenceInner({
           fontFamily: lkTheme.fontSans,
           textAlign: 'center',
           gap: 16,
+          ...style,
         }}
       >
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{t.joinRequestDeclined}</h2>
         <p style={{ margin: 0, color: lkTheme.textMuted, fontSize: 15, maxWidth: 340 }}>
           {t.joinRequestDeclinedMsg}
         </p>
-        <LeaveButton locale={locale} confirmLeave={false} onLeave={handleLeave} />
+        <Leave locale={locale} confirmLeave={false} onLeave={handleLeave} />
       </div>
     )
   }
@@ -366,7 +480,9 @@ function ConferenceInner({
       <div
         dir={dir}
         data-testid="lk-waiting-room-gate"
+        className={className}
         style={{
+          ...themeVars,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -379,6 +495,7 @@ function ConferenceInner({
           color: lkTheme.text,
           fontFamily: lkTheme.fontSans,
           gap: 20,
+          ...style,
         }}
       >
         {error && (
@@ -399,11 +516,11 @@ function ConferenceInner({
             {error.message}
           </div>
         )}
-        <WaitingRoomView
+        <WaitingRoom
           locale={locale}
           style={{ width: '100%', maxWidth: 420, minHeight: 260 }}
         />
-        <LeaveButton locale={locale} confirmLeave={false} onLeave={handleLeave} />
+        <Leave locale={locale} confirmLeave={false} onLeave={handleLeave} />
       </div>
     )
   }
@@ -412,18 +529,26 @@ function ConferenceInner({
     ? error.message
     : mediaError
       ? mediaError
-      : connectionState === ConnectionState.Connecting
-        ? t.connecting
-        : connectionState === ConnectionState.Reconnecting
-          ? t.reconnecting
-          : connectionState === ConnectionState.Disconnected
-            ? t.disconnected
-            : null
-  const isErrorBanner = Boolean(error || mediaError)
+      : localRecording.error
+        ? localRecording.error
+        : connectionState === ConnectionState.Connecting
+          ? t.connecting
+          : connectionState === ConnectionState.Reconnecting
+            ? t.reconnecting
+            : connectionState === ConnectionState.Disconnected
+              ? t.disconnected
+              : null
+  const isErrorBanner = Boolean(error || mediaError || localRecording.error)
 
-  const screenSharer = visibleRemoteParticipants.find((p) =>
-    p.getTrackPublication(Track.Source.ScreenShare),
-  )
+  const screenSharer = findActiveScreenSharer(visibleRemoteParticipants, localParticipant)
+  const prevScreenSharerIdRef = useRef<string | null>(null)
+  useEffect(() => {
+    const nextId = screenSharer?.identity ?? null
+    if (nextId && nextId !== prevScreenSharerIdRef.current) {
+      pinParticipant(null)
+    }
+    prevScreenSharerIdRef.current = nextId
+  }, [screenSharer?.identity, pinParticipant])
   const expandedParticipant =
     pinnedParticipant &&
     visibleParticipants.some((p) => p.identity === pinnedParticipant.identity)
@@ -457,7 +582,9 @@ function ConferenceInner({
   return (
     <div
       dir={dir}
+      className={className}
       style={{
+        ...themeVars,
         display: 'flex',
         height: '100%',
         width: '100%',
@@ -467,6 +594,7 @@ function ConferenceInner({
         fontFamily: lkTheme.fontSans,
         overflow: 'hidden',
         position: 'relative',
+        ...style,
       }}
     >
       <style>{LIVEKIT_RESPONSIVE_CSS}</style>
@@ -519,9 +647,96 @@ function ConferenceInner({
                   touchAction: 'manipulation',
                 }}
               >
-                ✕
+                {renderLiveKitIcon(resolvedIcons.close)}
               </button>
             )}
+          </div>
+        )}
+        {showRecordingIndicator && (
+          <div
+            data-testid="lk-recording-indicator"
+            role="status"
+            aria-live="polite"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              padding: '6px 12px',
+              backgroundColor: lkTheme.surfaceElevated,
+              color: lkTheme.surfaceElevatedText,
+              borderBottom: `1px solid ${lkTheme.border}`,
+              fontSize: 12,
+              fontWeight: 600,
+              flexShrink: 0,
+              position: 'relative',
+              zIndex: 31,
+            }}
+          >
+            <span
+              className="lk-rec-dot"
+              aria-hidden="true"
+              style={{ backgroundColor: lkTheme.danger }}
+            />
+            <span>REC</span>
+            <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+              {formatRecordingDuration(localRecording.durationSeconds)}
+            </span>
+            <span style={{ color: lkTheme.textMuted, fontWeight: 500 }}>
+              {t.recordingActive}
+            </span>
+          </div>
+        )}
+        {isHost && !localRecording.isRecording && localRecording.lastRecording && (
+          <div
+            data-testid="lk-recording-saved"
+            role="status"
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 10,
+              padding: '6px 12px',
+              backgroundColor: lkTheme.surfaceElevated,
+              color: lkTheme.surfaceElevatedText,
+              borderBottom: `1px solid ${lkTheme.border}`,
+              fontSize: 12,
+              flexShrink: 0,
+              position: 'relative',
+              zIndex: 31,
+            }}
+          >
+            <span>{t.recordingSaved}</span>
+            <a
+              href={localRecording.lastRecording.downloadUrl}
+              download={localRecording.lastRecording.filename}
+              style={{
+                padding: '3px 10px',
+                borderRadius: 6,
+                backgroundColor: lkTheme.primary,
+                color: lkTheme.primaryText,
+                fontWeight: 600,
+                textDecoration: 'none',
+              }}
+            >
+              {t.downloadRecording}
+            </a>
+            <button
+              type="button"
+              aria-label={t.close}
+              onClick={localRecording.clearLastRecording}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                color: lkTheme.textMuted,
+                cursor: 'pointer',
+                fontSize: 14,
+                padding: '0 4px',
+              }}
+            >
+              {renderLiveKitIcon(resolvedIcons.close)}
+            </button>
           </div>
         )}
         {isHost && lobby.waitingParticipants.length > 0 && (
@@ -533,7 +748,7 @@ function ConferenceInner({
               zIndex: 35,
             }}
           >
-            <LobbyHostQueue
+            <LobbyQueue
               waitingParticipants={lobby.waitingParticipants}
               onAdmit={lobby.admitParticipant}
               onAdmitAll={lobby.admitAll}
@@ -548,7 +763,7 @@ function ConferenceInner({
           style={{ flex: 1, minHeight: 0, overflow: 'hidden', position: 'relative' }}
         >
           {enableReactions && (
-            <ReactionOverlay
+            <ReactionsLayer
               reactions={reactions.map((r) => ({
                 id: r.id,
                 emoji: r.emoji,
@@ -560,7 +775,7 @@ function ConferenceInner({
           )}
           {expandedParticipant ? (
             <div className="lk-conference-split" data-testid="lk-conference-spotlight">
-              <ParticipantTile
+              <Tile
                 participant={expandedParticipant}
                 isActiveSpeaker={activeSpeaker?.identity === expandedParticipant.identity}
                 hostId={hostId}
@@ -568,6 +783,9 @@ function ConferenceInner({
                 canMute={isHost}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                 activeReaction={activeByParticipant[expandedParticipant.identity] ?? null}
+                isHandRaised={Boolean(raisedByIdentity[expandedParticipant.identity])}
+                handRaiseOrder={raisedByIdentity[expandedParticipant.identity]?.order ?? null}
+                showHandRaiseOrder={showHandRaiseOrder}
                 isExpanded
                 onToggleExpand={handleToggleExpand}
                 locale={locale}
@@ -579,7 +797,7 @@ function ConferenceInner({
                   {visibleParticipants
                     .filter((p) => p.identity !== expandedParticipant.identity)
                     .map((p) => (
-                      <ParticipantTile
+                      <Tile
                         key={p.identity}
                         participant={p}
                         hostId={hostId}
@@ -587,6 +805,9 @@ function ConferenceInner({
                         canMute={isHost}
                         onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                         activeReaction={activeByParticipant[p.identity] ?? null}
+                        isHandRaised={Boolean(raisedByIdentity[p.identity])}
+                        handRaiseOrder={raisedByIdentity[p.identity]?.order ?? null}
+                        showHandRaiseOrder={showHandRaiseOrder}
                         isExpanded={false}
                         onToggleExpand={handleToggleExpand}
                         locale={locale}
@@ -598,13 +819,15 @@ function ConferenceInner({
             </div>
           ) : screenSharer ? (
             <div className="lk-conference-split">
-              <ScreenShareView
+              <ScreenShare
                 participant={screenSharer}
+                locale={locale}
+                onStopSharing={screenSharer.isLocal ? () => void toggleScreenShare() : undefined}
                 className="lk-conference-split-main"
               />
               <div className="lk-conference-filmstrip">
                 {visibleParticipants.map((p) => (
-                  <ParticipantTile
+                  <Tile
                     key={p.identity}
                     participant={p}
                     hostId={hostId}
@@ -612,6 +835,9 @@ function ConferenceInner({
                     canMute={isHost}
                     onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                     activeReaction={activeByParticipant[p.identity] ?? null}
+                    isHandRaised={Boolean(raisedByIdentity[p.identity])}
+                    handRaiseOrder={raisedByIdentity[p.identity]?.order ?? null}
+                    showHandRaiseOrder={showHandRaiseOrder}
                     isExpanded={false}
                     onToggleExpand={handleToggleExpand}
                     locale={locale}
@@ -622,7 +848,7 @@ function ConferenceInner({
             </div>
           ) : layout === 'speaker' && activeSpeakerOrFirst ? (
             <div className="lk-conference-split">
-              <ParticipantTile
+              <Tile
                 participant={activeSpeakerOrFirst}
                 isActiveSpeaker
                 hostId={hostId}
@@ -630,6 +856,9 @@ function ConferenceInner({
                 canMute={isHost}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                 activeReaction={activeByParticipant[activeSpeakerOrFirst.identity] ?? null}
+                isHandRaised={Boolean(raisedByIdentity[activeSpeakerOrFirst.identity])}
+                handRaiseOrder={raisedByIdentity[activeSpeakerOrFirst.identity]?.order ?? null}
+                showHandRaiseOrder={showHandRaiseOrder}
                 isExpanded={false}
                 onToggleExpand={handleToggleExpand}
                 locale={locale}
@@ -640,7 +869,7 @@ function ConferenceInner({
                 {visibleParticipants
                   .filter((p) => p.identity !== activeSpeakerOrFirst.identity)
                   .map((p) => (
-                    <ParticipantTile
+                    <Tile
                       key={p.identity}
                       participant={p}
                       hostId={hostId}
@@ -648,6 +877,9 @@ function ConferenceInner({
                       canMute={isHost}
                       onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                       activeReaction={activeByParticipant[p.identity] ?? null}
+                      isHandRaised={Boolean(raisedByIdentity[p.identity])}
+                      handRaiseOrder={raisedByIdentity[p.identity]?.order ?? null}
+                      showHandRaiseOrder={showHandRaiseOrder}
                       isExpanded={false}
                       onToggleExpand={handleToggleExpand}
                       locale={locale}
@@ -667,7 +899,7 @@ function ConferenceInner({
               }
             >
               {visibleParticipants.map((p) => (
-                <ParticipantTile
+                <Tile
                   key={p.identity}
                   participant={p}
                   hostId={hostId}
@@ -675,6 +907,9 @@ function ConferenceInner({
                   canMute={isHost}
                   onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
                   activeReaction={activeByParticipant[p.identity] ?? null}
+                  isHandRaised={Boolean(raisedByIdentity[p.identity])}
+                  handRaiseOrder={raisedByIdentity[p.identity]?.order ?? null}
+                  showHandRaiseOrder={showHandRaiseOrder}
                   isExpanded={false}
                   onToggleExpand={handleToggleExpand}
                   locale={locale}
@@ -726,10 +961,28 @@ function ConferenceInner({
               })}
             </div>
           )}
-          <ControlBar variant="floating">
-            <MicToggle locale={locale} />
-            <CameraToggle locale={locale} />
-            {enableScreenShare && <ScreenShareToggle locale={locale} />}
+          <Bar variant="floating">
+            <Mic locale={locale} />
+            <Camera locale={locale} />
+            {enableScreenShare && <ScreenShareBtn locale={locale} />}
+            {enableHandRaise && (
+              <HandRaise
+                isRaised={isLocalHandRaised}
+                queueOrder={localHandOrder}
+                showQueueOrder={showHandRaiseOrder}
+                onToggle={toggleHandRaise}
+                locale={locale}
+              />
+            )}
+            {isHost && enableRecording && (
+              <RecordBtn
+                isRecording={localRecording.isRecording}
+                durationSeconds={localRecording.durationSeconds}
+                disabled={!localRecording.isSupported}
+                onToggle={() => void localRecording.toggleRecording()}
+                locale={locale}
+              />
+            )}
             {enableReactions && (
               <button
                 type="button"
@@ -748,7 +1001,7 @@ function ConferenceInner({
                   fontSize: 18,
                 }}
               >
-                <span aria-hidden="true">👍</span>
+                {renderLiveKitIcon(resolvedIcons.reactions)}
               </button>
             )}
             {enableChat && (
@@ -768,7 +1021,7 @@ function ConferenceInner({
                   fontSize: 18,
                 }}
               >
-                <span aria-hidden="true">💬</span>
+                {renderLiveKitIcon(resolvedIcons.chat)}
                 {showUnreadBadge && (
                   <span
                     data-testid="lk-chat-unread-badge"
@@ -800,10 +1053,15 @@ function ConferenceInner({
               <button
                 type="button"
                 className="lk-control-btn"
-                aria-label={t.people}
+                aria-label={
+                  !showPeople && totalRaisedHands > 0
+                    ? `${t.people} (${totalRaisedHands} ${t.raisedHands})`
+                    : t.people
+                }
                 aria-pressed={showPeople}
                 onClick={togglePeople}
                 style={{
+                  position: 'relative',
                   borderRadius: '50%',
                   border: 'none',
                   backgroundColor: showPeople ? lkTheme.primary : lkTheme.secondary,
@@ -812,7 +1070,32 @@ function ConferenceInner({
                   fontSize: 18,
                 }}
               >
-                <span aria-hidden="true">👥</span>
+                {renderLiveKitIcon(resolvedIcons.people)}
+                {!showPeople && totalRaisedHands > 0 && (
+                  <span
+                    data-testid="lk-people-hand-badge"
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      top: -2,
+                      insetInlineEnd: -2,
+                      minWidth: 18,
+                      height: 18,
+                      padding: '0 5px',
+                      borderRadius: 999,
+                      backgroundColor: lkTheme.warning,
+                      color: lkTheme.warningText,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      lineHeight: '18px',
+                      textAlign: 'center',
+                      boxSizing: 'border-box',
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    {totalRaisedHands}
+                  </span>
+                )}
               </button>
             )}
             <button
@@ -829,21 +1112,27 @@ function ConferenceInner({
                 fontSize: 18,
               }}
             >
-              <span aria-hidden="true">⚙️</span>
+              {renderLiveKitIcon(resolvedIcons.settings)}
             </button>
-            <LeaveButton
+            <Leave
               isHost={isHost}
               locale={locale}
               onLeave={() => {
+                if (localRecording.isRecording) {
+                  void localRecording.stopRecording()
+                }
                 if (onLeave) onLeave()
                 else if (onLeaveUrl) window.location.href = onLeaveUrl
               }}
               onAfterEndForAll={() => {
+                if (localRecording.isRecording) {
+                  void localRecording.stopRecording()
+                }
                 onRoomEnded?.()
                 if (onLeaveUrl) window.location.href = onLeaveUrl
               }}
             />
-          </ControlBar>
+          </Bar>
         </div>
       </div>
 
@@ -957,14 +1246,17 @@ function ConferenceInner({
                 flexShrink: 0,
               }}
             >
-              ✕
+              {renderLiveKitIcon(resolvedIcons.close)}
             </button>
           </div>
           <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-            {showChat && <LiveChatBox locale={locale} style={{ height: '100%' }} />}
+            {showChat && <ChatBox locale={locale} style={{ height: '100%' }} />}
             {showPeople && (
-              <ParticipantListSheet
+              <ParticipantsSheet
                 participants={visibleParticipants}
+                raisedHands={raisedByIdentity}
+                totalRaisedHands={totalRaisedHands}
+                onLowerHand={isHost ? lowerParticipantHand : undefined}
                 isHost={isHost}
                 hostId={hostId}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
@@ -976,7 +1268,7 @@ function ConferenceInner({
         </aside>
       )}
 
-      <DeviceSettingsModal open={showSettings} onOpenChange={setShowSettings} locale={locale} />
+      <SettingsModal open={showSettings} onOpenChange={setShowSettings} locale={locale} />
     </div>
   )
 }
@@ -987,17 +1279,30 @@ export function LiveConference({
   serverUrl,
   inWaitingRoom,
   onRoomEnded,
+  theme,
+  icons,
+  strings,
+  components,
+  locale,
   ...rest
 }: LiveConferenceProps) {
   return (
-    <LiveRoomProvider
-      slug={slug}
-      token={token}
-      serverUrl={serverUrl}
-      inWaitingRoom={inWaitingRoom}
-      onRoomEnded={onRoomEnded}
+    <LiveKitUIProvider
+      theme={theme}
+      icons={icons}
+      strings={strings}
+      components={components}
+      locale={locale}
     >
-      <ConferenceInner onRoomEnded={onRoomEnded} {...rest} />
-    </LiveRoomProvider>
+      <LiveRoomProvider
+        slug={slug}
+        token={token}
+        serverUrl={serverUrl}
+        inWaitingRoom={inWaitingRoom}
+        onRoomEnded={onRoomEnded}
+      >
+        <ConferenceInner onRoomEnded={onRoomEnded} locale={locale} {...rest} />
+      </LiveRoomProvider>
+    </LiveKitUIProvider>
   )
 }

@@ -1,5 +1,6 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { LiveKitUIContext } from './uiContext'
 
 export type LiveKitLocale = 'en' | 'ar'
 
@@ -84,6 +85,23 @@ export const LIVEKIT_STRINGS = {
     youLeftHostMsg: 'The room is still live for other participants. You can rejoin anytime.',
     youLeftParticipantMsg: 'You have disconnected from this room.',
     rejoinRoom: 'Rejoin Room',
+    sharingScreen: 'is sharing screen',
+    youAreSharingScreen: 'You are sharing your screen',
+    connectingScreenShare: 'Connecting to shared screen…',
+    hidePreview: 'Hide preview',
+    showPreview: 'Show preview',
+    screenSharePreviewHidden: 'Screen preview hidden to avoid mirror effect.',
+    screenShareStoppedInBackground:
+      'Screen sharing stopped when you left the browser. Tap Share Screen to share again (mobile browsers restrict background screen capture).',
+    handRaised: 'Hand raised',
+    raisedHands: 'Raised hands',
+    lowerParticipantHand: 'Lower hand',
+    recording: 'Recording',
+    recordingActive: 'Recording in progress',
+    recordingSaved: 'Recording saved to your device',
+    recordingUnsupported: 'Local recording is not supported in this browser.',
+    downloadRecording: 'Download',
+    viewers: 'viewers',
   },
   ar: {
     send: 'إرسال',
@@ -165,10 +183,27 @@ export const LIVEKIT_STRINGS = {
     youLeftHostMsg: 'لا تزال الغرفة مباشرة للمشاركين الآخرين. يمكنك إعادة الانضمام في أي وقت.',
     youLeftParticipantMsg: 'تم قطع اتصالك بهذه الغرفة.',
     rejoinRoom: 'إعادة الانضمام',
+    sharingScreen: 'يشارك الشاشة',
+    youAreSharingScreen: 'أنت تشارك شاشتك',
+    connectingScreenShare: 'جارٍ الاتصال بالشاشة المشاركة…',
+    hidePreview: 'إخفاء المعاينة',
+    showPreview: 'إظهار المعاينة',
+    screenSharePreviewHidden: 'تم إخفاء معاينة الشاشة لتجنب تكرار الصورة.',
+    screenShareStoppedInBackground:
+      'توقفت مشاركة الشاشة عند مغادرة المتصفح. اضغط على مشاركة الشاشة للمشاركة مجدداً (متصفحات الجوال تقيد التقاط الشاشة في الخلفية).',
+    handRaised: 'يد مرفوعة',
+    raisedHands: 'الأيدي المرفوعة',
+    lowerParticipantHand: 'خفض اليد',
+    recording: 'جارٍ التسجيل',
+    recordingActive: 'التسجيل قيد التشغيل',
+    recordingSaved: 'تم حفظ التسجيل على جهازك',
+    recordingUnsupported: 'التسجيل المحلي غير مدعوم في هذا المتصفح.',
+    downloadRecording: 'تنزيل',
+    viewers: 'مشاهد',
   },
 } as const
 
-export type LiveKitStrings = (typeof LIVEKIT_STRINGS)[LiveKitLocale]
+export type LiveKitStrings = { [K in keyof (typeof LIVEKIT_STRINGS)['en']]: string }
 
 /**
  * SSR-safe locale hook for LiveKit UI components.
@@ -176,16 +211,22 @@ export type LiveKitStrings = (typeof LIVEKIT_STRINGS)[LiveKitLocale]
  * `<html dir="rtl">` inside `useEffect` (defaulting to `'en'` during SSR to
  * prevent hydration mismatches).
  */
-export function useLiveKitLocale(explicitLocale?: LiveKitLocale): {
+export function useLiveKitLocale(
+  explicitLocale?: LiveKitLocale,
+  stringsOverride?: Partial<LiveKitStrings>,
+  dirOverride?: 'ltr' | 'rtl',
+): {
   locale: LiveKitLocale
   dir: 'ltr' | 'rtl'
   t: LiveKitStrings
 } {
-  const [detected, setDetected] = useState<LiveKitLocale>(explicitLocale ?? 'en')
+  const uiCtx = useContext(LiveKitUIContext)
+  const effectiveExplicit = explicitLocale ?? uiCtx.locale
+  const [detected, setDetected] = useState<LiveKitLocale>(effectiveExplicit ?? 'en')
 
   useEffect(() => {
-    if (explicitLocale) {
-      setDetected(explicitLocale)
+    if (effectiveExplicit) {
+      setDetected(effectiveExplicit)
       return
     }
     if (typeof document === 'undefined') return
@@ -194,12 +235,19 @@ export function useLiveKitLocale(explicitLocale?: LiveKitLocale): {
       html.getAttribute('lang')?.toLowerCase().startsWith('ar') ||
       html.getAttribute('dir')?.toLowerCase() === 'rtl'
     setDetected(isRtl ? 'ar' : 'en')
-  }, [explicitLocale])
+  }, [effectiveExplicit])
 
-  const locale: LiveKitLocale = explicitLocale ?? detected
+  const locale: LiveKitLocale = effectiveExplicit ?? detected
+  const baseStrings = LIVEKIT_STRINGS[locale]
+  const t = {
+    ...baseStrings,
+    ...(uiCtx.strings as Partial<LiveKitStrings> | undefined),
+    ...(stringsOverride ?? {}),
+  } as LiveKitStrings
+
   return {
     locale,
-    dir: locale === 'ar' ? 'rtl' : 'ltr',
-    t: LIVEKIT_STRINGS[locale],
+    dir: dirOverride ?? uiCtx.dir ?? (locale === 'ar' ? 'rtl' : 'ltr'),
+    t,
   }
 }

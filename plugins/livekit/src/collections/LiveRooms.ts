@@ -369,6 +369,7 @@ export function createLiveRoomsCollection(options: CreateLiveRoomsOptions = {}):
           { label: 'Scheduled', value: 'scheduled' },
           { label: 'Live', value: 'live' },
           { label: 'Ended', value: 'ended' },
+          { label: 'Cancelled', value: 'cancelled' },
         ],
         admin: {
           description: 'Updated automatically via LiveKit webhooks.',

@@ -7,6 +7,8 @@ import { useLiveKitLocale } from '../i18n'
 import type { LiveKitLocale } from '../i18n'
 import { lkTheme } from '../theme'
 import { isHostParticipant } from '../../utils/participantRole'
+import { renderLiveKitIcon, type LiveKitIconOverrides } from '../icons'
+import { useLiveKitIcons } from '../LiveKitUIProvider'
 
 export interface ParticipantTileProps {
   participant: Participant
@@ -24,6 +26,12 @@ export interface ParticipantTileProps {
   onMute?: (identity: string, trackSid: string, muted: boolean) => void
   /** Latest transient reaction emoji sent by this participant. */
   activeReaction?: { id: string; emoji: string } | null
+  /** Whether this participant currently has their hand raised. */
+  isHandRaised?: boolean
+  /** 1-based FIFO queue position for this participant's raised hand. */
+  handRaiseOrder?: number | null
+  /** When true (more than one hand raised), renders `#<order>` next to the hand badge. */
+  showHandRaiseOrder?: boolean
   /** Whether this tile is currently expanded into spotlight layout. */
   isExpanded?: boolean
   /** Callback to toggle spotlight/fullscreen expansion for this tile. */
@@ -31,6 +39,10 @@ export interface ParticipantTileProps {
   onPin?: (identity: string) => void
   className?: string
   style?: React.CSSProperties
+  icons?: Pick<
+    LiveKitIconOverrides,
+    'hostBadge' | 'muteParticipant' | 'audioOn' | 'audioMuted' | 'expand' | 'collapse' | 'handRaise'
+  >
   locale?: LiveKitLocale
 }
 
@@ -70,14 +82,19 @@ export function ParticipantTile({
   canMute = false,
   onMute,
   activeReaction = null,
+  isHandRaised = false,
+  handRaiseOrder = null,
+  showHandRaiseOrder = false,
   isExpanded = false,
   onToggleExpand,
   onPin,
   className,
   style,
+  icons,
   locale,
 }: ParticipantTileProps) {
   const { t, dir } = useLiveKitLocale(locale)
+  const resolvedIcons = useLiveKitIcons(icons)
   const [snapshot, setSnapshot] = useState<ParticipantTrackSnapshot>(() =>
     readTrackSnapshot(participant),
   )
@@ -193,30 +210,72 @@ export function ParticipantTile({
         </div>
       )}
 
-      {showHostBadge && (
+      {(showHostBadge || isHandRaised) && (
         <div
-          className="lk-host-badge"
-          data-testid="lk-host-badge"
           style={{
             position: 'absolute',
             top: 8,
             insetInlineStart: 8,
-            display: 'inline-flex',
+            display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
             gap: 4,
-            backgroundColor: lkTheme.primary,
-            color: lkTheme.primaryText,
-            borderRadius: 999,
-            padding: '2px 8px',
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: '0.02em',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.35)',
+            maxWidth: 'calc(100% - 52px)',
             zIndex: 2,
           }}
         >
-          <span aria-hidden="true">★</span>
-          <span>{t.host}</span>
+          {showHostBadge && (
+            <div
+              className="lk-host-badge"
+              data-testid="lk-host-badge"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                backgroundColor: lkTheme.primary,
+                color: lkTheme.primaryText,
+                borderRadius: 999,
+                padding: '2px 8px',
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.02em',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.35)',
+              }}
+            >
+              {renderLiveKitIcon(resolvedIcons.hostBadge)}
+              <span>{t.host}</span>
+            </div>
+          )}
+
+          {isHandRaised && (
+            <div
+              className="lk-hand-badge"
+              data-testid="lk-hand-badge"
+              aria-label={
+                showHandRaiseOrder && typeof handRaiseOrder === 'number' && handRaiseOrder > 0
+                  ? `${t.handRaised} #${handRaiseOrder}`
+                  : t.handRaised
+              }
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                backgroundColor: lkTheme.warning,
+                color: lkTheme.warningText,
+                borderRadius: 999,
+                padding: '2px 8px',
+                fontSize: 11,
+                fontWeight: 700,
+                lineHeight: 1.3,
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.35)',
+              }}
+            >
+              {renderLiveKitIcon(resolvedIcons.handRaise)}
+              {showHandRaiseOrder && typeof handRaiseOrder === 'number' && handRaiseOrder > 0 && (
+                <span data-testid="lk-hand-order">#{handRaiseOrder}</span>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -278,7 +337,7 @@ export function ParticipantTile({
             zIndex: 2,
           }}
         >
-          <span aria-hidden="true">🔇</span>
+          {renderLiveKitIcon(resolvedIcons.muteParticipant)}
         </button>
       )}
 
@@ -303,7 +362,7 @@ export function ParticipantTile({
               aria-hidden="true"
               style={{ color: isAudioMuted ? lkTheme.danger : lkTheme.success }}
             >
-              {isAudioMuted ? '🔇' : '🎤'}
+              {renderLiveKitIcon(isAudioMuted ? resolvedIcons.audioMuted : resolvedIcons.audioOn)}
             </span>
           )}
           <span>{displayName}</span>
@@ -349,41 +408,11 @@ export function ParticipantTile({
         >
           {isExpanded ? (
             <>
-              <svg
-                aria-hidden="true"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="4 14 10 14 10 20" />
-                <polyline points="20 10 14 10 14 4" />
-                <line x1="14" y1="10" x2="21" y2="3" />
-                <line x1="3" y1="21" x2="10" y2="14" />
-              </svg>
+              {renderLiveKitIcon(resolvedIcons.collapse)}
               <span>{t.restoreLayout}</span>
             </>
           ) : (
-            <svg
-              aria-hidden="true"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="15 3 21 3 21 9" />
-              <polyline points="9 21 3 21 3 15" />
-              <line x1="21" y1="3" x2="14" y2="10" />
-              <line x1="3" y1="21" x2="10" y2="14" />
-            </svg>
+            renderLiveKitIcon(resolvedIcons.expand)
           )}
         </button>
       )}
