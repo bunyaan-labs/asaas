@@ -5,6 +5,8 @@ import type { RemoteParticipant, RemoteTrack, RemoteTrackPublication } from 'liv
 import { useLiveRoomContext } from './LiveRoomProvider'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 import { lkTheme } from '../theme'
+import { renderLiveKitIcon } from '../icons'
+import { useLiveKitIcons } from '../LiveKitUIProvider'
 
 function isAutoplayBlockedError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false
@@ -31,6 +33,7 @@ export interface RoomAudioRendererProps {
 export function RoomAudioRenderer({ locale: explicitLocale }: RoomAudioRendererProps = {}) {
   const { room } = useLiveRoomContext()
   const { t } = useLiveKitLocale(explicitLocale)
+  const resolvedIcons = useLiveKitIcons()
   const containerRef = useRef<HTMLDivElement>(null)
   const audioElsRef = useRef<Map<string, { track: RemoteTrack; el: HTMLAudioElement }>>(new Map())
   const [audioBlocked, setAudioBlocked] = useState(false)
@@ -276,7 +279,9 @@ export function RoomAudioRenderer({ locale: explicitLocale }: RoomAudioRendererP
             whiteSpace: 'nowrap',
           }}
         >
-          <span aria-hidden="true">🔊</span>
+          <span aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center' }}>
+            {renderLiveKitIcon(resolvedIcons.audioOn)}
+          </span>
           <span>{t.enableAudio}</span>
         </button>
       )}

@@ -137,7 +137,7 @@ describe('LiveKit mobile toolbar, camera rendering, and audio playback fixes', (
       React.createElement(ParticipantTile, { participant: noTracks, locale: 'en' }),
     )
     expect(noTracksHtml).not.toContain('<video')
-    expect(noTracksHtml).toContain('🔇')
+    expect(noTracksHtml).toContain('data-icon="audio-off"')
 
     const mutedCam = makeMockParticipant({
       identity: 'u2',
@@ -149,7 +149,7 @@ describe('LiveKit mobile toolbar, camera rendering, and audio playback fixes', (
       React.createElement(ParticipantTile, { participant: mutedCam, locale: 'en' }),
     )
     expect(mutedCamHtml).not.toContain('<video')
-    expect(mutedCamHtml).toContain('🎤')
+    expect(mutedCamHtml).toContain('data-icon="audio-on"')
 
     const activeCam = makeMockParticipant({
       identity: 'u3',

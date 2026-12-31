@@ -360,7 +360,12 @@ export function ParticipantTile({
           {showAudioIndicator && (
             <span
               aria-hidden="true"
-              style={{ color: isAudioMuted ? lkTheme.danger : lkTheme.success }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: isAudioMuted ? lkTheme.danger : lkTheme.success,
+              }}
             >
               {renderLiveKitIcon(isAudioMuted ? resolvedIcons.audioMuted : resolvedIcons.audioOn)}
             </span>

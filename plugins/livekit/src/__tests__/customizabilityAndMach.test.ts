@@ -11,6 +11,7 @@ import { createEgressEndpoints } from '../endpoints/egress.endpoint'
 import { createLiveKitClient } from '../exports/sdk'
 import { themeToCssVars, LK_THEME_CSS_VAR_MAP } from '../components/theme'
 import { LiveKitUIProvider, useLiveKitIcons, useLiveKitComponents } from '../components/LiveKitUIProvider'
+import { defaultLiveKitIcons, renderLiveKitIcon } from '../components/icons'
 import { useLiveKitLocale } from '../components/i18n'
 import { ParticipantTile } from '../components/primitives/ParticipantTile'
 import { ParticipantListSheet } from '../components/primitives/ParticipantListSheet'
@@ -87,6 +88,38 @@ describe('UI customizability (colors, fonts, icons, strings, replaceable compone
     })
     expect(Object.values(LK_THEME_CSS_VAR_MAP).every((v) => v.startsWith('--lk-'))).toBe(true)
     expect(themeToCssVars(undefined)).toEqual({})
+  })
+
+  it('uses vector audio/mute icons (not microphone/emoji) and a disabled video camera icon (not photo camera)', () => {
+    const micOnHtml = renderToStaticMarkup(React.createElement(React.Fragment, null, renderLiveKitIcon(defaultLiveKitIcons.micOn)))
+    const micOffHtml = renderToStaticMarkup(React.createElement(React.Fragment, null, renderLiveKitIcon(defaultLiveKitIcons.micOff)))
+    const audioOnHtml = renderToStaticMarkup(React.createElement(React.Fragment, null, renderLiveKitIcon(defaultLiveKitIcons.audioOn)))
+    const audioMutedHtml = renderToStaticMarkup(React.createElement(React.Fragment, null, renderLiveKitIcon(defaultLiveKitIcons.audioMuted)))
+    const muteParticipantHtml = renderToStaticMarkup(React.createElement(React.Fragment, null, renderLiveKitIcon(defaultLiveKitIcons.muteParticipant)))
+    const cameraOnHtml = renderToStaticMarkup(React.createElement(React.Fragment, null, renderLiveKitIcon(defaultLiveKitIcons.cameraOn)))
+    const cameraOffHtml = renderToStaticMarkup(React.createElement(React.Fragment, null, renderLiveKitIcon(defaultLiveKitIcons.cameraOff)))
+
+    for (const html of [micOnHtml, audioOnHtml]) {
+      expect(html).toContain('data-icon="audio-on"')
+      expect(html).toContain('<polygon')
+      expect(html).not.toContain('M12 1a3 3')
+      expect(html).not.toContain('🎤')
+    }
+    for (const html of [micOffHtml, audioMutedHtml]) {
+      expect(html).toContain('data-icon="audio-off"')
+      expect(html).toContain('<polygon')
+      expect(html).toContain('x1="22" y1="9" x2="16" y2="15"')
+      expect(html).not.toContain('🔇')
+    }
+    expect(muteParticipantHtml).toContain('data-icon="audio-mute"')
+    expect(muteParticipantHtml).toContain('<polygon')
+    expect(muteParticipantHtml).toContain('x1="22" y1="9" x2="16" y2="15"')
+    expect(muteParticipantHtml).not.toContain('🔇')
+
+    expect(cameraOnHtml).toContain('data-icon="video-on"')
+    expect(cameraOffHtml).toContain('data-icon="video-off"')
+    expect(cameraOffHtml).toContain('x1="2" y1="2" x2="22" y2="22"')
+    expect(cameraOffHtml).not.toContain('a4 4')
   })
 
   it('cascades custom theme, icons, strings, and components through LiveKitUIProvider and merges nested providers', () => {

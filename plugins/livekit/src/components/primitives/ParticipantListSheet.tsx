@@ -132,7 +132,19 @@ export function ParticipantListSheet({
                 )}
               </div>
             </div>
-            <span aria-label={isMuted ? t.muted : t.unmute} style={{ color: isMuted ? lkTheme.danger : lkTheme.success, fontSize: 14, flexShrink: 0 }}>{renderLiveKitIcon(isMuted ? resolvedIcons.audioMuted : resolvedIcons.audioOn)}</span>
+            <span
+              aria-label={isMuted ? t.muted : t.unmute}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: isMuted ? lkTheme.danger : lkTheme.success,
+                fontSize: 14,
+                flexShrink: 0,
+              }}
+            >
+              {renderLiveKitIcon(isMuted ? resolvedIcons.audioMuted : resolvedIcons.audioOn)}
+            </span>
             {isHost && (onLowerHand && raisedEntry || (!p.isLocal && (onMute || onKick))) && (
               <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                 {onLowerHand && raisedEntry && (
