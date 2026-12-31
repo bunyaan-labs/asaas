@@ -366,6 +366,7 @@ export function RoomClientView({
               enableChat={enableChat}
               enableScreenShare={enableScreenShare}
               enableParticipantList
+              enableReactions
               layout="grid"
               onLeaveUrl="/"
             />

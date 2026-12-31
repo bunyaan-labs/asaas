@@ -73,6 +73,8 @@ export const LIVEKIT_STRINGS = {
     remove: 'Remove',
     expandTile: 'Expand',
     restoreLayout: 'Restore grid',
+    reactions: 'Reactions',
+    reactWith: 'React with',
   },
   ar: {
     send: 'إرسال',
@@ -143,6 +145,8 @@ export const LIVEKIT_STRINGS = {
     remove: 'إزالة',
     expandTile: 'تكبير',
     restoreLayout: 'استعادة الشبكة',
+    reactions: 'تفاعلات',
+    reactWith: 'تفاعل بـ',
   },
 } as const
 

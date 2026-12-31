@@ -22,6 +22,8 @@ export interface ParticipantTileProps {
   canMute?: boolean
   /** Callback invoked when the host taps mute on a remote participant tile. */
   onMute?: (identity: string, trackSid: string, muted: boolean) => void
+  /** Latest transient reaction emoji sent by this participant. */
+  activeReaction?: { id: string; emoji: string } | null
   /** Whether this tile is currently expanded into spotlight layout. */
   isExpanded?: boolean
   /** Callback to toggle spotlight/fullscreen expansion for this tile. */
@@ -67,6 +69,7 @@ export function ParticipantTile({
   hostId,
   canMute = false,
   onMute,
+  activeReaction = null,
   isExpanded = false,
   onToggleExpand,
   onPin,
@@ -190,6 +193,7 @@ export function ParticipantTile({
 
       {showHostBadge && (
         <div
+          className="lk-host-badge"
           data-testid="lk-host-badge"
           style={{
             position: 'absolute',
@@ -211,6 +215,31 @@ export function ParticipantTile({
         >
           <span aria-hidden="true">★</span>
           <span>{t.host}</span>
+        </div>
+      )}
+
+      {activeReaction && (
+        <div
+          key={activeReaction.id}
+          className="lk-tile-reaction"
+          data-testid="lk-tile-reaction"
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: 8,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            backgroundColor: 'rgba(15, 23, 42, 0.85)',
+            borderRadius: 999,
+            padding: '3px 10px',
+            fontSize: 18,
+            lineHeight: 1.2,
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.35)',
+            pointerEvents: 'none',
+            zIndex: 3,
+          }}
+        >
+          {activeReaction.emoji}
         </div>
       )}
 

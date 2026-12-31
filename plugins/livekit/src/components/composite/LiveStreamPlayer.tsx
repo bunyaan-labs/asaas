@@ -1,17 +1,15 @@
 'use client'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useState } from 'react'
 import { LiveRoomProvider } from '../primitives/LiveRoomProvider'
 import { ParticipantTile } from '../primitives/ParticipantTile'
 import { LiveChatBox } from '../primitives/LiveChatBox'
 import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveChat } from '../../hooks/useLiveChat'
-import type { Reaction } from '../primitives/ReactionOverlay'
+import { LIVEKIT_REACTIONS, useLiveReactions } from '../../hooks/useLiveReactions'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
-
-const REACTIONS = ['❤️', '👏', '🔥', '🎉', '😂', '😮']
 
 export interface LiveStreamPlayerProps {
   slug: string
@@ -35,32 +33,15 @@ function PlayerInner({
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
   const { participants, remoteParticipants } = useLiveParticipants()
   const { unreadCount } = useLiveChat()
-  const [reactions, setReactions] = useState<Reaction[]>([])
+  const { reactions, activeByParticipant, sendReaction } = useLiveReactions({
+    enabled: enableReactions,
+  })
   const [showChat, setShowChat] = useState(false)
   const showUnreadBadge = !showChat && unreadCount > 0
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
-  const reactionTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
-
-  useEffect(() => {
-    const timers = reactionTimersRef.current
-    return () => {
-      for (const timer of timers) clearTimeout(timer)
-      timers.clear()
-    }
-  }, [])
 
   const broadcaster = remoteParticipants[0] ?? null
   const viewerCount = participants.length
-
-  const sendReaction = (emoji: string) => {
-    const r: Reaction = { id: `${Date.now()}_${Math.random()}`, emoji }
-    setReactions((prev) => [...prev.slice(-10), r])
-    const timer = setTimeout(() => {
-      reactionTimersRef.current.delete(timer)
-      setReactions((prev) => prev.filter((x) => x.id !== r.id))
-    }, 2500)
-    reactionTimersRef.current.add(timer)
-  }
 
   return (
     <div
@@ -81,6 +62,7 @@ function PlayerInner({
         {broadcaster ? (
           <ParticipantTile
             participant={broadcaster}
+            activeReaction={activeByParticipant[broadcaster.identity] ?? null}
             showNameTag={false}
             locale={locale}
             style={{ width: '100%', height: '100%', borderRadius: 0 }}
@@ -143,22 +125,36 @@ function PlayerInner({
         </div>
 
         {enableReactions && (
-          <div className="lk-stream-reactions">
-            <ReactionOverlay reactions={reactions} />
-            <div className="lk-stream-reaction-row">
-              {REACTIONS.map((emoji) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  aria-label={`React ${emoji}`}
-                  onClick={() => sendReaction(emoji)}
-                  style={{ fontSize: 20, background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
-                >
-                  {emoji}
-                </button>
-              ))}
+          <>
+            <ReactionOverlay
+              reactions={reactions.map((r) => ({
+                id: r.id,
+                emoji: r.emoji,
+                sender: r.senderName,
+                lanePercent: r.lanePercent,
+                swayPx: r.swayPx,
+              }))}
+            />
+            <div className="lk-stream-reactions" style={{ zIndex: 26 }}>
+              <div className="lk-stream-reaction-row">
+                {LIVEKIT_REACTIONS.map((item) => {
+                  const label = locale === 'ar' ? item.labelAr : item.labelEn
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      aria-label={`${t.reactWith} ${label}`}
+                      title={label}
+                      onClick={() => sendReaction(item.emoji)}
+                      style={{ fontSize: 20, background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
+                    >
+                      {item.emoji}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
-          </div>
+          </>
         )}
 
         {enableChat && (

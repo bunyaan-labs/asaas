@@ -58,6 +58,7 @@ export function ParticipantListSheet({
                 {p.isLocal && <span style={{ color: lkTheme.textMuted, fontSize: 11 }}>({t.you})</span>}
                 {isParticipantHost && (
                   <span
+                    className="lk-host-badge-inline"
                     data-testid="lk-host-badge"
                     style={{
                       display: 'inline-flex',

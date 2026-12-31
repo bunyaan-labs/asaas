@@ -15,9 +15,11 @@ import { ParticipantListSheet } from '../primitives/ParticipantListSheet'
 import { DeviceSettingsModal } from '../primitives/DeviceSettingsModal'
 import { WaitingRoomView } from '../primitives/WaitingRoomView'
 import { LobbyHostQueue } from '../primitives/LobbyHostQueue'
+import { ReactionOverlay } from '../primitives/ReactionOverlay'
 import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveChat } from '../../hooks/useLiveChat'
 import { useLiveLobby } from '../../hooks/useLiveLobby'
+import { LIVEKIT_REACTIONS, useLiveReactions } from '../../hooks/useLiveReactions'
 import { lkTheme } from '../theme'
 import { useLiveKitLocale, type LiveKitLocale } from '../i18n'
 import { LIVEKIT_RESPONSIVE_CSS } from '../responsiveStyles'
@@ -39,6 +41,7 @@ export interface LiveConferenceProps {
   enableScreenShare?: boolean
   enableChat?: boolean
   enableParticipantList?: boolean
+  enableReactions?: boolean
   layout?: 'grid' | 'speaker'
   onLeaveUrl?: string
   locale?: LiveKitLocale
@@ -52,6 +55,7 @@ function ConferenceInner({
   enableScreenShare,
   enableChat,
   enableParticipantList,
+  enableReactions = true,
   layout,
   onLeaveUrl,
   locale: explicitLocale,
@@ -70,6 +74,8 @@ function ConferenceInner({
   const [showChat, setShowChat] = useState(false)
   const [showPeople, setShowPeople] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
+  const [showReactions, setShowReactions] = useState(false)
+  const reactionControlsRef = useRef<HTMLDivElement | null>(null)
   const {
     participants,
     remoteParticipants,
@@ -82,6 +88,28 @@ function ConferenceInner({
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount)
 
   const isInWaitingRoom = Boolean(lobby.inWaitingRoom || ctxInWaitingRoom)
+  const { reactions, activeByParticipant, sendReaction } = useLiveReactions({
+    enabled: enableReactions && !isInWaitingRoom,
+  })
+
+  useEffect(() => {
+    if (!showReactions) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowReactions(false)
+    }
+    const handlePointerDown = (e: PointerEvent) => {
+      const container = reactionControlsRef.current
+      if (container && e.target instanceof Node && !container.contains(e.target)) {
+        setShowReactions(false)
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [showReactions])
 
   // Belt-and-suspenders: exclude any waiting/lobby guests from conference tiles & People count
   const waitingIdentitySet = useMemo(
@@ -387,8 +415,19 @@ function ConferenceInner({
         )}
         <div
           className="lk-conference-stage"
-          style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}
+          style={{ flex: 1, minHeight: 0, overflow: 'hidden', position: 'relative' }}
         >
+          {enableReactions && (
+            <ReactionOverlay
+              reactions={reactions.map((r) => ({
+                id: r.id,
+                emoji: r.emoji,
+                sender: r.senderName,
+                lanePercent: r.lanePercent,
+                swayPx: r.swayPx,
+              }))}
+            />
+          )}
           {expandedParticipant ? (
             <div className="lk-conference-split" data-testid="lk-conference-spotlight">
               <ParticipantTile
@@ -398,6 +437,7 @@ function ConferenceInner({
                 isHost={expandedParticipant.isLocal && isHost ? true : undefined}
                 canMute={isHost}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
+                activeReaction={activeByParticipant[expandedParticipant.identity] ?? null}
                 isExpanded
                 onToggleExpand={handleToggleExpand}
                 locale={locale}
@@ -416,6 +456,7 @@ function ConferenceInner({
                         isHost={p.isLocal && isHost ? true : undefined}
                         canMute={isHost}
                         onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
+                        activeReaction={activeByParticipant[p.identity] ?? null}
                         isExpanded={false}
                         onToggleExpand={handleToggleExpand}
                         locale={locale}
@@ -440,6 +481,7 @@ function ConferenceInner({
                     isHost={p.isLocal && isHost ? true : undefined}
                     canMute={isHost}
                     onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
+                    activeReaction={activeByParticipant[p.identity] ?? null}
                     isExpanded={false}
                     onToggleExpand={handleToggleExpand}
                     locale={locale}
@@ -457,6 +499,7 @@ function ConferenceInner({
                 isHost={activeSpeakerOrFirst.isLocal && isHost ? true : undefined}
                 canMute={isHost}
                 onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
+                activeReaction={activeByParticipant[activeSpeakerOrFirst.identity] ?? null}
                 isExpanded={false}
                 onToggleExpand={handleToggleExpand}
                 locale={locale}
@@ -474,6 +517,7 @@ function ConferenceInner({
                       isHost={p.isLocal && isHost ? true : undefined}
                       canMute={isHost}
                       onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
+                      activeReaction={activeByParticipant[p.identity] ?? null}
                       isExpanded={false}
                       onToggleExpand={handleToggleExpand}
                       locale={locale}
@@ -500,6 +544,7 @@ function ConferenceInner({
                   isHost={p.isLocal && isHost ? true : undefined}
                   canMute={isHost}
                   onMute={(id, trackSid) => void handleMuteParticipant(id, trackSid)}
+                  activeReaction={activeByParticipant[p.identity] ?? null}
                   isExpanded={false}
                   onToggleExpand={handleToggleExpand}
                   locale={locale}
@@ -512,10 +557,13 @@ function ConferenceInner({
 
         {/* Control bar — wraps cleanly and shrinks buttons on phones so nothing clips */}
         <div
+          ref={reactionControlsRef}
           style={{
             padding: '0 8px max(10px, env(safe-area-inset-bottom, 0px))',
             display: 'flex',
-            justifyContent: 'center',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 8,
             width: '100%',
             boxSizing: 'border-box',
             flexShrink: 0,
@@ -523,10 +571,56 @@ function ConferenceInner({
             zIndex: 20,
           }}
         >
+          {enableReactions && showReactions && (
+            <div
+              data-testid="lk-reaction-picker"
+              role="menu"
+              aria-label={t.reactions}
+              className="lk-reaction-picker"
+            >
+              {LIVEKIT_REACTIONS.map((item) => {
+                const label = locale === 'ar' ? item.labelAr : item.labelEn
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    role="menuitem"
+                    className="lk-reaction-picker-btn"
+                    title={label}
+                    aria-label={`${t.reactWith} ${label}`}
+                    onClick={() => sendReaction(item.emoji)}
+                  >
+                    {item.emoji}
+                  </button>
+                )
+              })}
+            </div>
+          )}
           <ControlBar variant="floating">
             <MicToggle locale={locale} />
             <CameraToggle locale={locale} />
             {enableScreenShare && <ScreenShareToggle locale={locale} />}
+            {enableReactions && (
+              <button
+                type="button"
+                data-testid="lk-reactions-btn"
+                className="lk-control-btn"
+                aria-label={t.reactions}
+                aria-expanded={showReactions}
+                aria-pressed={showReactions}
+                onClick={() => setShowReactions((prev) => !prev)}
+                style={{
+                  borderRadius: '50%',
+                  border: 'none',
+                  backgroundColor: showReactions ? lkTheme.primary : lkTheme.surfaceSubtle,
+                  color: showReactions ? lkTheme.primaryText : lkTheme.text,
+                  cursor: 'pointer',
+                  fontSize: 18,
+                }}
+              >
+                <span aria-hidden="true">👍</span>
+              </button>
+            )}
             {enableChat && (
               <button
                 type="button"

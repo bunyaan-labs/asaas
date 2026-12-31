@@ -47,4 +47,5 @@ export type {
   SuperChatDataPacket,
   SubtitleDataPacket,
   BreakoutDataPacket,
+  ReactionDataPacket,
 } from '../sdk/protocol'

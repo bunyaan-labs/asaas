@@ -84,6 +84,15 @@ export interface BreakoutDataPacket {
   durationSeconds?: number
 }
 
+export interface ReactionDataPacket {
+  type: 'reaction'
+  id: string
+  emoji: string
+  senderIdentity: string
+  senderName: string
+  timestamp: number
+}
+
 export type LiveKitDataPacket =
   | ChatDataPacket
   | LobbyDataPacket
@@ -92,6 +101,7 @@ export type LiveKitDataPacket =
   | SuperChatDataPacket
   | SubtitleDataPacket
   | BreakoutDataPacket
+  | ReactionDataPacket
 
 const textEncoder = new TextEncoder()
 const textDecoder = new TextDecoder()
