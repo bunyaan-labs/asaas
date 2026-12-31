@@ -17,6 +17,10 @@ import { useLiveParticipants } from '../../hooks/useLiveParticipants'
 import { useLiveMedia } from '../../hooks/useLiveMedia'
 import { useLiveCoHosts } from '../../hooks/useLiveCoHosts'
 import {
+  formatRecordingDuration,
+  useLocalRecording,
+} from '../../hooks/useLocalRecording'
+import {
   decodeDataPacket,
   LIVEKIT_DATA_TOPICS,
   type ChatControlDataPacket,
@@ -66,6 +70,7 @@ export interface LiveStreamPlayerProps extends LiveKitUICustomizationProps {
 }
 
 function PlayerInner({
+  slug,
   enableChat,
   enableReactions,
   showViewerCount,
@@ -77,7 +82,7 @@ function PlayerInner({
   locale: explicitLocale,
   className,
   style,
-}: Omit<LiveStreamPlayerProps, 'slug' | 'token' | 'serverUrl' | 'theme' | 'icons' | 'strings' | 'components'>) {
+}: Omit<LiveStreamPlayerProps, 'token' | 'serverUrl' | 'theme' | 'icons' | 'strings' | 'components'>) {
   const { dir, t, locale } = useLiveKitLocale(explicitLocale)
   const uiCtx = useLiveKitUI()
   const resolvedIcons = useLiveKitIcons()
@@ -97,11 +102,35 @@ function PlayerInner({
   const { participants, remoteParticipants } = useLiveParticipants()
   const { toggleScreenShare } = useLiveMedia()
   const coHostCtrl = useLiveCoHosts({ isHost: false, hostId })
+  const localRecording = useLocalRecording({
+    enabled: true,
+    isHost: false,
+    hostId,
+    roomSlug: slug,
+  })
+  const [recordingStartedBannerDismissed, setRecordingStartedBannerDismissed] = useState(false)
+  const prevRemoteRecordingRef = useRef(false)
   const [showAllReactions, setShowAllReactions] = useState(false)
   const [showViewers, setShowViewers] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [chatHiddenByHost, setChatHiddenByHost] = useState(false)
   const viewersContainerRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    if (localRecording.isRemoteRecording && !prevRemoteRecordingRef.current) {
+      setRecordingStartedBannerDismissed(false)
+      timer = setTimeout(() => {
+        setRecordingStartedBannerDismissed(true)
+      }, 8000)
+    } else if (!localRecording.isRemoteRecording) {
+      setRecordingStartedBannerDismissed(false)
+    }
+    prevRemoteRecordingRef.current = localRecording.isRemoteRecording
+    return () => {
+      if (timer) clearTimeout(timer)
+    }
+  }, [localRecording.isRemoteRecording])
 
   useEffect(() => {
     if (!showAllReactions) return
@@ -502,6 +531,34 @@ function PlayerInner({
               )}
             </div>
           )}
+          {localRecording.isRemoteRecording && (
+            <span
+              data-testid="lk-recording-indicator"
+              role="status"
+              aria-live="polite"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                backgroundColor: lkTheme.danger,
+                color: lkTheme.dangerText,
+                padding: '2px 8px',
+                borderRadius: 999,
+                fontSize: 11,
+                fontWeight: 700,
+              }}
+            >
+              <span
+                className="lk-rec-dot"
+                aria-hidden="true"
+                style={{ backgroundColor: lkTheme.dangerText }}
+              />
+              <span>REC</span>
+              <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+                {formatRecordingDuration(localRecording.durationSeconds)}
+              </span>
+            </span>
+          )}
           {isLocalCoHost && (
             <span
               data-testid="lk-cohost-active-banner"
@@ -532,6 +589,58 @@ function PlayerInner({
           />
         )}
       </div>
+
+      {localRecording.isRemoteRecording && !recordingStartedBannerDismissed && (
+        <div
+          data-testid="lk-recording-started-notice"
+          role="alert"
+          aria-live="assertive"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+            padding: '8px 14px',
+            backgroundColor: lkTheme.danger,
+            color: lkTheme.dangerText,
+            fontSize: 13,
+            fontWeight: 600,
+            flexShrink: 0,
+            position: 'relative',
+            zIndex: 32,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <span
+              className="lk-rec-dot"
+              aria-hidden="true"
+              style={{ backgroundColor: lkTheme.dangerText, flexShrink: 0 }}
+            />
+            <span style={{ minWidth: 0 }}>
+              {t.recordingStartedTitle}:{' '}
+              {localRecording.recordingHostName
+                ? `${localRecording.recordingHostName} ${t.recordingStartedBy}`
+                : t.recordingStartedMsg}
+            </span>
+          </div>
+          <button
+            type="button"
+            aria-label={t.close}
+            onClick={() => setRecordingStartedBannerDismissed(true)}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              color: lkTheme.dangerText,
+              cursor: 'pointer',
+              fontSize: 14,
+              padding: '0 4px',
+              flexShrink: 0,
+            }}
+          >
+            {renderLiveKitIcon(resolvedIcons.close)}
+          </button>
+        </div>
+      )}
 
       {/* Video */}
       <div style={{ flex: 1, minWidth: 0, minHeight: 0, position: 'relative' }}>
@@ -816,7 +925,7 @@ export function LiveStreamPlayer({
       locale={locale}
     >
       <LiveRoomProvider slug={slug} token={token} serverUrl={serverUrl} onRoomEnded={onRoomEnded}>
-        <PlayerInner onRoomEnded={onRoomEnded} locale={locale} {...rest} />
+        <PlayerInner slug={slug} onRoomEnded={onRoomEnded} locale={locale} {...rest} />
       </LiveRoomProvider>
     </LiveKitUIProvider>
   )

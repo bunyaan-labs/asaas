@@ -698,14 +698,18 @@ function StudioInner({
                 boxShadow: '0 6px 18px rgba(0, 0, 0, 0.35)',
               }}
             >
-              <span>{t.recordingSaved}</span>
-              <a
-                href={localRecording.lastRecording.downloadUrl}
-                download={localRecording.lastRecording.filename}
-                style={{ color: lkTheme.primary, fontWeight: 700, textDecoration: 'underline' }}
-              >
-                {t.downloadRecording}
-              </a>
+              <span>
+                {t.recordingSaved} ({localRecording.lastRecording.filename})
+              </span>
+              {Boolean(localRecording.lastRecording.downloadUrl) && (
+                <a
+                  href={localRecording.lastRecording.downloadUrl}
+                  download={localRecording.lastRecording.filename}
+                  style={{ color: lkTheme.primary, fontWeight: 700, textDecoration: 'underline' }}
+                >
+                  {t.downloadRecording}
+                </a>
+              )}
               <button
                 type="button"
                 aria-label={t.close}
